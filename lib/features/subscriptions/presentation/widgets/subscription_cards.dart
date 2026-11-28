@@ -324,7 +324,7 @@ class SeatSubscriptionCard extends StatelessWidget {
         statusLabel = l10n.seatStatusCancelling;
         final until =
             seat.accessUntil ??
-            ClaudeSeat.lastDay(seat.nextChargeAt ?? ClaudeSeat.nextCharge(now));
+            ClaudeSeat.endIfCancelled(now, seat.nextChargeAt);
         headline = l10n.seatSentCancelling(MtFormat.dayMonth(context, until));
         detail = withTier(null);
         primary = act(l10n.seatActManage, nav.manageSeat);

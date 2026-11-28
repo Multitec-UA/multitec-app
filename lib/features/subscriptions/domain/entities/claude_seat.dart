@@ -38,6 +38,19 @@ abstract class ClaudeSeat with _$ClaudeSeat {
   static DateTime lastDay(DateTime charge) =>
       charge.subtract(const Duration(days: 1));
 
+  /// The last day a seat works if it is cancelled now. A charge that is
+  /// today or already past is the one being paid, so the seat runs until the
+  /// day before the following charge.
+  static DateTime endIfCancelled(DateTime now, DateTime? nextChargeAt) {
+    var charge = nextChargeAt ?? nextCharge(now);
+    final today = DateTime(now.year, now.month, now.day);
+    final chargeDay = DateTime(charge.year, charge.month, charge.day);
+    if (!chargeDay.isAfter(today)) {
+      charge = DateTime(charge.year, charge.month + 1, 28);
+    }
+    return lastDay(charge);
+  }
+
   /// Seats are charged on day 28 of every month. On day 28 itself the charge
   /// is today.
   static DateTime nextCharge(DateTime now) {

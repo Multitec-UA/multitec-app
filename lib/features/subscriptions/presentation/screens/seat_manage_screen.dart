@@ -91,9 +91,7 @@ class SeatManageScreen extends StatelessWidget {
                   l10n.seatManageSentence(
                     MtFormat.date(
                       context,
-                      ClaudeSeat.lastDay(
-                        seat.nextChargeAt ?? ClaudeSeat.nextCharge(clock()),
-                      ),
+                      ClaudeSeat.endIfCancelled(clock(), seat.nextChargeAt),
                     ),
                   ),
                   style: TextStyle(

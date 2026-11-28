@@ -205,7 +205,7 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
             ? ClaudeSeat.nextCharge(now)
             : null,
         accessUntil: state == ClaudeSeatState.cancelling
-            ? ClaudeSeat.lastDay(ClaudeSeat.nextCharge(now))
+            ? ClaudeSeat.endIfCancelled(now, null)
             : null,
       ),
     );

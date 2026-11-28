@@ -34,12 +34,45 @@ void main() {
       );
     });
 
+    test('endIfCancelled: before the charge day, the 27th of this month', () {
+      expect(
+        ClaudeSeat.endIfCancelled(DateTime(2026, 11, 20, 10), null),
+        DateTime(2026, 11, 27),
+      );
+    });
+
+    test('endIfCancelled: on the charge day, today is paid, so next 27th', () {
+      expect(
+        ClaudeSeat.endIfCancelled(DateTime(2026, 11, 28, 10), null),
+        DateTime(2026, 12, 27),
+      );
+      expect(
+        ClaudeSeat.endIfCancelled(
+          DateTime(2026, 11, 28, 10),
+          DateTime(2026, 11, 28),
+        ),
+        DateTime(2026, 12, 27),
+      );
+    });
+
+    test('endIfCancelled: after the 28th, the 27th of next month', () {
+      expect(
+        ClaudeSeat.endIfCancelled(DateTime(2026, 11, 29, 10), null),
+        DateTime(2026, 12, 27),
+      );
+      expect(
+        ClaudeSeat.endIfCancelled(DateTime(2026, 12, 30, 10), null),
+        DateTime(2027, 1, 27),
+      );
+    });
+
     test('demo cancelling seat ends on the 27th', () async {
       final kit = TestKit(DemoScenario.expiring);
       addTearDown(kit.dispose);
       final seat = (await kit.repo.getClaudeSeat()).tryGetSuccess()!;
       expect(seat.state, ClaudeSeatState.cancelling);
-      expect(seat.accessUntil, DateTime(2026, 11, 27));
+      // testNow is the 28th (charge day): the seat runs until 27 Dec.
+      expect(seat.accessUntil, DateTime(2026, 12, 27));
     });
 
     testWidgets('the cancelling card says 27 nov', (tester) async {
@@ -56,7 +89,7 @@ void main() {
         ),
         providers: [BlocProvider.value(value: kit.subscriptions)],
       );
-      expect(find.textContaining('27\u00A0nov'), findsOneWidget);
+      expect(find.textContaining('27\u00A0dic'), findsOneWidget);
       expect(find.textContaining('28\u00A0nov'), findsNothing);
     });
   });
@@ -100,7 +133,7 @@ void main() {
       providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
     );
     expect(
-      find.textContaining('Mantienes la plaza hasta el 27'),
+      find.textContaining('Mantienes la plaza hasta el 27\u00A0dic'),
       findsOneWidget,
     );
     await tester.scrollTo(find.text('Plaza activa'));

@@ -60,9 +60,7 @@ class _SeatCancelScreenState extends State<SeatCancelScreen> {
             : MtFormat.date(
                 context,
                 seat.accessUntil ??
-                    ClaudeSeat.lastDay(
-                      seat.nextChargeAt ?? ClaudeSeat.nextCharge(now),
-                    ),
+                    ClaudeSeat.endIfCancelled(now, seat.nextChargeAt),
               );
         Widget wide(Widget w) => SizedBox(width: double.infinity, child: w);
 
