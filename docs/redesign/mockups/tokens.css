@@ -1,0 +1,42 @@
+/* Multitec app v2: design tokens shared by every mockup.
+   Source: docs/redesign/research/03-design-language.md (brandbook p.20, p.22, p.24).
+   No hex outside the brandbook ramp. Light is the default, dark via [data-theme="dark"]. */
+@font-face{font-family:Ubuntu;font-weight:400;font-display:swap;src:url(assets/fonts/Ubuntu-400.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:500;font-display:swap;src:url(assets/fonts/Ubuntu-500.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:700;font-display:swap;src:url(assets/fonts/Ubuntu-700.woff2) format("woff2")}
+@font-face{font-family:"Martian Mono";font-weight:300 700;font-display:swap;src:url(assets/fonts/MartianMono.woff2) format("woff2")}
+
+:root,[data-theme="light"]{
+  /* brand ramp (fixed, theme independent) */
+  --rojo:#A30006; --rojo-1:#FF3A41; --rojo-2:#FF0009; --rojo-3:#DB0008; --rojo-4:#630004; --rojo-5:#330002;
+  --gris:#BCBFBE; --gris-1:#F6F6F6; --gris-2:#DEE5E5; --gris-3:#7C8484; --gris-4:#505353; --gris-5:#1E2121; --blanco:#FFFFFF;
+  /* semantic */
+  --ink:var(--gris-1); --ink-raised:var(--blanco); --ink-sunken:var(--gris-2);
+  --line:var(--gris-2); --text:var(--gris-5); --text-dim:var(--gris-4);
+  --accent:var(--rojo); --on-accent:var(--blanco); --accent-hover:var(--rojo-4);
+  --warn:var(--rojo); --state-off:var(--gris-3);
+  --band:var(--gris-5); --band-accent:var(--rojo-1); --on-band:var(--gris-1);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --ink:var(--gris-5); --ink-raised:var(--gris-5); --ink-sunken:var(--gris-5);
+  --line:var(--gris-4); --text:var(--gris-1); --text-dim:var(--gris);
+  --accent:var(--rojo-1); --on-accent:var(--rojo-5); --accent-hover:var(--rojo-3);
+  --warn:var(--rojo-1); --state-off:var(--gris-3);
+  color-scheme:dark;
+}
+:root{
+  /* spacing: 4px base, nothing in between */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  --tap:44px; --tap-lg:52px;
+  /* radii */
+  --r-sm:3px; --r:5px; --r-lg:8px; --r-xl:14px;
+  /* type scale 1.25: 13 / 16 / 20 / 26 / 34 / 44 */
+  --t-sm:13px; --t-base:16px; --t-md:20px; --t-lg:26px; --t-xl:34px; --t-2xl:44px;
+  --font:Ubuntu,system-ui,sans-serif; --mono:"Martian Mono",ui-monospace,monospace;
+  /* motion */
+  --dur:160ms; --ease:cubic-bezier(.2,.6,.3,1);
+  /* hexagon, flat top, points left/right */
+  --hex:polygon(25% 6.7%,75% 6.7%,100% 50%,75% 93.3%,25% 93.3%,0 50%);
+  --hex-pointy:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);
+}
