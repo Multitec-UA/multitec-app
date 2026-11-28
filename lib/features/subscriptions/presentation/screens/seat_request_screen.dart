@@ -230,36 +230,39 @@ class _TierTile extends StatelessWidget {
                         color: c.textDim,
                       ),
                     ),
+                    if (priceCents == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.seatSoon.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: MtFontSize.sm,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            color: c.textDim,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 104,
-                child: priceCents == null
-                    ? Text(
-                        l10n.seatSoon,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(color: c.textDim),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            MtFormat.moneyShort(context, priceCents!),
-                            style: TextStyle(
-                              fontSize: MtFontSize.md,
-                              fontWeight: FontWeight.w700,
-                              color: c.text,
-                            ),
-                          ),
-                          Text(
-                            l10n.seatPerMonth,
-                            style: TextStyle(color: c.textDim),
-                          ),
-                        ],
+              if (priceCents != null) ...[
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      MtFormat.moneyShort(context, priceCents!),
+                      style: TextStyle(
+                        fontSize: MtFontSize.md,
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
                       ),
-              ),
+                    ),
+                    Text(l10n.seatPerMonth, style: TextStyle(color: c.textDim)),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

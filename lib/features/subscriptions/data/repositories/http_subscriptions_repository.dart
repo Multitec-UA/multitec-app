@@ -7,6 +7,7 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
@@ -32,6 +33,23 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
 
   Future<Map<String, dynamic>> _get(String path) async =>
       _map(await _api.get<dynamic>(path));
+
+  /// A write that answers with data but no page to open.
+  Future<void> _send(String path, {Map<String, dynamic>? body}) async {
+    await _api.post<dynamic>(
+      path,
+      data: body,
+      options: Options(
+        headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
+      ),
+    );
+  }
+
+  String _reasonKey(CancelReason r) => switch (r) {
+    CancelReason.finishedStudies => 'finished_studies',
+    CancelReason.notUsing => 'not_using',
+    CancelReason.other => 'other',
+  };
 
   Future<Uri> _post(String path, {Map<String, dynamic>? body}) async {
     final response = await _api.post<dynamic>(
@@ -127,12 +145,23 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
         );
       }, hint: 'HttpSubscriptionsRepository.previewCancellation');
 
-  // Cancelling is done in the Stripe portal (04, section 5.4).
+  /// `POST /v1/membership/cancel {reason?}`: sets `cancel_at_period_end`
+  /// and keeps the paid year. Done in the app, not in Stripe.
   @override
-  Future<Result<Uri?, Failure>> cancel() => guardAsync<Uri?>(
-    () => _post('/v1/membership/portal'),
-    hint: 'HttpSubscriptionsRepository.cancel',
-  );
+  Future<Result<Uri?, Failure>> cancel({CancelReason? reason}) =>
+      guardAsync<Uri?>(() async {
+        await _send(
+          '/v1/membership/cancel',
+          body: {if (reason != null) 'reason': _reasonKey(reason)},
+        );
+        return null;
+      }, hint: 'HttpSubscriptionsRepository.cancel');
+
+  @override
+  Future<Result<Unit, Failure>> resumeMembership() => guardAsync(() async {
+    await _send('/v1/membership/resume');
+    return unit;
+  }, hint: 'HttpSubscriptionsRepository.resumeMembership');
 
   @override
   Future<Result<Uri, Failure>> joinUrl() => guardAsync(
@@ -146,9 +175,17 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
     hint: 'HttpSubscriptionsRepository.requestClaudeSeat',
   );
 
+  /// `POST /v1/claude/seat/cancel`: cancels at period end.
   @override
-  Future<Result<Uri?, Failure>> cancelClaudeSeat() => guardAsync<Uri?>(
-    () => _post('/v1/claude/seat/portal'),
-    hint: 'HttpSubscriptionsRepository.cancelClaudeSeat',
-  );
+  Future<Result<Uri?, Failure>> cancelClaudeSeat() =>
+      guardAsync<Uri?>(() async {
+        await _send('/v1/claude/seat/cancel');
+        return null;
+      }, hint: 'HttpSubscriptionsRepository.cancelClaudeSeat');
+
+  @override
+  Future<Result<Unit, Failure>> resumeClaudeSeat() => guardAsync(() async {
+    await _send('/v1/claude/seat/resume');
+    return unit;
+  }, hint: 'HttpSubscriptionsRepository.resumeClaudeSeat');
 }

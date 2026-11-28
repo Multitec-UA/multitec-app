@@ -28,6 +28,9 @@ abstract class ClaudeSeat with _$ClaudeSeat {
 
     /// While cancelling: the last day the seat still works.
     DateTime? accessUntil,
+
+    /// Last day to fix a failed payment; null when unknown (no date shown).
+    DateTime? graceUntil,
   }) = _ClaudeSeat;
 
   /// Seats are charged on day 28 of every month. On day 28 itself the charge

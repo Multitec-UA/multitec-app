@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
+
+/// Mockup 17: the inbox. One title (the app bar), filters, rows.
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({this.clock = DateTime.now, super.key});
+
+  final Clock clock;
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<NotificationsCubit>();
+    if (cubit.state.status.isInitial) cubit.load();
+  }
+
+  String _when(BuildContext context, DateTime at, DateTime now) {
+    final l10n = context.l10n;
+    final days = now.difference(at).inDays;
+    if (days <= 0) return l10n.whenToday;
+    if (days < 7) return l10n.whenDaysAgo(days);
+    return MtFormat.dayMonth(context, at);
+  }
+
+  IconData _icon(NotificationKind k) => switch (k) {
+    NotificationKind.charge => Icons.star_rounded,
+    NotificationKind.event => Icons.event,
+    NotificationKind.board => Icons.dashboard_outlined,
+    NotificationKind.payment => Icons.credit_card,
+    NotificationKind.application => Icons.groups_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mtColors;
+    final cubit = context.read<NotificationsCubit>();
+    return BlocBuilder<NotificationsCubit, NotificationsState>(
+      builder: (context, s) {
+        final now = widget.clock();
+        return MtScreen(
+          title: l10n.homeNotifications,
+          onRefresh: cubit.load,
+          actions: [
+            TextButton(
+              onPressed: s.unread == 0 ? null : cubit.markAllRead,
+              child: Text(l10n.noticesMarkRead),
+            ),
+          ],
+          children: [
+            const SizedBox(height: 8),
+            MtFilterBar<NotificationFilter>(
+              selected: s.filter,
+              onSelected: cubit.setFilter,
+              options: [
+                (NotificationFilter.all, l10n.noticesAll),
+                (NotificationFilter.charges, l10n.noticesCharges),
+                (NotificationFilter.events, l10n.noticesEvents),
+                (NotificationFilter.board, l10n.navBoard),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (s.status.isInitial || (s.status.isLoading && s.items.isEmpty))
+              const MtSkeleton(height: 200, radius: 8)
+            else if (s.visible.isEmpty)
+              MtEmptyState(
+                title: l10n.noticesEmpty,
+                icon: Icons.notifications_none,
+              )
+            else
+              for (final n in s.visible) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      MtHexDot(
+                        color: n.unread ? c.accent : c.line,
+                        size: 48,
+                        child: Icon(
+                          _icon(n.kind),
+                          size: 22,
+                          color: n.unread ? c.onAccent : c.text,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              n.title,
+                              style: TextStyle(
+                                fontSize: MtFontSize.md,
+                                height: 1.3,
+                                fontWeight: n.unread
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: c.text,
+                              ),
+                            ),
+                            Text(
+                              n.detail,
+                              style: TextStyle(
+                                fontSize: MtFontSize.base,
+                                height: 1.35,
+                                color: c.textDim,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _when(context, n.at, now),
+                        style: TextStyle(
+                          fontSize: MtFontSize.sm,
+                          color: c.textDim,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: c.line),
+              ],
+            UpdatedAt(lastUpdated: s.lastUpdated, now: now),
+          ],
+        );
+      },
+    );
+  }
+}

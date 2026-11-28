@@ -724,5 +724,293 @@
   "cancelReasonHeader": "Un motivo (opcional)",
   "feeSentExpiringSub": "Sin renovación automática.",
   "feeSentNoAutoSub": "No habrá cobro.",
-  "feeSentExpiredSub": "Tu cuenta @multitecua.com se cierra tras el año pagado."
+  "feeSentExpiredSub": "Tu cuenta @multitecua.com se cierra tras el año pagado.",
+  "seatToday": "Hoy",
+  "seatUnitToday": "se cobra hoy",
+  "seatUnitDaysN": "{days, plural, =1{día al cobro} other{días al cobro}}",
+  "@seatUnitDaysN": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feeStatusFailed": "Cobro fallido",
+  "seatStatusFailed": "Cobro fallido",
+  "feeSentFailed": "El último cobro no se pudo hacer.",
+  "seatSentFailed": "El último cobro de tu plaza no se pudo hacer.",
+  "feeFailedUntil": "Actualiza tu tarjeta antes del {date}.",
+  "@feeFailedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatFailedUntil": "Actualiza tu tarjeta antes del {date} para no perder la plaza.",
+  "@seatFailedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeActUpdateCard": "Actualizar tarjeta",
+  "cancelReactivate": "Reactivar la renovación",
+  "seatReactivate": "Reactivar la plaza",
+  "seatActJoinFirst": "Hazte socio para pedir plaza",
+  "seatSentVisitor": "Los socios tienen Claude Team a mitad de precio.",
+  "agendaEmptyTitle": "No hay eventos en esta categoría",
+  "agendaEmptyBody": "Prueba con otro filtro.",
+  "eventAddToCalendar": "Añadir al calendario",
+  "eventAttendees": "{count, plural, =0{Nadie apuntado todavía} =1{1 persona apuntada} other{{count} personas apuntadas}}",
+  "@eventAttendees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCatGamejam": "GameJam",
+  "eventCatSocial": "Social",
+  "eventCatTalk": "Charla",
+  "eventCatRockets": "Cohetes",
+  "eventCatWorkshop": "Taller",
+  "eventDetailTitle": "Evento",
+  "eventFilterAll": "Todo",
+  "eventFilterRockets": "Cohetes",
+  "eventFilterTalks": "Charlas",
+  "eventFilterWorkshops": "Talleres",
+  "eventFree": "gratis",
+  "eventGoing": "Apuntarme",
+  "eventGoingRemove": "Apuntado, quitar",
+  "eventNotFound": "Este evento no existe.",
+  "eventSignupEventbrite": "Inscribirme en Eventbrite",
+  "juntaTitle": "Cómo va la asociación",
+  "juntaMembers": "socios activos",
+  "juntaRenewals": "renuevan en 30 días",
+  "juntaSeats": "de {total} plazas Claude en uso",
+  "@juntaSeats": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaApprovals": "Altas por aprobar",
+  "juntaNoApprovals": "No hay altas pendientes.",
+  "juntaPaidAgo": "Pagó hace {hours} h · quedan {left} h",
+  "@juntaPaidAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaReview": "Revisar",
+  "juntaApprove": "Aprobar alta",
+  "juntaReject": "Rechazar y devolver el pago",
+  "juntaServices": "Servicios de la asociación",
+  "juntaLinks": "Enlaces de la junta",
+  "linkFavourite": "Marcar como favorito",
+  "linkUnfavourite": "Quitar de favoritos",
+  "minecraftTitle": "Minecraft",
+  "minecraftKicker": "Servidor de Minecraft",
+  "minecraftPlayers": "jugadores conectados",
+  "minecraftVersion": "Versión {version}",
+  "@minecraftVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftEditions": "Java y Bedrock",
+  "minecraftCopy": "Copiar dirección",
+  "minecraftCopied": "Dirección copiada",
+  "minecraftSwitchNote": "Nintendo Switch: usa el DNS del router que te explica la guía.",
+  "minecraftAccess": "Tu acceso",
+  "minecraftAuthorised": "Autorizado",
+  "minecraftNotAllowed": "Sin acceso",
+  "minecraftDaysUnit": "días de acceso",
+  "minecraftAccessLasts": "{days, plural, =0{Tu acceso caduca hoy} =1{Tu acceso vale 1 día más} other{Tu acceso vale {days} días más}}",
+  "@minecraftAccessLasts": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftExpires": "Caduca el {date}. Al caducar, vuelves a permitir tu IP.",
+  "@minecraftExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftAllowed": "Direcciones autorizadas",
+  "minecraftCount": "{used} de {max}",
+  "@minecraftCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftAdded": "añadida {date}",
+  "@minecraftAdded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftRemove": "Quitar dirección",
+  "minecraftIpMissing": "Tu IP actual no está en la lista.",
+  "minecraftIpMissingBody": "Permítela para jugar desde aquí. El cambio puede tardar unos minutos.",
+  "minecraftAllowMine": "Permitir mi IP actual",
+  "minecraftAllowNote": "Se guarda 365 días. Puedes quitarla cuando quieras.",
+  "minecraftLimit": "Has llegado al límite. Quita una dirección para añadir otra.",
+  "noticeTitle": "Aviso",
+  "noticeOpen": "Abrir documento",
+  "noticesAll": "Todos",
+  "noticesCharges": "Cobros",
+  "noticesEvents": "Eventos",
+  "noticesMarkRead": "Marcar leídos",
+  "noticesEmpty": "No hay avisos aquí.",
+  "offlineActionsNote": "Los botones vuelven cuando haya conexión.",
+  "servicesSearchHint": "Buscar entre {count} enlaces",
+  "@servicesSearchHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesNoResults": "Ningún enlace coincide",
+  "servicesClaudeSeat": "Tu plaza {tier}",
+  "@servicesClaudeSeat": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesClaudeNone": "Sin plaza todavía",
+  "servicesCloudApps": "{count, plural, =0{Sin apps desplegadas} =1{1 app desplegada} other{{count} apps desplegadas}}",
+  "@servicesCloudApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesCloudTitle": "Tus apps en Cloud",
+  "servicesCloudNone": "Todavía no has desplegado ninguna app.",
+  "servicesMinecraftPlayers": "{count, plural, =1{1 jugador ahora} other{{count} jugadores ahora}}",
+  "@servicesMinecraftPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesLibrary": "Biblioteca",
+  "servicesLibraryBooks": "{books} libros",
+  "@servicesLibraryBooks": {
+    "placeholders": {
+      "books": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "servicesInfoHub": "Info hub",
+  "servicesInfoHubSub": "Anuncios, documentos y guías para socios",
+  "servicesCommunity": "Comunidad y novedades",
+  "servicesDiscordOnline": "{online} socios conectados",
+  "@servicesDiscordOnline": {
+    "placeholders": {
+      "online": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesDriveNews": "Novedades en el Drive",
+  "servicesDriveNewsSub": "{docs} documentos nuevos esta semana",
+  "@servicesDriveNewsSub": {
+    "placeholders": {
+      "docs": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesFavourites": "Favoritos",
+  "servicesDirectory": "Directorio",
+  "statusOnline": "En línea",
+  "statusOffline": "Sin conexión",
+  "statusDeploying": "Desplegando",
+  "statusStopped": "Parada",
+  "statusFailed": "Con fallo",
+  "statusOk": "Al día",
+  "whenToday": "hoy",
+  "whenDaysAgo": "hace {days} d",
+  "@whenDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "yoFee": "Mi cuota y pagos",
+  "yoFeeSub": "Pagada hasta {date}",
+  "@yoFeeSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "yoApplicationPending": "En revisión por la junta",
+  "yoApplicationApproved": "Aprobada",
+  "yoNotices": "Avisos",
+  "yoNoticesNone": "Todo al día",
+  "yoNoticesUnread": "{unread} sin leer",
+  "@yoNoticesUnread": {
+    "placeholders": {
+      "unread": {
+        "type": "int"
+      }
+    }
+  },
+  "yoSettings": "Ajustes",
+  "yoTheme": "Tema",
+  "yoThemeLight": "Claro",
+  "yoThemeSystem": "Sistema",
+  "yoThemeDark": "Oscuro",
+  "yoNotifyCharges": "Cobros y renovación",
+  "yoNotifyEvents": "Eventos nuevos",
+  "yoNotifyClaude": "Avisos de Claude",
+  "yoHelp": "Ayuda",
+  "yoLeave": "Salir de Multitec",
+  "yoLeaveNote": "Lleva a Cancelar cuota: conservas el año pagado.",
+  "yoCardMember": "Socio de Multitec",
+  "yoCardVisitor": "Visitante",
+  "yoCardNumber": "N.º {number}",
+  "@yoCardNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yoCardValidUntil": "Válido hasta",
+  "yoCardPaid": "Cuota pagada"
 }

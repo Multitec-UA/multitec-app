@@ -58,11 +58,28 @@ class _SeatCancelScreenState extends State<SeatCancelScreen> {
             s.action == SeatAction.idle) {
           return MtScreen(
             title: l10n.seatCancelBtn,
-            bottom: wide(
-              FilledButton(
-                onPressed: widget.onDone,
-                child: Text(l10n.cancelBackToPlans),
-              ),
+            bottom: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                wide(
+                  FilledButton(
+                    onPressed: widget.onDone,
+                    child: Text(l10n.cancelBackToPlans),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                wide(
+                  OutlinedButton(
+                    onPressed: s.action == SeatAction.resuming
+                        ? null
+                        : () async {
+                            await context.read<ClaudeSeatCubit>().resume();
+                            if (context.mounted) widget.onDone();
+                          },
+                    child: Text(l10n.seatReactivate),
+                  ),
+                ),
+              ],
             ),
             children: [
               const SizedBox(height: 48),

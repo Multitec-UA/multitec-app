@@ -1394,4 +1394,471 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get feeSentExpiredSub =>
       'Tu cuenta @multitecua.com se cierra tras el año pagado.';
+
+  @override
+  String get seatToday => 'Hoy';
+
+  @override
+  String get seatUnitToday => 'se cobra hoy';
+
+  @override
+  String seatUnitDaysN(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'días al cobro',
+      one: 'día al cobro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feeStatusFailed => 'Cobro fallido';
+
+  @override
+  String get seatStatusFailed => 'Cobro fallido';
+
+  @override
+  String get feeSentFailed => 'El último cobro no se pudo hacer.';
+
+  @override
+  String get seatSentFailed => 'El último cobro de tu plaza no se pudo hacer.';
+
+  @override
+  String feeFailedUntil(String date) {
+    return 'Actualiza tu tarjeta antes del $date.';
+  }
+
+  @override
+  String seatFailedUntil(String date) {
+    return 'Actualiza tu tarjeta antes del $date para no perder la plaza.';
+  }
+
+  @override
+  String get feeActUpdateCard => 'Actualizar tarjeta';
+
+  @override
+  String get cancelReactivate => 'Reactivar la renovación';
+
+  @override
+  String get seatReactivate => 'Reactivar la plaza';
+
+  @override
+  String get seatActJoinFirst => 'Hazte socio para pedir plaza';
+
+  @override
+  String get seatSentVisitor =>
+      'Los socios tienen Claude Team a mitad de precio.';
+
+  @override
+  String get agendaEmptyTitle => 'No hay eventos en esta categoría';
+
+  @override
+  String get agendaEmptyBody => 'Prueba con otro filtro.';
+
+  @override
+  String get eventAddToCalendar => 'Añadir al calendario';
+
+  @override
+  String eventAttendees(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas apuntadas',
+      one: '1 persona apuntada',
+      zero: 'Nadie apuntado todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventCatGamejam => 'GameJam';
+
+  @override
+  String get eventCatSocial => 'Social';
+
+  @override
+  String get eventCatTalk => 'Charla';
+
+  @override
+  String get eventCatRockets => 'Cohetes';
+
+  @override
+  String get eventCatWorkshop => 'Taller';
+
+  @override
+  String get eventDetailTitle => 'Evento';
+
+  @override
+  String get eventFilterAll => 'Todo';
+
+  @override
+  String get eventFilterRockets => 'Cohetes';
+
+  @override
+  String get eventFilterTalks => 'Charlas';
+
+  @override
+  String get eventFilterWorkshops => 'Talleres';
+
+  @override
+  String get eventFree => 'gratis';
+
+  @override
+  String get eventGoing => 'Apuntarme';
+
+  @override
+  String get eventGoingRemove => 'Apuntado, quitar';
+
+  @override
+  String get eventNotFound => 'Este evento no existe.';
+
+  @override
+  String get eventSignupEventbrite => 'Inscribirme en Eventbrite';
+
+  @override
+  String get juntaTitle => 'Cómo va la asociación';
+
+  @override
+  String get juntaMembers => 'socios activos';
+
+  @override
+  String get juntaRenewals => 'renuevan en 30 días';
+
+  @override
+  String juntaSeats(int total) {
+    return 'de $total plazas Claude en uso';
+  }
+
+  @override
+  String get juntaApprovals => 'Altas por aprobar';
+
+  @override
+  String get juntaNoApprovals => 'No hay altas pendientes.';
+
+  @override
+  String juntaPaidAgo(int hours, int left) {
+    return 'Pagó hace $hours h · quedan $left h';
+  }
+
+  @override
+  String get juntaReview => 'Revisar';
+
+  @override
+  String get juntaApprove => 'Aprobar alta';
+
+  @override
+  String get juntaReject => 'Rechazar y devolver el pago';
+
+  @override
+  String get juntaServices => 'Servicios de la asociación';
+
+  @override
+  String get juntaLinks => 'Enlaces de la junta';
+
+  @override
+  String get linkFavourite => 'Marcar como favorito';
+
+  @override
+  String get linkUnfavourite => 'Quitar de favoritos';
+
+  @override
+  String get minecraftTitle => 'Minecraft';
+
+  @override
+  String get minecraftKicker => 'Servidor de Minecraft';
+
+  @override
+  String get minecraftPlayers => 'jugadores conectados';
+
+  @override
+  String minecraftVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get minecraftEditions => 'Java y Bedrock';
+
+  @override
+  String get minecraftCopy => 'Copiar dirección';
+
+  @override
+  String get minecraftCopied => 'Dirección copiada';
+
+  @override
+  String get minecraftSwitchNote =>
+      'Nintendo Switch: usa el DNS del router que te explica la guía.';
+
+  @override
+  String get minecraftAccess => 'Tu acceso';
+
+  @override
+  String get minecraftAuthorised => 'Autorizado';
+
+  @override
+  String get minecraftNotAllowed => 'Sin acceso';
+
+  @override
+  String get minecraftDaysUnit => 'días de acceso';
+
+  @override
+  String minecraftAccessLasts(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tu acceso vale $days días más',
+      one: 'Tu acceso vale 1 día más',
+      zero: 'Tu acceso caduca hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minecraftExpires(String date) {
+    return 'Caduca el $date. Al caducar, vuelves a permitir tu IP.';
+  }
+
+  @override
+  String get minecraftAllowed => 'Direcciones autorizadas';
+
+  @override
+  String minecraftCount(int used, int max) {
+    return '$used de $max';
+  }
+
+  @override
+  String minecraftAdded(String date) {
+    return 'añadida $date';
+  }
+
+  @override
+  String get minecraftRemove => 'Quitar dirección';
+
+  @override
+  String get minecraftIpMissing => 'Tu IP actual no está en la lista.';
+
+  @override
+  String get minecraftIpMissingBody =>
+      'Permítela para jugar desde aquí. El cambio puede tardar unos minutos.';
+
+  @override
+  String get minecraftAllowMine => 'Permitir mi IP actual';
+
+  @override
+  String get minecraftAllowNote =>
+      'Se guarda 365 días. Puedes quitarla cuando quieras.';
+
+  @override
+  String get minecraftLimit =>
+      'Has llegado al límite. Quita una dirección para añadir otra.';
+
+  @override
+  String get noticeTitle => 'Aviso';
+
+  @override
+  String get noticeOpen => 'Abrir documento';
+
+  @override
+  String get noticesAll => 'Todos';
+
+  @override
+  String get noticesCharges => 'Cobros';
+
+  @override
+  String get noticesEvents => 'Eventos';
+
+  @override
+  String get noticesMarkRead => 'Marcar leídos';
+
+  @override
+  String get noticesEmpty => 'No hay avisos aquí.';
+
+  @override
+  String get offlineActionsNote => 'Los botones vuelven cuando haya conexión.';
+
+  @override
+  String servicesSearchHint(int count) {
+    return 'Buscar entre $count enlaces';
+  }
+
+  @override
+  String get servicesNoResults => 'Ningún enlace coincide';
+
+  @override
+  String servicesClaudeSeat(String tier) {
+    return 'Tu plaza $tier';
+  }
+
+  @override
+  String get servicesClaudeNone => 'Sin plaza todavía';
+
+  @override
+  String servicesCloudApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps desplegadas',
+      one: '1 app desplegada',
+      zero: 'Sin apps desplegadas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesCloudTitle => 'Tus apps en Cloud';
+
+  @override
+  String get servicesCloudNone => 'Todavía no has desplegado ninguna app.';
+
+  @override
+  String servicesMinecraftPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jugadores ahora',
+      one: '1 jugador ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesLibrary => 'Biblioteca';
+
+  @override
+  String servicesLibraryBooks(int books) {
+    final intl.NumberFormat booksNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String booksString = booksNumberFormat.format(books);
+
+    return '$booksString libros';
+  }
+
+  @override
+  String get servicesInfoHub => 'Info hub';
+
+  @override
+  String get servicesInfoHubSub => 'Anuncios, documentos y guías para socios';
+
+  @override
+  String get servicesCommunity => 'Comunidad y novedades';
+
+  @override
+  String servicesDiscordOnline(int online) {
+    return '$online socios conectados';
+  }
+
+  @override
+  String get servicesDriveNews => 'Novedades en el Drive';
+
+  @override
+  String servicesDriveNewsSub(int docs) {
+    return '$docs documentos nuevos esta semana';
+  }
+
+  @override
+  String get servicesFavourites => 'Favoritos';
+
+  @override
+  String get servicesDirectory => 'Directorio';
+
+  @override
+  String get statusOnline => 'En línea';
+
+  @override
+  String get statusOffline => 'Sin conexión';
+
+  @override
+  String get statusDeploying => 'Desplegando';
+
+  @override
+  String get statusStopped => 'Parada';
+
+  @override
+  String get statusFailed => 'Con fallo';
+
+  @override
+  String get statusOk => 'Al día';
+
+  @override
+  String get whenToday => 'hoy';
+
+  @override
+  String whenDaysAgo(int days) {
+    return 'hace $days d';
+  }
+
+  @override
+  String get yoFee => 'Mi cuota y pagos';
+
+  @override
+  String yoFeeSub(String date) {
+    return 'Pagada hasta $date';
+  }
+
+  @override
+  String get yoApplicationPending => 'En revisión por la junta';
+
+  @override
+  String get yoApplicationApproved => 'Aprobada';
+
+  @override
+  String get yoNotices => 'Avisos';
+
+  @override
+  String get yoNoticesNone => 'Todo al día';
+
+  @override
+  String yoNoticesUnread(int unread) {
+    return '$unread sin leer';
+  }
+
+  @override
+  String get yoSettings => 'Ajustes';
+
+  @override
+  String get yoTheme => 'Tema';
+
+  @override
+  String get yoThemeLight => 'Claro';
+
+  @override
+  String get yoThemeSystem => 'Sistema';
+
+  @override
+  String get yoThemeDark => 'Oscuro';
+
+  @override
+  String get yoNotifyCharges => 'Cobros y renovación';
+
+  @override
+  String get yoNotifyEvents => 'Eventos nuevos';
+
+  @override
+  String get yoNotifyClaude => 'Avisos de Claude';
+
+  @override
+  String get yoHelp => 'Ayuda';
+
+  @override
+  String get yoLeave => 'Salir de Multitec';
+
+  @override
+  String get yoLeaveNote => 'Lleva a Cancelar cuota: conservas el año pagado.';
+
+  @override
+  String get yoCardMember => 'Socio de Multitec';
+
+  @override
+  String get yoCardVisitor => 'Visitante';
+
+  @override
+  String yoCardNumber(String number) {
+    return 'N.º $number';
+  }
+
+  @override
+  String get yoCardValidUntil => 'Válido hasta';
+
+  @override
+  String get yoCardPaid => 'Cuota pagada';
 }

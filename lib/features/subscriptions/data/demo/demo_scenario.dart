@@ -10,6 +10,8 @@ enum DemoScenario {
   expired,
   pendingApproval,
   noAutoRenew,
+  feePaymentFailed,
+  seatPaymentFailed,
   notMember,
   junta;
 

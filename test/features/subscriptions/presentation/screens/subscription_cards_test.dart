@@ -119,10 +119,12 @@ void main() {
       });
     }
 
-    testWidgets('active seat counts "días al cobro" to day 28', (tester) async {
+    testWidgets('active seat on the charge day says it is charged today', (
+      tester,
+    ) async {
       await pumpCards(tester, DemoScenario.active);
-      // 28 Nov 2026 is the charge day itself: 0 days.
-      expect(find.text('días al cobro'), findsOneWidget);
+      // 28 Nov 2026 is the charge day itself.
+      expect(find.text('se cobra hoy'), findsOneWidget);
       expect(find.textContaining('Cobro de'), findsOneWidget);
     });
 

@@ -275,7 +275,8 @@ as int,
 mixin _$ClaudeSeat {
 
  ClaudeSeatState get state; ProgrammeCapacity get capacity; String get currency; ClaudeTier? get tier; int? get monthlyPriceCents; DateTime? get nextChargeAt;/// While cancelling: the last day the seat still works.
- DateTime? get accessUntil;
+ DateTime? get accessUntil;/// Last day to fix a failed payment; null when unknown (no date shown).
+ DateTime? get graceUntil;
 /// Create a copy of ClaudeSeat
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -286,16 +287,16 @@ $ClaudeSeatCopyWith<ClaudeSeat> get copyWith => _$ClaudeSeatCopyWithImpl<ClaudeS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeat&&(identical(other.state, state) || other.state == state)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.monthlyPriceCents, monthlyPriceCents) || other.monthlyPriceCents == monthlyPriceCents)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeat&&(identical(other.state, state) || other.state == state)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.monthlyPriceCents, monthlyPriceCents) || other.monthlyPriceCents == monthlyPriceCents)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,capacity,currency,tier,monthlyPriceCents,nextChargeAt,accessUntil);
+int get hashCode => Object.hash(runtimeType,state,capacity,currency,tier,monthlyPriceCents,nextChargeAt,accessUntil,graceUntil);
 
 @override
 String toString() {
-  return 'ClaudeSeat(state: $state, capacity: $capacity, currency: $currency, tier: $tier, monthlyPriceCents: $monthlyPriceCents, nextChargeAt: $nextChargeAt, accessUntil: $accessUntil)';
+  return 'ClaudeSeat(state: $state, capacity: $capacity, currency: $currency, tier: $tier, monthlyPriceCents: $monthlyPriceCents, nextChargeAt: $nextChargeAt, accessUntil: $accessUntil, graceUntil: $graceUntil)';
 }
 
 
@@ -306,7 +307,7 @@ abstract mixin class $ClaudeSeatCopyWith<$Res>  {
   factory $ClaudeSeatCopyWith(ClaudeSeat value, $Res Function(ClaudeSeat) _then) = _$ClaudeSeatCopyWithImpl;
 @useResult
 $Res call({
- ClaudeSeatState state, ProgrammeCapacity capacity, String currency, ClaudeTier? tier, int? monthlyPriceCents, DateTime? nextChargeAt, DateTime? accessUntil
+ ClaudeSeatState state, ProgrammeCapacity capacity, String currency, ClaudeTier? tier, int? monthlyPriceCents, DateTime? nextChargeAt, DateTime? accessUntil, DateTime? graceUntil
 });
 
 
@@ -323,7 +324,7 @@ class _$ClaudeSeatCopyWithImpl<$Res>
 
 /// Create a copy of ClaudeSeat
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? capacity = null,Object? currency = null,Object? tier = freezed,Object? monthlyPriceCents = freezed,Object? nextChargeAt = freezed,Object? accessUntil = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? capacity = null,Object? currency = null,Object? tier = freezed,Object? monthlyPriceCents = freezed,Object? nextChargeAt = freezed,Object? accessUntil = freezed,Object? graceUntil = freezed,}) {
   return _then(_self.copyWith(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as ClaudeSeatState,capacity: null == capacity ? _self.capacity : capacity // ignore: cast_nullable_to_non_nullable
@@ -332,6 +333,7 @@ as String,tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_
 as ClaudeTier?,monthlyPriceCents: freezed == monthlyPriceCents ? _self.monthlyPriceCents : monthlyPriceCents // ignore: cast_nullable_to_non_nullable
 as int?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,accessUntil: freezed == accessUntil ? _self.accessUntil : accessUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,graceUntil: freezed == graceUntil ? _self.graceUntil : graceUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -426,10 +428,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil,  DateTime? graceUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClaudeSeat() when $default != null:
-return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil);case _:
+return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil,_that.graceUntil);case _:
   return orElse();
 
 }
@@ -447,10 +449,10 @@ return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.month
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil,  DateTime? graceUntil)  $default,) {final _that = this;
 switch (_that) {
 case _ClaudeSeat():
-return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil);case _:
+return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil,_that.graceUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -467,10 +469,10 @@ return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.month
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ClaudeSeatState state,  ProgrammeCapacity capacity,  String currency,  ClaudeTier? tier,  int? monthlyPriceCents,  DateTime? nextChargeAt,  DateTime? accessUntil,  DateTime? graceUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _ClaudeSeat() when $default != null:
-return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil);case _:
+return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.monthlyPriceCents,_that.nextChargeAt,_that.accessUntil,_that.graceUntil);case _:
   return null;
 
 }
@@ -482,7 +484,7 @@ return $default(_that.state,_that.capacity,_that.currency,_that.tier,_that.month
 
 
 class _ClaudeSeat implements ClaudeSeat {
-  const _ClaudeSeat({required this.state, required this.capacity, required this.currency, this.tier, this.monthlyPriceCents, this.nextChargeAt, this.accessUntil});
+  const _ClaudeSeat({required this.state, required this.capacity, required this.currency, this.tier, this.monthlyPriceCents, this.nextChargeAt, this.accessUntil, this.graceUntil});
   
 
 @override final  ClaudeSeatState state;
@@ -493,6 +495,8 @@ class _ClaudeSeat implements ClaudeSeat {
 @override final  DateTime? nextChargeAt;
 /// While cancelling: the last day the seat still works.
 @override final  DateTime? accessUntil;
+/// Last day to fix a failed payment; null when unknown (no date shown).
+@override final  DateTime? graceUntil;
 
 /// Create a copy of ClaudeSeat
 /// with the given fields replaced by the non-null parameter values.
@@ -504,16 +508,16 @@ _$ClaudeSeatCopyWith<_ClaudeSeat> get copyWith => __$ClaudeSeatCopyWithImpl<_Cla
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeat&&(identical(other.state, state) || other.state == state)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.monthlyPriceCents, monthlyPriceCents) || other.monthlyPriceCents == monthlyPriceCents)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeat&&(identical(other.state, state) || other.state == state)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.monthlyPriceCents, monthlyPriceCents) || other.monthlyPriceCents == monthlyPriceCents)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,capacity,currency,tier,monthlyPriceCents,nextChargeAt,accessUntil);
+int get hashCode => Object.hash(runtimeType,state,capacity,currency,tier,monthlyPriceCents,nextChargeAt,accessUntil,graceUntil);
 
 @override
 String toString() {
-  return 'ClaudeSeat(state: $state, capacity: $capacity, currency: $currency, tier: $tier, monthlyPriceCents: $monthlyPriceCents, nextChargeAt: $nextChargeAt, accessUntil: $accessUntil)';
+  return 'ClaudeSeat(state: $state, capacity: $capacity, currency: $currency, tier: $tier, monthlyPriceCents: $monthlyPriceCents, nextChargeAt: $nextChargeAt, accessUntil: $accessUntil, graceUntil: $graceUntil)';
 }
 
 
@@ -524,7 +528,7 @@ abstract mixin class _$ClaudeSeatCopyWith<$Res> implements $ClaudeSeatCopyWith<$
   factory _$ClaudeSeatCopyWith(_ClaudeSeat value, $Res Function(_ClaudeSeat) _then) = __$ClaudeSeatCopyWithImpl;
 @override @useResult
 $Res call({
- ClaudeSeatState state, ProgrammeCapacity capacity, String currency, ClaudeTier? tier, int? monthlyPriceCents, DateTime? nextChargeAt, DateTime? accessUntil
+ ClaudeSeatState state, ProgrammeCapacity capacity, String currency, ClaudeTier? tier, int? monthlyPriceCents, DateTime? nextChargeAt, DateTime? accessUntil, DateTime? graceUntil
 });
 
 
@@ -541,7 +545,7 @@ class __$ClaudeSeatCopyWithImpl<$Res>
 
 /// Create a copy of ClaudeSeat
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? capacity = null,Object? currency = null,Object? tier = freezed,Object? monthlyPriceCents = freezed,Object? nextChargeAt = freezed,Object? accessUntil = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? capacity = null,Object? currency = null,Object? tier = freezed,Object? monthlyPriceCents = freezed,Object? nextChargeAt = freezed,Object? accessUntil = freezed,Object? graceUntil = freezed,}) {
   return _then(_ClaudeSeat(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as ClaudeSeatState,capacity: null == capacity ? _self.capacity : capacity // ignore: cast_nullable_to_non_nullable
@@ -550,6 +554,7 @@ as String,tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_
 as ClaudeTier?,monthlyPriceCents: freezed == monthlyPriceCents ? _self.monthlyPriceCents : monthlyPriceCents // ignore: cast_nullable_to_non_nullable
 as int?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,accessUntil: freezed == accessUntil ? _self.accessUntil : accessUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,graceUntil: freezed == graceUntil ? _self.graceUntil : graceUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

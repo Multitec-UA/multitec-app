@@ -4,6 +4,7 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
@@ -49,11 +50,19 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
         if (s.phase == CancellationPhase.done) {
           context.read<SubscriptionsCubit>().refresh();
         }
+        if (s.phase == CancellationPhase.resumed) {
+          context.read<SubscriptionsCubit>().refresh();
+          widget.onDone();
+        }
       },
       builder: (context, s) {
         final preview = s.preview;
-        if (s.phase == CancellationPhase.done && preview != null) {
-          return _done(context, preview);
+        final finished =
+            s.phase == CancellationPhase.done ||
+            s.phase == CancellationPhase.resuming ||
+            s.phase == CancellationPhase.resumed;
+        if (finished && preview != null) {
+          return _done(context, preview, s.phase);
         }
         final reasons = [
           l10n.cancelReasonLeave,
@@ -173,8 +182,12 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
                 _ReasonTile(
                   label: reasons[i],
                   selected: _reason == i,
-                  onTap: () =>
-                      setState(() => _reason = _reason == i ? null : i),
+                  onTap: () {
+                    setState(() => _reason = _reason == i ? null : i);
+                    context.read<CancellationCubit>().reason = _reason == null
+                        ? null
+                        : CancelReason.values[_reason!];
+                  },
                 ),
                 const SizedBox(height: 8),
               ],
@@ -195,16 +208,34 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
 
   Widget _wide(Widget child) => SizedBox(width: double.infinity, child: child);
 
-  Widget _done(BuildContext context, CancellationPreview preview) {
+  Widget _done(
+    BuildContext context,
+    CancellationPreview preview,
+    CancellationPhase phase,
+  ) {
     final l10n = context.l10n;
     final c = context.mtColors;
     return MtScreen(
       title: l10n.feeCancelBtn,
-      bottom: _wide(
-        FilledButton(
-          onPressed: widget.onDone,
-          child: Text(l10n.cancelBackToPlans),
-        ),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _wide(
+            FilledButton(
+              onPressed: widget.onDone,
+              child: Text(l10n.cancelBackToPlans),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _wide(
+            OutlinedButton(
+              onPressed: phase == CancellationPhase.resuming
+                  ? null
+                  : context.read<CancellationCubit>().resume,
+              child: Text(l10n.cancelReactivate),
+            ),
+          ),
+        ],
       ),
       children: [
         const SizedBox(height: 48),

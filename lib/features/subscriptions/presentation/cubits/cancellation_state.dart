@@ -13,6 +13,12 @@ enum CancellationPhase {
   /// Done, nothing else to do.
   done,
 
+  /// Turning the renewal back on.
+  resuming,
+
+  /// Renewal is on again.
+  resumed,
+
   /// Finish in the page at [CancellationState.portalUrl].
   redirect,
   failure,

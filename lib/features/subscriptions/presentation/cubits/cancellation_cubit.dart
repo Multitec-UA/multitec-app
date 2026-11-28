@@ -1,14 +1,20 @@
 import 'package:multitec_app/core/utils/safe_cubit.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
 
 class CancellationCubit extends SafeCubit<CancellationState> {
-  CancellationCubit(this._preview, this._cancel)
+  CancellationCubit(this._preview, this._cancel, [this._resume])
     : super(const CancellationState());
 
   final PreviewCancellationUseCase _preview;
   final CancelMembershipUseCase _cancel;
+  final ResumeMembershipUseCase? _resume;
+
+  /// Optional reason, sent with the cancellation and stored without a name.
+  CancelReason? reason;
 
   /// What is kept and what is lost, shown before the member confirms.
   Future<void> loadPreview() async {
@@ -25,7 +31,7 @@ class CancellationCubit extends SafeCubit<CancellationState> {
   Future<void> confirm() async {
     if (state.phase != CancellationPhase.ready) return;
     emit(state.copyWith(phase: CancellationPhase.cancelling, failure: null));
-    final result = await _cancel();
+    final result = await _cancel(reason: reason);
     result.when(
       (url) => emit(
         url == null
@@ -33,6 +39,18 @@ class CancellationCubit extends SafeCubit<CancellationState> {
             : state.copyWith(phase: CancellationPhase.redirect, portalUrl: url),
       ),
       (f) => emit(state.copyWith(phase: CancellationPhase.failure, failure: f)),
+    );
+  }
+
+  /// "Reactivar": keeps the fee after cancelling.
+  Future<void> resume() async {
+    final resume = _resume;
+    if (resume == null || state.phase != CancellationPhase.done) return;
+    emit(state.copyWith(phase: CancellationPhase.resuming, failure: null));
+    final result = await resume();
+    result.when(
+      (_) => emit(state.copyWith(phase: CancellationPhase.resumed)),
+      (f) => emit(state.copyWith(phase: CancellationPhase.done, failure: f)),
     );
   }
 }

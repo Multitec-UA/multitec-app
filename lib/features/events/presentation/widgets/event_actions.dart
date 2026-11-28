@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
+
+/// The one action of an event: sign up in the app ("Apuntarme" / "Apuntado,
+/// quitar") or go to the external sign-up page.
+class EventRsvpButton extends StatelessWidget {
+  const EventRsvpButton({
+    required this.event,
+    required this.onToggle,
+    required this.onExternal,
+    this.busy = false,
+    super.key,
+  });
+
+  final MtEvent event;
+  final VoidCallback onToggle;
+  final void Function(Uri url) onExternal;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final url = event.signupUrl;
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+    );
+    if (url != null) {
+      return OutlinedButton.icon(
+        style: style,
+        onPressed: () => onExternal(url),
+        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+        label: Text(
+          l10n.eventSignupEventbrite,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+        ),
+      );
+    }
+    if (event.attending) {
+      return OutlinedButton.icon(
+        style: style,
+        onPressed: busy ? null : onToggle,
+        icon: const Icon(Icons.check_rounded, size: 18),
+        label: Text(
+          l10n.eventGoingRemove,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+        ),
+      );
+    }
+    return OutlinedButton(
+      style: style,
+      onPressed: busy ? null : onToggle,
+      child: Text(l10n.eventGoing),
+    );
+  }
+}

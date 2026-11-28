@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
+import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
+
+/// One event: photo, when and where, RSVP, add to calendar.
+class EventDetailScreen extends StatelessWidget {
+  const EventDetailScreen({required this.eventId, super.key});
+
+  final String eventId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.mtColors;
+    return BlocBuilder<AgendaCubit, AgendaState>(
+      builder: (context, state) {
+        final e = state.byId(eventId);
+        if (e == null) {
+          return MtScreen(
+            title: l10n.eventDetailTitle,
+            children: [
+              if (state.isLoading || state.status.isInitial)
+                const MtSkeleton(height: 200, radius: 8)
+              else
+                MtEmptyState(title: l10n.eventNotFound),
+            ],
+          );
+        }
+        final hh = e.startsAt.hour.toString().padLeft(2, '0');
+        final mm = e.startsAt.minute.toString().padLeft(2, '0');
+        return MtScreen(
+          title: l10n.eventDetailTitle,
+          bottom: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: EventRsvpButton(
+                  event: e,
+                  busy: state.busyId == e.id,
+                  onToggle: () =>
+                      context.read<AgendaCubit>().toggleAttending(e.id),
+                  onExternal: (u) => openExternal(context, u),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: () => openExternal(context, googleCalendarUrl(e)),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text(l10n.eventAddToCalendar),
+                ),
+              ),
+            ],
+          ),
+          children: [
+            EventPhoto(event: e, height: 200),
+            MtPageTitle(e.title),
+            _Fact(
+              icon: Icons.schedule,
+              text: '${MtFormat.date(context, e.startsAt)} · $hh:$mm',
+            ),
+            if (e.location != null)
+              _Fact(icon: Icons.place_outlined, text: e.location!),
+            _Fact(
+              icon: Icons.groups_outlined,
+              text: l10n.eventAttendees(e.attendeesCount),
+            ),
+            if (e.summary != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                e.summary!,
+                style: TextStyle(
+                  fontSize: MtFontSize.md,
+                  height: 1.45,
+                  color: c.text,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: c.textDim),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: MtFontSize.base, color: c.text),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -832,5 +832,293 @@
   "cancelReasonHeader": "A reason (optional)",
   "feeSentExpiringSub": "No automatic renewal.",
   "feeSentNoAutoSub": "There will be no charge.",
-  "feeSentExpiredSub": "Your @multitecua.com account closes after the paid year."
+  "feeSentExpiredSub": "Your @multitecua.com account closes after the paid year.",
+  "seatToday": "Today",
+  "seatUnitToday": "charged today",
+  "seatUnitDaysN": "{days, plural, =1{day to charge} other{days to charge}}",
+  "@seatUnitDaysN": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feeStatusFailed": "Payment failed",
+  "seatStatusFailed": "Payment failed",
+  "feeSentFailed": "The last charge did not go through.",
+  "seatSentFailed": "The last charge for your seat did not go through.",
+  "feeFailedUntil": "Update your card before {date}.",
+  "@feeFailedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatFailedUntil": "Update your card before {date} so you do not lose the seat.",
+  "@seatFailedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeActUpdateCard": "Update card",
+  "cancelReactivate": "Turn renewal back on",
+  "seatReactivate": "Keep my seat",
+  "seatActJoinFirst": "Become a member to ask for a seat",
+  "seatSentVisitor": "Members get Claude Team at half price.",
+  "agendaEmptyTitle": "There are no events in this category",
+  "agendaEmptyBody": "Try another filter.",
+  "eventAddToCalendar": "Add to calendar",
+  "eventAttendees": "{count, plural, =0{Nobody signed up yet} =1{1 person signed up} other{{count} people signed up}}",
+  "@eventAttendees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCatGamejam": "GameJam",
+  "eventCatSocial": "Social",
+  "eventCatTalk": "Talk",
+  "eventCatRockets": "Rockets",
+  "eventCatWorkshop": "Workshop",
+  "eventDetailTitle": "Event",
+  "eventFilterAll": "All",
+  "eventFilterRockets": "Rockets",
+  "eventFilterTalks": "Talks",
+  "eventFilterWorkshops": "Workshops",
+  "eventFree": "free",
+  "eventGoing": "Sign me up",
+  "eventGoingRemove": "Signed up, remove",
+  "eventNotFound": "This event was not found.",
+  "eventSignupEventbrite": "Sign up on Eventbrite",
+  "juntaTitle": "How the association is doing",
+  "juntaMembers": "active members",
+  "juntaRenewals": "renew in 30 days",
+  "juntaSeats": "of {total} Claude seats in use",
+  "@juntaSeats": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaApprovals": "Applications to approve",
+  "juntaNoApprovals": "There are no pending applications.",
+  "juntaPaidAgo": "Paid {hours} h ago · {left} h left",
+  "@juntaPaidAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaReview": "Review",
+  "juntaApprove": "Approve",
+  "juntaReject": "Reject and refund",
+  "juntaServices": "Association services",
+  "juntaLinks": "Board links",
+  "linkFavourite": "Mark as favourite",
+  "linkUnfavourite": "Remove from favourites",
+  "minecraftTitle": "Minecraft",
+  "minecraftKicker": "Minecraft server",
+  "minecraftPlayers": "players online",
+  "minecraftVersion": "Version {version}",
+  "@minecraftVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftEditions": "Java and Bedrock",
+  "minecraftCopy": "Copy address",
+  "minecraftCopied": "Address copied",
+  "minecraftSwitchNote": "Nintendo Switch: use the router DNS the guide explains.",
+  "minecraftAccess": "Your access",
+  "minecraftAuthorised": "Allowed",
+  "minecraftNotAllowed": "No access",
+  "minecraftDaysUnit": "access days",
+  "minecraftAccessLasts": "{days, plural, =0{Your access ends today} =1{Your access lasts 1 more day} other{Your access lasts {days} more days}}",
+  "@minecraftAccessLasts": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftExpires": "Ends on {date}. When it ends, you allow your IP again.",
+  "@minecraftExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftAllowed": "Allowed addresses",
+  "minecraftCount": "{used} of {max}",
+  "@minecraftCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftAdded": "added {date}",
+  "@minecraftAdded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftRemove": "Remove address",
+  "minecraftIpMissing": "Your current IP is not on the list.",
+  "minecraftIpMissingBody": "Allow it to play from here. The change can take a few minutes.",
+  "minecraftAllowMine": "Allow my current IP",
+  "minecraftAllowNote": "Kept for 365 days. You can remove it whenever you want.",
+  "minecraftLimit": "You reached the limit. Remove an address to add another.",
+  "noticeTitle": "Notice",
+  "noticeOpen": "Open document",
+  "noticesAll": "All",
+  "noticesCharges": "Charges",
+  "noticesEvents": "Events",
+  "noticesMarkRead": "Mark as read",
+  "noticesEmpty": "There are no notices here.",
+  "offlineActionsNote": "The buttons come back when you are online.",
+  "servicesSearchHint": "Search among {count} links",
+  "@servicesSearchHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesNoResults": "No link matches",
+  "servicesClaudeSeat": "Your {tier} seat",
+  "@servicesClaudeSeat": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesClaudeNone": "No seat yet",
+  "servicesCloudApps": "{count, plural, =0{No apps deployed} =1{1 app deployed} other{{count} apps deployed}}",
+  "@servicesCloudApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesCloudTitle": "Your apps in Cloud",
+  "servicesCloudNone": "You have not deployed any app yet.",
+  "servicesMinecraftPlayers": "{count, plural, =1{1 player now} other{{count} players now}}",
+  "@servicesMinecraftPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesLibrary": "Library",
+  "servicesLibraryBooks": "{books} books",
+  "@servicesLibraryBooks": {
+    "placeholders": {
+      "books": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "servicesInfoHub": "Info hub",
+  "servicesInfoHubSub": "Announcements, documents and guides for members",
+  "servicesCommunity": "Community and news",
+  "servicesDiscordOnline": "{online} members online",
+  "@servicesDiscordOnline": {
+    "placeholders": {
+      "online": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesDriveNews": "News in Drive",
+  "servicesDriveNewsSub": "{docs} new documents this week",
+  "@servicesDriveNewsSub": {
+    "placeholders": {
+      "docs": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesFavourites": "Favourites",
+  "servicesDirectory": "Directory",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "statusDeploying": "Deploying",
+  "statusStopped": "Stopped",
+  "statusFailed": "Failing",
+  "statusOk": "All good",
+  "whenToday": "today",
+  "whenDaysAgo": "{days} d ago",
+  "@whenDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "yoFee": "My fee and payments",
+  "yoFeeSub": "Paid until {date}",
+  "@yoFeeSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "yoApplicationPending": "Under board review",
+  "yoApplicationApproved": "Approved",
+  "yoNotices": "Notices",
+  "yoNoticesNone": "All read",
+  "yoNoticesUnread": "{unread} unread",
+  "@yoNoticesUnread": {
+    "placeholders": {
+      "unread": {
+        "type": "int"
+      }
+    }
+  },
+  "yoSettings": "Settings",
+  "yoTheme": "Theme",
+  "yoThemeLight": "Light",
+  "yoThemeSystem": "System",
+  "yoThemeDark": "Dark",
+  "yoNotifyCharges": "Charges and renewal",
+  "yoNotifyEvents": "New events",
+  "yoNotifyClaude": "Claude notices",
+  "yoHelp": "Help",
+  "yoLeave": "Leave Multitec",
+  "yoLeaveNote": "Takes you to Cancel fee: you keep the paid year.",
+  "yoCardMember": "Multitec member",
+  "yoCardVisitor": "Visitor",
+  "yoCardNumber": "No. {number}",
+  "@yoCardNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "yoCardValidUntil": "Valid until",
+  "yoCardPaid": "Fee paid"
 }

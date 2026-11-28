@@ -1,5 +1,6 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
@@ -54,10 +55,10 @@ class FailingRepository implements SubscriptionsRepository {
       _run(() => _in.previewCancellation());
 
   @override
-  Future<Result<Uri?, Failure>> cancel() async {
+  Future<Result<Uri?, Failure>> cancel({CancelReason? reason}) async {
     if (failing) return const Error(_fail);
     if (cancelUri != null) return Success(cancelUri);
-    return _in.cancel();
+    return _in.cancel(reason: reason);
   }
 
   @override
@@ -70,4 +71,12 @@ class FailingRepository implements SubscriptionsRepository {
   @override
   Future<Result<Uri?, Failure>> cancelClaudeSeat() async =>
       failing ? const Error(_fail) : _in.cancelClaudeSeat();
+
+  @override
+  Future<Result<Unit, Failure>> resumeMembership() =>
+      _run(() => _in.resumeMembership());
+
+  @override
+  Future<Result<Unit, Failure>> resumeClaudeSeat() =>
+      failing ? Future.value(const Error(_fail)) : _in.resumeClaudeSeat();
 }

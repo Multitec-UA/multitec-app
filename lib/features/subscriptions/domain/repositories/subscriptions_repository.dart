@@ -1,5 +1,6 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
@@ -25,7 +26,10 @@ abstract class SubscriptionsRepository {
 
   /// Stops the automatic renewal. A non-null address means the member must
   /// finish in that page; null means it is already done.
-  Future<Result<Uri?, Failure>> cancel();
+  Future<Result<Uri?, Failure>> cancel({CancelReason? reason});
+
+  /// Turns automatic renewal back on, before the paid year ends.
+  Future<Result<Unit, Failure>> resumeMembership();
 
   /// Payment page for a visitor who wants to join.
   Future<Result<Uri, Failure>> joinUrl();
@@ -34,4 +38,7 @@ abstract class SubscriptionsRepository {
 
   /// Same contract as [cancel].
   Future<Result<Uri?, Failure>> cancelClaudeSeat();
+
+  /// Keeps a seat that was cancelling.
+  Future<Result<Unit, Failure>> resumeClaudeSeat();
 }

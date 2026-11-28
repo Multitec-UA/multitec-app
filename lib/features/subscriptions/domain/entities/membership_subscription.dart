@@ -17,6 +17,10 @@ abstract class MembershipSubscription with _$MembershipSubscription {
     DateTime? paidUntil,
     DateTime? startedAt,
     DateTime? nextChargeAt,
+
+    /// Last day to fix a failed payment. Null when the API does not know it:
+    /// the UI then shows no date.
+    DateTime? graceUntil,
     Invoice? lastPayment,
   }) = _MembershipSubscription;
 

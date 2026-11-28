@@ -24,10 +24,16 @@ import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_u
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
 import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
+import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
+import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_local_datasource.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_mock_datasource.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_remote_datasource.dart';
@@ -41,6 +47,8 @@ import 'package:multitec_app/features/schedule/domain/usecases/toggle_join_sched
 import 'package:multitec_app/features/schedule/presentation/cubits/joined/joined_schedules_cubit.dart';
 import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
+import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
 import 'package:multitec_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
@@ -60,6 +68,8 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
@@ -277,6 +287,12 @@ Future<void> serviceLocatorSetUp() async {
     () => CancelClaudeSeatUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
+    () => ResumeMembershipUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => ResumeClaudeSeatUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
     () => SubscriptionsCubit(
       getProfile: locator<GetProfileUseCase>(),
       getMembership: locator<GetMembershipUseCase>(),
@@ -294,6 +310,7 @@ Future<void> serviceLocatorSetUp() async {
     () => CancellationCubit(
       locator<PreviewCancellationUseCase>(),
       locator<CancelMembershipUseCase>(),
+      locator<ResumeMembershipUseCase>(),
     ),
   );
   locator.registerFactory(
@@ -301,6 +318,7 @@ Future<void> serviceLocatorSetUp() async {
       getSeat: locator<GetClaudeSeatUseCase>(),
       requestSeat: locator<RequestClaudeSeatUseCase>(),
       cancelSeat: locator<CancelClaudeSeatUseCase>(),
+      resumeSeat: locator<ResumeClaudeSeatUseCase>(),
     ),
   );
 
@@ -313,10 +331,43 @@ Future<void> serviceLocatorSetUp() async {
   );
   locator.registerLazySingleton<LinksRepository>(DemoLinksRepository.new);
   locator.registerLazySingleton<ServicesRepository>(
-    () => const DemoServicesRepository(),
+    () => DemoServicesRepository(locator<Clock>()),
   );
-  locator.registerLazySingleton<JuntaRepository>(
-    () => const DemoJuntaRepository(),
+  locator.registerLazySingleton<NotificationsRepository>(
+    () => DemoNotificationsRepository(locator<Clock>()),
+  );
+  locator.registerLazySingleton<JuntaRepository>(DemoJuntaRepository.new);
+
+  /// Tabs and detail screens ///
+  locator.registerFactory(
+    () => AgendaCubit(locator<EventsRepository>(), locator<Clock>()),
+  );
+  locator.registerFactory(
+    () => ServicesCubit(
+      services: locator<ServicesRepository>(),
+      links: locator<LinksRepository>(),
+      clock: locator<Clock>(),
+      storage: locator<LocalStorageService>(),
+    ),
+  );
+  locator.registerFactory(
+    () => MinecraftCubit(locator<ServicesRepository>(), locator<Clock>()),
+  );
+  locator.registerFactory(
+    () => JuntaCubit(
+      locator<JuntaRepository>(),
+      locator<LinksRepository>(),
+      locator<Clock>(),
+    ),
+  );
+  locator.registerFactory(
+    () => NotificationsCubit(
+      locator<NotificationsRepository>(),
+      locator<Clock>(),
+    ),
+  );
+  locator.registerFactory(
+    () => NotificationPrefsCubit(locator<LocalStorageService>()),
   );
 
   await locator.allReady();

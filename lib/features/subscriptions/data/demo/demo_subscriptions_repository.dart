@@ -2,6 +2,7 @@ import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
@@ -76,7 +77,8 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   /// Days left in the paid year for each scenario (null: no paid year).
   int? get _daysLeft => switch (_s) {
-    DemoScenario.active => 165,
+    DemoScenario.active || DemoScenario.seatPaymentFailed => 165,
+    DemoScenario.feePaymentFailed => 30,
     DemoScenario.junta => 240,
     DemoScenario.expiring => 12,
     DemoScenario.expired => -9,
@@ -92,6 +94,8 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
     final autoRenew =
         !_membershipCancelled &&
         (_s == DemoScenario.active ||
+            _s == DemoScenario.feePaymentFailed ||
+            _s == DemoScenario.seatPaymentFailed ||
             _s == DemoScenario.junta ||
             _s == DemoScenario.pendingApproval);
     final state = MembershipState.derive(
@@ -100,6 +104,7 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
       autoRenew: autoRenew,
       paidUntil: paidUntil,
       pendingApproval: _s == DemoScenario.pendingApproval,
+      paymentFailed: _s == DemoScenario.feePaymentFailed,
     );
     final invoices = switch (_s) {
       DemoScenario.notMember => <Invoice>[],
@@ -133,11 +138,13 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         _seatOverride ??
         switch (_s) {
           DemoScenario.active ||
+          DemoScenario.feePaymentFailed ||
           DemoScenario.noAutoRenew ||
           DemoScenario.junta => ClaudeSeatState.active,
           DemoScenario.expiring => ClaudeSeatState.cancelling,
           DemoScenario.expired => ClaudeSeatState.cancelled,
           DemoScenario.pendingApproval => ClaudeSeatState.requested,
+          DemoScenario.seatPaymentFailed => ClaudeSeatState.paymentFailed,
           DemoScenario.notMember => ClaudeSeatState.none,
         };
     final tier = state == ClaudeSeatState.none
@@ -155,8 +162,10 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         tier: tier,
         monthlyPriceCents: price,
         currency: _eur,
-        capacity: const ProgrammeCapacity(free: 4, total: 20),
-        nextChargeAt: state == ClaudeSeatState.active
+        capacity: const ProgrammeCapacity(free: 23, total: 150),
+        nextChargeAt:
+            (state == ClaudeSeatState.active ||
+                state == ClaudeSeatState.paymentFailed)
             ? ClaudeSeat.nextCharge(now)
             : null,
         accessUntil: state == ClaudeSeatState.cancelling
@@ -214,9 +223,25 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   }
 
   @override
-  Future<Result<Uri?, Failure>> cancel() async {
+  Future<Result<Uri?, Failure>> cancel({CancelReason? reason}) async {
     _membershipCancelled = true;
+    lastCancelReason = reason;
     return const Success(null);
+  }
+
+  /// What the last cancellation said (demo and tests).
+  CancelReason? lastCancelReason;
+
+  @override
+  Future<Result<Unit, Failure>> resumeMembership() async {
+    _membershipCancelled = false;
+    return const Success(unit);
+  }
+
+  @override
+  Future<Result<Unit, Failure>> resumeClaudeSeat() async {
+    _seatOverride = ClaudeSeatState.active;
+    return const Success(unit);
   }
 
   @override

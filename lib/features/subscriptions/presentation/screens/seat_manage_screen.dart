@@ -69,6 +69,15 @@ class SeatManageScreen extends StatelessWidget {
               manage: true,
             ),
             const SizedBox(height: 16),
+            if (seat.state == ClaudeSeatState.cancelling) ...[
+              FilledButton(
+                onPressed: s.action == SeatAction.resuming
+                    ? null
+                    : context.read<ClaudeSeatCubit>().resume,
+                child: Text(l10n.seatReactivate),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (seat.state == ClaudeSeatState.active) ...[
               OutlinedButton(
                 onPressed: onCancel,

@@ -9,11 +9,15 @@ class MtStatusPill extends StatelessWidget {
   const MtStatusPill({
     required this.label,
     this.tone = MtTone.neutral,
+    this.textColor,
     super.key,
   });
 
   final String label;
   final MtTone tone;
+
+  /// For a dark surface that does not follow the theme.
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,8 @@ class MtStatusPill extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
                 height: 1.25,
-                color: tone == MtTone.alarm ? c.warnText : c.text,
+                color:
+                    textColor ?? (tone == MtTone.alarm ? c.warnText : c.text),
               ),
             ),
           ),

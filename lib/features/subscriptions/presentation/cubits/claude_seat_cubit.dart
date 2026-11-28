@@ -4,6 +4,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_view_state.dart';
 
 class ClaudeSeatCubit extends SafeCubit<ClaudeSeatViewState> {
@@ -11,14 +12,17 @@ class ClaudeSeatCubit extends SafeCubit<ClaudeSeatViewState> {
     required GetClaudeSeatUseCase getSeat,
     required RequestClaudeSeatUseCase requestSeat,
     required CancelClaudeSeatUseCase cancelSeat,
+    ResumeClaudeSeatUseCase? resumeSeat,
   }) : _getSeat = getSeat,
        _requestSeat = requestSeat,
        _cancelSeat = cancelSeat,
+       _resumeSeat = resumeSeat,
        super(const ClaudeSeatViewState());
 
   final GetClaudeSeatUseCase _getSeat;
   final RequestClaudeSeatUseCase _requestSeat;
   final CancelClaudeSeatUseCase _cancelSeat;
+  final ResumeClaudeSeatUseCase? _resumeSeat;
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
@@ -80,5 +84,22 @@ class ClaudeSeatCubit extends SafeCubit<ClaudeSeatViewState> {
       emit(state.copyWith(action: SeatAction.idle));
       await load();
     }
+  }
+
+  /// "Mantener mi plaza": keeps a seat that was cancelling.
+  Future<void> resume() async {
+    final resume = _resumeSeat;
+    final seat = state.seat;
+    if (resume == null || seat == null) return;
+    emit(state.copyWith(action: SeatAction.resuming, failure: null));
+    final result = await resume();
+    var failed = false;
+    result.when((_) {}, (f) {
+      failed = true;
+      emit(state.copyWith(action: SeatAction.idle, failure: f));
+    });
+    if (failed) return;
+    emit(state.copyWith(action: SeatAction.idle));
+    await load();
   }
 }

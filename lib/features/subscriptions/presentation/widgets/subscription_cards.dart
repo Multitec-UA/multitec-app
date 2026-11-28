@@ -53,21 +53,39 @@ class SubscriptionsOverview extends StatelessWidget {
     required this.seat,
     required this.now,
     required this.nav,
+    this.isMember = true,
+    this.offline = false,
     super.key,
   });
 
+  /// Old data on screen: the buttons are off until the connection is back.
+  final bool offline;
   final MembershipSubscription membership;
   final ClaudeSeat seat;
   final DateTime now;
   final PlanesNavigation nav;
 
+  /// Visitors cannot ask for a seat: they are sent to join first.
+  final bool isMember;
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        FeeSubscriptionCard(membership: membership, now: now, nav: nav),
+        FeeSubscriptionCard(
+          membership: membership,
+          now: now,
+          nav: nav,
+          offline: offline,
+        ),
         const SizedBox(height: 12),
-        SeatSubscriptionCard(seat: seat, now: now, nav: nav),
+        SeatSubscriptionCard(
+          seat: seat,
+          now: now,
+          nav: nav,
+          isMember: isMember,
+          offline: offline,
+        ),
       ],
     );
   }
@@ -79,9 +97,11 @@ class FeeSubscriptionCard extends StatelessWidget {
     required this.now,
     required this.nav,
     this.manage = false,
+    this.offline = false,
     super.key,
   });
 
+  final bool offline;
   final MembershipSubscription membership;
   final DateTime now;
   final PlanesNavigation nav;
@@ -113,7 +133,7 @@ class FeeSubscriptionCard extends StatelessWidget {
     MtCardAction? secondary;
 
     MtCardAction act(String label, VoidCallback f) =>
-        MtCardAction(label: label, onPressed: f);
+        MtCardAction(label: label, onPressed: offline ? null : f);
 
     switch (m.state) {
       case MembershipState.active:
@@ -134,6 +154,15 @@ class FeeSubscriptionCard extends StatelessWidget {
         headline = l10n.feeSentExpired(date);
         detail = l10n.feeSentExpiredSub;
         primary = act(l10n.feeActRejoin, nav.renew);
+      case MembershipState.paymentFailed:
+        statusLabel = l10n.feeStatusFailed;
+        tone = MtTone.alarm;
+        headline = l10n.feeSentFailed;
+        detail = m.graceUntil == null
+            ? l10n.feeFailedHint
+            : l10n.feeFailedUntil(MtFormat.date(context, m.graceUntil!));
+        primary = act(l10n.feeActUpdateCard, nav.payments);
+        secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.pendingApproval:
         statusLabel = l10n.feeStatusPending;
         meter = MtFeeRing(value: l10n.feeRingBoard, unit: '', dashed: true);
@@ -189,9 +218,13 @@ class SeatSubscriptionCard extends StatelessWidget {
     required this.now,
     required this.nav,
     this.manage = false,
+    this.isMember = true,
+    this.offline = false,
     super.key,
   });
 
+  final bool offline;
+  final bool isMember;
   final ClaudeSeat seat;
   final DateTime now;
   final PlanesNavigation nav;
@@ -209,6 +242,7 @@ class SeatSubscriptionCard extends StatelessWidget {
     final capacityText = l10n.seatCapacityLeft(cap.free, cap.total);
 
     var statusLabel = l10n.seatStatusNone;
+    var tone = MtTone.neutral;
     Widget? meter;
     var headline = '';
     String? detail;
@@ -216,7 +250,7 @@ class SeatSubscriptionCard extends StatelessWidget {
     MtCardAction? secondary;
 
     MtCardAction act(String label, VoidCallback? f) =>
-        MtCardAction(label: label, onPressed: f);
+        MtCardAction(label: label, onPressed: offline ? null : f);
 
     switch (seat.state) {
       case ClaudeSeatState.none:
@@ -232,8 +266,20 @@ class SeatSubscriptionCard extends StatelessWidget {
               : l10n.seatStatusNone;
           headline = cancelled ? l10n.seatSentCancelled : l10n.seatSentNone;
           detail = capacityText;
-          primary = act(l10n.seatActRequest, nav.requestSeat);
+          primary = isMember
+              ? act(l10n.seatActRequest, nav.requestSeat)
+              : act(l10n.seatActJoinFirst, nav.join);
+          if (!isMember) headline = l10n.seatSentVisitor;
         }
+      case ClaudeSeatState.paymentFailed:
+        statusLabel = l10n.seatStatusFailed;
+        tone = MtTone.alarm;
+        headline = l10n.seatSentFailed;
+        detail = seat.graceUntil == null
+            ? l10n.seatFailedHint
+            : l10n.seatFailedUntil(MtFormat.date(context, seat.graceUntil!));
+        primary = act(l10n.feeActUpdateCard, nav.payments);
+        secondary = act(l10n.seatActManage, nav.manageSeat);
       case ClaudeSeatState.requested:
         statusLabel = l10n.seatStatusRequested;
         headline = l10n.seatSentRequested;
@@ -246,7 +292,12 @@ class SeatSubscriptionCard extends StatelessWidget {
           seat.monthlyPriceCents ?? 0,
           seat.currency,
         );
-        meter = _Countdown(days: left, unit: l10n.seatUnitDays, price: price);
+        meter = _Countdown(
+          days: left,
+          unit: left == 0 ? l10n.seatUnitToday : l10n.seatUnitDaysN(left),
+          lead: left == 0 ? l10n.seatToday : '$left',
+          price: price,
+        );
         headline = l10n.seatSentActive(
           price,
           MtFormat.dayMonth(context, charge),
@@ -267,6 +318,7 @@ class SeatSubscriptionCard extends StatelessWidget {
           ? l10n.seatKicker
           : l10n.seatKickerTier(tierName),
       statusLabel: statusLabel,
+      tone: tone,
       meter: meter,
       meterBeside: false,
       headline: headline,
@@ -282,9 +334,11 @@ class _Countdown extends StatelessWidget {
   const _Countdown({
     required this.days,
     required this.unit,
+    required this.lead,
     required this.price,
   });
 
+  final String lead;
   final int days;
   final String unit;
   final String price;
@@ -299,7 +353,7 @@ class _Countdown extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              '$days',
+              lead,
               style: TextStyle(
                 fontSize: MtFontSize.xxl,
                 height: 1,
@@ -331,7 +385,12 @@ class _Countdown extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        MtTickStrip(total: 30, remaining: days, semanticLabel: '$days $unit'),
+        MtTickStrip(
+          total: 30,
+          // On the charge day the whole strip is full.
+          remaining: days == 0 ? 30 : days,
+          semanticLabel: '$lead $unit',
+        ),
       ],
     );
   }

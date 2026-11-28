@@ -2437,6 +2437,768 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your @multitecua.com account closes after the paid year.'**
   String get feeSentExpiredSub;
+
+  /// No description provided for @seatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get seatToday;
+
+  /// No description provided for @seatUnitToday.
+  ///
+  /// In en, this message translates to:
+  /// **'charged today'**
+  String get seatUnitToday;
+
+  /// No description provided for @seatUnitDaysN.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{day to charge} other{days to charge}}'**
+  String seatUnitDaysN(int days);
+
+  /// No description provided for @feeStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get feeStatusFailed;
+
+  /// No description provided for @seatStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get seatStatusFailed;
+
+  /// No description provided for @feeSentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last charge did not go through.'**
+  String get feeSentFailed;
+
+  /// No description provided for @seatSentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last charge for your seat did not go through.'**
+  String get seatSentFailed;
+
+  /// No description provided for @feeFailedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your card before {date}.'**
+  String feeFailedUntil(String date);
+
+  /// No description provided for @seatFailedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your card before {date} so you do not lose the seat.'**
+  String seatFailedUntil(String date);
+
+  /// No description provided for @feeActUpdateCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Update card'**
+  String get feeActUpdateCard;
+
+  /// No description provided for @cancelReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn renewal back on'**
+  String get cancelReactivate;
+
+  /// No description provided for @seatReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my seat'**
+  String get seatReactivate;
+
+  /// No description provided for @seatActJoinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member to ask for a seat'**
+  String get seatActJoinFirst;
+
+  /// No description provided for @seatSentVisitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Members get Claude Team at half price.'**
+  String get seatSentVisitor;
+
+  /// No description provided for @agendaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no events in this category'**
+  String get agendaEmptyTitle;
+
+  /// No description provided for @agendaEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter.'**
+  String get agendaEmptyBody;
+
+  /// No description provided for @eventAddToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get eventAddToCalendar;
+
+  /// No description provided for @eventAttendees.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody signed up yet} =1{1 person signed up} other{{count} people signed up}}'**
+  String eventAttendees(int count);
+
+  /// No description provided for @eventCatGamejam.
+  ///
+  /// In en, this message translates to:
+  /// **'GameJam'**
+  String get eventCatGamejam;
+
+  /// No description provided for @eventCatSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get eventCatSocial;
+
+  /// No description provided for @eventCatTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get eventCatTalk;
+
+  /// No description provided for @eventCatRockets.
+  ///
+  /// In en, this message translates to:
+  /// **'Rockets'**
+  String get eventCatRockets;
+
+  /// No description provided for @eventCatWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get eventCatWorkshop;
+
+  /// No description provided for @eventDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get eventDetailTitle;
+
+  /// No description provided for @eventFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventFilterAll;
+
+  /// No description provided for @eventFilterRockets.
+  ///
+  /// In en, this message translates to:
+  /// **'Rockets'**
+  String get eventFilterRockets;
+
+  /// No description provided for @eventFilterTalks.
+  ///
+  /// In en, this message translates to:
+  /// **'Talks'**
+  String get eventFilterTalks;
+
+  /// No description provided for @eventFilterWorkshops.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshops'**
+  String get eventFilterWorkshops;
+
+  /// No description provided for @eventFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free'**
+  String get eventFree;
+
+  /// No description provided for @eventGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign me up'**
+  String get eventGoing;
+
+  /// No description provided for @eventGoingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up, remove'**
+  String get eventGoingRemove;
+
+  /// No description provided for @eventNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This event was not found.'**
+  String get eventNotFound;
+
+  /// No description provided for @eventSignupEventbrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up on Eventbrite'**
+  String get eventSignupEventbrite;
+
+  /// No description provided for @juntaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the association is doing'**
+  String get juntaTitle;
+
+  /// No description provided for @juntaMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'active members'**
+  String get juntaMembers;
+
+  /// No description provided for @juntaRenewals.
+  ///
+  /// In en, this message translates to:
+  /// **'renew in 30 days'**
+  String get juntaRenewals;
+
+  /// No description provided for @juntaSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} Claude seats in use'**
+  String juntaSeats(int total);
+
+  /// No description provided for @juntaApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications to approve'**
+  String get juntaApprovals;
+
+  /// No description provided for @juntaNoApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no pending applications.'**
+  String get juntaNoApprovals;
+
+  /// No description provided for @juntaPaidAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {hours} h ago · {left} h left'**
+  String juntaPaidAgo(int hours, int left);
+
+  /// No description provided for @juntaReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get juntaReview;
+
+  /// No description provided for @juntaApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get juntaApprove;
+
+  /// No description provided for @juntaReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject and refund'**
+  String get juntaReject;
+
+  /// No description provided for @juntaServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Association services'**
+  String get juntaServices;
+
+  /// No description provided for @juntaLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Board links'**
+  String get juntaLinks;
+
+  /// No description provided for @linkFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as favourite'**
+  String get linkFavourite;
+
+  /// No description provided for @linkUnfavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get linkUnfavourite;
+
+  /// No description provided for @minecraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minecraft'**
+  String get minecraftTitle;
+
+  /// No description provided for @minecraftKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Minecraft server'**
+  String get minecraftKicker;
+
+  /// No description provided for @minecraftPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'players online'**
+  String get minecraftPlayers;
+
+  /// No description provided for @minecraftVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String minecraftVersion(String version);
+
+  /// No description provided for @minecraftEditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Java and Bedrock'**
+  String get minecraftEditions;
+
+  /// No description provided for @minecraftCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get minecraftCopy;
+
+  /// No description provided for @minecraftCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get minecraftCopied;
+
+  /// No description provided for @minecraftSwitchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nintendo Switch: use the router DNS the guide explains.'**
+  String get minecraftSwitchNote;
+
+  /// No description provided for @minecraftAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access'**
+  String get minecraftAccess;
+
+  /// No description provided for @minecraftAuthorised.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get minecraftAuthorised;
+
+  /// No description provided for @minecraftNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get minecraftNotAllowed;
+
+  /// No description provided for @minecraftDaysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'access days'**
+  String get minecraftDaysUnit;
+
+  /// No description provided for @minecraftAccessLasts.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your access ends today} =1{Your access lasts 1 more day} other{Your access lasts {days} more days}}'**
+  String minecraftAccessLasts(int days);
+
+  /// No description provided for @minecraftExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}. When it ends, you allow your IP again.'**
+  String minecraftExpires(String date);
+
+  /// No description provided for @minecraftAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed addresses'**
+  String get minecraftAllowed;
+
+  /// No description provided for @minecraftCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {max}'**
+  String minecraftCount(int used, int max);
+
+  /// No description provided for @minecraftAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'added {date}'**
+  String minecraftAdded(String date);
+
+  /// No description provided for @minecraftRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove address'**
+  String get minecraftRemove;
+
+  /// No description provided for @minecraftIpMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current IP is not on the list.'**
+  String get minecraftIpMissing;
+
+  /// No description provided for @minecraftIpMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow it to play from here. The change can take a few minutes.'**
+  String get minecraftIpMissingBody;
+
+  /// No description provided for @minecraftAllowMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow my current IP'**
+  String get minecraftAllowMine;
+
+  /// No description provided for @minecraftAllowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for 365 days. You can remove it whenever you want.'**
+  String get minecraftAllowNote;
+
+  /// No description provided for @minecraftLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the limit. Remove an address to add another.'**
+  String get minecraftLimit;
+
+  /// No description provided for @noticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get noticeTitle;
+
+  /// No description provided for @noticeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open document'**
+  String get noticeOpen;
+
+  /// No description provided for @noticesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get noticesAll;
+
+  /// No description provided for @noticesCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges'**
+  String get noticesCharges;
+
+  /// No description provided for @noticesEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get noticesEvents;
+
+  /// No description provided for @noticesMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get noticesMarkRead;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no notices here.'**
+  String get noticesEmpty;
+
+  /// No description provided for @offlineActionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The buttons come back when you are online.'**
+  String get offlineActionsNote;
+
+  /// No description provided for @servicesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search among {count} links'**
+  String servicesSearchHint(int count);
+
+  /// No description provided for @servicesNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No link matches'**
+  String get servicesNoResults;
+
+  /// No description provided for @servicesClaudeSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {tier} seat'**
+  String servicesClaudeSeat(String tier);
+
+  /// No description provided for @servicesClaudeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No seat yet'**
+  String get servicesClaudeNone;
+
+  /// No description provided for @servicesCloudApps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No apps deployed} =1{1 app deployed} other{{count} apps deployed}}'**
+  String servicesCloudApps(int count);
+
+  /// No description provided for @servicesCloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your apps in Cloud'**
+  String get servicesCloudTitle;
+
+  /// No description provided for @servicesCloudNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not deployed any app yet.'**
+  String get servicesCloudNone;
+
+  /// No description provided for @servicesMinecraftPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player now} other{{count} players now}}'**
+  String servicesMinecraftPlayers(int count);
+
+  /// No description provided for @servicesLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get servicesLibrary;
+
+  /// No description provided for @servicesLibraryBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'{books} books'**
+  String servicesLibraryBooks(int books);
+
+  /// No description provided for @servicesInfoHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Info hub'**
+  String get servicesInfoHub;
+
+  /// No description provided for @servicesInfoHubSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements, documents and guides for members'**
+  String get servicesInfoHubSub;
+
+  /// No description provided for @servicesCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community and news'**
+  String get servicesCommunity;
+
+  /// No description provided for @servicesDiscordOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{online} members online'**
+  String servicesDiscordOnline(int online);
+
+  /// No description provided for @servicesDriveNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News in Drive'**
+  String get servicesDriveNews;
+
+  /// No description provided for @servicesDriveNewsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{docs} new documents this week'**
+  String servicesDriveNewsSub(int docs);
+
+  /// No description provided for @servicesFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get servicesFavourites;
+
+  /// No description provided for @servicesDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory'**
+  String get servicesDirectory;
+
+  /// No description provided for @statusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get statusOnline;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get statusOffline;
+
+  /// No description provided for @statusDeploying.
+  ///
+  /// In en, this message translates to:
+  /// **'Deploying'**
+  String get statusDeploying;
+
+  /// No description provided for @statusStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get statusStopped;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failing'**
+  String get statusFailed;
+
+  /// No description provided for @statusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'All good'**
+  String get statusOk;
+
+  /// No description provided for @whenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get whenToday;
+
+  /// No description provided for @whenDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d ago'**
+  String whenDaysAgo(int days);
+
+  /// No description provided for @yoFee.
+  ///
+  /// In en, this message translates to:
+  /// **'My fee and payments'**
+  String get yoFee;
+
+  /// No description provided for @yoFeeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid until {date}'**
+  String yoFeeSub(String date);
+
+  /// No description provided for @yoApplicationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Under board review'**
+  String get yoApplicationPending;
+
+  /// No description provided for @yoApplicationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get yoApplicationApproved;
+
+  /// No description provided for @yoNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get yoNotices;
+
+  /// No description provided for @yoNoticesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'All read'**
+  String get yoNoticesNone;
+
+  /// No description provided for @yoNoticesUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{unread} unread'**
+  String yoNoticesUnread(int unread);
+
+  /// No description provided for @yoSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get yoSettings;
+
+  /// No description provided for @yoTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get yoTheme;
+
+  /// No description provided for @yoThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get yoThemeLight;
+
+  /// No description provided for @yoThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get yoThemeSystem;
+
+  /// No description provided for @yoThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get yoThemeDark;
+
+  /// No description provided for @yoNotifyCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges and renewal'**
+  String get yoNotifyCharges;
+
+  /// No description provided for @yoNotifyEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'New events'**
+  String get yoNotifyEvents;
+
+  /// No description provided for @yoNotifyClaude.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude notices'**
+  String get yoNotifyClaude;
+
+  /// No description provided for @yoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get yoHelp;
+
+  /// No description provided for @yoLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Multitec'**
+  String get yoLeave;
+
+  /// No description provided for @yoLeaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes you to Cancel fee: you keep the paid year.'**
+  String get yoLeaveNote;
+
+  /// No description provided for @yoCardMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec member'**
+  String get yoCardMember;
+
+  /// No description provided for @yoCardVisitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor'**
+  String get yoCardVisitor;
+
+  /// No description provided for @yoCardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {number}'**
+  String yoCardNumber(String number);
+
+  /// No description provided for @yoCardValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get yoCardValidUntil;
+
+  /// No description provided for @yoCardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee paid'**
+  String get yoCardPaid;
 }
 
 class _AppLocalizationsDelegate

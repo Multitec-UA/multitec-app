@@ -26,6 +26,8 @@ void main() {
     DemoScenario.pendingApproval: MembershipState.pendingApproval,
     DemoScenario.noAutoRenew: MembershipState.noAutoRenew,
     DemoScenario.notMember: MembershipState.notMember,
+    DemoScenario.feePaymentFailed: MembershipState.paymentFailed,
+    DemoScenario.seatPaymentFailed: MembershipState.active,
   };
 
   test('every scenario is covered by the table above', () {
@@ -73,7 +75,8 @@ void main() {
     final seat = (await repo.getClaudeSeat()).tryGetSuccess()!;
     expect(seat.state, ClaudeSeatState.active);
     expect(seat.nextChargeAt, DateTime(2026, 11, 28));
-    expect(seat.capacity.free, 4);
+    expect(seat.capacity.free, 23);
+    expect(seat.capacity.total, 150);
     store.value = DemoScenario.notMember;
     expect(
       (await repo.getClaudeSeat()).tryGetSuccess()!.state,

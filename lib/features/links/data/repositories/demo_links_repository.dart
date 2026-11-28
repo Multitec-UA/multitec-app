@@ -9,22 +9,115 @@ class DemoLinksRepository implements LinksRepository {
       String id,
       String title,
       QuickLinkCategory category, {
+      String? sub,
       bool favourite = false,
     }) => QuickLink(
       id: id,
       title: title,
+      description: sub,
       url: Uri.parse('https://example.invalid/$id'),
       category: category,
       favourite: favourite,
     );
     _links = [
-      link('discord', 'Discord', QuickLinkCategory.community, favourite: true),
-      link('telegram', 'Telegram', QuickLinkCategory.community),
-      link('whatsapp', 'WhatsApp', QuickLinkCategory.community),
-      link('library', 'Biblioteca', QuickLinkCategory.learning),
-      link('drive', 'Carpetas de Drive', QuickLinkCategory.tools),
-      link('gamejam', 'Game Jam Alicante', QuickLinkCategory.events),
-      link('actas', 'Actas de la junta', QuickLinkCategory.board),
+      link(
+        'discord',
+        'Discord',
+        QuickLinkCategory.community,
+        sub: '42 socios conectados',
+        favourite: true,
+      ),
+      link(
+        'telegram',
+        'Telegram',
+        QuickLinkCategory.community,
+        sub: 'Canal de avisos',
+      ),
+      link(
+        'whatsapp',
+        'WhatsApp',
+        QuickLinkCategory.community,
+        sub: 'Comunidad de socios',
+      ),
+      link(
+        'library',
+        'Biblioteca',
+        QuickLinkCategory.learning,
+        sub: 'Libros y apuntes',
+      ),
+      link(
+        'flutter-docs',
+        'Documentación de Flutter',
+        QuickLinkCategory.learning,
+        sub: 'docs.flutter.dev',
+      ),
+      link(
+        'mail',
+        'Correo de Multitec',
+        QuickLinkCategory.tools,
+        sub: 'Google Workspace',
+        favourite: true,
+      ),
+      link(
+        'rooms',
+        'Reserva de espacios EPS',
+        QuickLinkCategory.tools,
+        sub: 'Pide sala para un evento',
+      ),
+      link(
+        'drive',
+        'Carpetas de Drive',
+        QuickLinkCategory.tools,
+        sub: 'Documentos de la asociación',
+      ),
+      link(
+        'printer',
+        'Cola de impresión 3D',
+        QuickLinkCategory.tools,
+        sub: 'Multicasa',
+      ),
+      link(
+        'rockets',
+        'Cohetes',
+        QuickLinkCategory.events,
+        sub: 'cohetes.multitecua.com',
+      ),
+      link(
+        'gamejam',
+        'Game Jam Alicante',
+        QuickLinkCategory.events,
+        sub: 'Inscripción y bases',
+      ),
+      link(
+        'devfest',
+        'DevFest Alicante',
+        QuickLinkCategory.events,
+        sub: 'Charlas y talleres',
+      ),
+      link(
+        'infohub',
+        'Info hub',
+        QuickLinkCategory.community,
+        sub: 'Anuncios, documentos y guías',
+      ),
+      link(
+        'actas',
+        'Actas de la junta',
+        QuickLinkCategory.board,
+        sub: 'Solo la junta',
+      ),
+      link(
+        'estatutos',
+        'Estatutos',
+        QuickLinkCategory.board,
+        sub: 'Solo la junta',
+      ),
+      link(
+        'asesoria',
+        'Asesoría',
+        QuickLinkCategory.board,
+        sub: 'Cuentas y facturas',
+      ),
     ];
   }
 

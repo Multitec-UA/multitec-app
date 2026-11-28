@@ -6,7 +6,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.
 
 part 'claude_seat_view_state.freezed.dart';
 
-enum SeatAction { idle, requesting, cancelling }
+enum SeatAction { idle, requesting, cancelling, resuming }
 
 @freezed
 abstract class ClaudeSeatViewState with _$ClaudeSeatViewState {

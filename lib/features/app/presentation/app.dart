@@ -5,6 +5,11 @@ import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
+import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
@@ -19,6 +24,11 @@ class App extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => locator<UserCubit>()),
         BlocProvider(create: (_) => locator<SubscriptionsCubit>()),
+        BlocProvider(create: (_) => locator<AgendaCubit>()),
+        BlocProvider(create: (_) => locator<ServicesCubit>()),
+        BlocProvider(create: (_) => locator<JuntaCubit>()),
+        BlocProvider(create: (_) => locator<NotificationsCubit>()),
+        BlocProvider(create: (_) => locator<NotificationPrefsCubit>()..init()),
         BlocProvider(create: (_) => locator<ThemeCubit>()..init()),
         BlocProvider(create: (_) => locator<LocaleCubit>()..init()),
       ],

@@ -15,6 +15,7 @@ class ClaudeSeatDto {
     this.currency = 'EUR',
     this.nextCharge,
     this.accessUntil,
+    this.graceUntil,
   });
 
   factory ClaudeSeatDto.fromJson(Map<String, dynamic> json) {
@@ -29,6 +30,7 @@ class ClaudeSeatDto {
       currency: json['currency'] as String? ?? 'EUR',
       nextCharge: _date(json['next_charge']),
       accessUntil: _date(json['access_until']),
+      graceUntil: _date(json['grace_until']),
       free: (cap['free'] as num?)?.toInt() ?? 0,
       total: (cap['total'] as num?)?.toInt() ?? 0,
     );
@@ -40,6 +42,7 @@ class ClaudeSeatDto {
   final String currency;
   final DateTime? nextCharge;
   final DateTime? accessUntil;
+  final DateTime? graceUntil;
   final int free;
   final int total;
 
@@ -47,6 +50,7 @@ class ClaudeSeatDto {
     final state = switch (status) {
       'requested' || 'pending' => ClaudeSeatState.requested,
       'active' => ClaudeSeatState.active,
+      'past_due' || 'payment_failed' => ClaudeSeatState.paymentFailed,
       'cancelling' || 'cancel_at_period_end' => ClaudeSeatState.cancelling,
       'cancelled' || 'canceled' => ClaudeSeatState.cancelled,
       _ => ClaudeSeatState.none,
@@ -63,6 +67,7 @@ class ClaudeSeatDto {
       capacity: ProgrammeCapacity(free: free, total: total),
       nextChargeAt: nextCharge,
       accessUntil: accessUntil,
+      graceUntil: graceUntil,
     );
   }
 }

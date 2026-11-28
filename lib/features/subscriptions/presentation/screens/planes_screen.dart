@@ -6,11 +6,11 @@ import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/demo_scenario_sheet.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
@@ -21,16 +21,20 @@ class PlanesScreen extends StatefulWidget {
     required this.nav,
     this.clock = DateTime.now,
     this.showNextUp = true,
-    this.onBell,
-    this.onAvatar,
+    this.onEvent,
+    this.onAnnouncement,
+    this.offline = false,
     super.key,
   });
 
   final PlanesNavigation nav;
   final Clock clock;
   final bool showNextUp;
-  final VoidCallback? onBell;
-  final VoidCallback? onAvatar;
+  final void Function(String eventId)? onEvent;
+  final void Function(Announcement announcement)? onAnnouncement;
+
+  /// Old data on screen because the refresh failed: card buttons are off.
+  final bool offline;
 
   @override
   State<PlanesScreen> createState() => _PlanesScreenState();
@@ -60,11 +64,6 @@ class _PlanesScreenState extends State<PlanesScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  _TopBar(
-                    initial: name.isEmpty ? '' : name.characters.first,
-                    onBell: widget.onBell,
-                    onAvatar: widget.onAvatar,
-                  ),
                   MtPageTitle(
                     l10n.homeTitle,
                     kicker: name.isEmpty ? null : l10n.homeGreeting(name),
@@ -76,7 +75,16 @@ class _PlanesScreenState extends State<PlanesScreen> {
                           : now.difference(state.lastUpdated!),
                       onRetry: cubit.load,
                     ),
-                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 12),
+                      child: Text(
+                        l10n.offlineActionsNote,
+                        style: TextStyle(
+                          fontSize: MtFontSize.sm,
+                          color: context.mtColors.textDim,
+                        ),
+                      ),
+                    ),
                   ],
                   if (state.isReady)
                     SubscriptionsOverview(
@@ -84,6 +92,8 @@ class _PlanesScreenState extends State<PlanesScreen> {
                       seat: state.seat!,
                       now: now,
                       nav: widget.nav,
+                      isMember: state.profile?.role.isMember ?? true,
+                      offline: state.isStale || widget.offline,
                     )
                   else if (state.isError)
                     MtEmptyState(
@@ -98,7 +108,10 @@ class _PlanesScreenState extends State<PlanesScreen> {
                   if (widget.showNextUp && state.isReady) ...[
                     const SizedBox(height: 24),
                     MtSectionHeader(l10n.homeNextTitle),
-                    const _NextUp(),
+                    _NextUp(
+                      onEvent: widget.onEvent,
+                      onAnnouncement: widget.onAnnouncement,
+                    ),
                   ],
                   UpdatedAt(lastUpdated: state.lastUpdated, now: now),
                 ],
@@ -111,81 +124,12 @@ class _PlanesScreenState extends State<PlanesScreen> {
   }
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.initial, this.onBell, this.onAvatar});
-
-  final String initial;
-  final VoidCallback? onBell;
-  final VoidCallback? onAvatar;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    return SizedBox(
-      height: 56,
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 22,
-            decoration: ShapeDecoration(
-              shape: const MtHexagon(),
-              color: c.accent,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            'MULTITEC',
-            style: TextStyle(
-              fontSize: MtFontSize.base,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 3,
-              color: c.text,
-            ),
-          ),
-          const Spacer(),
-          IconButton(
-            tooltip: l10n.homeNotifications,
-            onPressed: onBell,
-            icon: const Icon(Icons.notifications, size: 26),
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          ),
-          const SizedBox(width: 4),
-          Semantics(
-            button: true,
-            label: l10n.homeAccount,
-            child: GestureDetector(
-              onTap: onAvatar,
-              onLongPress: () => showDemoScenarioSheet(context),
-              child: Container(
-                width: 48,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: ShapeDecoration(
-                  shape: const MtHexagon(),
-                  color: c.accent,
-                ),
-                child: Text(
-                  initial.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.base,
-                    fontWeight: FontWeight.w700,
-                    color: c.onAccent,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Next event and latest notice, from the demo repositories when registered.
 class _NextUp extends StatefulWidget {
-  const _NextUp();
+  const _NextUp({this.onEvent, this.onAnnouncement});
+
+  final void Function(String eventId)? onEvent;
+  final void Function(Announcement announcement)? onAnnouncement;
 
   @override
   State<_NextUp> createState() => _NextUpState();
@@ -237,7 +181,7 @@ class _NextUpState extends State<_NextUp> {
             '${e.startsAt.hour.toString().padLeft(2, '0')}:${e.startsAt.minute.toString().padLeft(2, '0')}',
             ?e.location,
           ].join(' · '),
-          onTap: () {},
+          onTap: () => widget.onEvent?.call(e.id),
           leading: SizedBox(
             width: 44,
             child: Column(
@@ -277,7 +221,7 @@ class _NextUpState extends State<_NextUp> {
             MtFormat.dayMonth(context, a.publishedAt),
           ),
           icon: Icons.notifications,
-          onTap: () {},
+          onTap: () => widget.onAnnouncement?.call(a),
         ),
       );
     }, (_) {});

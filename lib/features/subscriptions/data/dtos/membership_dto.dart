@@ -18,6 +18,8 @@ class MembershipDto {
     this.lastPayment,
     this.invoices = const [],
     this.application,
+    this.paymentFailed = false,
+    this.graceUntil,
   });
 
   factory MembershipDto.fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,9 @@ class MembershipDto {
       lastPayment: last is Map<String, dynamic> ? _invoice(last) : null,
       invoices: invoices,
       application: json['application'] as String?,
+      paymentFailed:
+          json['payment_failed'] as bool? ?? json['state'] == 'past_due',
+      graceUntil: _date(json['grace_until']),
     );
   }
 
@@ -48,6 +53,8 @@ class MembershipDto {
   final Invoice? lastPayment;
   final List<Invoice> invoices;
   final String? application;
+  final bool paymentFailed;
+  final DateTime? graceUntil;
 
   /// Combines `/v1/me` (paid-until, role) with this payload.
   MembershipSubscription toDomain({required MeDto me, required DateTime now}) {
@@ -58,6 +65,7 @@ class MembershipDto {
       autoRenew: autoRenew,
       paidUntil: me.memberUntil,
       pendingApproval: application == 'paid_pending_approval',
+      paymentFailed: paymentFailed,
     );
     return MembershipSubscription(
       state: state,
@@ -67,6 +75,7 @@ class MembershipDto {
       paidUntil: me.memberUntil,
       startedAt: startedAt,
       nextChargeAt: autoRenew ? nextCharge : null,
+      graceUntil: graceUntil,
       lastPayment: lastPayment ?? (invoices.isEmpty ? null : invoices.first),
       invoices: invoices,
     );

@@ -15,6 +15,11 @@ abstract class MtEvent with _$MtEvent {
     String? location,
     String? summary,
     Uri? imageUrl,
+
+    /// Where to sign up when the event is not signed up in the app
+    /// (Eventbrite, a form). Null means the RSVP is native.
+    Uri? signupUrl,
+    @Default(false) bool free,
     @Default(false) bool attending,
     @Default(0) int attendeesCount,
   }) = _MtEvent;

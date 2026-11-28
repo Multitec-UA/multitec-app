@@ -19,6 +19,9 @@ enum MembershipState {
   /// Paid, more than 30 days left, but automatic renewal is off.
   noAutoRenew,
 
+  /// The last charge failed; access continues while the card is fixed.
+  paymentFailed,
+
   /// Not a member (visitor).
   notMember;
 
@@ -29,8 +32,10 @@ enum MembershipState {
     required bool autoRenew,
     DateTime? paidUntil,
     bool pendingApproval = false,
+    bool paymentFailed = false,
   }) {
     if (pendingApproval) return MembershipState.pendingApproval;
+    if (paymentFailed && isMember) return MembershipState.paymentFailed;
     if (paidUntil == null) {
       return isMember ? MembershipState.expired : MembershipState.notMember;
     }
@@ -46,7 +51,10 @@ enum MembershipState {
 
   /// The member can use member-only services.
   bool get grantsAccess =>
-      this == active || this == expiring || this == noAutoRenew;
+      this == active ||
+      this == expiring ||
+      this == noAutoRenew ||
+      this == paymentFailed;
 
   /// The renew action makes sense.
   bool get canRenew =>

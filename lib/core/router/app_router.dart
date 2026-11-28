@@ -5,18 +5,28 @@ import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
+import 'package:multitec_app/features/announcements/presentation/screens/announcement_detail_screen.dart';
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
+import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
+import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
+import 'package:multitec_app/features/me/presentation/widgets/sign_out_flow.dart';
+import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:multitec_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:multitec_app/features/schedule/domain/entities/schedule_item.dart';
 import 'package:multitec_app/features/schedule/domain/entities/schedule_type.dart';
 import 'package:multitec_app/features/schedule/presentation/screens/joined_schedules_screen.dart';
 import 'package:multitec_app/features/schedule/presentation/screens/schedule_detail_screen.dart';
 import 'package:multitec_app/features/schedule/presentation/screens/schedule_screen.dart';
+import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
+import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/settings/presentation/screens/help_and_feedback_screen.dart';
 import 'package:multitec_app/features/settings/presentation/screens/settings_screen.dart';
-import 'package:multitec_app/features/shell/presentation/screens/tab_placeholder_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
@@ -46,6 +56,10 @@ enum AppRoute {
   feeCancel('/fee/cancel'),
   join('/join'),
   application('/application'),
+  event('/event'),
+  notice('/notice'),
+  minecraft('/minecraft'),
+  notifications('/notifications'),
   seat('/seat'),
   seatRequest('/seat/request'),
   seatCancel('/seat/cancel'),
@@ -132,7 +146,9 @@ final goRouter = GoRouter(
                 child: PlanesScreen(
                   nav: _planesNavigation(context),
                   clock: _clock,
-                  onAvatar: () => context.go(AppRoute.me.path),
+                  onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
+                  onAnnouncement: (a) =>
+                      context.push(AppRoute.notice.path, extra: a),
                 ),
               ),
             ),
@@ -144,8 +160,13 @@ final goRouter = GoRouter(
             GoRoute(
               name: AppRoute.agenda.name,
               path: AppRoute.agenda.path,
-              pageBuilder: (context, state) => const NoTransitionPage(
-                child: TabPlaceholderScreen(tab: PlaceholderTab.agenda),
+              pageBuilder: (context, state) => NoTransitionPage(
+                child: AgendaScreen(
+                  clock: _clock,
+                  onOpenEvent: (id) =>
+                      context.push('${AppRoute.event.path}/$id'),
+                  onOpenOld: () => context.push(AppRoute.schedule.path),
+                ),
               ),
             ),
           ],
@@ -156,8 +177,16 @@ final goRouter = GoRouter(
             GoRoute(
               name: AppRoute.services.name,
               path: AppRoute.services.path,
-              pageBuilder: (context, state) => const NoTransitionPage(
-                child: TabPlaceholderScreen(tab: PlaceholderTab.services),
+              pageBuilder: (context, state) => NoTransitionPage(
+                child: ServicesScreen(
+                  clock: _clock,
+                  onMinecraft: () => context.push(AppRoute.minecraft.path),
+                  onClaude: (seat) => context.push(
+                    seat == null || seat.state.canRequest
+                        ? AppRoute.seatRequest.path
+                        : AppRoute.seat.path,
+                  ),
+                ),
               ),
             ),
           ],
@@ -168,8 +197,20 @@ final goRouter = GoRouter(
             GoRoute(
               name: AppRoute.me.name,
               path: AppRoute.me.path,
-              pageBuilder: (context, state) => const NoTransitionPage(
-                child: TabPlaceholderScreen(tab: PlaceholderTab.me),
+              pageBuilder: (context, state) => NoTransitionPage(
+                child: YoScreen(
+                  clock: _clock,
+                  nav: YoNavigation(
+                    fee: () => context.push(AppRoute.fee.path),
+                    application: () => context.push(AppRoute.application.path),
+                    notifications: () =>
+                        context.push(AppRoute.notifications.path),
+                    help: () =>
+                        context.pushNamed(AppRoute.helpAndFeedback.name),
+                    leave: () => context.push(AppRoute.feeCancel.path),
+                    signOut: () => confirmSignOut(context),
+                  ),
+                ),
               ),
             ),
           ],
@@ -180,9 +221,8 @@ final goRouter = GoRouter(
             GoRoute(
               name: AppRoute.board.name,
               path: AppRoute.board.path,
-              pageBuilder: (context, state) => const NoTransitionPage(
-                child: TabPlaceholderScreen(tab: PlaceholderTab.board),
-              ),
+              pageBuilder: (context, state) =>
+                  NoTransitionPage(child: JuntaScreen(clock: _clock)),
             ),
           ],
         ),
@@ -242,6 +282,35 @@ final goRouter = GoRouter(
           onDone: () => context.go(AppRoute.planes.path),
         ),
       ),
+    ),
+    _page(
+      AppRoute.minecraft,
+      (context) => BlocProvider(
+        create: (_) => locator<MinecraftCubit>()..load(),
+        child: MinecraftScreen(clock: _clock),
+      ),
+    ),
+    _page(
+      AppRoute.notifications,
+      (context) => NotificationsScreen(clock: _clock),
+    ),
+    GoRoute(
+      name: AppRoute.event.name,
+      path: '${AppRoute.event.path}/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) =>
+          EventDetailScreen(eventId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      name: AppRoute.notice.name,
+      path: AppRoute.notice.path,
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final a = state.extra as Announcement?;
+        return a == null
+            ? const NotFoundScreen()
+            : AnnouncementDetailScreen(announcement: a);
+      },
     ),
     // The earlier schedule and profile features, kept reachable.
     GoRoute(

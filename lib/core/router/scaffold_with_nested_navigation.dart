@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/shell/presentation/widgets/shell_top_bar.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/demo_scenario_sheet.dart';
 
 /// Branch index of the board tab; it only exists for the role junta.
 const int boardBranchIndex = 4;
@@ -31,6 +35,8 @@ class _ScaffoldWithNestedNavigationState
     // The role decides the tabs, so the profile loads with the shell.
     final cubit = context.read<SubscriptionsCubit>();
     if (cubit.state.status.isInitial) cubit.load();
+    final notifications = context.read<NotificationsCubit>();
+    if (notifications.state.status.isInitial) notifications.load();
   }
 
   @override
@@ -75,7 +81,23 @@ class _ScaffoldWithNestedNavigationState
             ),
         ];
         return Scaffold(
-          body: navigationShell,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                ShellTopBar(
+                  initial:
+                      state.profile?.firstName.characters.firstOrNull ?? '',
+                  unread: context.watch<NotificationsCubit>().state.unread,
+                  onBell: () =>
+                      GoRouter.of(context).push(AppRoute.notifications.path),
+                  onAvatar: () => navigationShell.goBranch(3),
+                  onAvatarLongPress: () => showDemoScenarioSheet(context),
+                ),
+                Expanded(child: navigationShell),
+              ],
+            ),
+          ),
           resizeToAvoidBottomInset: false,
           bottomNavigationBar: MtNavBar(
             items: items,

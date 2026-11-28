@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
+import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
@@ -13,15 +15,50 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
+// ignore: depend_on_referenced_packages
+import 'package:provider/single_child_widget.dart';
 
 /// "Today" of every widget test: 28 Nov 2026.
 final DateTime testNow = DateTime(2026, 11, 28, 10);
 DateTime testClock() => testNow;
+
+/// In-memory device storage.
+class MemoryStorage implements LocalStorageService {
+  final Map<String, String> data = {};
+
+  @override
+  Future<String?> getData(String key) async => data[key];
+
+  @override
+  Future<void> removeData(String key) async => data.remove(key);
+
+  @override
+  Future<void> saveData(String key, String value) async => data[key] = value;
+}
+
+class FakeSettingsRepository implements SettingsRepository {
+  ThemeMode mode = ThemeMode.system;
+  Locale? locale;
+
+  @override
+  Future<Locale?> getLocale() async => locale;
+
+  @override
+  Future<ThemeMode> getThemeMode() async => mode;
+
+  @override
+  Future<void> saveLocale(Locale? l) async => locale = l;
+
+  @override
+  Future<void> saveThemeMode(ThemeMode m) async => mode = m;
+}
 
 /// Everything the subscription screens need, built on the demo repository.
 class TestKit {
@@ -46,12 +83,14 @@ class TestKit {
   CancellationCubit cancellation() => CancellationCubit(
     PreviewCancellationUseCase(repo),
     CancelMembershipUseCase(repo),
+    ResumeMembershipUseCase(repo),
   );
 
   ClaudeSeatCubit seat() => ClaudeSeatCubit(
     getSeat: GetClaudeSeatUseCase(repo),
     requestSeat: RequestClaudeSeatUseCase(repo),
     cancelSeat: CancelClaudeSeatUseCase(repo),
+    resumeSeat: ResumeClaudeSeatUseCase(repo),
   );
 
   Future<void> dispose() async {
@@ -61,6 +100,16 @@ class TestKit {
 }
 
 extension PumpMt on WidgetTester {
+  /// Scrolls the page (the first scrollable) until [finder] is on screen.
+  Future<void> scrollTo(Finder finder) async {
+    await scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pump();
+  }
+
   /// Phone-sized surface (390x844) so layouts match the mockups.
   void usePhoneSurface() {
     view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -76,7 +125,7 @@ extension PumpMt on WidgetTester {
     Widget child, {
     Brightness brightness = Brightness.light,
     Locale locale = const Locale('es'),
-    List<BlocProvider<dynamic>> providers = const [],
+    List<SingleChildWidget> providers = const [],
   }) async {
     usePhoneSurface();
     final home = providers.isEmpty
