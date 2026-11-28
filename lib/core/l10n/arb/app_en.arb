@@ -158,5 +158,175 @@
   "profileSettingsTitle": "Settings",
   "profileSettingsSubtitle": "Theme, language and more",
   "languageSpanish": "Spanish",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "subTabTitle": "Subscriptions",
+  "subTitleMembership": "Member fee",
+  "subTitleClaude": "Claude Team",
+  "subStateActive": "Up to date",
+  "subStateExpiring": "Expires soon",
+  "subStateExpired": "Expired",
+  "subStatePending": "Pending approval",
+  "subStateNoAutoRenew": "No automatic renewal",
+  "subStateNotMember": "Not a member",
+  "subActiveSentence": "Your fee is paid until {date}.",
+  "@subActiveSentence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subExpiringSentence": "{days, plural, =0{Your fee expires today. Renew now and you lose no days.} =1{You have 1 day left. Renew now and you lose no days.} other{You have {days} days left. Renew now and you lose no days.}}",
+  "@subExpiringSentence": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subExpiredSentence": "Your fee expired on {date}. Renew it to use the services again.",
+  "@subExpiredSentence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subPendingSentence": "Paid. The board approves your membership within 48 hours.",
+  "subNoAutoRenewSentence": "Your fee is paid until {date} and will not renew by itself.",
+  "@subNoAutoRenewSentence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subNotMemberSentence": "Join for 12 € a year and become part of Multitec.",
+  "subDaysLeft": "{days, plural, =0{Today} =1{1 day} other{{days} days}}",
+  "@subDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subPaidUntil": "Paid until",
+  "subNextCharge": "Next charge",
+  "subLastPayment": "Last payment",
+  "subMemberNumber": "Member no. {number}",
+  "@subMemberNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "subActionRenew": "Renew",
+  "subActionPay": "Pay",
+  "subActionJoin": "Become a member",
+  "subActionManageCard": "Change card",
+  "subActionInvoices": "See invoices",
+  "subActionCancel": "Cancel subscription",
+  "subActionConfirmCancel": "Yes, cancel",
+  "subActionKeep": "Keep my fee",
+  "subActionRequestSeat": "Request a seat",
+  "subActionCancelSeat": "Cancel my seat",
+  "subActionChangeTier": "Change plan",
+  "subRenewNoLoss": "You lose no days: the new year starts when the current one ends.",
+  "subRenewNewDate": "It will be paid until {date}.",
+  "@subRenewNewDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subRenewAmount": "You pay {amount} today.",
+  "@subRenewAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subRenewKeeps": "{days, plural, =1{Your remaining day is kept.} other{Your {days} remaining days are kept.}}",
+  "@subRenewKeeps": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subCancelTitle": "Before you cancel",
+  "subCancelAccessUntil": "You stay a member until {date}.",
+  "@subCancelAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subCancelKept": "Until then you keep",
+  "subCancelLost": "After that you lose",
+  "subCancelUnaffected": "Does not change",
+  "subCancelSeatSeparate": "Your Claude seat is a separate subscription and is not cancelled.",
+  "subBenefitMemberAccess": "Member access",
+  "subBenefitWorkspace": "Your @multitecua.com account",
+  "subBenefitDrive": "Your Drive files",
+  "subBenefitEvents": "Member events",
+  "subBenefitClaudeSeat": "Your Claude seat",
+  "subClaudeStateNone": "No seat",
+  "subClaudeStateRequested": "Requested",
+  "subClaudeStateActive": "Active",
+  "subClaudeStateCancelling": "Cancelling",
+  "subClaudeStateCancelled": "Cancelled",
+  "subClaudeTierStandard": "Standard",
+  "subClaudeTierPremium": "Premium",
+  "subClaudeNextCharge": "Next charge on the 28th: {date}",
+  "@subClaudeNextCharge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subClaudeCapacity": "{free} of {total} seats free",
+  "@subClaudeCapacity": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "subClaudeFull": "No seats are free.",
+  "subClaudePerMonth": "{amount} a month",
+  "@subClaudePerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subClaudeCancellingUntil": "Your seat works until {date}.",
+  "@subClaudeCancellingUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subClaudeNoneSentence": "Request a seat and start today.",
+  "subUpdatedAgo": "Updated {minutes} min ago",
+  "@subUpdatedAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "subStaleNotice": "Could not refresh. Showing the latest data.",
+  "subLoadError": "Your subscriptions could not be loaded."
 }

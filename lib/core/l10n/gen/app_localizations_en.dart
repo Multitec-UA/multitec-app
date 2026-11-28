@@ -358,4 +358,244 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get subTabTitle => 'Subscriptions';
+
+  @override
+  String get subTitleMembership => 'Member fee';
+
+  @override
+  String get subTitleClaude => 'Claude Team';
+
+  @override
+  String get subStateActive => 'Up to date';
+
+  @override
+  String get subStateExpiring => 'Expires soon';
+
+  @override
+  String get subStateExpired => 'Expired';
+
+  @override
+  String get subStatePending => 'Pending approval';
+
+  @override
+  String get subStateNoAutoRenew => 'No automatic renewal';
+
+  @override
+  String get subStateNotMember => 'Not a member';
+
+  @override
+  String subActiveSentence(String date) {
+    return 'Your fee is paid until $date.';
+  }
+
+  @override
+  String subExpiringSentence(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'You have $days days left. Renew now and you lose no days.',
+      one: 'You have 1 day left. Renew now and you lose no days.',
+      zero: 'Your fee expires today. Renew now and you lose no days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subExpiredSentence(String date) {
+    return 'Your fee expired on $date. Renew it to use the services again.';
+  }
+
+  @override
+  String get subPendingSentence =>
+      'Paid. The board approves your membership within 48 hours.';
+
+  @override
+  String subNoAutoRenewSentence(String date) {
+    return 'Your fee is paid until $date and will not renew by itself.';
+  }
+
+  @override
+  String get subNotMemberSentence =>
+      'Join for 12 € a year and become part of Multitec.';
+
+  @override
+  String subDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subPaidUntil => 'Paid until';
+
+  @override
+  String get subNextCharge => 'Next charge';
+
+  @override
+  String get subLastPayment => 'Last payment';
+
+  @override
+  String subMemberNumber(int number) {
+    return 'Member no. $number';
+  }
+
+  @override
+  String get subActionRenew => 'Renew';
+
+  @override
+  String get subActionPay => 'Pay';
+
+  @override
+  String get subActionJoin => 'Become a member';
+
+  @override
+  String get subActionManageCard => 'Change card';
+
+  @override
+  String get subActionInvoices => 'See invoices';
+
+  @override
+  String get subActionCancel => 'Cancel subscription';
+
+  @override
+  String get subActionConfirmCancel => 'Yes, cancel';
+
+  @override
+  String get subActionKeep => 'Keep my fee';
+
+  @override
+  String get subActionRequestSeat => 'Request a seat';
+
+  @override
+  String get subActionCancelSeat => 'Cancel my seat';
+
+  @override
+  String get subActionChangeTier => 'Change plan';
+
+  @override
+  String get subRenewNoLoss =>
+      'You lose no days: the new year starts when the current one ends.';
+
+  @override
+  String subRenewNewDate(String date) {
+    return 'It will be paid until $date.';
+  }
+
+  @override
+  String subRenewAmount(String amount) {
+    return 'You pay $amount today.';
+  }
+
+  @override
+  String subRenewKeeps(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Your $days remaining days are kept.',
+      one: 'Your remaining day is kept.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subCancelTitle => 'Before you cancel';
+
+  @override
+  String subCancelAccessUntil(String date) {
+    return 'You stay a member until $date.';
+  }
+
+  @override
+  String get subCancelKept => 'Until then you keep';
+
+  @override
+  String get subCancelLost => 'After that you lose';
+
+  @override
+  String get subCancelUnaffected => 'Does not change';
+
+  @override
+  String get subCancelSeatSeparate =>
+      'Your Claude seat is a separate subscription and is not cancelled.';
+
+  @override
+  String get subBenefitMemberAccess => 'Member access';
+
+  @override
+  String get subBenefitWorkspace => 'Your @multitecua.com account';
+
+  @override
+  String get subBenefitDrive => 'Your Drive files';
+
+  @override
+  String get subBenefitEvents => 'Member events';
+
+  @override
+  String get subBenefitClaudeSeat => 'Your Claude seat';
+
+  @override
+  String get subClaudeStateNone => 'No seat';
+
+  @override
+  String get subClaudeStateRequested => 'Requested';
+
+  @override
+  String get subClaudeStateActive => 'Active';
+
+  @override
+  String get subClaudeStateCancelling => 'Cancelling';
+
+  @override
+  String get subClaudeStateCancelled => 'Cancelled';
+
+  @override
+  String get subClaudeTierStandard => 'Standard';
+
+  @override
+  String get subClaudeTierPremium => 'Premium';
+
+  @override
+  String subClaudeNextCharge(String date) {
+    return 'Next charge on the 28th: $date';
+  }
+
+  @override
+  String subClaudeCapacity(int free, int total) {
+    return '$free of $total seats free';
+  }
+
+  @override
+  String get subClaudeFull => 'No seats are free.';
+
+  @override
+  String subClaudePerMonth(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String subClaudeCancellingUntil(String date) {
+    return 'Your seat works until $date.';
+  }
+
+  @override
+  String get subClaudeNoneSentence => 'Request a seat and start today.';
+
+  @override
+  String subUpdatedAgo(int minutes) {
+    return 'Updated $minutes min ago';
+  }
+
+  @override
+  String get subStaleNotice => 'Could not refresh. Showing the latest data.';
+
+  @override
+  String get subLoadError => 'Your subscriptions could not be loaded.';
 }

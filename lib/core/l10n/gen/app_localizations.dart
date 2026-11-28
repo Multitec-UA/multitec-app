@@ -763,6 +763,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @subTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get subTabTitle;
+
+  /// No description provided for @subTitleMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Member fee'**
+  String get subTitleMembership;
+
+  /// No description provided for @subTitleClaude.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team'**
+  String get subTitleClaude;
+
+  /// No description provided for @subStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get subStateActive;
+
+  /// No description provided for @subStateExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires soon'**
+  String get subStateExpiring;
+
+  /// No description provided for @subStateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get subStateExpired;
+
+  /// No description provided for @subStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approval'**
+  String get subStatePending;
+
+  /// No description provided for @subStateNoAutoRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic renewal'**
+  String get subStateNoAutoRenew;
+
+  /// No description provided for @subStateNotMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a member'**
+  String get subStateNotMember;
+
+  /// No description provided for @subActiveSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee is paid until {date}.'**
+  String subActiveSentence(String date);
+
+  /// No description provided for @subExpiringSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your fee expires today. Renew now and you lose no days.} =1{You have 1 day left. Renew now and you lose no days.} other{You have {days} days left. Renew now and you lose no days.}}'**
+  String subExpiringSentence(int days);
+
+  /// No description provided for @subExpiredSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee expired on {date}. Renew it to use the services again.'**
+  String subExpiredSentence(String date);
+
+  /// No description provided for @subPendingSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid. The board approves your membership within 48 hours.'**
+  String get subPendingSentence;
+
+  /// No description provided for @subNoAutoRenewSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee is paid until {date} and will not renew by itself.'**
+  String subNoAutoRenewSentence(String date);
+
+  /// No description provided for @subNotMemberSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Join for 12 € a year and become part of Multitec.'**
+  String get subNotMemberSentence;
+
+  /// No description provided for @subDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{1 day} other{{days} days}}'**
+  String subDaysLeft(int days);
+
+  /// No description provided for @subPaidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid until'**
+  String get subPaidUntil;
+
+  /// No description provided for @subNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge'**
+  String get subNextCharge;
+
+  /// No description provided for @subLastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get subLastPayment;
+
+  /// No description provided for @subMemberNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Member no. {number}'**
+  String subMemberNumber(int number);
+
+  /// No description provided for @subActionRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get subActionRenew;
+
+  /// No description provided for @subActionPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get subActionPay;
+
+  /// No description provided for @subActionJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member'**
+  String get subActionJoin;
+
+  /// No description provided for @subActionManageCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Change card'**
+  String get subActionManageCard;
+
+  /// No description provided for @subActionInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'See invoices'**
+  String get subActionInvoices;
+
+  /// No description provided for @subActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel subscription'**
+  String get subActionCancel;
+
+  /// No description provided for @subActionConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel'**
+  String get subActionConfirmCancel;
+
+  /// No description provided for @subActionKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my fee'**
+  String get subActionKeep;
+
+  /// No description provided for @subActionRequestSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a seat'**
+  String get subActionRequestSeat;
+
+  /// No description provided for @subActionCancelSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel my seat'**
+  String get subActionCancelSeat;
+
+  /// No description provided for @subActionChangeTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get subActionChangeTier;
+
+  /// No description provided for @subRenewNoLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose no days: the new year starts when the current one ends.'**
+  String get subRenewNoLoss;
+
+  /// No description provided for @subRenewNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be paid until {date}.'**
+  String subRenewNewDate(String date);
+
+  /// No description provided for @subRenewAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {amount} today.'**
+  String subRenewAmount(String amount);
+
+  /// No description provided for @subRenewKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Your remaining day is kept.} other{Your {days} remaining days are kept.}}'**
+  String subRenewKeeps(int days);
+
+  /// No description provided for @subCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you cancel'**
+  String get subCancelTitle;
+
+  /// No description provided for @subCancelAccessUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay a member until {date}.'**
+  String subCancelAccessUntil(String date);
+
+  /// No description provided for @subCancelKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Until then you keep'**
+  String get subCancelKept;
+
+  /// No description provided for @subCancelLost.
+  ///
+  /// In en, this message translates to:
+  /// **'After that you lose'**
+  String get subCancelLost;
+
+  /// No description provided for @subCancelUnaffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not change'**
+  String get subCancelUnaffected;
+
+  /// No description provided for @subCancelSeatSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude seat is a separate subscription and is not cancelled.'**
+  String get subCancelSeatSeparate;
+
+  /// No description provided for @subBenefitMemberAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Member access'**
+  String get subBenefitMemberAccess;
+
+  /// No description provided for @subBenefitWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your @multitecua.com account'**
+  String get subBenefitWorkspace;
+
+  /// No description provided for @subBenefitDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Drive files'**
+  String get subBenefitDrive;
+
+  /// No description provided for @subBenefitEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Member events'**
+  String get subBenefitEvents;
+
+  /// No description provided for @subBenefitClaudeSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude seat'**
+  String get subBenefitClaudeSeat;
+
+  /// No description provided for @subClaudeStateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No seat'**
+  String get subClaudeStateNone;
+
+  /// No description provided for @subClaudeStateRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get subClaudeStateRequested;
+
+  /// No description provided for @subClaudeStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get subClaudeStateActive;
+
+  /// No description provided for @subClaudeStateCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling'**
+  String get subClaudeStateCancelling;
+
+  /// No description provided for @subClaudeStateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get subClaudeStateCancelled;
+
+  /// No description provided for @subClaudeTierStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get subClaudeTierStandard;
+
+  /// No description provided for @subClaudeTierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get subClaudeTierPremium;
+
+  /// No description provided for @subClaudeNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge on the 28th: {date}'**
+  String subClaudeNextCharge(String date);
+
+  /// No description provided for @subClaudeCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} of {total} seats free'**
+  String subClaudeCapacity(int free, int total);
+
+  /// No description provided for @subClaudeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No seats are free.'**
+  String get subClaudeFull;
+
+  /// No description provided for @subClaudePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String subClaudePerMonth(String amount);
+
+  /// No description provided for @subClaudeCancellingUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat works until {date}.'**
+  String subClaudeCancellingUntil(String date);
+
+  /// No description provided for @subClaudeNoneSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a seat and start today.'**
+  String get subClaudeNoneSentence;
+
+  /// No description provided for @subUpdatedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {minutes} min ago'**
+  String subUpdatedAgo(int minutes);
+
+  /// No description provided for @subStaleNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh. Showing the latest data.'**
+  String get subStaleNotice;
+
+  /// No description provided for @subLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscriptions could not be loaded.'**
+  String get subLoadError;
 }
 
 class _AppLocalizationsDelegate
