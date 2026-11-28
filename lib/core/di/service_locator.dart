@@ -1,15 +1,20 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
 import 'package:multitec_app/core/events/event_bus_adapter.dart';
 import 'package:multitec_app/core/network/apis/google_maps/google_maps_api_client.dart';
+import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
 import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
+import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
+import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/mock_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
@@ -17,6 +22,12 @@ import 'package:multitec_app/features/auth/domain/repositories/auth_repository.d
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
+import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
+import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
+import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
+import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_local_datasource.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_mock_datasource.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_remote_datasource.dart';
@@ -28,11 +39,32 @@ import 'package:multitec_app/features/schedule/domain/usecases/get_schedule_item
 import 'package:multitec_app/features/schedule/domain/usecases/is_joined_usecase.dart';
 import 'package:multitec_app/features/schedule/domain/usecases/toggle_join_schedule_item_usecase.dart';
 import 'package:multitec_app/features/schedule/presentation/cubits/joined/joined_schedules_cubit.dart';
+import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
+import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
 import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
 import 'package:multitec_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/user/data/repositories/user_repository_impl.dart';
 import 'package:multitec_app/features/user/domain/repositories/user_repository.dart';
 import 'package:multitec_app/features/user/presentation/cubits/user_cubit.dart';
@@ -181,6 +213,106 @@ Future<void> serviceLocatorSetUp() async {
       locator<GetJoinedScheduleItemsUseCase>(),
       locator<EventBus>(),
     ),
+  );
+
+  /// Clock ///
+  locator.registerLazySingleton<Clock>(() => DateTime.now);
+
+  /// Subscriptions Feature ///
+  // Demo data is the default; `--dart-define MT_API_BASE_URL=...` switches to
+  // the real mt-app-api.
+  locator.registerLazySingleton<DemoScenarioStore>(
+    () => DemoScenarioStore(storage: locator<LocalStorageService>()),
+  );
+  if (Environment.hasMtApi) {
+    locator.registerLazySingleton<SubscriptionsRepository>(
+      () => HttpSubscriptionsRepository(
+        MtApiClient(authService: locator<AuthService>()),
+        locator<Clock>(),
+      ),
+    );
+  } else {
+    locator.registerLazySingleton<SubscriptionsRepository>(
+      () => DemoSubscriptionsRepository(
+        locator<DemoScenarioStore>(),
+        locator<Clock>(),
+      ),
+    );
+  }
+  locator.registerFactory(
+    () => GetProfileUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => GetMembershipUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => GetClaudeSeatUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => QuoteRenewalUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => StartRenewalUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => OpenBillingPortalUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => PreviewCancellationUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => CancelMembershipUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => GetJoinUrlUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => RequestClaudeSeatUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => CancelClaudeSeatUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => SubscriptionsCubit(
+      getProfile: locator<GetProfileUseCase>(),
+      getMembership: locator<GetMembershipUseCase>(),
+      getClaudeSeat: locator<GetClaudeSeatUseCase>(),
+      clock: locator<Clock>(),
+    ),
+  );
+  locator.registerFactory(
+    () => RenewalCubit(
+      locator<QuoteRenewalUseCase>(),
+      locator<StartRenewalUseCase>(),
+    ),
+  );
+  locator.registerFactory(
+    () => CancellationCubit(
+      locator<PreviewCancellationUseCase>(),
+      locator<CancelMembershipUseCase>(),
+    ),
+  );
+  locator.registerFactory(
+    () => ClaudeSeatCubit(
+      getSeat: locator<GetClaudeSeatUseCase>(),
+      requestSeat: locator<RequestClaudeSeatUseCase>(),
+      cancelSeat: locator<CancelClaudeSeatUseCase>(),
+    ),
+  );
+
+  /// Events, announcements, links, services and board (demo data) ///
+  locator.registerLazySingleton<EventsRepository>(
+    () => DemoEventsRepository(locator<Clock>()),
+  );
+  locator.registerLazySingleton<AnnouncementsRepository>(
+    () => DemoAnnouncementsRepository(locator<Clock>()),
+  );
+  locator.registerLazySingleton<LinksRepository>(DemoLinksRepository.new);
+  locator.registerLazySingleton<ServicesRepository>(
+    () => const DemoServicesRepository(),
+  );
+  locator.registerLazySingleton<JuntaRepository>(
+    () => const DemoJuntaRepository(),
   );
 
   await locator.allReady();

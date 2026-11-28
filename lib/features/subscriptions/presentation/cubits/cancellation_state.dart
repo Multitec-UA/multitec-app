@@ -1,0 +1,29 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+
+part 'cancellation_state.freezed.dart';
+
+enum CancellationPhase {
+  initial,
+  loadingPreview,
+  ready,
+  cancelling,
+
+  /// Done, nothing else to do.
+  done,
+
+  /// Finish in the page at [CancellationState.portalUrl].
+  redirect,
+  failure,
+}
+
+@freezed
+abstract class CancellationState with _$CancellationState {
+  const factory CancellationState({
+    @Default(CancellationPhase.initial) CancellationPhase phase,
+    CancellationPreview? preview,
+    Uri? portalUrl,
+    Failure? failure,
+  }) = _CancellationState;
+}
