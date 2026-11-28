@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/ui/design/tokens/mt_colors.dart';
 
+/// Legacy colour API kept so existing widgets keep working. New code uses
+/// `MtColors` (`context.mtColors`). Values derive from the new tokens.
 abstract class AppColors {
   const AppColors();
 
@@ -30,104 +33,64 @@ abstract class AppColors {
   Color get gray50;
 }
 
-class LightColors extends AppColors {
-  const LightColors();
+class _TokenColors extends AppColors {
+  const _TokenColors(this._c);
+
+  final MtColors _c;
 
   @override
   Color get primary10 => const Color(0xFFFF9CA0);
   @override
-  Color get primary20 => const Color(0xFFFF3A41);
+  Color get primary20 => MtPalette.rojo1;
   @override
-  Color get primary30 => const Color(0xFFFF0009);
+  Color get primary30 => MtPalette.rojo2;
   @override
-  Color get primary40 => const Color(0xFFDB0008);
+  Color get primary40 => MtPalette.rojo3;
   @override
-  Color get primaryBase => const Color(0xFFA30006);
+  Color get primaryBase => _c.accent;
   @override
-  Color get primary60 => const Color(0xFF630004);
+  Color get primary60 => MtPalette.rojo4;
   @override
-  Color get primary70 => const Color(0xFF330002);
+  Color get primary70 => MtPalette.rojo5;
 
   @override
-  Color get secondary => const Color(0xFFBCBFBE);
+  Color get secondary => MtPalette.gris;
 
   @override
-  Color get background => const Color(0xFFF6F6F6);
+  Color get background => _c.ink;
   @override
-  Color get surface => const Color(0xFFFFFFFF);
+  Color get surface => _c.inkRaised;
   @override
-  Color get textPrimary => const Color(0xFF212121);
+  Color get textPrimary => _c.text;
   @override
-  Color get textSecondary => const Color(0xFF757575);
+  Color get textSecondary => _c.textDim;
+
+  // The brand has one accent and no traffic-light colours: danger is the red.
+  @override
+  Color get error => _c.accent;
+  @override
+  Color get warning => _c.accent;
+  @override
+  Color get success => _c.text;
+  @override
+  Color get info => _c.textDim;
 
   @override
-  Color get error => const Color(0xFFE74C3C);
+  Color get gray10 => _c.ink;
   @override
-  Color get warning => const Color(0xFFF5B041);
+  Color get gray20 => _c.line;
   @override
-  Color get success => const Color(0xFF2ECC71);
+  Color get gray30 => MtPalette.gris3;
   @override
-  Color get info => const Color(0xFF3498DB);
-
+  Color get gray40 => _c.textDim;
   @override
-  Color get gray10 => const Color(0xFFF6F6F6);
-  @override
-  Color get gray20 => const Color(0xFFDEE5E5);
-  @override
-  Color get gray30 => const Color(0xFF7C8484);
-  @override
-  Color get gray40 => const Color(0xFF505353);
-  @override
-  Color get gray50 => const Color(0xFF1E2121);
+  Color get gray50 => _c.text;
 }
 
-class DarkColors extends AppColors {
-  const DarkColors();
+class LightColors extends _TokenColors {
+  const LightColors() : super(MtColors.light);
+}
 
-  @override
-  Color get primary10 => const Color(0xFFFF9CA0);
-  @override
-  Color get primary20 => const Color(0xFFFF3A41);
-  @override
-  Color get primary30 => const Color(0xFFFF0009);
-  @override
-  Color get primary40 => const Color(0xFFDB0008);
-  @override
-  Color get primaryBase => const Color(0xFFA30006);
-  @override
-  Color get primary60 => const Color(0xFF630004);
-  @override
-  Color get primary70 => const Color(0xFF330002);
-
-  @override
-  Color get secondary => const Color(0xFFBCBFBE);
-
-  @override
-  Color get background => const Color(0xFF121212);
-  @override
-  Color get surface => const Color(0xFF1E1E1E);
-  @override
-  Color get textPrimary => const Color(0xFFEEEEEE);
-  @override
-  Color get textSecondary => const Color(0xFFAAAAAA);
-
-  @override
-  Color get error => const Color(0xFFE57373);
-  @override
-  Color get warning => const Color(0xFFFFD54F);
-  @override
-  Color get success => const Color(0xFF81C784);
-  @override
-  Color get info => const Color(0xFF64B5F6);
-
-  @override
-  Color get gray10 => const Color(0xFF1E2121);
-  @override
-  Color get gray20 => const Color(0xFF505353);
-  @override
-  Color get gray30 => const Color(0xFF7C8484);
-  @override
-  Color get gray40 => const Color(0xFFDEE5E5);
-  @override
-  Color get gray50 => const Color(0xFFF6F6F6);
+class DarkColors extends _TokenColors {
+  const DarkColors() : super(MtColors.dark);
 }

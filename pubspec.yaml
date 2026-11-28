@@ -56,3 +56,13 @@ flutter:
   generate: true
   assets:
     - assets/pngs/
+    - assets/fonts/UFL.txt
+  fonts:
+    - family: Ubuntu
+      fonts:
+        - asset: assets/fonts/Ubuntu-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Ubuntu-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Ubuntu-Bold.ttf
+          weight: 700
