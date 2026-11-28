@@ -25,7 +25,7 @@ The app runs in **demo mode** with invented data and no Firebase:
 flutter run -d chrome -t lib/main_development.dart --dart-define=MT_DEMO=true
 ```
 
-URL parameters in the web build: `?scenario=` (`active`, `expiring`, `expired`,
+URL parameters in the web build: `?scenario=` (`active`, `expiring`, `expired`, `programmeFull`, `applicationRejected`, `applicationRefunded`,
 `pendingApproval`, `noAutoRenew`, `notMember`, `feePaymentFailed`, `seatPaymentFailed`,
 `junta`) and `?theme=dark`. Long-press the avatar to switch scenario inside the app.
 
@@ -38,7 +38,7 @@ build_runner` before `dart run build_runner build --delete-conflicting-outputs`;
 
 ## Gates (verified on this branch)
 
-`flutter analyze`: 0 errors, 0 warnings (20 old infos). `flutter test`: 327 pass.
+`flutter analyze`: 0 errors, 0 warnings (20 old infos). `flutter test`: 353 pass.
 `flutter build web --release --dart-define=MT_DEMO=true -t lib/main_development.dart`: ok.
 
 ## Phase B backlog (what makes it real)
