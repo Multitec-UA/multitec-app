@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
@@ -35,7 +36,12 @@ class App extends StatelessWidget {
             locale: locale ?? const Locale('es'),
             theme: themeLight,
             darkTheme: themeDark,
-            themeMode: themeMode,
+            // Demo only: `?theme=dark` in the address, for screenshots.
+            themeMode:
+                Environment.demoMode &&
+                    Uri.base.queryParameters['theme'] == 'dark'
+                ? ThemeMode.dark
+                : themeMode,
           );
         },
       ),
