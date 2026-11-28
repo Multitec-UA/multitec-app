@@ -799,7 +799,7 @@
   },
   "juntaApprovals": "Altas por aprobar",
   "juntaNoApprovals": "No hay altas pendientes.",
-  "juntaPaidAgo": "Pagó hace {hours} h · quedan {left} h",
+  "juntaPaidAgo": "Pagó hace {hours} h · quedan {left} h",
   "@juntaPaidAgo": {
     "placeholders": {
       "hours": {
@@ -961,7 +961,7 @@
   "statusFailed": "Con fallo",
   "statusOk": "Al día",
   "whenToday": "hoy",
-  "whenDaysAgo": "hace {days} d",
+  "whenDaysAgo": "hace {days} d",
   "@whenDaysAgo": {
     "placeholders": {
       "days": {

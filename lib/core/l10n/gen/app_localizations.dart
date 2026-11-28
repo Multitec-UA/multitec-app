@@ -2675,7 +2675,7 @@ abstract class AppLocalizations {
   /// No description provided for @juntaPaidAgo.
   ///
   /// In en, this message translates to:
-  /// **'Paid {hours} h ago · {left} h left'**
+  /// **'Paid {hours} h ago · {left} h left'**
   String juntaPaidAgo(int hours, int left);
 
   /// No description provided for @juntaReview.
@@ -3059,7 +3059,7 @@ abstract class AppLocalizations {
   /// No description provided for @whenDaysAgo.
   ///
   /// In en, this message translates to:
-  /// **'{days} d ago'**
+  /// **'{days} d ago'**
   String whenDaysAgo(int days);
 
   /// No description provided for @yoFee.

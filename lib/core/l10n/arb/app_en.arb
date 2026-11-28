@@ -907,7 +907,7 @@
   },
   "juntaApprovals": "Applications to approve",
   "juntaNoApprovals": "There are no pending applications.",
-  "juntaPaidAgo": "Paid {hours} h ago · {left} h left",
+  "juntaPaidAgo": "Paid {hours} h ago · {left} h left",
   "@juntaPaidAgo": {
     "placeholders": {
       "hours": {
@@ -1069,7 +1069,7 @@
   "statusFailed": "Failing",
   "statusOk": "All good",
   "whenToday": "today",
-  "whenDaysAgo": "{days} d ago",
+  "whenDaysAgo": "{days} d ago",
   "@whenDaysAgo": {
     "placeholders": {
       "days": {

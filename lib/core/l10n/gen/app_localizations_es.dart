@@ -1538,7 +1538,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String juntaPaidAgo(int hours, int left) {
-    return 'Pagó hace $hours h · quedan $left h';
+    return 'Pagó hace $hours h · quedan $left h';
   }
 
   @override
@@ -1784,7 +1784,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String whenDaysAgo(int days) {
-    return 'hace $days d';
+    return 'hace $days d';
   }
 
   @override

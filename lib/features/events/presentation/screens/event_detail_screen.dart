@@ -10,10 +10,23 @@ import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart'
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// One event: photo, when and where, RSVP, add to calendar.
-class EventDetailScreen extends StatelessWidget {
+class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({required this.eventId, super.key});
 
   final String eventId;
+
+  @override
+  State<EventDetailScreen> createState() => _EventDetailScreenState();
+}
+
+class _EventDetailScreenState extends State<EventDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // A deep link can open this screen before the Agenda was ever shown.
+    final cubit = context.read<AgendaCubit>();
+    if (cubit.state.status.isInitial) cubit.load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +34,7 @@ class EventDetailScreen extends StatelessWidget {
     final c = context.mtColors;
     return BlocBuilder<AgendaCubit, AgendaState>(
       builder: (context, state) {
-        final e = state.byId(eventId);
+        final e = state.byId(widget.eventId);
         if (e == null) {
           return MtScreen(
             title: l10n.eventDetailTitle,
