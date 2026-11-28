@@ -220,5 +220,506 @@
   "subClaudeNoneSentence": "Pide un puesto y empieza hoy.",
   "subUpdatedAgo": "Actualizado hace {minutes} min",
   "subStaleNotice": "No se ha podido actualizar. Se muestran los últimos datos.",
-  "subLoadError": "No se han podido cargar tus suscripciones."
+  "subLoadError": "No se han podido cargar tus suscripciones.",
+  "navPlanes": "Planes",
+  "navAgenda": "Agenda",
+  "navServices": "Servicios",
+  "navMe": "Yo",
+  "navBoard": "Junta",
+  "homeGreeting": "Hola, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTitle": "Tus suscripciones",
+  "homeNextTitle": "Lo siguiente",
+  "homeNotifications": "Avisos",
+  "homeAccount": "Tu cuenta",
+  "homeEventMeta": "{time} · {place}",
+  "@homeEventMeta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoticeMeta": "Aviso de la junta · {when}",
+  "@homeNoticeMeta": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "feeKicker": "Cuota de socio",
+  "feeStatusPaid": "Pagada",
+  "feeStatusExpiring": "{days, plural, =0{Caduca hoy} =1{Caduca en 1 día} other{Caduca en {days} días}}",
+  "@feeStatusExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feeStatusExpired": "Caducada",
+  "feeStatusPending": "Pendiente",
+  "feeStatusNone": "Sin cuota",
+  "feeUnitDays": "días de cuota",
+  "feeUnitYear": "año",
+  "feeRingBoard": "junta",
+  "feeSentActive": "Pagada hasta el {date}.",
+  "@feeSentActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentActiveSub": "Se renueva sola ese día por {amount}.",
+  "@feeSentActiveSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpiring": "Hasta el {date}. Sin renovación automática.",
+  "@feeSentExpiring": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpired": "Cerró el {date}. Tu cuenta @multitecua.com se cierra tras el año pagado.",
+  "@feeSentExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentPending": "Pago recibido. La junta aprueba en un máximo de 48 h.",
+  "feeSentNoAuto": "Hasta el {date}. No habrá cobro.",
+  "@feeSentNoAuto": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentNone": "No eres socio. Una cuota al año.",
+  "feeActManage": "Gestionar cuota",
+  "feeActPayments": "Pagos y tarjeta",
+  "feeActRenew": "Renovar",
+  "feeActRejoin": "Volver a ser socio",
+  "feeActViewRequest": "Ver mi solicitud",
+  "feeActReactivate": "Reactivar renovación",
+  "feeActJoin": "Únete a Multitec",
+  "seatKicker": "Claude Team",
+  "seatKickerTier": "Claude Team · {tier}",
+  "@seatKickerTier": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTierStandard": "Standard",
+  "seatTierPremium": "Premium",
+  "seatStatusActive": "Activa",
+  "seatStatusRequested": "Solicitada",
+  "seatStatusNone": "Sin plaza",
+  "seatStatusCancelling": "Se cancela",
+  "seatStatusCancelled": "Cancelada",
+  "seatStatusFull": "Completo",
+  "seatUnitDays": "días al cobro",
+  "seatSentActive": "Cobro de {amount} el {date}.",
+  "@seatSentActive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCapacityLeft": "{free, plural, =0{No quedan plazas de {total}.} =1{Queda 1 plaza de {total}.} other{Quedan {free} plazas de {total}.}}",
+  "@seatCapacityLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seatSentRequested": "Pago recibido. La invitación llega a tu correo @multitecua.com, normalmente en minutos.",
+  "seatSentNone": "Claude Team a mitad de precio, solo para socios.",
+  "seatSentCancelling": "Funciona hasta el {date}. No habrá más cobros.",
+  "@seatSentCancelling": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatSentCancelled": "Tu plaza terminó. Puedes pedir otra.",
+  "seatSentFull": "Programa completo. Ahora no quedan plazas.",
+  "seatActManage": "Gestionar plaza",
+  "seatActPayments": "Pagos",
+  "seatActRequest": "Pedir plaza",
+  "seatActFull": "Programa completo",
+  "feeManageTitle": "Mi cuota",
+  "feeCancelBtn": "Cancelar cuota",
+  "feeCancelNote": "Conservas el año pagado. Dos pasos, sin salir de la app.",
+  "feeCardSection": "Tarjeta y recibos (en Stripe)",
+  "feeCardChange": "Cambiar tarjeta",
+  "feeCardNote": "Cambiar la tarjeta y ver los recibos abre el portal de Stripe en el navegador.",
+  "feeAutoOn": "Renovación automática activa: se cobran {amount} ese día.",
+  "@feeAutoOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeAutoOff": "Sin renovación automática.",
+  "feePaymentsSection": "Pagos",
+  "feeAnnual": "Cuota anual",
+  "feeNoPayments": "Todavía no hay pagos.",
+  "feeYearStart": "{date}",
+  "@feeYearStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeYearToday": "hoy",
+  "renewTitle": "Renovar",
+  "renewHeading": "Renueva tu cuota",
+  "renewNoLossTitle": "No pierdes días",
+  "renewNewDate": "Nueva fecha: {date}",
+  "@renewNewDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewRunning": "Tu año actual sigue hasta el {date}. La nueva cuota empieza ese día.",
+  "@renewRunning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewEnded": "Tu cuota ya caducó. La nueva cuota empieza hoy.",
+  "renewKept": "{days, plural, =0{No queda ningún día por conservar.} =1{Se conserva 1 día.} other{Se conservan {days} días.}}",
+  "@renewKept": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewPay": "Pagar {amount} y renovar",
+  "@renewPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewStripeNote": "Pago en Stripe. Puedes cancelar cuando quieras.",
+  "renewAutoTitle": "Renovación automática",
+  "renewAutoHeading": "Nada que hacer",
+  "renewAutoBody": "Tu cuota se renovará sola el {date} por {amount}.",
+  "@renewAutoBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewAutoNote": "Puedes cancelarla cuando quieras desde Gestionar cuota.",
+  "payTitle": "Tarjeta y recibos",
+  "payHeading": "Tu tarjeta vive en Stripe",
+  "payStep1": "Se abre el portal de Stripe",
+  "payStep1Sub": "En el navegador, con tu sesión segura.",
+  "payStep2": "Cambia la tarjeta o descarga recibos",
+  "payStep2Sub": "Stripe guarda los datos de pago, la app no.",
+  "payStep3": "Vuelve a la app",
+  "payStep3Sub": "Puede tardar unos minutos en aparecer.",
+  "payOpen": "Abrir Stripe",
+  "cancelStepOf": "Paso {step} de 2",
+  "@cancelStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelHeading": "¿Qué pasa si cancelas?",
+  "cancelConfirmHeading": "Confirma la cancelación",
+  "cancelKeepsUntil": "Conservas todo hasta el {date}",
+  "@cancelKeepsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoMoreCharges": "No habrá más cobros",
+  "cancelLostTitle": "Después de esa fecha",
+  "cancelUnaffectedTitle": "No cambia",
+  "cancelReasonTitle": "¿Por qué te vas? (opcional)",
+  "cancelReasonUse": "No uso los servicios",
+  "cancelReasonLeave": "Termino mis estudios",
+  "cancelReasonOther": "Otro motivo",
+  "cancelContinue": "Continuar",
+  "cancelConfirm": "Cancelar cuota",
+  "cancelKeep": "Mantener mi cuota",
+  "cancelDoneTitle": "Renovación cancelada",
+  "cancelDoneBody": "Sigues siendo socio hasta el {date}. No habrá más cobros.",
+  "@cancelDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBackToPlans": "Volver a Planes",
+  "cancelStripeNote": "Termina en Stripe, se abre en el navegador.",
+  "joinTitle": "Únete",
+  "joinHeading": "Únete a Multitec",
+  "joinPriceUnit": "al año",
+  "joinPriceLine": "Una cuota al año y estás dentro. Puedes cancelar cuando quieras y conservas el año pagado.",
+  "joinStep1": "Paga la cuota",
+  "joinStep1Sub": "Con tarjeta, en Stripe. Stripe te pide tu DNI y un correo personal.",
+  "joinStep2": "La junta aprueba tu alta",
+  "joinStep2Sub": "Paso manual, hasta 48 horas.",
+  "joinStep3": "Recibe la bienvenida",
+  "joinStep3Sub": "Tu cuenta, los grupos y el pack de bienvenida.",
+  "joinRefundTitle": "Si no se aprueba, se devuelve",
+  "joinRefundBody": "El dinero vuelve a tu tarjeta solo, en unos 3 días laborables.",
+  "joinIncludes": "Qué incluye",
+  "joinPerk1": "Cuenta @multitecua.com con 1 TB de Drive",
+  "joinPerk2": "Claude a mitad de precio",
+  "joinPerk3": "Multicasa: coworking, 3D, electrónica",
+  "joinPerk4": "Servidor de Minecraft solo para socios",
+  "joinPerk5": "Voz y voto en asambleas",
+  "joinPay": "Pagar {amount} y unirme",
+  "@joinPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinSecure": "Pago seguro con Stripe.",
+  "seatManageTitle": "Mi plaza de Claude",
+  "seatManagePortalSection": "Pagos y tarjeta (en Stripe)",
+  "seatManagePortalBtn": "Pagos y tarjeta",
+  "seatManagePortalNote": "Se abre el portal de Stripe en el navegador.",
+  "seatCancelBtn": "Cancelar plaza",
+  "seatCancelNote": "La plaza sigue activa hasta el día del cobro. Dos pasos.",
+  "seatReqTitle": "Pedir plaza",
+  "seatReqHeading": "Pide tu plaza de Claude",
+  "seatReqSub": "Claude Team a mitad de precio, solo para socios. Cobro mensual el día 28.",
+  "seatTierStandardDesc": "Uso diario, más límite que la versión gratuita",
+  "seatTierPremiumDesc": "Para trabajo intensivo, límite mayor",
+  "seatPerMonth": "al mes",
+  "seatPricePending": "Precio por confirmar",
+  "ladderPlan": "Modalidad {tier}",
+  "@ladderPlan": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "ladderPublic": "Precio público",
+  "ladderWith": "Con Multitec",
+  "ladderDiscount": "{percent} % menos",
+  "@ladderDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ladderToday": "Pagas hoy",
+  "ladderDays": "{days, plural, =1{Es 1 día hasta el {date}.} other{Son los {days} días hasta el {date}.}}",
+  "@ladderDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ladderThen": "Desde el {date}, cada mes",
+  "@ladderThen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCapTitle": "Plazas libres",
+  "seatCapLeft": "quedan {free} de {total}",
+  "@seatCapLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seatInviteNote": "La invitación llega a tu correo @multitecua.com, normalmente en minutos.",
+  "seatReqPay": "Pagar {amount} y pedir plaza",
+  "@seatReqPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatReqStripe": "Pago en Stripe. Puedes cancelar cuando quieras.",
+  "seatCancelHeading": "¿Qué pasa con tu plaza?",
+  "seatCancelKeeps": "Mantienes la plaza hasta el {date}",
+  "@seatCancelKeeps": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRemoved": "Después se retira tu plaza de Claude Team",
+  "seatCancelConfirmBtn": "Cancelar plaza",
+  "seatCancelKeepBtn": "Mantener mi plaza",
+  "seatCancelDoneTitle": "Plaza cancelada",
+  "seatCancelDoneBody": "Tu plaza funciona hasta el {date}. No habrá más cobros.",
+  "@seatCancelDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationTitle": "Mi solicitud",
+  "applicationHeading": "La junta revisa tu alta",
+  "applicationPaid": "Pago recibido",
+  "applicationPaidSub": "Tu cuota está pagada.",
+  "applicationReview": "Aprobación de la junta",
+  "applicationReviewSub": "Paso manual, hasta 48 horas.",
+  "applicationWelcome": "Bienvenida",
+  "applicationWelcomeSub": "Tu cuenta, los grupos y el pack de bienvenida.",
+  "applicationNone": "No tienes ninguna solicitud abierta.",
+  "offlineBanner": "Sin conexión. Datos de hace {minutes} min.",
+  "@offlineBanner": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBannerNoAge": "Sin conexión. No hay datos guardados.",
+  "updatedNow": "Actualizado ahora",
+  "errorCardTitle": "No se ha podido cargar",
+  "errorCardBody": "Algo ha fallado al cargar tus datos. Inténtalo de nuevo.",
+  "seatSoon": "Próximamente",
+  "feeFailedHint": "Actualiza tu tarjeta para no perder la cuota.",
+  "seatFailedHint": "Actualiza tu tarjeta para no perder la plaza.",
+  "placeholderTitle": "Esta sección llega pronto",
+  "placeholderBody": "Aquí vivirá lo que necesitas de Multitec. Mientras tanto, tus suscripciones están en Planes.",
+  "placeholderOldSchedule": "Ver actividades y eventos",
+  "placeholderOldProfile": "Perfil y ajustes",
+  "demoSwitchTitle": "Escenario de demostración",
+  "demoSwitchHint": "Cambia quién eres para ver cada estado.",
+  "commonRefresh": "Actualizar",
+  "commonBack": "Atrás",
+  "commonOpensStripe": "Se abre en el navegador",
+  "commonOpenFailed": "No se ha podido abrir la página.",
+  "stepReview": "Revisa",
+  "stepPay": "Paga",
+  "stepDone": "Listo",
+  "stepWhatHappens": "Qué pasa",
+  "stepConfirm": "Confirmar",
+  "renewRowLeft": "Hoy te quedan",
+  "renewRowDaysValue": "{days, plural, =0{0 días} =1{1 día} other{{days} días}}",
+  "@renewRowDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewRowEnds": "Caduca el",
+  "renewRowPay": "Pagas hoy",
+  "renewNoLossHeader": "No pierdes días",
+  "renewNewDateLabel": "Tu nueva fecha será",
+  "renewNoSurprises": "Sin sorpresas.",
+  "renewNoSurprisesBody": "Pagas {amount} una vez en Stripe. Después, la renovación automática queda activa y se cobra el {date}. Puedes cancelarla cuando quieras.",
+  "@renewNoSurprisesBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewContinue": "Continuar al pago · {amount}",
+  "@renewContinue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewNotNow": "Ahora no",
+  "renewIntroExpiring": "Tu cuota caduca en {days, plural, =0{menos de un día} =1{1 día} other{{days} días}} y no tiene renovación automática. Renovar ahora no pierde ningún día.",
+  "@renewIntroExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewIntroExpired": "Tu cuota caducó. Al renovar, el nuevo año empieza hoy.",
+  "cancelRowFee": "Cuota",
+  "cancelRowFeeValue": "Socio Multitec · {amount}/año",
+  "@cancelRowFeeValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRowUntil": "Sigues como socio hasta",
+  "cancelRowLast": "Último cobro",
+  "cancelRowFuture": "Cobros futuros",
+  "cancelRowNone": "Ninguno",
+  "cancelReasonNote": "Sin elegir ninguno también vale. Se guarda sin tu nombre para mejorar la asociación.",
+  "cancelReasonHeader": "Un motivo (opcional)"
 }

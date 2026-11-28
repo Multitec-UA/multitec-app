@@ -598,4 +598,782 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subLoadError => 'Your subscriptions could not be loaded.';
+
+  @override
+  String get navPlanes => 'Plans';
+
+  @override
+  String get navAgenda => 'Agenda';
+
+  @override
+  String get navServices => 'Services';
+
+  @override
+  String get navMe => 'Me';
+
+  @override
+  String get navBoard => 'Board';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get homeTitle => 'Your subscriptions';
+
+  @override
+  String get homeNextTitle => 'Coming up';
+
+  @override
+  String get homeNotifications => 'Notifications';
+
+  @override
+  String get homeAccount => 'Your account';
+
+  @override
+  String homeEventMeta(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String homeNoticeMeta(String when) {
+    return 'Board notice · $when';
+  }
+
+  @override
+  String get feeKicker => 'Member fee';
+
+  @override
+  String get feeStatusPaid => 'Paid';
+
+  @override
+  String feeStatusExpiring(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires in 1 day',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feeStatusExpired => 'Expired';
+
+  @override
+  String get feeStatusPending => 'Pending';
+
+  @override
+  String get feeStatusNone => 'No fee';
+
+  @override
+  String get feeUnitDays => 'fee days';
+
+  @override
+  String get feeUnitYear => 'year';
+
+  @override
+  String get feeRingBoard => 'board';
+
+  @override
+  String feeSentActive(String date) {
+    return 'Paid until $date.';
+  }
+
+  @override
+  String feeSentActiveSub(String amount) {
+    return 'It renews by itself that day for $amount.';
+  }
+
+  @override
+  String feeSentExpiring(String date) {
+    return 'Until $date. No automatic renewal.';
+  }
+
+  @override
+  String feeSentExpired(String date) {
+    return 'Ended on $date. Your @multitecua.com account closes after the paid year.';
+  }
+
+  @override
+  String get feeSentPending =>
+      'Payment received. The board approves within 48 h.';
+
+  @override
+  String feeSentNoAuto(String date) {
+    return 'Until $date. There will be no charge.';
+  }
+
+  @override
+  String get feeSentNone => 'You are not a member. One fee a year.';
+
+  @override
+  String get feeActManage => 'Manage fee';
+
+  @override
+  String get feeActPayments => 'Payments and card';
+
+  @override
+  String get feeActRenew => 'Renew';
+
+  @override
+  String get feeActRejoin => 'Become a member again';
+
+  @override
+  String get feeActViewRequest => 'View my application';
+
+  @override
+  String get feeActReactivate => 'Turn renewal back on';
+
+  @override
+  String get feeActJoin => 'Join Multitec';
+
+  @override
+  String get seatKicker => 'Claude Team';
+
+  @override
+  String seatKickerTier(String tier) {
+    return 'Claude Team · $tier';
+  }
+
+  @override
+  String get seatTierStandard => 'Standard';
+
+  @override
+  String get seatTierPremium => 'Premium';
+
+  @override
+  String get seatStatusActive => 'Active';
+
+  @override
+  String get seatStatusRequested => 'Requested';
+
+  @override
+  String get seatStatusNone => 'No seat';
+
+  @override
+  String get seatStatusCancelling => 'Cancelling';
+
+  @override
+  String get seatStatusCancelled => 'Cancelled';
+
+  @override
+  String get seatStatusFull => 'Full';
+
+  @override
+  String get seatUnitDays => 'days to charge';
+
+  @override
+  String seatSentActive(String amount, String date) {
+    return 'Charge of $amount on $date.';
+  }
+
+  @override
+  String seatCapacityLeft(int free, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      free,
+      locale: localeName,
+      other: '$free seats left of $total.',
+      one: '1 seat left of $total.',
+      zero: 'No seats left of $total.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seatSentRequested =>
+      'Payment received. The invitation arrives at your @multitecua.com mail, usually in minutes.';
+
+  @override
+  String get seatSentNone => 'Claude Team at half price, for members only.';
+
+  @override
+  String seatSentCancelling(String date) {
+    return 'Works until $date. There will be no more charges.';
+  }
+
+  @override
+  String get seatSentCancelled => 'Your seat ended. You can ask for another.';
+
+  @override
+  String get seatSentFull => 'Programme full. No seats left right now.';
+
+  @override
+  String get seatActManage => 'Manage seat';
+
+  @override
+  String get seatActPayments => 'Payments';
+
+  @override
+  String get seatActRequest => 'Ask for a seat';
+
+  @override
+  String get seatActFull => 'Programme full';
+
+  @override
+  String get feeManageTitle => 'My fee';
+
+  @override
+  String get feeCancelBtn => 'Cancel fee';
+
+  @override
+  String get feeCancelNote =>
+      'You keep the paid year. Two steps, without leaving the app.';
+
+  @override
+  String get feeCardSection => 'Card and receipts (in Stripe)';
+
+  @override
+  String get feeCardChange => 'Change card';
+
+  @override
+  String get feeCardNote =>
+      'Changing the card and seeing receipts opens the Stripe portal in your browser.';
+
+  @override
+  String feeAutoOn(String amount) {
+    return 'Automatic renewal on: $amount is charged that day.';
+  }
+
+  @override
+  String get feeAutoOff => 'No automatic renewal.';
+
+  @override
+  String get feePaymentsSection => 'Payments';
+
+  @override
+  String get feeAnnual => 'Annual fee';
+
+  @override
+  String get feeNoPayments => 'No payments yet.';
+
+  @override
+  String feeYearStart(String date) {
+    return '$date';
+  }
+
+  @override
+  String get feeYearToday => 'today';
+
+  @override
+  String get renewTitle => 'Renew';
+
+  @override
+  String get renewHeading => 'Renew your fee';
+
+  @override
+  String get renewNoLossTitle => 'You lose no days';
+
+  @override
+  String renewNewDate(String date) {
+    return 'New date: $date';
+  }
+
+  @override
+  String renewRunning(String date) {
+    return 'Your current year runs until $date. The new fee starts that day.';
+  }
+
+  @override
+  String get renewEnded => 'Your fee has ended. The new fee starts today.';
+
+  @override
+  String renewKept(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days are kept.',
+      one: '1 day is kept.',
+      zero: 'No days left to keep.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewPay(String amount) {
+    return 'Pay $amount and renew';
+  }
+
+  @override
+  String get renewStripeNote =>
+      'Payment in Stripe. You can cancel whenever you want.';
+
+  @override
+  String get renewAutoTitle => 'Automatic renewal';
+
+  @override
+  String get renewAutoHeading => 'Nothing to do';
+
+  @override
+  String renewAutoBody(String date, String amount) {
+    return 'Your fee renews by itself on $date for $amount.';
+  }
+
+  @override
+  String get renewAutoNote =>
+      'You can cancel it whenever you want from Manage fee.';
+
+  @override
+  String get payTitle => 'Card and receipts';
+
+  @override
+  String get payHeading => 'Your card lives in Stripe';
+
+  @override
+  String get payStep1 => 'The Stripe portal opens';
+
+  @override
+  String get payStep1Sub => 'In your browser, with your secure session.';
+
+  @override
+  String get payStep2 => 'Change the card or download receipts';
+
+  @override
+  String get payStep2Sub => 'Stripe keeps the payment data, the app does not.';
+
+  @override
+  String get payStep3 => 'Come back to the app';
+
+  @override
+  String get payStep3Sub => 'It can take a few minutes to show up.';
+
+  @override
+  String get payOpen => 'Open Stripe';
+
+  @override
+  String cancelStepOf(int step) {
+    return 'Step $step of 2';
+  }
+
+  @override
+  String get cancelHeading => 'What happens if you cancel?';
+
+  @override
+  String get cancelConfirmHeading => 'Confirm the cancellation';
+
+  @override
+  String cancelKeepsUntil(String date) {
+    return 'You keep everything until $date';
+  }
+
+  @override
+  String get cancelNoMoreCharges => 'There will be no more charges';
+
+  @override
+  String get cancelLostTitle => 'After that date';
+
+  @override
+  String get cancelUnaffectedTitle => 'Does not change';
+
+  @override
+  String get cancelReasonTitle => 'Why are you leaving? (optional)';
+
+  @override
+  String get cancelReasonUse => 'I do not use the services';
+
+  @override
+  String get cancelReasonLeave => 'I am finishing my studies';
+
+  @override
+  String get cancelReasonOther => 'Another reason';
+
+  @override
+  String get cancelContinue => 'Continue';
+
+  @override
+  String get cancelConfirm => 'Cancel fee';
+
+  @override
+  String get cancelKeep => 'Keep my fee';
+
+  @override
+  String get cancelDoneTitle => 'Renewal cancelled';
+
+  @override
+  String cancelDoneBody(String date) {
+    return 'You stay a member until $date. There will be no more charges.';
+  }
+
+  @override
+  String get cancelBackToPlans => 'Back to Plans';
+
+  @override
+  String get cancelStripeNote => 'Finish in Stripe, it opens in your browser.';
+
+  @override
+  String get joinTitle => 'Join';
+
+  @override
+  String get joinHeading => 'Join Multitec';
+
+  @override
+  String get joinPriceUnit => 'a year';
+
+  @override
+  String get joinPriceLine =>
+      'One fee a year and you are in. You can cancel whenever you want and you keep the paid year.';
+
+  @override
+  String get joinStep1 => 'Pay the fee';
+
+  @override
+  String get joinStep1Sub =>
+      'By card, in Stripe. Stripe asks for your ID number and a personal e-mail.';
+
+  @override
+  String get joinStep2 => 'The board approves your membership';
+
+  @override
+  String get joinStep2Sub => 'Manual step, up to 48 hours.';
+
+  @override
+  String get joinStep3 => 'Get the welcome';
+
+  @override
+  String get joinStep3Sub => 'Your account, the groups and the welcome pack.';
+
+  @override
+  String get joinRefundTitle => 'If it is not approved, it is refunded';
+
+  @override
+  String get joinRefundBody =>
+      'The money goes back to your card by itself, in about 3 working days.';
+
+  @override
+  String get joinIncludes => 'What is included';
+
+  @override
+  String get joinPerk1 => '@multitecua.com account with 1 TB of Drive';
+
+  @override
+  String get joinPerk2 => 'Claude at half price';
+
+  @override
+  String get joinPerk3 => 'Multicasa: coworking, 3D, electronics';
+
+  @override
+  String get joinPerk4 => 'Minecraft server for members only';
+
+  @override
+  String get joinPerk5 => 'Voice and vote in assemblies';
+
+  @override
+  String joinPay(String amount) {
+    return 'Pay $amount and join';
+  }
+
+  @override
+  String get joinSecure => 'Secure payment with Stripe.';
+
+  @override
+  String get seatManageTitle => 'My Claude seat';
+
+  @override
+  String get seatManagePortalSection => 'Payments and card (in Stripe)';
+
+  @override
+  String get seatManagePortalBtn => 'Payments and card';
+
+  @override
+  String get seatManagePortalNote => 'The Stripe portal opens in your browser.';
+
+  @override
+  String get seatCancelBtn => 'Cancel seat';
+
+  @override
+  String get seatCancelNote =>
+      'The seat stays active until the charge day. Two steps.';
+
+  @override
+  String get seatReqTitle => 'Ask for a seat';
+
+  @override
+  String get seatReqHeading => 'Ask for your Claude seat';
+
+  @override
+  String get seatReqSub =>
+      'Claude Team at half price, for members only. Monthly charge on day 28.';
+
+  @override
+  String get seatTierStandardDesc =>
+      'Daily use, more limit than the free version';
+
+  @override
+  String get seatTierPremiumDesc => 'For intensive work, higher limit';
+
+  @override
+  String get seatPerMonth => 'a month';
+
+  @override
+  String get seatPricePending => 'Price to be confirmed';
+
+  @override
+  String ladderPlan(String tier) {
+    return '$tier tier';
+  }
+
+  @override
+  String get ladderPublic => 'List price';
+
+  @override
+  String get ladderWith => 'With Multitec';
+
+  @override
+  String ladderDiscount(int percent) {
+    return '$percent % less';
+  }
+
+  @override
+  String get ladderToday => 'You pay today';
+
+  @override
+  String ladderDays(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'It is the $days days until $date.',
+      one: 'It is 1 day until $date.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ladderThen(String date) {
+    return 'From $date, every month';
+  }
+
+  @override
+  String get seatCapTitle => 'Free seats';
+
+  @override
+  String seatCapLeft(int free, int total) {
+    return '$free of $total left';
+  }
+
+  @override
+  String get seatInviteNote =>
+      'The invitation arrives at your @multitecua.com mail, usually in minutes.';
+
+  @override
+  String seatReqPay(String amount) {
+    return 'Pay $amount and ask for a seat';
+  }
+
+  @override
+  String get seatReqStripe =>
+      'Payment in Stripe. You can cancel whenever you want.';
+
+  @override
+  String get seatCancelHeading => 'What happens to your seat?';
+
+  @override
+  String seatCancelKeeps(String date) {
+    return 'You keep the seat until $date';
+  }
+
+  @override
+  String get seatCancelRemoved => 'After that your Claude Team seat is removed';
+
+  @override
+  String get seatCancelConfirmBtn => 'Cancel seat';
+
+  @override
+  String get seatCancelKeepBtn => 'Keep my seat';
+
+  @override
+  String get seatCancelDoneTitle => 'Seat cancelled';
+
+  @override
+  String seatCancelDoneBody(String date) {
+    return 'Your seat works until $date. There will be no more charges.';
+  }
+
+  @override
+  String get applicationTitle => 'My application';
+
+  @override
+  String get applicationHeading => 'The board is reviewing your membership';
+
+  @override
+  String get applicationPaid => 'Payment received';
+
+  @override
+  String get applicationPaidSub => 'Your fee is paid.';
+
+  @override
+  String get applicationReview => 'Board approval';
+
+  @override
+  String get applicationReviewSub => 'Manual step, up to 48 hours.';
+
+  @override
+  String get applicationWelcome => 'Welcome';
+
+  @override
+  String get applicationWelcomeSub =>
+      'Your account, the groups and the welcome pack.';
+
+  @override
+  String get applicationNone => 'You have no open application.';
+
+  @override
+  String offlineBanner(int minutes) {
+    return 'No connection. Data from $minutes min ago.';
+  }
+
+  @override
+  String get offlineBannerNoAge => 'No connection. There is no saved data.';
+
+  @override
+  String get updatedNow => 'Updated just now';
+
+  @override
+  String get errorCardTitle => 'Could not load';
+
+  @override
+  String get errorCardBody =>
+      'Something went wrong loading your data. Try again.';
+
+  @override
+  String get seatSoon => 'Coming soon';
+
+  @override
+  String get feeFailedHint => 'Update your card so you do not lose the fee.';
+
+  @override
+  String get seatFailedHint => 'Update your card so you do not lose the seat.';
+
+  @override
+  String get placeholderTitle => 'This section is coming soon';
+
+  @override
+  String get placeholderBody =>
+      'What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.';
+
+  @override
+  String get placeholderOldSchedule => 'See activities and events';
+
+  @override
+  String get placeholderOldProfile => 'Profile and settings';
+
+  @override
+  String get demoSwitchTitle => 'Demo scenario';
+
+  @override
+  String get demoSwitchHint => 'Change who you are to see every state.';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonOpensStripe => 'Opens in your browser';
+
+  @override
+  String get commonOpenFailed => 'The page could not be opened.';
+
+  @override
+  String get stepReview => 'Review';
+
+  @override
+  String get stepPay => 'Pay';
+
+  @override
+  String get stepDone => 'Done';
+
+  @override
+  String get stepWhatHappens => 'What happens';
+
+  @override
+  String get stepConfirm => 'Confirm';
+
+  @override
+  String get renewRowLeft => 'Today you have';
+
+  @override
+  String renewRowDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: '0 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renewRowEnds => 'Expires on';
+
+  @override
+  String get renewRowPay => 'You pay today';
+
+  @override
+  String get renewNoLossHeader => 'You lose no days';
+
+  @override
+  String get renewNewDateLabel => 'Your new date will be';
+
+  @override
+  String get renewNoSurprises => 'No surprises.';
+
+  @override
+  String renewNoSurprisesBody(String amount, String date) {
+    return 'You pay $amount once in Stripe. After that, automatic renewal stays on and is charged on $date. You can cancel it whenever you want.';
+  }
+
+  @override
+  String renewContinue(String amount) {
+    return 'Continue to payment · $amount';
+  }
+
+  @override
+  String get renewNotNow => 'Not now';
+
+  @override
+  String renewIntroExpiring(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'less than a day',
+    );
+    return 'Your fee expires in $_temp0 and has no automatic renewal. Renewing now loses no days.';
+  }
+
+  @override
+  String get renewIntroExpired =>
+      'Your fee has ended. When you renew, the new year starts today.';
+
+  @override
+  String get cancelRowFee => 'Fee';
+
+  @override
+  String cancelRowFeeValue(String amount) {
+    return 'Multitec member · $amount/year';
+  }
+
+  @override
+  String get cancelRowUntil => 'You stay a member until';
+
+  @override
+  String get cancelRowLast => 'Last charge';
+
+  @override
+  String get cancelRowFuture => 'Future charges';
+
+  @override
+  String get cancelRowNone => 'None';
+
+  @override
+  String get cancelReasonNote =>
+      'Choosing none is fine too. It is saved without your name to improve the association.';
+
+  @override
+  String get cancelReasonHeader => 'A reason (optional)';
 }

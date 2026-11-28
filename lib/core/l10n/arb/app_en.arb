@@ -328,5 +328,506 @@
     }
   },
   "subStaleNotice": "Could not refresh. Showing the latest data.",
-  "subLoadError": "Your subscriptions could not be loaded."
+  "subLoadError": "Your subscriptions could not be loaded.",
+  "navPlanes": "Plans",
+  "navAgenda": "Agenda",
+  "navServices": "Services",
+  "navMe": "Me",
+  "navBoard": "Board",
+  "homeGreeting": "Hello, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTitle": "Your subscriptions",
+  "homeNextTitle": "Coming up",
+  "homeNotifications": "Notifications",
+  "homeAccount": "Your account",
+  "homeEventMeta": "{time} · {place}",
+  "@homeEventMeta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoticeMeta": "Board notice · {when}",
+  "@homeNoticeMeta": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "feeKicker": "Member fee",
+  "feeStatusPaid": "Paid",
+  "feeStatusExpiring": "{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}",
+  "@feeStatusExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feeStatusExpired": "Expired",
+  "feeStatusPending": "Pending",
+  "feeStatusNone": "No fee",
+  "feeUnitDays": "fee days",
+  "feeUnitYear": "year",
+  "feeRingBoard": "board",
+  "feeSentActive": "Paid until {date}.",
+  "@feeSentActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentActiveSub": "It renews by itself that day for {amount}.",
+  "@feeSentActiveSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpiring": "Until {date}. No automatic renewal.",
+  "@feeSentExpiring": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpired": "Ended on {date}. Your @multitecua.com account closes after the paid year.",
+  "@feeSentExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentPending": "Payment received. The board approves within 48 h.",
+  "feeSentNoAuto": "Until {date}. There will be no charge.",
+  "@feeSentNoAuto": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentNone": "You are not a member. One fee a year.",
+  "feeActManage": "Manage fee",
+  "feeActPayments": "Payments and card",
+  "feeActRenew": "Renew",
+  "feeActRejoin": "Become a member again",
+  "feeActViewRequest": "View my application",
+  "feeActReactivate": "Turn renewal back on",
+  "feeActJoin": "Join Multitec",
+  "seatKicker": "Claude Team",
+  "seatKickerTier": "Claude Team · {tier}",
+  "@seatKickerTier": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTierStandard": "Standard",
+  "seatTierPremium": "Premium",
+  "seatStatusActive": "Active",
+  "seatStatusRequested": "Requested",
+  "seatStatusNone": "No seat",
+  "seatStatusCancelling": "Cancelling",
+  "seatStatusCancelled": "Cancelled",
+  "seatStatusFull": "Full",
+  "seatUnitDays": "days to charge",
+  "seatSentActive": "Charge of {amount} on {date}.",
+  "@seatSentActive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCapacityLeft": "{free, plural, =0{No seats left of {total}.} =1{1 seat left of {total}.} other{{free} seats left of {total}.}}",
+  "@seatCapacityLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seatSentRequested": "Payment received. The invitation arrives at your @multitecua.com mail, usually in minutes.",
+  "seatSentNone": "Claude Team at half price, for members only.",
+  "seatSentCancelling": "Works until {date}. There will be no more charges.",
+  "@seatSentCancelling": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatSentCancelled": "Your seat ended. You can ask for another.",
+  "seatSentFull": "Programme full. No seats left right now.",
+  "seatActManage": "Manage seat",
+  "seatActPayments": "Payments",
+  "seatActRequest": "Ask for a seat",
+  "seatActFull": "Programme full",
+  "feeManageTitle": "My fee",
+  "feeCancelBtn": "Cancel fee",
+  "feeCancelNote": "You keep the paid year. Two steps, without leaving the app.",
+  "feeCardSection": "Card and receipts (in Stripe)",
+  "feeCardChange": "Change card",
+  "feeCardNote": "Changing the card and seeing receipts opens the Stripe portal in your browser.",
+  "feeAutoOn": "Automatic renewal on: {amount} is charged that day.",
+  "@feeAutoOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeAutoOff": "No automatic renewal.",
+  "feePaymentsSection": "Payments",
+  "feeAnnual": "Annual fee",
+  "feeNoPayments": "No payments yet.",
+  "feeYearStart": "{date}",
+  "@feeYearStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeYearToday": "today",
+  "renewTitle": "Renew",
+  "renewHeading": "Renew your fee",
+  "renewNoLossTitle": "You lose no days",
+  "renewNewDate": "New date: {date}",
+  "@renewNewDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewRunning": "Your current year runs until {date}. The new fee starts that day.",
+  "@renewRunning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewEnded": "Your fee has ended. The new fee starts today.",
+  "renewKept": "{days, plural, =0{No days left to keep.} =1{1 day is kept.} other{{days} days are kept.}}",
+  "@renewKept": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewPay": "Pay {amount} and renew",
+  "@renewPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewStripeNote": "Payment in Stripe. You can cancel whenever you want.",
+  "renewAutoTitle": "Automatic renewal",
+  "renewAutoHeading": "Nothing to do",
+  "renewAutoBody": "Your fee renews by itself on {date} for {amount}.",
+  "@renewAutoBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewAutoNote": "You can cancel it whenever you want from Manage fee.",
+  "payTitle": "Card and receipts",
+  "payHeading": "Your card lives in Stripe",
+  "payStep1": "The Stripe portal opens",
+  "payStep1Sub": "In your browser, with your secure session.",
+  "payStep2": "Change the card or download receipts",
+  "payStep2Sub": "Stripe keeps the payment data, the app does not.",
+  "payStep3": "Come back to the app",
+  "payStep3Sub": "It can take a few minutes to show up.",
+  "payOpen": "Open Stripe",
+  "cancelStepOf": "Step {step} of 2",
+  "@cancelStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelHeading": "What happens if you cancel?",
+  "cancelConfirmHeading": "Confirm the cancellation",
+  "cancelKeepsUntil": "You keep everything until {date}",
+  "@cancelKeepsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoMoreCharges": "There will be no more charges",
+  "cancelLostTitle": "After that date",
+  "cancelUnaffectedTitle": "Does not change",
+  "cancelReasonTitle": "Why are you leaving? (optional)",
+  "cancelReasonUse": "I do not use the services",
+  "cancelReasonLeave": "I am finishing my studies",
+  "cancelReasonOther": "Another reason",
+  "cancelContinue": "Continue",
+  "cancelConfirm": "Cancel fee",
+  "cancelKeep": "Keep my fee",
+  "cancelDoneTitle": "Renewal cancelled",
+  "cancelDoneBody": "You stay a member until {date}. There will be no more charges.",
+  "@cancelDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBackToPlans": "Back to Plans",
+  "cancelStripeNote": "Finish in Stripe, it opens in your browser.",
+  "joinTitle": "Join",
+  "joinHeading": "Join Multitec",
+  "joinPriceUnit": "a year",
+  "joinPriceLine": "One fee a year and you are in. You can cancel whenever you want and you keep the paid year.",
+  "joinStep1": "Pay the fee",
+  "joinStep1Sub": "By card, in Stripe. Stripe asks for your ID number and a personal e-mail.",
+  "joinStep2": "The board approves your membership",
+  "joinStep2Sub": "Manual step, up to 48 hours.",
+  "joinStep3": "Get the welcome",
+  "joinStep3Sub": "Your account, the groups and the welcome pack.",
+  "joinRefundTitle": "If it is not approved, it is refunded",
+  "joinRefundBody": "The money goes back to your card by itself, in about 3 working days.",
+  "joinIncludes": "What is included",
+  "joinPerk1": "@multitecua.com account with 1 TB of Drive",
+  "joinPerk2": "Claude at half price",
+  "joinPerk3": "Multicasa: coworking, 3D, electronics",
+  "joinPerk4": "Minecraft server for members only",
+  "joinPerk5": "Voice and vote in assemblies",
+  "joinPay": "Pay {amount} and join",
+  "@joinPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinSecure": "Secure payment with Stripe.",
+  "seatManageTitle": "My Claude seat",
+  "seatManagePortalSection": "Payments and card (in Stripe)",
+  "seatManagePortalBtn": "Payments and card",
+  "seatManagePortalNote": "The Stripe portal opens in your browser.",
+  "seatCancelBtn": "Cancel seat",
+  "seatCancelNote": "The seat stays active until the charge day. Two steps.",
+  "seatReqTitle": "Ask for a seat",
+  "seatReqHeading": "Ask for your Claude seat",
+  "seatReqSub": "Claude Team at half price, for members only. Monthly charge on day 28.",
+  "seatTierStandardDesc": "Daily use, more limit than the free version",
+  "seatTierPremiumDesc": "For intensive work, higher limit",
+  "seatPerMonth": "a month",
+  "seatPricePending": "Price to be confirmed",
+  "ladderPlan": "{tier} tier",
+  "@ladderPlan": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "ladderPublic": "List price",
+  "ladderWith": "With Multitec",
+  "ladderDiscount": "{percent} % less",
+  "@ladderDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ladderToday": "You pay today",
+  "ladderDays": "{days, plural, =1{It is 1 day until {date}.} other{It is the {days} days until {date}.}}",
+  "@ladderDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ladderThen": "From {date}, every month",
+  "@ladderThen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCapTitle": "Free seats",
+  "seatCapLeft": "{free} of {total} left",
+  "@seatCapLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seatInviteNote": "The invitation arrives at your @multitecua.com mail, usually in minutes.",
+  "seatReqPay": "Pay {amount} and ask for a seat",
+  "@seatReqPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatReqStripe": "Payment in Stripe. You can cancel whenever you want.",
+  "seatCancelHeading": "What happens to your seat?",
+  "seatCancelKeeps": "You keep the seat until {date}",
+  "@seatCancelKeeps": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRemoved": "After that your Claude Team seat is removed",
+  "seatCancelConfirmBtn": "Cancel seat",
+  "seatCancelKeepBtn": "Keep my seat",
+  "seatCancelDoneTitle": "Seat cancelled",
+  "seatCancelDoneBody": "Your seat works until {date}. There will be no more charges.",
+  "@seatCancelDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationTitle": "My application",
+  "applicationHeading": "The board is reviewing your membership",
+  "applicationPaid": "Payment received",
+  "applicationPaidSub": "Your fee is paid.",
+  "applicationReview": "Board approval",
+  "applicationReviewSub": "Manual step, up to 48 hours.",
+  "applicationWelcome": "Welcome",
+  "applicationWelcomeSub": "Your account, the groups and the welcome pack.",
+  "applicationNone": "You have no open application.",
+  "offlineBanner": "No connection. Data from {minutes} min ago.",
+  "@offlineBanner": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBannerNoAge": "No connection. There is no saved data.",
+  "updatedNow": "Updated just now",
+  "errorCardTitle": "Could not load",
+  "errorCardBody": "Something went wrong loading your data. Try again.",
+  "seatSoon": "Coming soon",
+  "feeFailedHint": "Update your card so you do not lose the fee.",
+  "seatFailedHint": "Update your card so you do not lose the seat.",
+  "placeholderTitle": "This section is coming soon",
+  "placeholderBody": "What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.",
+  "placeholderOldSchedule": "See activities and events",
+  "placeholderOldProfile": "Profile and settings",
+  "demoSwitchTitle": "Demo scenario",
+  "demoSwitchHint": "Change who you are to see every state.",
+  "commonRefresh": "Refresh",
+  "commonBack": "Back",
+  "commonOpensStripe": "Opens in your browser",
+  "commonOpenFailed": "The page could not be opened.",
+  "stepReview": "Review",
+  "stepPay": "Pay",
+  "stepDone": "Done",
+  "stepWhatHappens": "What happens",
+  "stepConfirm": "Confirm",
+  "renewRowLeft": "Today you have",
+  "renewRowDaysValue": "{days, plural, =0{0 days} =1{1 day} other{{days} days}}",
+  "@renewRowDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewRowEnds": "Expires on",
+  "renewRowPay": "You pay today",
+  "renewNoLossHeader": "You lose no days",
+  "renewNewDateLabel": "Your new date will be",
+  "renewNoSurprises": "No surprises.",
+  "renewNoSurprisesBody": "You pay {amount} once in Stripe. After that, automatic renewal stays on and is charged on {date}. You can cancel it whenever you want.",
+  "@renewNoSurprisesBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewContinue": "Continue to payment · {amount}",
+  "@renewContinue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewNotNow": "Not now",
+  "renewIntroExpiring": "Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal. Renewing now loses no days.",
+  "@renewIntroExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewIntroExpired": "Your fee has ended. When you renew, the new year starts today.",
+  "cancelRowFee": "Fee",
+  "cancelRowFeeValue": "Multitec member · {amount}/year",
+  "@cancelRowFeeValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRowUntil": "You stay a member until",
+  "cancelRowLast": "Last charge",
+  "cancelRowFuture": "Future charges",
+  "cancelRowNone": "None",
+  "cancelReasonNote": "Choosing none is fine too. It is saved without your name to improve the association.",
+  "cancelReasonHeader": "A reason (optional)"
 }

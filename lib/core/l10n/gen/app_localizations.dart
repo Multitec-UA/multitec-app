@@ -1135,6 +1135,1290 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your subscriptions could not be loaded.'**
   String get subLoadError;
+
+  /// No description provided for @navPlanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get navPlanes;
+
+  /// No description provided for @navAgenda.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get navAgenda;
+
+  /// No description provided for @navServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get navServices;
+
+  /// No description provided for @navMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get navMe;
+
+  /// No description provided for @navBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get navBoard;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscriptions'**
+  String get homeTitle;
+
+  /// No description provided for @homeNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get homeNextTitle;
+
+  /// No description provided for @homeNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get homeNotifications;
+
+  /// No description provided for @homeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get homeAccount;
+
+  /// No description provided for @homeEventMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {place}'**
+  String homeEventMeta(String time, String place);
+
+  /// No description provided for @homeNoticeMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Board notice · {when}'**
+  String homeNoticeMeta(String when);
+
+  /// No description provided for @feeKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Member fee'**
+  String get feeKicker;
+
+  /// No description provided for @feeStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feeStatusPaid;
+
+  /// No description provided for @feeStatusExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}'**
+  String feeStatusExpiring(int days);
+
+  /// No description provided for @feeStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get feeStatusExpired;
+
+  /// No description provided for @feeStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get feeStatusPending;
+
+  /// No description provided for @feeStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee'**
+  String get feeStatusNone;
+
+  /// No description provided for @feeUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'fee days'**
+  String get feeUnitDays;
+
+  /// No description provided for @feeUnitYear.
+  ///
+  /// In en, this message translates to:
+  /// **'year'**
+  String get feeUnitYear;
+
+  /// No description provided for @feeRingBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'board'**
+  String get feeRingBoard;
+
+  /// No description provided for @feeSentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid until {date}.'**
+  String feeSentActive(String date);
+
+  /// No description provided for @feeSentActiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'It renews by itself that day for {amount}.'**
+  String feeSentActiveSub(String amount);
+
+  /// No description provided for @feeSentExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}. No automatic renewal.'**
+  String feeSentExpiring(String date);
+
+  /// No description provided for @feeSentExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on {date}. Your @multitecua.com account closes after the paid year.'**
+  String feeSentExpired(String date);
+
+  /// No description provided for @feeSentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. The board approves within 48 h.'**
+  String get feeSentPending;
+
+  /// No description provided for @feeSentNoAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}. There will be no charge.'**
+  String feeSentNoAuto(String date);
+
+  /// No description provided for @feeSentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a member. One fee a year.'**
+  String get feeSentNone;
+
+  /// No description provided for @feeActManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage fee'**
+  String get feeActManage;
+
+  /// No description provided for @feeActPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and card'**
+  String get feeActPayments;
+
+  /// No description provided for @feeActRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get feeActRenew;
+
+  /// No description provided for @feeActRejoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member again'**
+  String get feeActRejoin;
+
+  /// No description provided for @feeActViewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'View my application'**
+  String get feeActViewRequest;
+
+  /// No description provided for @feeActReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn renewal back on'**
+  String get feeActReactivate;
+
+  /// No description provided for @feeActJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Multitec'**
+  String get feeActJoin;
+
+  /// No description provided for @seatKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team'**
+  String get seatKicker;
+
+  /// No description provided for @seatKickerTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team · {tier}'**
+  String seatKickerTier(String tier);
+
+  /// No description provided for @seatTierStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get seatTierStandard;
+
+  /// No description provided for @seatTierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get seatTierPremium;
+
+  /// No description provided for @seatStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get seatStatusActive;
+
+  /// No description provided for @seatStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get seatStatusRequested;
+
+  /// No description provided for @seatStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No seat'**
+  String get seatStatusNone;
+
+  /// No description provided for @seatStatusCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling'**
+  String get seatStatusCancelling;
+
+  /// No description provided for @seatStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get seatStatusCancelled;
+
+  /// No description provided for @seatStatusFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get seatStatusFull;
+
+  /// No description provided for @seatUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days to charge'**
+  String get seatUnitDays;
+
+  /// No description provided for @seatSentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge of {amount} on {date}.'**
+  String seatSentActive(String amount, String date);
+
+  /// No description provided for @seatCapacityLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{free, plural, =0{No seats left of {total}.} =1{1 seat left of {total}.} other{{free} seats left of {total}.}}'**
+  String seatCapacityLeft(int free, int total);
+
+  /// No description provided for @seatSentRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. The invitation arrives at your @multitecua.com mail, usually in minutes.'**
+  String get seatSentRequested;
+
+  /// No description provided for @seatSentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team at half price, for members only.'**
+  String get seatSentNone;
+
+  /// No description provided for @seatSentCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Works until {date}. There will be no more charges.'**
+  String seatSentCancelling(String date);
+
+  /// No description provided for @seatSentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat ended. You can ask for another.'**
+  String get seatSentCancelled;
+
+  /// No description provided for @seatSentFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Programme full. No seats left right now.'**
+  String get seatSentFull;
+
+  /// No description provided for @seatActManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage seat'**
+  String get seatActManage;
+
+  /// No description provided for @seatActPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get seatActPayments;
+
+  /// No description provided for @seatActRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a seat'**
+  String get seatActRequest;
+
+  /// No description provided for @seatActFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Programme full'**
+  String get seatActFull;
+
+  /// No description provided for @feeManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My fee'**
+  String get feeManageTitle;
+
+  /// No description provided for @feeCancelBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel fee'**
+  String get feeCancelBtn;
+
+  /// No description provided for @feeCancelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the paid year. Two steps, without leaving the app.'**
+  String get feeCancelNote;
+
+  /// No description provided for @feeCardSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Card and receipts (in Stripe)'**
+  String get feeCardSection;
+
+  /// No description provided for @feeCardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change card'**
+  String get feeCardChange;
+
+  /// No description provided for @feeCardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the card and seeing receipts opens the Stripe portal in your browser.'**
+  String get feeCardNote;
+
+  /// No description provided for @feeAutoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic renewal on: {amount} is charged that day.'**
+  String feeAutoOn(String amount);
+
+  /// No description provided for @feeAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic renewal.'**
+  String get feeAutoOff;
+
+  /// No description provided for @feePaymentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get feePaymentsSection;
+
+  /// No description provided for @feeAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual fee'**
+  String get feeAnnual;
+
+  /// No description provided for @feeNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get feeNoPayments;
+
+  /// No description provided for @feeYearStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String feeYearStart(String date);
+
+  /// No description provided for @feeYearToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get feeYearToday;
+
+  /// No description provided for @renewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renewTitle;
+
+  /// No description provided for @renewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew your fee'**
+  String get renewHeading;
+
+  /// No description provided for @renewNoLossTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose no days'**
+  String get renewNoLossTitle;
+
+  /// No description provided for @renewNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'New date: {date}'**
+  String renewNewDate(String date);
+
+  /// No description provided for @renewRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current year runs until {date}. The new fee starts that day.'**
+  String renewRunning(String date);
+
+  /// No description provided for @renewEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee has ended. The new fee starts today.'**
+  String get renewEnded;
+
+  /// No description provided for @renewKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{No days left to keep.} =1{1 day is kept.} other{{days} days are kept.}}'**
+  String renewKept(int days);
+
+  /// No description provided for @renewPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and renew'**
+  String renewPay(String amount);
+
+  /// No description provided for @renewStripeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment in Stripe. You can cancel whenever you want.'**
+  String get renewStripeNote;
+
+  /// No description provided for @renewAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic renewal'**
+  String get renewAutoTitle;
+
+  /// No description provided for @renewAutoHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do'**
+  String get renewAutoHeading;
+
+  /// No description provided for @renewAutoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee renews by itself on {date} for {amount}.'**
+  String renewAutoBody(String date, String amount);
+
+  /// No description provided for @renewAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel it whenever you want from Manage fee.'**
+  String get renewAutoNote;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card and receipts'**
+  String get payTitle;
+
+  /// No description provided for @payHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card lives in Stripe'**
+  String get payHeading;
+
+  /// No description provided for @payStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'The Stripe portal opens'**
+  String get payStep1;
+
+  /// No description provided for @payStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'In your browser, with your secure session.'**
+  String get payStep1Sub;
+
+  /// No description provided for @payStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the card or download receipts'**
+  String get payStep2;
+
+  /// No description provided for @payStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Stripe keeps the payment data, the app does not.'**
+  String get payStep2Sub;
+
+  /// No description provided for @payStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back to the app'**
+  String get payStep3;
+
+  /// No description provided for @payStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'It can take a few minutes to show up.'**
+  String get payStep3Sub;
+
+  /// No description provided for @payOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Stripe'**
+  String get payOpen;
+
+  /// No description provided for @cancelStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 2'**
+  String cancelStepOf(int step);
+
+  /// No description provided for @cancelHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens if you cancel?'**
+  String get cancelHeading;
+
+  /// No description provided for @cancelConfirmHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the cancellation'**
+  String get cancelConfirmHeading;
+
+  /// No description provided for @cancelKeepsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep everything until {date}'**
+  String cancelKeepsUntil(String date);
+
+  /// No description provided for @cancelNoMoreCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'There will be no more charges'**
+  String get cancelNoMoreCharges;
+
+  /// No description provided for @cancelLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After that date'**
+  String get cancelLostTitle;
+
+  /// No description provided for @cancelUnaffectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not change'**
+  String get cancelUnaffectedTitle;
+
+  /// No description provided for @cancelReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you leaving? (optional)'**
+  String get cancelReasonTitle;
+
+  /// No description provided for @cancelReasonUse.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not use the services'**
+  String get cancelReasonUse;
+
+  /// No description provided for @cancelReasonLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'I am finishing my studies'**
+  String get cancelReasonLeave;
+
+  /// No description provided for @cancelReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another reason'**
+  String get cancelReasonOther;
+
+  /// No description provided for @cancelContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get cancelContinue;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel fee'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my fee'**
+  String get cancelKeep;
+
+  /// No description provided for @cancelDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal cancelled'**
+  String get cancelDoneTitle;
+
+  /// No description provided for @cancelDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay a member until {date}. There will be no more charges.'**
+  String cancelDoneBody(String date);
+
+  /// No description provided for @cancelBackToPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Plans'**
+  String get cancelBackToPlans;
+
+  /// No description provided for @cancelStripeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish in Stripe, it opens in your browser.'**
+  String get cancelStripeNote;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinTitle;
+
+  /// No description provided for @joinHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Multitec'**
+  String get joinHeading;
+
+  /// No description provided for @joinPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'a year'**
+  String get joinPriceUnit;
+
+  /// No description provided for @joinPriceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One fee a year and you are in. You can cancel whenever you want and you keep the paid year.'**
+  String get joinPriceLine;
+
+  /// No description provided for @joinStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the fee'**
+  String get joinStep1;
+
+  /// No description provided for @joinStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'By card, in Stripe. Stripe asks for your ID number and a personal e-mail.'**
+  String get joinStep1Sub;
+
+  /// No description provided for @joinStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'The board approves your membership'**
+  String get joinStep2;
+
+  /// No description provided for @joinStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual step, up to 48 hours.'**
+  String get joinStep2Sub;
+
+  /// No description provided for @joinStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the welcome'**
+  String get joinStep3;
+
+  /// No description provided for @joinStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, the groups and the welcome pack.'**
+  String get joinStep3Sub;
+
+  /// No description provided for @joinRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is not approved, it is refunded'**
+  String get joinRefundTitle;
+
+  /// No description provided for @joinRefundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes back to your card by itself, in about 3 working days.'**
+  String get joinRefundBody;
+
+  /// No description provided for @joinIncludes.
+  ///
+  /// In en, this message translates to:
+  /// **'What is included'**
+  String get joinIncludes;
+
+  /// No description provided for @joinPerk1.
+  ///
+  /// In en, this message translates to:
+  /// **'@multitecua.com account with 1 TB of Drive'**
+  String get joinPerk1;
+
+  /// No description provided for @joinPerk2.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude at half price'**
+  String get joinPerk2;
+
+  /// No description provided for @joinPerk3.
+  ///
+  /// In en, this message translates to:
+  /// **'Multicasa: coworking, 3D, electronics'**
+  String get joinPerk3;
+
+  /// No description provided for @joinPerk4.
+  ///
+  /// In en, this message translates to:
+  /// **'Minecraft server for members only'**
+  String get joinPerk4;
+
+  /// No description provided for @joinPerk5.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and vote in assemblies'**
+  String get joinPerk5;
+
+  /// No description provided for @joinPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and join'**
+  String joinPay(String amount);
+
+  /// No description provided for @joinSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure payment with Stripe.'**
+  String get joinSecure;
+
+  /// No description provided for @seatManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Claude seat'**
+  String get seatManageTitle;
+
+  /// No description provided for @seatManagePortalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and card (in Stripe)'**
+  String get seatManagePortalSection;
+
+  /// No description provided for @seatManagePortalBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and card'**
+  String get seatManagePortalBtn;
+
+  /// No description provided for @seatManagePortalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Stripe portal opens in your browser.'**
+  String get seatManagePortalNote;
+
+  /// No description provided for @seatCancelBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel seat'**
+  String get seatCancelBtn;
+
+  /// No description provided for @seatCancelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The seat stays active until the charge day. Two steps.'**
+  String get seatCancelNote;
+
+  /// No description provided for @seatReqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a seat'**
+  String get seatReqTitle;
+
+  /// No description provided for @seatReqHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your Claude seat'**
+  String get seatReqHeading;
+
+  /// No description provided for @seatReqSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team at half price, for members only. Monthly charge on day 28.'**
+  String get seatReqSub;
+
+  /// No description provided for @seatTierStandardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily use, more limit than the free version'**
+  String get seatTierStandardDesc;
+
+  /// No description provided for @seatTierPremiumDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'For intensive work, higher limit'**
+  String get seatTierPremiumDesc;
+
+  /// No description provided for @seatPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'a month'**
+  String get seatPerMonth;
+
+  /// No description provided for @seatPricePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Price to be confirmed'**
+  String get seatPricePending;
+
+  /// No description provided for @ladderPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier} tier'**
+  String ladderPlan(String tier);
+
+  /// No description provided for @ladderPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'List price'**
+  String get ladderPublic;
+
+  /// No description provided for @ladderWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With Multitec'**
+  String get ladderWith;
+
+  /// No description provided for @ladderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % less'**
+  String ladderDiscount(int percent);
+
+  /// No description provided for @ladderToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay today'**
+  String get ladderToday;
+
+  /// No description provided for @ladderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{It is 1 day until {date}.} other{It is the {days} days until {date}.}}'**
+  String ladderDays(int days, String date);
+
+  /// No description provided for @ladderThen.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}, every month'**
+  String ladderThen(String date);
+
+  /// No description provided for @seatCapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seats'**
+  String get seatCapTitle;
+
+  /// No description provided for @seatCapLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} of {total} left'**
+  String seatCapLeft(int free, int total);
+
+  /// No description provided for @seatInviteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The invitation arrives at your @multitecua.com mail, usually in minutes.'**
+  String get seatInviteNote;
+
+  /// No description provided for @seatReqPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and ask for a seat'**
+  String seatReqPay(String amount);
+
+  /// No description provided for @seatReqStripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment in Stripe. You can cancel whenever you want.'**
+  String get seatReqStripe;
+
+  /// No description provided for @seatCancelHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens to your seat?'**
+  String get seatCancelHeading;
+
+  /// No description provided for @seatCancelKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the seat until {date}'**
+  String seatCancelKeeps(String date);
+
+  /// No description provided for @seatCancelRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'After that your Claude Team seat is removed'**
+  String get seatCancelRemoved;
+
+  /// No description provided for @seatCancelConfirmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel seat'**
+  String get seatCancelConfirmBtn;
+
+  /// No description provided for @seatCancelKeepBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my seat'**
+  String get seatCancelKeepBtn;
+
+  /// No description provided for @seatCancelDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat cancelled'**
+  String get seatCancelDoneTitle;
+
+  /// No description provided for @seatCancelDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat works until {date}. There will be no more charges.'**
+  String seatCancelDoneBody(String date);
+
+  /// No description provided for @applicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My application'**
+  String get applicationTitle;
+
+  /// No description provided for @applicationHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The board is reviewing your membership'**
+  String get applicationHeading;
+
+  /// No description provided for @applicationPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get applicationPaid;
+
+  /// No description provided for @applicationPaidSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee is paid.'**
+  String get applicationPaidSub;
+
+  /// No description provided for @applicationReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Board approval'**
+  String get applicationReview;
+
+  /// No description provided for @applicationReviewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual step, up to 48 hours.'**
+  String get applicationReviewSub;
+
+  /// No description provided for @applicationWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get applicationWelcome;
+
+  /// No description provided for @applicationWelcomeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, the groups and the welcome pack.'**
+  String get applicationWelcomeSub;
+
+  /// No description provided for @applicationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no open application.'**
+  String get applicationNone;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Data from {minutes} min ago.'**
+  String offlineBanner(int minutes);
+
+  /// No description provided for @offlineBannerNoAge.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. There is no saved data.'**
+  String get offlineBannerNoAge;
+
+  /// No description provided for @updatedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated just now'**
+  String get updatedNow;
+
+  /// No description provided for @errorCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get errorCardTitle;
+
+  /// No description provided for @errorCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading your data. Try again.'**
+  String get errorCardBody;
+
+  /// No description provided for @seatSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get seatSoon;
+
+  /// No description provided for @feeFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your card so you do not lose the fee.'**
+  String get feeFailedHint;
+
+  /// No description provided for @seatFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your card so you do not lose the seat.'**
+  String get seatFailedHint;
+
+  /// No description provided for @placeholderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This section is coming soon'**
+  String get placeholderTitle;
+
+  /// No description provided for @placeholderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.'**
+  String get placeholderBody;
+
+  /// No description provided for @placeholderOldSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'See activities and events'**
+  String get placeholderOldSchedule;
+
+  /// No description provided for @placeholderOldProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and settings'**
+  String get placeholderOldProfile;
+
+  /// No description provided for @demoSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo scenario'**
+  String get demoSwitchTitle;
+
+  /// No description provided for @demoSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change who you are to see every state.'**
+  String get demoSwitchHint;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonOpensStripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in your browser'**
+  String get commonOpensStripe;
+
+  /// No description provided for @commonOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened.'**
+  String get commonOpenFailed;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get stepReview;
+
+  /// No description provided for @stepPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get stepPay;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stepDone;
+
+  /// No description provided for @stepWhatHappens.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens'**
+  String get stepWhatHappens;
+
+  /// No description provided for @stepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get stepConfirm;
+
+  /// No description provided for @renewRowLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you have'**
+  String get renewRowLeft;
+
+  /// No description provided for @renewRowDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{0 days} =1{1 day} other{{days} days}}'**
+  String renewRowDaysValue(int days);
+
+  /// No description provided for @renewRowEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires on'**
+  String get renewRowEnds;
+
+  /// No description provided for @renewRowPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay today'**
+  String get renewRowPay;
+
+  /// No description provided for @renewNoLossHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose no days'**
+  String get renewNoLossHeader;
+
+  /// No description provided for @renewNewDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new date will be'**
+  String get renewNewDateLabel;
+
+  /// No description provided for @renewNoSurprises.
+  ///
+  /// In en, this message translates to:
+  /// **'No surprises.'**
+  String get renewNoSurprises;
+
+  /// No description provided for @renewNoSurprisesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {amount} once in Stripe. After that, automatic renewal stays on and is charged on {date}. You can cancel it whenever you want.'**
+  String renewNoSurprisesBody(String amount, String date);
+
+  /// No description provided for @renewContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to payment · {amount}'**
+  String renewContinue(String amount);
+
+  /// No description provided for @renewNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get renewNotNow;
+
+  /// No description provided for @renewIntroExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal. Renewing now loses no days.'**
+  String renewIntroExpiring(int days);
+
+  /// No description provided for @renewIntroExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee has ended. When you renew, the new year starts today.'**
+  String get renewIntroExpired;
+
+  /// No description provided for @cancelRowFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get cancelRowFee;
+
+  /// No description provided for @cancelRowFeeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec member · {amount}/year'**
+  String cancelRowFeeValue(String amount);
+
+  /// No description provided for @cancelRowUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay a member until'**
+  String get cancelRowUntil;
+
+  /// No description provided for @cancelRowLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last charge'**
+  String get cancelRowLast;
+
+  /// No description provided for @cancelRowFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Future charges'**
+  String get cancelRowFuture;
+
+  /// No description provided for @cancelRowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cancelRowNone;
+
+  /// No description provided for @cancelReasonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing none is fine too. It is saved without your name to improve the association.'**
+  String get cancelReasonNote;
+
+  /// No description provided for @cancelReasonHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'A reason (optional)'**
+  String get cancelReasonHeader;
 }
 
 class _AppLocalizationsDelegate
