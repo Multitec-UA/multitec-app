@@ -28,8 +28,8 @@ class MockAuthDataSource implements FirebaseAuthDataSource {
 
   @override
   Stream<firebase_auth.User?> authStateChanges() {
-    // Simulate an authenticated user once
-    return Stream<firebase_auth.User?>.value(null);
+    // The mock user stays signed in: no event ever signs it out.
+    return const Stream<firebase_auth.User?>.empty();
   }
 
   @override

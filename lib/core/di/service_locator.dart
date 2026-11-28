@@ -130,7 +130,9 @@ Future<void> serviceLocatorSetUp() async {
   /// Auth Feature ///
   // Datasources
   locator.registerLazySingleton<FirebaseAuthDataSource>(
-    () => useMocks ? MockAuthDataSource() : FirebaseAuthDataSource(),
+    () => useMocks || Environment.demoMode
+        ? MockAuthDataSource()
+        : FirebaseAuthDataSource(),
   );
 
   // Repository
@@ -168,7 +170,9 @@ Future<void> serviceLocatorSetUp() async {
   /// Schedule Feature ///
   // Datasources
   locator.registerLazySingleton<ScheduleRemoteDataSource>(
-    () => useMocks ? ScheduleMockDataSource() : ScheduleRemoteDataSource(),
+    () => useMocks || Environment.demoMode
+        ? ScheduleMockDataSource()
+        : ScheduleRemoteDataSource(),
   );
   locator.registerLazySingleton<ScheduleLocalDataSource>(
     () => ScheduleLocalDataSource(locator<LocalDatabase>()),

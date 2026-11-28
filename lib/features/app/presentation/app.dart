@@ -6,6 +6,7 @@ import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/user/presentation/cubits/user_cubit.dart';
 
 class App extends StatelessWidget {
@@ -16,6 +17,7 @@ class App extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => locator<UserCubit>()),
+        BlocProvider(create: (_) => locator<SubscriptionsCubit>()),
         BlocProvider(create: (_) => locator<ThemeCubit>()..init()),
         BlocProvider(create: (_) => locator<LocaleCubit>()..init()),
       ],

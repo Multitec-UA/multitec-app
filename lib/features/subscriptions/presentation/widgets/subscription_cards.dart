@@ -1,0 +1,335 @@
+import 'package:flutter/material.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
+
+/// Where each card button leads. The router supplies it; tests pass spies.
+class PlanesNavigation {
+  const PlanesNavigation({
+    required this.manageFee,
+    required this.payments,
+    required this.renew,
+    required this.join,
+    required this.application,
+    required this.manageSeat,
+    required this.requestSeat,
+  });
+
+  /// Everything does nothing: for tests that only look.
+  factory PlanesNavigation.none() {
+    void nop() {}
+    return PlanesNavigation(
+      manageFee: nop,
+      payments: nop,
+      renew: nop,
+      join: nop,
+      application: nop,
+      manageSeat: nop,
+      requestSeat: nop,
+    );
+  }
+
+  final VoidCallback manageFee;
+  final VoidCallback payments;
+  final VoidCallback renew;
+  final VoidCallback join;
+  final VoidCallback application;
+  final VoidCallback manageSeat;
+  final VoidCallback requestSeat;
+}
+
+/// The two subscriptions with the same treatment. One widget, so another home
+/// layout (variants B and C of the mockups) is a swap of this widget only.
+class SubscriptionsOverview extends StatelessWidget {
+  const SubscriptionsOverview({
+    required this.membership,
+    required this.seat,
+    required this.now,
+    required this.nav,
+    super.key,
+  });
+
+  final MembershipSubscription membership;
+  final ClaudeSeat seat;
+  final DateTime now;
+  final PlanesNavigation nav;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        FeeSubscriptionCard(membership: membership, now: now, nav: nav),
+        const SizedBox(height: 12),
+        SeatSubscriptionCard(seat: seat, now: now, nav: nav),
+      ],
+    );
+  }
+}
+
+class FeeSubscriptionCard extends StatelessWidget {
+  const FeeSubscriptionCard({
+    required this.membership,
+    required this.now,
+    required this.nav,
+    this.manage = false,
+    super.key,
+  });
+
+  final MembershipSubscription membership;
+  final DateTime now;
+  final PlanesNavigation nav;
+
+  /// Inside the manage screen: year strip instead of buttons.
+  final bool manage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final m = membership;
+    final days = m.daysLeft(now) ?? 0;
+    final until = m.paidUntil;
+    final date = until == null ? '' : MtFormat.date(context, until);
+    final amount = MtFormat.money(context, m.amountCents, m.currency);
+
+    final ring = MtFeeRing(
+      value: '$days',
+      unit: l10n.feeUnitDays,
+      fraction: m.fractionLeft(now),
+    );
+
+    var statusLabel = l10n.feeStatusPaid;
+    var tone = MtTone.neutral;
+    Widget meter = ring;
+    var headline = '';
+    String? detail;
+    MtCardAction? primary;
+    MtCardAction? secondary;
+
+    MtCardAction act(String label, VoidCallback f) =>
+        MtCardAction(label: label, onPressed: f);
+
+    switch (m.state) {
+      case MembershipState.active:
+        headline = l10n.feeSentActive(date);
+        detail = l10n.feeSentActiveSub(amount);
+        primary = act(l10n.feeActManage, nav.manageFee);
+        secondary = act(l10n.feeActPayments, nav.payments);
+      case MembershipState.expiring:
+        statusLabel = l10n.feeStatusExpiring(days);
+        tone = MtTone.alarm;
+        headline = l10n.feeSentExpiring(date);
+        primary = act(l10n.feeActRenew, nav.renew);
+        secondary = act(l10n.feeActManage, nav.manageFee);
+      case MembershipState.expired:
+        statusLabel = l10n.feeStatusExpired;
+        tone = MtTone.alarm;
+        headline = l10n.feeSentExpired(date);
+        primary = act(l10n.feeActRejoin, nav.renew);
+      case MembershipState.pendingApproval:
+        statusLabel = l10n.feeStatusPending;
+        meter = MtFeeRing(value: l10n.feeRingBoard, unit: '', dashed: true);
+        headline = l10n.feeSentPending;
+        primary = act(l10n.feeActViewRequest, nav.application);
+      case MembershipState.noAutoRenew:
+        headline = l10n.feeSentNoAuto(date);
+        primary = act(l10n.feeActReactivate, nav.renew);
+        secondary = act(l10n.feeActManage, nav.manageFee);
+      case MembershipState.notMember:
+        statusLabel = l10n.feeStatusNone;
+        meter = MtFeeRing(
+          value: MtFormat.moneyShort(context, m.amountCents, m.currency),
+          unit: l10n.feeUnitYear,
+          dashed: true,
+        );
+        headline = l10n.feeSentNone;
+        primary = act(l10n.feeActJoin, nav.join);
+    }
+
+    Widget? footer;
+    if (manage && until != null) {
+      final start = DateTime(until.year - 1, until.month, until.day);
+      footer = MtYearHexStrip(
+        todayIndex: MtYearHexStrip.indexFor(now, until),
+        startLabel: MtFormat.monthYear(context, start),
+        endLabel: MtFormat.monthYear(context, until),
+        todayLabel: l10n.feeYearToday,
+      );
+    }
+
+    return MtSubscriptionCard(
+      key: ValueKey('fee-card-${m.state.name}'),
+      kicker: l10n.feeKicker,
+      statusLabel: statusLabel,
+      tone: tone,
+      meter: meter,
+      headline: headline,
+      detail: manage
+          ? (m.autoRenew ? l10n.feeAutoOn(amount) : l10n.feeAutoOff)
+          : detail,
+      footer: footer,
+      primary: manage ? null : primary,
+      secondary: manage ? null : secondary,
+    );
+  }
+}
+
+class SeatSubscriptionCard extends StatelessWidget {
+  const SeatSubscriptionCard({
+    required this.seat,
+    required this.now,
+    required this.nav,
+    this.manage = false,
+    super.key,
+  });
+
+  final ClaudeSeat seat;
+  final DateTime now;
+  final PlanesNavigation nav;
+  final bool manage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tierName = switch (seat.tier) {
+      ClaudeTier.premium => l10n.seatTierPremium,
+      ClaudeTier.standard => l10n.seatTierStandard,
+      null => null,
+    };
+    final cap = seat.capacity;
+    final capacityText = l10n.seatCapacityLeft(cap.free, cap.total);
+
+    var statusLabel = l10n.seatStatusNone;
+    Widget? meter;
+    var headline = '';
+    String? detail;
+    MtCardAction? primary;
+    MtCardAction? secondary;
+
+    MtCardAction act(String label, VoidCallback? f) =>
+        MtCardAction(label: label, onPressed: f);
+
+    switch (seat.state) {
+      case ClaudeSeatState.none:
+      case ClaudeSeatState.cancelled:
+        final cancelled = seat.state == ClaudeSeatState.cancelled;
+        if (cap.isFull) {
+          statusLabel = l10n.seatStatusFull;
+          headline = l10n.seatSentFull;
+          primary = act(l10n.seatActFull, null);
+        } else {
+          statusLabel = cancelled
+              ? l10n.seatStatusCancelled
+              : l10n.seatStatusNone;
+          headline = cancelled ? l10n.seatSentCancelled : l10n.seatSentNone;
+          detail = capacityText;
+          primary = act(l10n.seatActRequest, nav.requestSeat);
+        }
+      case ClaudeSeatState.requested:
+        statusLabel = l10n.seatStatusRequested;
+        headline = l10n.seatSentRequested;
+      case ClaudeSeatState.active:
+        statusLabel = l10n.seatStatusActive;
+        final charge = seat.nextChargeAt ?? ClaudeSeat.nextCharge(now);
+        final left = charge.daysSince(now).clamp(0, 31);
+        final price = MtFormat.money(
+          context,
+          seat.monthlyPriceCents ?? 0,
+          seat.currency,
+        );
+        meter = _Countdown(days: left, unit: l10n.seatUnitDays, price: price);
+        headline = l10n.seatSentActive(
+          price,
+          MtFormat.dayMonth(context, charge),
+        );
+        detail = capacityText;
+        primary = act(l10n.seatActManage, nav.manageSeat);
+        secondary = act(l10n.seatActPayments, nav.payments);
+      case ClaudeSeatState.cancelling:
+        statusLabel = l10n.seatStatusCancelling;
+        final until = seat.accessUntil ?? ClaudeSeat.nextCharge(now);
+        headline = l10n.seatSentCancelling(MtFormat.dayMonth(context, until));
+        primary = act(l10n.seatActManage, nav.manageSeat);
+    }
+
+    return MtSubscriptionCard(
+      key: ValueKey('seat-card-${seat.state.name}'),
+      kicker: tierName == null || !seat.state.hasSeat
+          ? l10n.seatKicker
+          : l10n.seatKickerTier(tierName),
+      statusLabel: statusLabel,
+      meter: meter,
+      meterBeside: false,
+      headline: headline,
+      detail: detail,
+      primary: manage ? null : primary,
+      secondary: manage ? null : secondary,
+    );
+  }
+}
+
+/// "8 días al cobro" with the tick strip under it.
+class _Countdown extends StatelessWidget {
+  const _Countdown({
+    required this.days,
+    required this.unit,
+    required this.price,
+  });
+
+  final int days;
+  final String unit;
+  final String price;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              '$days',
+              style: TextStyle(
+                fontSize: MtFontSize.xxl,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+                fontFeatures: MtTypography.tabularFigures,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                unit,
+                style: TextStyle(
+                  fontSize: MtFontSize.md,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
+              ),
+            ),
+            Text(
+              price,
+              style: TextStyle(
+                fontSize: MtFontSize.md,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+                fontFeatures: MtTypography.tabularFigures,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        MtTickStrip(total: 30, remaining: days, semanticLabel: '$days $unit'),
+      ],
+    );
+  }
+}

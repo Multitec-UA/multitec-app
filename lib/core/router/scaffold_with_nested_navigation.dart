@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
-import 'package:multitec_app/core/ui/design/theme/app_colors_extension.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 
+/// Branch index of the board tab; it only exists for the role junta.
+const int boardBranchIndex = 4;
+
+/// Tabs: Planes, Agenda, Servicios, Yo, plus Junta for the board.
 class ScaffoldWithNestedNavigation extends StatelessWidget {
   const ScaffoldWithNestedNavigation({required this.navigationShell, Key? key})
     : super(key: key ?? const ValueKey('ScaffoldWithNestedNavigation'));
@@ -11,96 +18,58 @@ class ScaffoldWithNestedNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      resizeToAvoidBottomInset: false,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: context.colors.gray20)),
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            height: 60,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _NavBarItem(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
-                  isActive: navigationShell.currentIndex == 0,
-                  onTap: () => navigationShell.goBranch(
-                    0,
-                    initialLocation: 0 == navigationShell.currentIndex,
-                  ),
-                ),
-                _NavBarItem(
-                  icon: Icons.event_outlined,
-                  activeIcon: Icons.event_rounded,
-                  isActive: navigationShell.currentIndex == 1,
-                  onTap: () => navigationShell.goBranch(
-                    1,
-                    initialLocation: 1 == navigationShell.currentIndex,
-                  ),
-                ),
-                _NavBarItem(
-                  icon: Icons.person_outline,
-                  activeIcon: Icons.person_rounded,
-                  isActive: navigationShell.currentIndex == 2,
-                  onTap: () => navigationShell.goBranch(
-                    2,
-                    initialLocation: 2 == navigationShell.currentIndex,
-                  ),
-                ),
-              ],
+    final l10n = context.l10n;
+    return BlocConsumer<SubscriptionsCubit, SubscriptionsState>(
+      listenWhen: (a, b) => a.profile?.role.isBoard != b.profile?.role.isBoard,
+      listener: (context, state) {
+        final isBoard = state.profile?.role.isBoard ?? false;
+        if (!isBoard && navigationShell.currentIndex == boardBranchIndex) {
+          navigationShell.goBranch(0);
+        }
+      },
+      builder: (context, state) {
+        final isBoard = state.profile?.role.isBoard ?? false;
+        final items = [
+          MtNavItem(
+            label: l10n.navPlanes,
+            icon: Icons.hexagon_outlined,
+            activeIcon: Icons.hexagon,
+          ),
+          MtNavItem(
+            label: l10n.navAgenda,
+            icon: Icons.calendar_today_outlined,
+            activeIcon: Icons.calendar_today,
+          ),
+          MtNavItem(
+            label: l10n.navServices,
+            icon: Icons.grid_view_outlined,
+            activeIcon: Icons.grid_view_rounded,
+          ),
+          MtNavItem(
+            label: l10n.navMe,
+            icon: Icons.person_outline,
+            activeIcon: Icons.person,
+          ),
+          if (isBoard)
+            MtNavItem(
+              label: l10n.navBoard,
+              icon: Icons.groups_outlined,
+              activeIcon: Icons.groups,
+            ),
+        ];
+        return Scaffold(
+          body: navigationShell,
+          resizeToAvoidBottomInset: false,
+          bottomNavigationBar: MtNavBar(
+            items: items,
+            current: navigationShell.currentIndex.clamp(0, items.length - 1),
+            onTap: (i) => navigationShell.goBranch(
+              i,
+              initialLocation: i == navigationShell.currentIndex,
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavBarItem extends StatelessWidget {
-  const _NavBarItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final IconData activeIcon;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: paddings.all.s8,
-          child: Column(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: paddings.all.s10,
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? context.colors.primaryBase
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Icon(
-                  isActive ? activeIcon : icon,
-                  size: 24,
-                  color: isActive ? Colors.white : context.colors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
