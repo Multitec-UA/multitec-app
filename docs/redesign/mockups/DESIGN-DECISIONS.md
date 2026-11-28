@@ -76,6 +76,16 @@ Every response carries `feed_age_seconds` so the app can show "Actualizado hace 
 | 14 Ajustes | `PUT /v1/me/prefs` | Notification toggles; theme and language stay on the device |
 | 15 Junta | `GET /v1/junta/summary`; `POST /v1/junta/approvals/{id}` `{decision}` | Role junta only. Counts, pending approvals with time left, services status |
 
+### Additions from the re-audit (N2)
+
+| Promise in the UI | Requirement |
+|---|---|
+| "Se cancela en la app, no en Stripe" (05) | The Stripe billing portal configuration used by the app has **subscription cancellation disabled**; the portal only changes the card and shows invoices. |
+| Reactivate a seat that is cancelling (02b, 10b) | `POST /v1/claude/seat/resume` clears `cancel_at_period_end`. Same for the fee: `POST /v1/membership/resume`. |
+| "Avisarme" when the Claude programme is full | `POST /v1/claude/waitlist` stores the member in a waitlist and a push/mail goes out when a place opens. |
+| Failed payment grace period | Unknown today (Stripe retry rules unverified). The API returns `grace_until` only when it is known; the UI shows no date otherwise. |
+| Premium modalidad | Selectable only when the API returns its price; otherwise "Próximamente". |
+
 ## Component inventory for the Flutter build
 
 Tokens: `MtColors`, `MtSpacing` (4/8/12/16/24/32/48/64, tap 44/52), `MtShape` (radii 3/5/8/14, hex flat and pointy), `MtMotion` (160 ms, `Cubic(.2,.6,.3,1)`), text scale 13/16/20/26/34/44 (Ubuntu 400/500/700; Martian Mono for amounts). Values are in `tokens.css`.

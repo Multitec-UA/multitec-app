@@ -215,3 +215,96 @@ Colour is not the only signal: every status has a word, rings and meters have nu
 Verdict: **PASS WITH FIXES**. Findings: **3 blocker, 11 major, 15 minor** (29 in total).
 
 RESULT: VERIFIED
+
+---
+
+# Re-audit (2026-11-28, after the designer's fixes)
+
+Scope: the new "Fixes from AUDIT.md" and "Backend contract" tables in `DESIGN-DECISIONS.md`; new screens 02b, 04b, 06c, 10b, 17, 18, 19; every `-full` render and the changed first-viewport PNGs, viewed as images; HTML and `mockup.css` read. Orchestrator decision accepted: the UI shows the target phase B behaviour (renewal starts at the old expiry through `trial_end`; in-app cancel sets `cancel_at_period_end`). That is judged against the written contract, not against today's backend.
+
+Mechanical checks: long dash `—` in HTML, CSS and DESIGN-DECISIONS.md: 0. First person plural in the HTML: 0. All 48 screen PNGs are 780 px wide; the 24+ first-viewport renders are 780 x 1688; none is blank. Touch sizes in `mockup.css` now 44 px (`.btn.sm`, `.seg a`, avatar 44x48, badge 13 px).
+
+## Status of the 29 findings
+
+| # | Sev. | Status | Evidence |
+|---|---|---|---|
+| F1 | blocker | FIXED | Fee ring reads "216 DÍAS DE CUOTA", Claude "8 días al cobro" on a tick strip, with a sentence under each, in 01A, 01B, 01C, 03, 08. Two different shapes now mean two different things. |
+| F2 | blocker | FIXED (design) | 04 only for the expiring state ("caduca en 18 días y no tiene renovación automática"), new date 8 dic 2027 with "empieza el 8 dic 2026, cuando acaba la actual". 04b for auto-renewing members says "No tienes que hacer nada" and hides prepay. Contract row `POST /v1/membership/renew` has `409 already_auto_renewing`, idempotency and a negative-control test. |
+| F3 | blocker | FIXED (design) | One cancel path: 03 "Cancelar cuota", 06, 06b with last button "Cancelar cuota", result screen 06c ("Renovación cancelada", reactivate). Claude: 08, 10, 10b. 05 now says "Cancelar la cuota se hace en la app, no en Stripe". Contract has cancel, resume and `reason` stored without member id. Gap: see N2(a). |
+| F4 | major | FIXED | 02 has eight states incl. cobro fallido and confirmando; 02b has six seat states incl. sin plaza (visitor note), solicitada, cobro fallido, se cancela, completo. Invented grace periods: see N2(d), N6. |
+| F5 | major | PARTLY | Status hexagon is grey for healthy states and red only for action states (02, 02b, 15, 19). But 01B's band still paints PAGADA with a red hexagon (`.band .statusword::before` uses Rojo 1), and the expiring status in 02 wraps to two lines with the hexagon detached at the far left. |
+| F6 | major | FIXED | `.band{--text-dim:var(--gris)}`, `.band .ring .unit{color:var(--gris)}`: "DÍAS DE CUOTA" is Gris on Gris 5, 8.75:1, visible in 01B light. Track Gris 4 on Gris 5 is 2.09 but is decoration next to a labelled number. |
+| F7 | major | FIXED | 11: tags TALLER, CHARLA, GAMEJAM sit on a Gris 5 plate, Gris 1 on Gris 5 15:1. |
+| F8 | major | FIXED | `.btn.sm`, `.seg a` min-height 44, avatar 44x48; 01B Claude card has two real 44 px buttons; copy and remove buttons in 13 are 44 px. |
+| F9 | major | FIXED | 01A "Quedan 23 plazas de 150", 01C "23 plazas libres", 08 and 09 "quedan 23 de 150" with a short bar (what is left), 15 "127 de 150 plazas Claude en uso". |
+| F10 | major | FIXED | Home second button is "Pagos"; "Cambiar de plan" only in 08 with "Pierdes la plaza si el programa se llena entre un paso y otro". |
+| F11 | major | FIXED | 05 "puede tardar unos minutos"; "Actualizado hace N min" on 01A, 03, 05, 08, 13, 15, 17, 18; 02 "Confirmando" state; 06c "puede tardar unos minutos". |
+| F12 | major | FIXED | 09 Premium "Precio por confirmar", ladder titled "Plan Standard"; contract: prices computed server side. Residual: N11. |
+| F13 | major | FIXED | Cancel is above the fold in 03 and 08; 01B sentence names the path ("Para cancelar: Gestionar, Cancelar cuota"); Yo has "Salir de Multitec". 01A and 01C do not name it on the card (two taps through Gestionar). |
+| F14 | major | PARTLY (now minor) | Added 17 Avisos, 18 offline and error, 19 Mi solicitud, Minecraft server addresses (copy buttons), 2 of 10 addresses with remove, Discord and Drive rows in 12, entries in 14. Honestly listed as not drawn with owner and phase: event and announcement detail, invoices list, directory results, Biblioteca browse, Cloud detail, community widgets, Junta approval detail, sign-in, first run, skeletons, English version. The last four are phase A items in the product plan and should be drawn before the freeze. |
+| F15 | minor | FIXED | "cuota" and "plaza", "Cancelar cuota", "Cancelar plaza", "Mantener mi cuota/plaza" everywhere. New drift: N3. |
+| F16 | minor | FIXED | 06b: no reason selected, "Sin elegir ninguno también vale. Se guarda sin tu nombre". |
+| F17 | minor | FIXED | 12: even gaps between search, doors and Info hub. |
+| F18 | minor | FIXED (new nit) | Mail, door and globe icons; star only on Claude. 12 now uses the same book icon for "Novedades en el Drive" as for Biblioteca (N9). |
+| F19 | minor | FIXED | 14: grey hexagon gone, card tightened (the QR still overlaps the red decorative hexagon, intended). |
+| F20 | minor | PARTLY | Server addresses, remove, "2 de 10", "DÍAS DE ACCESO", notice reworded. The ring is still crowded (3 digits and a two-line caption against a thick stroke) and the address rows wrap their date onto a second line ("2 / sep", "14 / oct"). |
+| F21 | minor | FIXED | 09: description on its own line, price column fixed. |
+| F22 | minor | FIXED (new issue) | First tab is "Planes" for everyone. See N3. |
+| F23 | minor | PARTLY | Toggle thumb square, pink tint gone (Gris 2 and Gris 4 highlight). Avatar and radio are still hexagons; card radius 14 px kept ("open"). |
+| F24 | minor | PARTLY | "Inscribirme en Eventbrite" and "Apuntado" added. Photo of a 3D printer still on the Flutter talk; no "Social" filter. "Apuntado" see N8. |
+| F25 | minor | FIXED | Badge text 13 px. |
+| F26 | minor | FIXED (new nit) | 05 has one list, no repeated stepper, bold instead of quotes. The three items all carry a red check although none is done (N7). 10b still uses straight quotes around "Se cancela el 27 nov". |
+| F27 | minor | FIXED | 02: "Cerró el 3 nov. Tu cuenta @multitecua.com se cierra tras el año pagado", button "Volver a ser socio". |
+| F28 | minor | FIXED | 07: "en unos 3 días laborables"; "Stripe te pide tu DNI y un correo personal". |
+| F29 | minor | FIXED | Pending ring shows "junta"; the 48 h is in the sentence. |
+
+Result: 24 fixed, 5 partly (F5, F14, F20, F23, F24), 0 not fixed. All 3 blockers and 9 of the 11 majors are fixed; the other two majors (F5, F14) are partly fixed and now count as minor.
+
+## New problems introduced or exposed by the fixes
+
+**N1. major. Designer and developer text inside the member UI.**
+Evidence: 04b says "Si el backend lo permite en el futuro, aparecerá aquí como botón; hasta entonces no se muestra." (a member must never read the word backend or a roadmap promise); 03 timeline label "hoy (hexágono marcado)" describes the mockup, not the product; 18 shows "Código de error: seat_unavailable".
+Fix: delete the 04b sentence (keep "Pagar dos veces no suma días"), label the month strip "hoy" only, show the error code as a short reference such as "Ref. 7K2Q" that support can map, never the key.
+
+**N2. major. The backend contract is not yet complete for what the screens promise.**
+(a) The Stripe billing portal must have "Cancel subscription" disabled in its configuration, otherwise 05's "Cancelar la cuota se hace en la app, no en Stripe" is false and a member can cancel without the app, the board or the seat robot knowing. Add a contract line and a check (read the portal configuration with the API and fail if cancellation is enabled).
+(b) 02b "Mantener mi plaza" and 10b need `POST /v1/claude/seat/resume`; only the fee has `/resume`.
+(c) "Avisarme" on the full programme has no endpoint or topic.
+(d) The grace periods drawn in the failed-payment states ("Conservas el acceso hasta el 24 jul" for the fee, "3 días para pagar, la plaza se retira el 27 nov" for the seat) are not documented: research/04 section 2.7 says the retry behaviour of a failed charge is unverified. Add `grace_ends_on` to `GET /v1/membership` and `/v1/claude/seat`, filled from the real Stripe dunning settings, and keep the copy generic until verified ("Actualiza la tarjeta antes del [fecha]").
+(e) `feed_age_seconds` on "every response" and "after any write, live Stripe data" are strong promises that need an owner and a test (research/04 R1).
+Fix: add (a) to (d) to the contract table; they are one line each.
+
+### Minor
+
+**N3.** "Planes" collides with the Claude word "plan" ("Cambiar de plan", "Plan Standard", "Pedir plaza") and the page title under it still says "TUS SUSCRIPCIONES"; 06c has "Volver a Planes", the product plan and research call the tab Suscripciones. Either title the page "Tus planes" and call the Claude choice "nivel" (Standard, Premium), or return to "Suscripciones" for the 4-tab member bar (it fitted at 13 px; the 5-tab junta bar is the only reason it was shortened).
+**N4.** Layout wraps introduced by longer copy: 01A fee sentence breaks as "12,00 / €" with an orphan euro sign; 06c header kicker "CUOTA DE SOCIO" and status "RENOVACIÓN CANCELADA" both wrap onto two lines; 02 "CADUCA EN 18 DÍAS" wraps with the hexagon detached; 02 "Reactivar renovación" fills two lines in its button. Keep a non-breaking space between amount and euro sign and shorten the labels ("Renovación cancelada" status can sit on its own line under the kicker).
+**N5.** 01B band still shows a red hexagon for a healthy state (F5 residue). Use `--on-band` grey or a hollow hexagon there too.
+**N6.** The invented "today" is no longer consistent. Most screens use 20 Nov 2026; 02 "Cobro fallido" says the charge of 24 jun failed and the access lasts until 24 jul ("30 días"); 02b "Cobro fallido" says "3 días para pagar" and the seat leaves on 27 nov, but the charge is only due on 28 nov; 17 says "Taller de Flutter, mañana 18:00" while the event is 27 nov, seven days away. Pick one date per screen set and recompute.
+**N7.** 05: all three "Qué va a pasar" items carry a filled red check mark although nothing has happened yet; it reads as done. Use plain numbers or neutral bullets.
+**N8.** 11: "Apuntado" is a solid red button and the idle "Apuntarme" is an outline, so the confirmed state looks more important than the open action and it is unclear whether it can be tapped to undo. Use an outline button with a check and the label "Apuntado, quitar".
+**N9.** 12: "Novedades en el Drive" and "Biblioteca" share the same book icon. 13: the three-digit ring is still crowded and the IP list wraps its date.
+**N10.** 17 repeats "AVISOS" in the app bar and as the page title; 18 renders the offline buttons at about 50 % opacity (white on pale red, roughly 2.7:1), so "Gestionar cuota" is barely readable while offline; show them disabled with the dim text colour and a caption.
+**N11.** 09: Premium can be selected but has no price; define the CTA state (disabled, "Precio por confirmar") so the pinned button is not "Pagar 12,00 €" for a plan that costs something else.
+**N12.** 06c shows the action twice: a list row "Cambié de idea: reactivar la renovación" and the pinned button "Reactivar la renovación". Keep the pinned button only.
+
+## Updated scores (0 to 5)
+
+| # | Criterion | Before | After | Reason |
+|---|---|---|---|---|
+| 1 | Core goal in under 3 s | 3 | 4 | Both subscriptions answer "how long" and "how much" at once; cancel path named on 01B and two taps on all |
+| 2 | Truthfulness vs business rules | 2 | 4 | Matches the stated target contract; open: portal cancel off, seat resume, grace periods (N2) |
+| 3 | Brand fidelity | 4 | 4 | Neutral grey status, no tint; avatar and radio still hexagons, radius 14 open |
+| 4 | Usability and IA | 3 | 4 | 44 px everywhere, inbox, offline, application states; sign-in, first run and English still undrawn |
+| 5 | Accessibility | 3 | 4 | No failing text pair left; tag on a plate; offline disabled buttons weak (N10) |
+| 6 | Copy | 4 | 4 | Terms unified; dev text in 04b, 03, 18 (N1) and "Planes" (N3) |
+| 7 | Visual craft | 3 | 4 | Spacing and overlaps fixed; several new wraps (N4, N9) |
+
+## Recommendation on the home variants (unchanged)
+
+Still **01A**, now with the F1 fix in place: equal cards, a fee ring and a Claude tick strip that cannot be confused, one sentence each, and two 44 px buttons. Borrow one line from 01B: "Para cancelar: Gestionar, Cancelar cuota." under the fee sentence. 01B has improved (real Claude buttons, readable band, names the cancel path) but still demotes Claude against section 0, and its band keeps a red status hexagon. 01C is now acceptable (Claude has a button, labels are clear) and its twelve-hexagon year is better used inside 03.
+
+## Re-audit verdict
+
+**PASS WITH FIXES.** Open items: 0 blocker, 2 major (N1, N2), 15 minor (F5, F14, F20, F23, F24, N3 to N12). Fix N1 and N2 and the set can be handed to Flutter; the minors can be done in the build.
+
+RESULT: VERIFIED
