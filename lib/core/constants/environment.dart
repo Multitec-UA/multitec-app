@@ -5,4 +5,9 @@ class Environment {
   static const String googleMapsUrl = String.fromEnvironment('GOOGLE_MAPS_URL');
   static const String multitecUrl = String.fromEnvironment('MULTITEC_URL');
   static const String square1Url = String.fromEnvironment('SQUARE1_URL');
+
+  /// Base URL of the planned mt-app-api (`--dart-define MT_API_BASE_URL=...`).
+  /// Empty means the app runs on demo data.
+  static const String mtApiBaseUrl = String.fromEnvironment('MT_API_BASE_URL');
+  static bool get hasMtApi => mtApiBaseUrl.isNotEmpty;
 }

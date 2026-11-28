@@ -1,0 +1,234 @@
+import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/invoice.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/renewal_quote.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+
+const int _feeCents = 1200;
+const int _seatStandardCents = 4500;
+const int _seatPremiumCents = 9000;
+const String _eur = 'EUR';
+
+/// Fake data with invented names only. Dates are relative to the injected
+/// clock, so the same scenario always looks the same.
+class DemoSubscriptionsRepository implements SubscriptionsRepository {
+  DemoSubscriptionsRepository(this._scenario, this._clock) {
+    _scenario.addListener(_reset);
+  }
+
+  final DemoScenarioStore _scenario;
+  final Clock _clock;
+
+  // Actions the user took in this demo session, undone when the scenario
+  // changes.
+  bool _membershipCancelled = false;
+  ClaudeSeatState? _seatOverride;
+  ClaudeTier? _seatTierOverride;
+
+  void _reset() {
+    _membershipCancelled = false;
+    _seatOverride = null;
+    _seatTierOverride = null;
+  }
+
+  void dispose() => _scenario.removeListener(_reset);
+
+  DemoScenario get _s => _scenario.value;
+
+  DateTime _daysFromNow(int days) =>
+      _clock().dateOnly.add(Duration(days: days));
+
+  Invoice _invoice(String id, int daysAgo) => Invoice(
+    id: id,
+    issuedAt: _daysFromNow(-daysAgo),
+    amountCents: _feeCents,
+    currency: _eur,
+    pdfUrl: Uri.parse('https://example.invalid/invoices/$id.pdf'),
+  );
+
+  @override
+  Future<Result<MemberProfile, Failure>> getProfile() async {
+    return Success(
+      MemberProfile(
+        firstName: 'Lucía',
+        role: switch (_s) {
+          DemoScenario.notMember => MemberRole.visitor,
+          DemoScenario.junta => MemberRole.junta,
+          _ => MemberRole.socio,
+        },
+        emailDomain: _s == DemoScenario.notMember
+            ? 'gmail.com'
+            : 'multitecua.com',
+        memberNumber: _s == DemoScenario.notMember ? null : 1042,
+      ),
+    );
+  }
+
+  /// Days left in the paid year for each scenario (null: no paid year).
+  int? get _daysLeft => switch (_s) {
+    DemoScenario.active => 165,
+    DemoScenario.junta => 240,
+    DemoScenario.expiring => 12,
+    DemoScenario.expired => -9,
+    DemoScenario.noAutoRenew => 200,
+    DemoScenario.pendingApproval || DemoScenario.notMember => null,
+  };
+
+  @override
+  Future<Result<MembershipSubscription, Failure>> getMembership() async {
+    final now = _clock();
+    final left = _daysLeft;
+    final paidUntil = left == null ? null : _daysFromNow(left);
+    final autoRenew =
+        !_membershipCancelled &&
+        (_s == DemoScenario.active ||
+            _s == DemoScenario.junta ||
+            _s == DemoScenario.pendingApproval);
+    final state = MembershipState.derive(
+      now: now,
+      isMember: _s != DemoScenario.notMember,
+      autoRenew: autoRenew,
+      paidUntil: paidUntil,
+      pendingApproval: _s == DemoScenario.pendingApproval,
+    );
+    final invoices = switch (_s) {
+      DemoScenario.notMember => <Invoice>[],
+      DemoScenario.pendingApproval => [_invoice('in_demo_new', 1)],
+      _ => [
+        _invoice('in_demo_2026', 365 - (left ?? 0)),
+        _invoice('in_demo_2025', 730 - (left ?? 0)),
+      ],
+    };
+    return Success(
+      MembershipSubscription(
+        state: state,
+        amountCents: _feeCents,
+        currency: _eur,
+        autoRenew: autoRenew,
+        paidUntil: paidUntil,
+        startedAt: paidUntil == null
+            ? (_s == DemoScenario.pendingApproval ? _daysFromNow(-1) : null)
+            : _daysFromNow(-(730 - (left ?? 0))),
+        nextChargeAt: autoRenew ? paidUntil : null,
+        lastPayment: invoices.isEmpty ? null : invoices.first,
+        invoices: invoices,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ClaudeSeat, Failure>> getClaudeSeat() async {
+    final now = _clock();
+    final state =
+        _seatOverride ??
+        switch (_s) {
+          DemoScenario.active ||
+          DemoScenario.noAutoRenew ||
+          DemoScenario.junta => ClaudeSeatState.active,
+          DemoScenario.expiring => ClaudeSeatState.cancelling,
+          DemoScenario.expired => ClaudeSeatState.cancelled,
+          DemoScenario.pendingApproval => ClaudeSeatState.requested,
+          DemoScenario.notMember => ClaudeSeatState.none,
+        };
+    final tier = state == ClaudeSeatState.none
+        ? null
+        : (_seatTierOverride ??
+              (_s == DemoScenario.junta
+                  ? ClaudeTier.premium
+                  : ClaudeTier.standard));
+    final price = tier == null
+        ? null
+        : (tier == ClaudeTier.premium ? _seatPremiumCents : _seatStandardCents);
+    return Success(
+      ClaudeSeat(
+        state: state,
+        tier: tier,
+        monthlyPriceCents: price,
+        currency: _eur,
+        capacity: const ProgrammeCapacity(free: 4, total: 20),
+        nextChargeAt: state == ClaudeSeatState.active
+            ? ClaudeSeat.nextCharge(now)
+            : null,
+        accessUntil: state == ClaudeSeatState.cancelling
+            ? ClaudeSeat.nextCharge(now)
+            : null,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<RenewalQuote, Failure>> quoteRenewal() async {
+    final left = _daysLeft;
+    return Success(
+      RenewalQuote.compute(
+        now: _clock(),
+        amountCents: _feeCents,
+        currency: _eur,
+        paidUntil: left == null ? null : _daysFromNow(left),
+      ),
+    );
+  }
+
+  Uri get _demoPage => Uri.parse('https://example.invalid/demo');
+
+  @override
+  Future<Result<Uri, Failure>> startRenewal() async => Success(_demoPage);
+
+  @override
+  Future<Result<Uri, Failure>> openBillingPortal() async => Success(_demoPage);
+
+  @override
+  Future<Result<Uri, Failure>> joinUrl() async => Success(_demoPage);
+
+  @override
+  Future<Result<CancellationPreview, Failure>> previewCancellation() async {
+    final left = _daysLeft ?? 0;
+    return Success(
+      CancellationPreview(
+        accessUntil: _daysFromNow(left < 0 ? 0 : left),
+        kept: const [
+          MembershipBenefit.memberAccess,
+          MembershipBenefit.workspaceAccount,
+          MembershipBenefit.driveFiles,
+          MembershipBenefit.events,
+        ],
+        lost: const [
+          MembershipBenefit.memberAccess,
+          MembershipBenefit.workspaceAccount,
+          MembershipBenefit.driveFiles,
+          MembershipBenefit.events,
+        ],
+        unaffected: const [MembershipBenefit.claudeSeat],
+      ),
+    );
+  }
+
+  @override
+  Future<Result<Uri?, Failure>> cancel() async {
+    _membershipCancelled = true;
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<Uri, Failure>> requestClaudeSeat(ClaudeTier tier) async {
+    _seatOverride = ClaudeSeatState.requested;
+    _seatTierOverride = tier;
+    return Success(_demoPage);
+  }
+
+  @override
+  Future<Result<Uri?, Failure>> cancelClaudeSeat() async {
+    _seatOverride = ClaudeSeatState.cancelling;
+    return const Success(null);
+  }
+}

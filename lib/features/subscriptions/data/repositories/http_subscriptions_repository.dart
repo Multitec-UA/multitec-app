@@ -1,0 +1,154 @@
+import 'package:dio/dio.dart';
+import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/exceptions/guard.dart';
+import 'package:multitec_app/core/network/network_service.dart';
+import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/renewal_quote.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+
+/// Talks to the planned `mt-app-api` (see docs/redesign/research/04, 5.4).
+/// Nothing here creates data on GET; mutations are POST with an idempotency
+/// key.
+class HttpSubscriptionsRepository implements SubscriptionsRepository {
+  HttpSubscriptionsRepository(this._api, this._clock);
+
+  final NetworkService _api;
+  final Clock _clock;
+
+  Map<String, dynamic> _map(Response<dynamic> response) {
+    final data = response.data;
+    if (data is Map<String, dynamic>) return data;
+    throw const FormatException('Expected a JSON object');
+  }
+
+  Future<Map<String, dynamic>> _get(String path) async =>
+      _map(await _api.get<dynamic>(path));
+
+  Future<Uri> _post(String path, {Map<String, dynamic>? body}) async {
+    final response = await _api.post<dynamic>(
+      path,
+      data: body,
+      options: Options(
+        headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
+      ),
+    );
+    final url = _map(response)['url'];
+    if (url is! String || url.isEmpty) {
+      throw const FormatException('Missing url in response');
+    }
+    return Uri.parse(url);
+  }
+
+  @override
+  Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(
+    () async => MeDto.fromJson(await _get('/v1/me')).toDomain(),
+    hint: 'HttpSubscriptionsRepository.getProfile',
+  );
+
+  Future<({MeDto me, MembershipSubscription membership})> _membership() async {
+    final me = MeDto.fromJson(await _get('/v1/me'));
+    final membershipJson = me.role.isMember
+        ? await _get('/v1/membership')
+        : await _get('/v1/membership/application');
+    final dto = me.role.isMember
+        ? MembershipDto.fromJson(membershipJson)
+        : MembershipDto(application: membershipJson['state'] as String?);
+    return (me: me, membership: dto.toDomain(me: me, now: _clock()));
+  }
+
+  @override
+  Future<Result<MembershipSubscription, Failure>> getMembership() => guardAsync(
+    () async => (await _membership()).membership,
+    hint: 'HttpSubscriptionsRepository.getMembership',
+  );
+
+  @override
+  Future<Result<ClaudeSeat, Failure>> getClaudeSeat() => guardAsync(
+    () async =>
+        ClaudeSeatDto.fromJson(await _get('/v1/claude/seat')).toDomain(),
+    hint: 'HttpSubscriptionsRepository.getClaudeSeat',
+  );
+
+  @override
+  Future<Result<RenewalQuote, Failure>> quoteRenewal() => guardAsync(() async {
+    final m = (await _membership()).membership;
+    return RenewalQuote.compute(
+      now: _clock(),
+      amountCents: m.amountCents,
+      currency: m.currency,
+      paidUntil: m.paidUntil,
+    );
+  }, hint: 'HttpSubscriptionsRepository.quoteRenewal');
+
+  @override
+  Future<Result<Uri, Failure>> startRenewal() => guardAsync(
+    () => _post('/v1/membership/renew'),
+    hint: 'HttpSubscriptionsRepository.startRenewal',
+  );
+
+  @override
+  Future<Result<Uri, Failure>> openBillingPortal() => guardAsync(
+    () => _post('/v1/membership/portal'),
+    hint: 'HttpSubscriptionsRepository.openBillingPortal',
+  );
+
+  @override
+  Future<Result<CancellationPreview, Failure>> previewCancellation() =>
+      guardAsync(() async {
+        final json = await _get('/v1/membership/cancel-info');
+        final me = MeDto.fromJson(await _get('/v1/me'));
+        List<MembershipBenefit> benefits(String key) =>
+            (json[key] as List<dynamic>? ?? const [])
+                .map(
+                  (e) => MembershipBenefit.values
+                      .where((b) => b.name == e)
+                      .firstOrNull,
+                )
+                .whereType<MembershipBenefit>()
+                .toList();
+        final until =
+            DateTime.tryParse(json['access_until'] as String? ?? '') ??
+            me.memberUntil ??
+            _clock();
+        return CancellationPreview(
+          accessUntil: until,
+          kept: benefits('kept'),
+          lost: benefits('lost'),
+          unaffected: benefits('unaffected'),
+        );
+      }, hint: 'HttpSubscriptionsRepository.previewCancellation');
+
+  // Cancelling is done in the Stripe portal (04, section 5.4).
+  @override
+  Future<Result<Uri?, Failure>> cancel() => guardAsync<Uri?>(
+    () => _post('/v1/membership/portal'),
+    hint: 'HttpSubscriptionsRepository.cancel',
+  );
+
+  @override
+  Future<Result<Uri, Failure>> joinUrl() => guardAsync(
+    () => _post('/v1/membership/join'),
+    hint: 'HttpSubscriptionsRepository.joinUrl',
+  );
+
+  @override
+  Future<Result<Uri, Failure>> requestClaudeSeat(ClaudeTier tier) => guardAsync(
+    () => _post('/v1/claude/seat/subscribe', body: {'tier': tier.name}),
+    hint: 'HttpSubscriptionsRepository.requestClaudeSeat',
+  );
+
+  @override
+  Future<Result<Uri?, Failure>> cancelClaudeSeat() => guardAsync<Uri?>(
+    () => _post('/v1/claude/seat/portal'),
+    hint: 'HttpSubscriptionsRepository.cancelClaudeSeat',
+  );
+}
