@@ -71,7 +71,7 @@ void main() {
     expect(MtYearHexStrip.indexFor(DateTime(2026, 11, 20), end), 5);
     expect(MtYearHexStrip.indexFor(DateTime(2026, 6, 24), end), 0);
     expect(MtYearHexStrip.indexFor(DateTime(2027, 6, 23), end), 11);
-    expect(MtYearHexStrip.indexFor(DateTime(2028, 1, 1), end), 12);
+    expect(MtYearHexStrip.indexFor(DateTime(2028, 2, 3), end), 12);
   });
 
   testWidgets('tick strip draws one tick per day', (tester) async {

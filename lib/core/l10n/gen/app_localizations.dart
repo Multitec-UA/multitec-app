@@ -1277,13 +1277,13 @@ abstract class AppLocalizations {
   /// No description provided for @feeSentExpiring.
   ///
   /// In en, this message translates to:
-  /// **'Until {date}. No automatic renewal.'**
+  /// **'Until {date}.'**
   String feeSentExpiring(String date);
 
   /// No description provided for @feeSentExpired.
   ///
   /// In en, this message translates to:
-  /// **'Ended on {date}. Your @multitecua.com account closes after the paid year.'**
+  /// **'Ended on {date}.'**
   String feeSentExpired(String date);
 
   /// No description provided for @feeSentPending.
@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeSentNoAuto.
   ///
   /// In en, this message translates to:
-  /// **'Until {date}. There will be no charge.'**
+  /// **'Until {date}.'**
   String feeSentNoAuto(String date);
 
   /// No description provided for @feeSentNone.
@@ -2419,6 +2419,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A reason (optional)'**
   String get cancelReasonHeader;
+
+  /// No description provided for @feeSentExpiringSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic renewal.'**
+  String get feeSentExpiringSub;
+
+  /// No description provided for @feeSentNoAutoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'There will be no charge.'**
+  String get feeSentNoAutoSub;
+
+  /// No description provided for @feeSentExpiredSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your @multitecua.com account closes after the paid year.'**
+  String get feeSentExpiredSub;
 }
 
 class _AppLocalizationsDelegate

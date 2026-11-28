@@ -697,12 +697,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String feeSentExpiring(String date) {
-    return 'Hasta el $date. Sin renovación automática.';
+    return 'Hasta el $date.';
   }
 
   @override
   String feeSentExpired(String date) {
-    return 'Cerró el $date. Tu cuenta @multitecua.com se cierra tras el año pagado.';
+    return 'Cerró el $date.';
   }
 
   @override
@@ -711,7 +711,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String feeSentNoAuto(String date) {
-    return 'Hasta el $date. No habrá cobro.';
+    return 'Hasta el $date.';
   }
 
   @override
@@ -1384,4 +1384,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cancelReasonHeader => 'Un motivo (opcional)';
+
+  @override
+  String get feeSentExpiringSub => 'Sin renovación automática.';
+
+  @override
+  String get feeSentNoAutoSub => 'No habrá cobro.';
+
+  @override
+  String get feeSentExpiredSub =>
+      'Tu cuenta @multitecua.com se cierra tras el año pagado.';
 }

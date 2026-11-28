@@ -10,11 +10,28 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/subscrip
 const int boardBranchIndex = 4;
 
 /// Tabs: Planes, Agenda, Servicios, Yo, plus Junta for the board.
-class ScaffoldWithNestedNavigation extends StatelessWidget {
+class ScaffoldWithNestedNavigation extends StatefulWidget {
   const ScaffoldWithNestedNavigation({required this.navigationShell, Key? key})
     : super(key: key ?? const ValueKey('ScaffoldWithNestedNavigation'));
 
   final StatefulNavigationShell navigationShell;
+
+  @override
+  State<ScaffoldWithNestedNavigation> createState() =>
+      _ScaffoldWithNestedNavigationState();
+}
+
+class _ScaffoldWithNestedNavigationState
+    extends State<ScaffoldWithNestedNavigation> {
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void initState() {
+    super.initState();
+    // The role decides the tabs, so the profile loads with the shell.
+    final cubit = context.read<SubscriptionsCubit>();
+    if (cubit.state.status.isInitial) cubit.load();
+  }
 
   @override
   Widget build(BuildContext context) {

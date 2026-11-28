@@ -31,7 +31,8 @@ class App extends StatelessWidget {
             routerConfig: goRouter,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            locale: locale,
+            // Spanish first; English when the member chose it in Settings.
+            locale: locale ?? const Locale('es'),
             theme: themeLight,
             darkTheme: themeDark,
             themeMode: themeMode,

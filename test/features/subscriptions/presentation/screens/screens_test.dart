@@ -231,6 +231,7 @@ void main() {
         expect(find.text('Standard'), findsOneWidget);
         expect(find.text('Premium'), findsOneWidget);
         expect(find.text('Próximamente'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('MODALIDAD STANDARD'), 100);
         expect(find.text('MODALIDAD STANDARD'), findsOneWidget);
         expect(find.textContaining('Pagar'), findsOneWidget);
         await tester.tap(find.text('Premium'));

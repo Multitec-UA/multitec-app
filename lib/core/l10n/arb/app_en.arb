@@ -397,7 +397,7 @@
       }
     }
   },
-  "feeSentExpiring": "Until {date}. No automatic renewal.",
+  "feeSentExpiring": "Until {date}.",
   "@feeSentExpiring": {
     "placeholders": {
       "date": {
@@ -405,7 +405,7 @@
       }
     }
   },
-  "feeSentExpired": "Ended on {date}. Your @multitecua.com account closes after the paid year.",
+  "feeSentExpired": "Ended on {date}.",
   "@feeSentExpired": {
     "placeholders": {
       "date": {
@@ -414,7 +414,7 @@
     }
   },
   "feeSentPending": "Payment received. The board approves within 48 h.",
-  "feeSentNoAuto": "Until {date}. There will be no charge.",
+  "feeSentNoAuto": "Until {date}.",
   "@feeSentNoAuto": {
     "placeholders": {
       "date": {
@@ -829,5 +829,8 @@
   "cancelRowFuture": "Future charges",
   "cancelRowNone": "None",
   "cancelReasonNote": "Choosing none is fine too. It is saved without your name to improve the association.",
-  "cancelReasonHeader": "A reason (optional)"
+  "cancelReasonHeader": "A reason (optional)",
+  "feeSentExpiringSub": "No automatic renewal.",
+  "feeSentNoAutoSub": "There will be no charge.",
+  "feeSentExpiredSub": "Your @multitecua.com account closes after the paid year."
 }

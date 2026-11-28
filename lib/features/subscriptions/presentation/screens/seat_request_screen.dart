@@ -126,9 +126,13 @@ class SeatRequestScreen extends StatelessWidget {
                       color: c.text,
                     ),
                   ),
-                  Text(
-                    l10n.seatCapLeft(cap.free, cap.total),
-                    style: TextStyle(color: c.textDim),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      l10n.seatCapLeft(cap.free, cap.total),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(color: c.textDim),
+                    ),
                   ),
                 ],
               ),
@@ -231,7 +235,7 @@ class _TierTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               SizedBox(
-                width: 92,
+                width: 104,
                 child: priceCents == null
                     ? Text(
                         l10n.seatSoon,

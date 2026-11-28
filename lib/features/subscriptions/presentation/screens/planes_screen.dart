@@ -243,10 +243,7 @@ class _NextUpState extends State<_NextUp> {
             child: Column(
               children: [
                 Text(
-                  MtFormat.dayMonth(
-                    context,
-                    e.startsAt,
-                  ).split(RegExp(r'[\s ]')).last.toUpperCase(),
+                  MtFormat.monthShort(context, e.startsAt).toUpperCase(),
                   style: TextStyle(
                     fontSize: MtFontSize.sm,
                     fontWeight: FontWeight.w700,

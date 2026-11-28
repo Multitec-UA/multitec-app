@@ -21,7 +21,11 @@ class SeatQuote {
   });
 
   factory SeatQuote.compute(DateTime now, int monthlyCents) {
-    final charge = ClaudeSeat.nextCharge(now);
+    var charge = ClaudeSeat.nextCharge(now);
+    // On day 28 itself the seat starts today and is charged next month.
+    if (charge.daysSince(now) == 0) {
+      charge = DateTime(now.year, now.month + 1, 28);
+    }
     final days = charge.daysSince(now);
     return SeatQuote(
       listCents: monthlyCents * 2,

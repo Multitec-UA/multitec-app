@@ -289,7 +289,7 @@
       }
     }
   },
-  "feeSentExpiring": "Hasta el {date}. Sin renovación automática.",
+  "feeSentExpiring": "Hasta el {date}.",
   "@feeSentExpiring": {
     "placeholders": {
       "date": {
@@ -297,7 +297,7 @@
       }
     }
   },
-  "feeSentExpired": "Cerró el {date}. Tu cuenta @multitecua.com se cierra tras el año pagado.",
+  "feeSentExpired": "Cerró el {date}.",
   "@feeSentExpired": {
     "placeholders": {
       "date": {
@@ -306,7 +306,7 @@
     }
   },
   "feeSentPending": "Pago recibido. La junta aprueba en un máximo de 48 h.",
-  "feeSentNoAuto": "Hasta el {date}. No habrá cobro.",
+  "feeSentNoAuto": "Hasta el {date}.",
   "@feeSentNoAuto": {
     "placeholders": {
       "date": {
@@ -721,5 +721,8 @@
   "cancelRowFuture": "Cobros futuros",
   "cancelRowNone": "Ninguno",
   "cancelReasonNote": "Sin elegir ninguno también vale. Se guarda sin tu nombre para mejorar la asociación.",
-  "cancelReasonHeader": "Un motivo (opcional)"
+  "cancelReasonHeader": "Un motivo (opcional)",
+  "feeSentExpiringSub": "Sin renovación automática.",
+  "feeSentNoAutoSub": "No habrá cobro.",
+  "feeSentExpiredSub": "Tu cuenta @multitecua.com se cierra tras el año pagado."
 }

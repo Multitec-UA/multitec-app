@@ -125,12 +125,14 @@ class FeeSubscriptionCard extends StatelessWidget {
         statusLabel = l10n.feeStatusExpiring(days);
         tone = MtTone.alarm;
         headline = l10n.feeSentExpiring(date);
+        detail = l10n.feeSentExpiringSub;
         primary = act(l10n.feeActRenew, nav.renew);
         secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.expired:
         statusLabel = l10n.feeStatusExpired;
         tone = MtTone.alarm;
         headline = l10n.feeSentExpired(date);
+        detail = l10n.feeSentExpiredSub;
         primary = act(l10n.feeActRejoin, nav.renew);
       case MembershipState.pendingApproval:
         statusLabel = l10n.feeStatusPending;
@@ -139,6 +141,7 @@ class FeeSubscriptionCard extends StatelessWidget {
         primary = act(l10n.feeActViewRequest, nav.application);
       case MembershipState.noAutoRenew:
         headline = l10n.feeSentNoAuto(date);
+        detail = l10n.feeSentNoAutoSub;
         primary = act(l10n.feeActReactivate, nav.renew);
         secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.notMember:
