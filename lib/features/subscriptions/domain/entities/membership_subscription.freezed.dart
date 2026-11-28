@@ -1,0 +1,325 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'membership_subscription.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$MembershipSubscription {
+
+ MembershipState get state; int get amountCents; String get currency; bool get autoRenew; List<Invoice> get invoices; DateTime? get paidUntil; DateTime? get startedAt; DateTime? get nextChargeAt; Invoice? get lastPayment;
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MembershipSubscriptionCopyWith<MembershipSubscription> get copyWith => _$MembershipSubscriptionCopyWithImpl<MembershipSubscription>(this as MembershipSubscription, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other.invoices, invoices)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(invoices),paidUntil,startedAt,nextChargeAt,lastPayment);
+
+@override
+String toString() {
+  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, lastPayment: $lastPayment)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MembershipSubscriptionCopyWith<$Res>  {
+  factory $MembershipSubscriptionCopyWith(MembershipSubscription value, $Res Function(MembershipSubscription) _then) = _$MembershipSubscriptionCopyWithImpl;
+@useResult
+$Res call({
+ MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, Invoice? lastPayment
+});
+
+
+$InvoiceCopyWith<$Res>? get lastPayment;
+
+}
+/// @nodoc
+class _$MembershipSubscriptionCopyWithImpl<$Res>
+    implements $MembershipSubscriptionCopyWith<$Res> {
+  _$MembershipSubscriptionCopyWithImpl(this._self, this._then);
+
+  final MembershipSubscription _self;
+  final $Res Function(MembershipSubscription) _then;
+
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? lastPayment = freezed,}) {
+  return _then(_self.copyWith(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as MembershipState,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
+as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
+as bool,invoices: null == invoices ? _self.invoices : invoices // ignore: cast_nullable_to_non_nullable
+as List<Invoice>,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastPayment: freezed == lastPayment ? _self.lastPayment : lastPayment // ignore: cast_nullable_to_non_nullable
+as Invoice?,
+  ));
+}
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InvoiceCopyWith<$Res>? get lastPayment {
+    if (_self.lastPayment == null) {
+    return null;
+  }
+
+  return $InvoiceCopyWith<$Res>(_self.lastPayment!, (value) {
+    return _then(_self.copyWith(lastPayment: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [MembershipSubscription].
+extension MembershipSubscriptionPatterns on MembershipSubscription {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MembershipSubscription value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _MembershipSubscription() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MembershipSubscription value)  $default,){
+final _that = this;
+switch (_that) {
+case _MembershipSubscription():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MembershipSubscription value)?  $default,){
+final _that = this;
+switch (_that) {
+case _MembershipSubscription() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  Invoice? lastPayment)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _MembershipSubscription() when $default != null:
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.lastPayment);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  Invoice? lastPayment)  $default,) {final _that = this;
+switch (_that) {
+case _MembershipSubscription():
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.lastPayment);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  Invoice? lastPayment)?  $default,) {final _that = this;
+switch (_that) {
+case _MembershipSubscription() when $default != null:
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.lastPayment);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _MembershipSubscription extends MembershipSubscription {
+  const _MembershipSubscription({required this.state, required this.amountCents, required this.currency, required this.autoRenew, final  List<Invoice> invoices = const <Invoice>[], this.paidUntil, this.startedAt, this.nextChargeAt, this.lastPayment}): _invoices = invoices,super._();
+  
+
+@override final  MembershipState state;
+@override final  int amountCents;
+@override final  String currency;
+@override final  bool autoRenew;
+ final  List<Invoice> _invoices;
+@override@JsonKey() List<Invoice> get invoices {
+  if (_invoices is EqualUnmodifiableListView) return _invoices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_invoices);
+}
+
+@override final  DateTime? paidUntil;
+@override final  DateTime? startedAt;
+@override final  DateTime? nextChargeAt;
+@override final  Invoice? lastPayment;
+
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MembershipSubscriptionCopyWith<_MembershipSubscription> get copyWith => __$MembershipSubscriptionCopyWithImpl<_MembershipSubscription>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other._invoices, _invoices)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(_invoices),paidUntil,startedAt,nextChargeAt,lastPayment);
+
+@override
+String toString() {
+  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, lastPayment: $lastPayment)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MembershipSubscriptionCopyWith<$Res> implements $MembershipSubscriptionCopyWith<$Res> {
+  factory _$MembershipSubscriptionCopyWith(_MembershipSubscription value, $Res Function(_MembershipSubscription) _then) = __$MembershipSubscriptionCopyWithImpl;
+@override @useResult
+$Res call({
+ MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, Invoice? lastPayment
+});
+
+
+@override $InvoiceCopyWith<$Res>? get lastPayment;
+
+}
+/// @nodoc
+class __$MembershipSubscriptionCopyWithImpl<$Res>
+    implements _$MembershipSubscriptionCopyWith<$Res> {
+  __$MembershipSubscriptionCopyWithImpl(this._self, this._then);
+
+  final _MembershipSubscription _self;
+  final $Res Function(_MembershipSubscription) _then;
+
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? lastPayment = freezed,}) {
+  return _then(_MembershipSubscription(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as MembershipState,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
+as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
+as bool,invoices: null == invoices ? _self._invoices : invoices // ignore: cast_nullable_to_non_nullable
+as List<Invoice>,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastPayment: freezed == lastPayment ? _self.lastPayment : lastPayment // ignore: cast_nullable_to_non_nullable
+as Invoice?,
+  ));
+}
+
+/// Create a copy of MembershipSubscription
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$InvoiceCopyWith<$Res>? get lastPayment {
+    if (_self.lastPayment == null) {
+    return null;
+  }
+
+  return $InvoiceCopyWith<$Res>(_self.lastPayment!, (value) {
+    return _then(_self.copyWith(lastPayment: value));
+  });
+}
+}
+
+// dart format on
