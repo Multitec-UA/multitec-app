@@ -25,6 +25,8 @@ class MtYearHexStrip extends StatelessWidget {
   static int indexFor(DateTime now, DateTime end) {
     final start = DateTime(end.year - 1, end.month, end.day);
     final i = (now.year - start.year) * 12 + now.month - start.month;
+    // The month of the end date itself still belongs to the paid year.
+    if (i >= 12 && now.isBefore(end)) return 11;
     return i.clamp(-1, 12);
   }
 

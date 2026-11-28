@@ -109,7 +109,8 @@ class MtSubscriptionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 156),
                 child: MtStatusPill(label: statusLabel, tone: tone),
               ),
             ],

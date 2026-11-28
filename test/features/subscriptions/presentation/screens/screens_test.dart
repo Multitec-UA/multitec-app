@@ -1,0 +1,242 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
+import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
+import 'package:multitec_app/core/ui/cubit/request_status.dart';
+import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
+
+import '../../../../helpers/pump_mt.dart';
+
+BlocProvider<SubscriptionsCubit> _subs(TestKit kit) =>
+    BlocProvider<SubscriptionsCubit>.value(value: kit.subscriptions);
+
+void main() {
+  testWidgets('home renders both subscription cards', (tester) async {
+    final kit = TestKit(DemoScenario.active);
+    addTearDown(kit.dispose);
+    await kit.subscriptions.load();
+    await tester.pumpMt(
+      PlanesScreen(
+        nav: PlanesNavigation.none(),
+        clock: testClock,
+        showNextUp: false,
+      ),
+      providers: [_subs(kit)],
+    );
+    expect(find.text('TUS SUSCRIPCIONES'), findsOneWidget);
+    expect(find.text('HOLA, LUCÍA'), findsOneWidget);
+    expect(find.byKey(const ValueKey('fee-card-active')), findsOneWidget);
+    expect(find.byKey(const ValueKey('seat-card-active')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Actualizado ahora'), 200);
+    expect(find.text('Actualizado ahora'), findsOneWidget);
+  });
+
+  testWidgets('home shows the offline banner over stale data', (tester) async {
+    final kit = TestKit(DemoScenario.active);
+    addTearDown(kit.dispose);
+    await kit.subscriptions.load();
+    // The next refresh fails: old data stays, marked as stale.
+    kit.subscriptions.emit(
+      kit.subscriptions.state.copyWith(status: RequestStatus.failure),
+    );
+    final later = testNow.add(const Duration(minutes: 4));
+    await tester.pumpMt(
+      PlanesScreen(
+        nav: PlanesNavigation.none(),
+        clock: () => later,
+        showNextUp: false,
+      ),
+      providers: [_subs(kit)],
+    );
+    expect(
+      find.textContaining('Sin conexión. Datos de hace 4 min'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(find.text('Actualizado hace 4 min'), 200);
+    expect(find.text('Actualizado hace 4 min'), findsOneWidget);
+  });
+
+  group('junta tab', () {
+    Future<void> pumpShell(WidgetTester tester, DemoScenario s) async {
+      tester.usePhoneSurface();
+      final kit = TestKit(s);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
+      final router = GoRouter(
+        initialLocation: '/a',
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) =>
+                ScaffoldWithNestedNavigation(navigationShell: shell),
+            branches: [
+              for (final p in ['a', 'b', 'c', 'd', 'e'])
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/$p',
+                      builder: (_, _) => Center(child: Text('page-$p')),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: kit.subscriptions,
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: themeLight,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('exists for the board', (tester) async {
+      await pumpShell(tester, DemoScenario.junta);
+      expect(find.text('Junta'), findsOneWidget);
+      for (final t in ['Planes', 'Agenda', 'Servicios', 'Yo']) {
+        expect(find.text(t), findsOneWidget);
+      }
+    });
+
+    testWidgets('does not exist for a member', (tester) async {
+      await pumpShell(tester, DemoScenario.active);
+      expect(find.text('Junta'), findsNothing);
+      expect(find.text('Planes'), findsOneWidget);
+    });
+
+    testWidgets('does not exist for a visitor', (tester) async {
+      await pumpShell(tester, DemoScenario.notMember);
+      expect(find.text('Junta'), findsNothing);
+    });
+  });
+
+  group('renew', () {
+    testWidgets('shows the new date and keeps the days', (tester) async {
+      final kit = TestKit(DemoScenario.expiring);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
+      final renewal = kit.renewal();
+      addTearDown(renewal.close);
+      await renewal.loadQuote();
+      await tester.pumpMt(
+        const RenewScreen(clock: testClock),
+        providers: [
+          _subs(kit),
+          BlocProvider<RenewalCubit>.value(value: renewal),
+        ],
+      );
+      // Expiring in 12 days (10 Dec 2026): the new year ends 10 Dec 2027.
+      expect(find.textContaining('10 dic 2027'), findsWidgets);
+      expect(find.text('NO PIERDES DÍAS'), findsOneWidget);
+      expect(find.textContaining('Continuar al pago'), findsOneWidget);
+    });
+
+    testWidgets('an auto-renewing fee gets "nothing to do" and no pay button', (
+      tester,
+    ) async {
+      final kit = TestKit(DemoScenario.active);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
+      final renewal = kit.renewal();
+      addTearDown(renewal.close);
+      await tester.pumpMt(
+        const RenewScreen(clock: testClock),
+        providers: [
+          _subs(kit),
+          BlocProvider<RenewalCubit>.value(value: renewal),
+        ],
+      );
+      expect(find.text('NADA QUE HACER'), findsOneWidget);
+      expect(find.textContaining('Continuar al pago'), findsNothing);
+    });
+  });
+
+  testWidgets('cancelling the fee takes two steps and reaches the result', (
+    tester,
+  ) async {
+    final kit = TestKit(DemoScenario.active);
+    addTearDown(kit.dispose);
+    await kit.subscriptions.load();
+    final cancel = kit.cancellation();
+    addTearDown(cancel.close);
+    await cancel.loadPreview();
+    await tester.pumpMt(
+      CancelFeeScreen(onDone: () {}),
+      providers: [
+        _subs(kit),
+        BlocProvider<CancellationCubit>.value(value: cancel),
+      ],
+    );
+    expect(find.text('¿QUÉ PASA SI CANCELAS?'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pump();
+    expect(find.text('CONFIRMA LA CANCELACIÓN'), findsOneWidget);
+    // Keep the fee is the filled button; cancel is the outlined one.
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar cuota'));
+    await tester.pumpAndSettle();
+    expect(find.text('Renovación cancelada'), findsOneWidget);
+    expect(find.text('Volver a Planes'), findsOneWidget);
+  });
+
+  testWidgets('cancelling the Claude seat reaches the result', (tester) async {
+    final kit = TestKit(DemoScenario.active);
+    addTearDown(kit.dispose);
+    final seat = kit.seat();
+    addTearDown(seat.close);
+    await seat.load();
+    await tester.pumpMt(
+      SeatCancelScreen(onDone: () {}, clock: testClock),
+      providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
+    );
+    await tester.tap(find.text('Continuar'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar plaza'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plaza cancelada'), findsOneWidget);
+  });
+
+  group('request a seat', () {
+    testWidgets(
+      'Standard is priced, Premium is "Próximamente" and not selectable',
+      (tester) async {
+        final kit = TestKit(DemoScenario.notMember);
+        addTearDown(kit.dispose);
+        final seat = kit.seat();
+        addTearDown(seat.close);
+        await seat.load();
+        await tester.pumpMt(
+          const SeatRequestScreen(clock: testClock),
+          providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
+        );
+        expect(find.text('Standard'), findsOneWidget);
+        expect(find.text('Premium'), findsOneWidget);
+        expect(find.text('Próximamente'), findsOneWidget);
+        expect(find.text('MODALIDAD STANDARD'), findsOneWidget);
+        expect(find.textContaining('Pagar'), findsOneWidget);
+        await tester.tap(find.text('Premium'));
+        await tester.pump();
+        expect(seat.state.selectedTier.name, 'standard');
+      },
+    );
+  });
+}

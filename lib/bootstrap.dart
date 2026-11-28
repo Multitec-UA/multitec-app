@@ -65,7 +65,14 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
 
       await serviceLocatorSetUp();
       if (!Environment.hasMtApi) {
-        await locator<DemoScenarioStore>().init();
+        final store = locator<DemoScenarioStore>();
+        await store.init();
+        // Demo only: `?scenario=expiring` in the address picks the state to
+        // show (screenshots, reviews).
+        final asked = Uri.base.queryParameters['scenario'];
+        if (Environment.demoMode && asked != null) {
+          store.value = DemoScenario.fromName(asked);
+        }
       }
       await locator<AuthService>().initialize();
 
