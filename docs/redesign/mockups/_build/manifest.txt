@@ -5,16 +5,20 @@
 01C-suscripciones-home light
 01C-suscripciones-home dark
 02-home-states light
+02b-claude-states light
 03-cuota-gestionar light
 03-cuota-gestionar dark
 04-renovar light
+04b-renovacion-automatica light
 05-pagar-tarjeta light
 06-cancelar light
 06b-cancelar-confirmar light
+06c-cancelada light
 07-unirse light
 08-claude-gestionar light
 09-claude-solicitar light
 10-claude-cancelar light
+10b-claude-cancelar-confirmar light
 11-agenda light
 12-servicios light
 12-servicios dark
@@ -22,3 +26,6 @@
 14-yo light
 15-junta light
 16-bottom-nav light
+17-avisos light
+18-sin-conexion-error light
+19-mi-solicitud light

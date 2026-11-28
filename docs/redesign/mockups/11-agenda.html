@@ -6,24 +6,24 @@
 <title>11 Agenda | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
 <div class="phone">
 <div class="status"><span>9:41</span><span class="sig"><span>5G</span><i></i></span></div>
-<header class="appbar"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 31 8.5 31 23.5 16 31 1 23.5 1 8.5Z"/></svg><span>Multitec</span></div><a class="act" href="#" aria-label="Avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg></a><div class="avatar">L</div></header>
+<header class="appbar"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 31 8.5 31 23.5 16 31 1 23.5 1 8.5Z"/></svg><span>Multitec</span></div><a class="act" href="#" aria-label="Avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg></a><a class="avatar" href="#" aria-label="Mi perfil">L</a></header>
 <main class="content">
 <h2 class="h1" style="margin-bottom:var(--s3)">Agenda</h2>
 <div class="seg" role="tablist"><a class="on" href="#">Todo</a><a href="#">GameJam</a><a href="#">Charlas</a><a href="#">Cohetes</a></div>
 <div class="mt4"><article style="margin-bottom:var(--s3)"><div class="photo" style="background-image:url(assets/img/act-talleres.webp)"><span class="tag">Taller</span><span class="cap">Taller de Flutter para principiantes</span></div>
-<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>nov</span><b>27</b></div><span class="sm dim">18:00 · Aula 0.04 EPS · gratis</span></div><a class="btn sm ghost" href="#">Apuntarme</a></div></article>
+<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>nov</span><b>27</b></div><span class="sm dim" style="max-width:120px">18:00 · Aula 0.04 EPS · gratis</span></div><a class="btn sm" href="#">Apuntado</a></div></article>
 <article style="margin-bottom:var(--s3)"><div class="photo" style="background-image:url(assets/img/act-gdg.webp)"><span class="tag">Charla</span><span class="cap">IA aplicada: casos reales en la EPS</span></div>
-<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>dic</span><b>3</b></div><span class="sm dim">19:00 · Salón de actos</span></div><a class="btn sm ghost" href="#">Apuntarme</a></div></article>
+<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>dic</span><b>3</b></div><span class="sm dim" style="max-width:120px">19:00 · Salón de actos</span></div><a class="btn sm ghost" href="#">Apuntarme</a></div></article>
 <article style="margin-bottom:var(--s3)"><div class="photo" style="background-image:url(assets/img/act-gamejam.webp)"><span class="tag">GameJam</span><span class="cap">Game Jam Alicante 2027</span></div>
-<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>ene</span><b>29</b></div><span class="sm dim">Parque Científico UA · 48 horas</span></div><a class="btn sm ghost" href="#">Apuntarme</a></div></article></div><div class="fade"></div>
+<div class="flex between mt2"><div class="flex" style="gap:var(--s3)"><div class="datebox"><span>ene</span><b>29</b></div><span class="sm dim" style="max-width:120px">Parque Científico UA · 48 h</span></div><a class="btn sm ghost" href="#">Inscribirme en Eventbrite</a></div></article></div><p class="updated">Actualizado hace 12 min</p><div class="fade"></div>
 </main>
-<nav class="tabbar" aria-label="Navegación principal"><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 5.2-4.7 2.6v4.4L12 16.8l4.7-2.6V9.8z"/></svg><span>Suscripciones</span></a><a href="#" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14zM7 11h4v4H7z"/></svg><span>Agenda</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg><span>Servicios</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg><span>Yo</span></a></nav>
+<nav class="tabbar" aria-label="Navegación principal"><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 5.2-4.7 2.6v4.4L12 16.8l4.7-2.6V9.8z"/></svg><span>Planes</span></a><a href="#" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14zM7 11h4v4H7z"/></svg><span>Agenda</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg><span>Servicios</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg><span>Yo</span></a></nav>
 </div>
 </body>
 </html>

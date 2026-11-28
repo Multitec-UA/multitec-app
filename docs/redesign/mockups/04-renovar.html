@@ -6,7 +6,7 @@
 <title>04 Renovar | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -16,16 +16,16 @@
 <main class="content">
 <div class="flex" style="align-items:flex-start;gap:0;margin-bottom:var(--s4)"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div class="hexn now"><span>1</span></div><span class="sm b">Revisa</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div class="hexn todo"><span>2</span></div><span class="sm dim">Paga</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><div class="hexn todo"><span>3</span></div><span class="sm dim">Listo</span></div></div>
 <h2 class="h1">Renueva tu cuota</h2>
-<p class="dim mt2">Puedes renovar cuando quieras. La cuota nueva se suma al final de la que ya tienes.</p>
+<p class="dim mt2">Tu cuota caduca en 18 días y no tiene renovación automática. Renovar ahora no pierde ningún día.</p>
 <section class="card mt4">
-<div class="flex between"><span class="dim">Hoy te quedan</span><b class="mono">216 días</b></div>
-<div class="flex between mt2"><span class="dim">Caducaba el</span><b>24 jun 2027</b></div>
-<div class="flex between mt2"><span class="dim">Cuota anual</span><b class="mono">+ 12,00 €</b></div>
+<div class="flex between"><span class="dim">Hoy te quedan</span><b class="mono">18 días</b></div>
+<div class="flex between mt2"><span class="dim">Caduca el</span><b>8 dic 2026</b></div>
+<div class="flex between mt2"><span class="dim">Pagas hoy</span><b class="mono">12,00 €</b></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:var(--s3) 0">
 <div class="b sm" style="text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">No pierdes días</div>
-<div class="flex between mt2" style="align-items:flex-end"><span class="b">Tu nueva fecha será</span><span class="mono b" style="font-size:var(--t-md);color:var(--accent)">24 jun 2028</span></div>
-<p class="sm dim mt2">216 días que ya pagaste + 365 de la cuota nueva.</p></section>
-<div class="notice mt4"><b class="w">Sin sorpresas.</b> Pagas una vez, 12,00 €. Después, la renovación automática sigue activa y se cobrará el 24 jun 2028.</div>
+<div class="flex between mt2" style="align-items:flex-end"><span class="b">Tu nueva fecha será</span><span class="mono b" style="font-size:var(--t-md);color:var(--accent)">8 dic 2027</span></div>
+<p class="sm dim mt2">La cuota nueva empieza el 8 dic 2026, cuando acaba la actual.</p></section>
+<div class="notice mt4"><b class="w">Sin sorpresas.</b> Pagas 12,00 € una vez en Stripe. Después, la renovación automática queda activa y se cobra el 8 dic 2027. Puedes cancelarla cuando quieras.</div>
 </main>
 <div class="actionbar"><a class="btn lg block" href="#">Continuar al pago · 12,00 €</a><a class="btn line block" href="#">Ahora no</a></div>
 </div>

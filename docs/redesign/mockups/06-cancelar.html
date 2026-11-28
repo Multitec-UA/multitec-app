@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>06 Cancelar (paso 1) | Multitec app v2 (mockup)</title>
+<title>06 Cancelar cuota (paso 1) | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -19,7 +19,7 @@
 <p class="dim mt2">Cancelar solo desactiva la renovación. Esto es lo que ocurre.</p>
 <div class="list mt2"><div style="align-items:flex-start"><span class="hexicon out" style="margin-top:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span class="grow"><b>Sigues siendo socio hasta el 24 jun 2027.</b><div class="sub">Tu año ya está pagado y lo conservas entero.</div></span></div><div style="align-items:flex-start"><span class="hexicon out" style="margin-top:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></span><span class="grow"><b>No habrá más cobros ni devolución.</b><div class="sub">La cuota pagada no se reembolsa.</div></span></div><div style="align-items:flex-start"><span class="hexicon out" style="margin-top:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg></span><span class="grow"><b>Ese día se cierra tu cuenta @multitecua.com.</b><div class="sub">Correo, Drive de 1 TB y grupos privados. Copia lo que quieras antes.</div></span></div><div style="align-items:flex-start"><span class="hexicon out" style="margin-top:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.200 6.300L21 9l-5 4.500L17.500 21 12 17.300 6.500 21 8 13.500 3 9l6.800-.7z"/></svg></span><span class="grow"><b>Tu plaza de Claude no se cancela sola.</b><div class="sub">Se cancela aparte, desde Claude Team.</div></span></div><div style="align-items:flex-start"><span class="hexicon out" style="margin-top:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.990 11 3 15l3.990 4v-3H14v-2H6.990zM21 9l-3.990-4v3H10v2h7.010v3z"/></svg></span><span class="grow"><b>Puedes volver cuando quieras.</b><div class="sub">Pagas la cuota y vuelves como readmisión.</div></span></div></div>
 </main>
-<div class="actionbar"><a class="btn lg block" href="#">Mantener mi suscripción</a><a class="btn line block" href="#" style="color:var(--warn);border-color:var(--warn)">Seguir con la cancelación</a></div>
+<div class="actionbar"><a class="btn lg block" href="#">Mantener mi cuota</a><a class="btn line block" href="#" style="color:var(--warn);border-color:var(--warn)">Seguir con la cancelación</a></div>
 </div>
 </body>
 </html>

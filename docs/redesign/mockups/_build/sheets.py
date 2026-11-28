@@ -3,11 +3,11 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CAP = {
- "01A":"01A Home, variante A: anillos","01B":"01B Home, variante B: héroe + cinta","01C":"01C Home, variante C: doce meses",
- "02":"02 Los seis estados de la cuota","03":"03 Cuota: gestionar","04":"04 Renovar","05":"05 Pagar y cambiar tarjeta",
- "06":"06 Cancelar, paso 1","06b":"06 Cancelar, paso 2","07":"07 Unirse (visitante)","08":"08 Claude: gestionar",
- "09":"09 Claude: solicitar","10":"10 Claude: cancelar","11":"11 Agenda","12":"12 Servicios","13":"13 Minecraft",
- "14":"14 Yo","15":"15 Junta","16":"16 Barra inferior"}
+ "01A":"01A Planes A: recomendada","01B":"01B Planes B: héroe","01C":"01C Planes C: doce meses",
+ "02":"02 Ocho estados de cuota","02b":"02b Seis estados de Claude","03":"03 Cuota: gestionar","04":"04 Renovar","04b":"04b Renovación automática","05":"05 Tarjeta y recibos",
+ "06":"06 Cancelar cuota 1","06b":"06 Cancelar cuota 2","06c":"06c Cuota cancelada","07":"07 Unirse","08":"08 Claude: gestionar",
+ "09":"09 Claude: pedir","10":"10 Cancelar plaza 1","10b":"10 Cancelar plaza 2","11":"11 Agenda","12":"12 Servicios","13":"13 Minecraft",
+ "14":"14 Yo","15":"15 Junta","16":"16 Barra inferior","17":"17 Avisos","18":"18 Sin conexión y error","19":"19 Mi solicitud"}
 items = []
 for line in open(os.path.join(D, "_build", "manifest.txt")):
     name, theme = line.split()

@@ -3,35 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>01A Suscripciones | Multitec app v2 (mockup)</title>
+<title>01A Planes | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
 <div class="phone">
 <div class="status"><span>9:41</span><span class="sig"><span>5G</span><i></i></span></div>
-<header class="appbar"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 31 8.5 31 23.5 16 31 1 23.5 1 8.5Z"/></svg><span>Multitec</span></div><a class="act" href="#" aria-label="Avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg><span class=dot></span></a><div class="avatar">L</div></header>
+<header class="appbar"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 31 8.5 31 23.5 16 31 1 23.5 1 8.5Z"/></svg><span>Multitec</span></div><a class="act" href="#" aria-label="Avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg><span class=dot></span></a><a class="avatar" href="#" aria-label="Mi perfil">L</a></header>
 <main class="content">
 <div class="kicker">Hola, Lucía</div><h2 class="h1" style="margin-bottom:var(--s3)">Tus suscripciones</h2>
 <section class="card" aria-label="Cuota de socio">
 <div class="cardhead"><span class="kicker">Cuota de socio</span><span class="statusword ok">Pagada</span></div>
 <div class="flex" style="gap:var(--s4)">
-<div class="ring" style="width:124px;height:107px"><svg viewBox="0 0 120 104" aria-hidden="true"><path class="track" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100"/><path class="prog" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100" stroke-dasharray="59.2 100"/></svg><div class="mid"><span class="num">216</span><span class="unit">días</span></div></div>
-<dl class="grow"><div class="fact"><dt>Pagada hasta</dt><dd>24 jun 2027</dd></div>
-<div class="fact mt2"><dt>Próximo cobro automático</dt><dd>24 jun 2027 · 12,00 €</dd></div></dl></div>
-<div class="btns mt4"><a class="btn" href="#">Gestionar cuota</a><a class="btn ghost" href="#">Recibos</a></div></section><section class="card" aria-label="Claude Team">
-<div class="cardhead"><span class="kicker">Claude Team · Standard</span><span class="statusword ok">Activo</span></div>
-<div class="flex" style="gap:var(--s4)">
-<div class="ring" style="width:124px;height:107px"><svg viewBox="0 0 120 104" aria-hidden="true"><path class="track" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100"/><path class="prog" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100" stroke-dasharray="26.7 100"/></svg><div class="mid"><span class="num">8</span><span class="unit">días</span></div></div>
-<dl class="grow"><div class="fact"><dt>Próximo cobro</dt><dd>28 nov 2026 · 45,00 €</dd></div>
-<div class="fact mt2"><dt>Plazas libres del programa</dt><dd>23 de 150</dd></div></dl></div>
-<div class="btns mt4"><a class="btn" href="#">Gestionar plaza</a><a class="btn ghost" href="#">Cambiar plan</a></div></section><section class="sec"><div class="title">Lo siguiente</div>
+<div class="ring" style="width:112px;height:97px"><svg viewBox="0 0 120 104" aria-hidden="true"><path class="track" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100"/><path class="prog" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100" stroke-dasharray="59.2 100"/></svg><div class="mid"><span class="num" style="font-size:32px">216</span><span class="unit">días de cuota</span></div></div>
+<p class="grow"><b>Pagada hasta el 24 jun 2027.</b><br><span class="sm dim">Se renueva sola ese día por 12,00 €.</span></p></div>
+<div class="btns mt4"><a class="btn" href="#">Gestionar cuota</a><a class="btn ghost" href="#">Pagos y tarjeta</a></div></section><section class="card" aria-label="Claude Team">
+<div class="cardhead"><span class="kicker">Claude Team · Standard</span><span class="statusword ok">Activa</span></div>
+<div class="flex between" style="align-items:flex-end"><span><span class="mono b" style="font-size:var(--t-xl);line-height:1">8</span> <span class="b">días al cobro</span></span><b class="mono">45,00 €</b></div>
+<div class="ticks" role="img" aria-label="22 de 30 días del ciclo"><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+<p class="sm dim mt2"><b style="color:var(--text)">Cobro de 45,00 € el 28 nov.</b> Quedan 23 plazas de 150.</p>
+<div class="btns mt3"><a class="btn" href="#">Gestionar plaza</a><a class="btn ghost" href="#">Pagos</a></div></section><section class="sec"><div class="title">Lo siguiente</div>
 <div class="stripnext" style="border-top:0;padding-top:0"><div class="datebox"><span>nov</span><b>27</b></div><div class="grow"><b>Taller de Flutter para principiantes</b><div class="sm dim">18:00 · Aula 0.04 EPS · Gratis para socios</div></div><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></div>
-<div class="stripnext"><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg></span><div class="grow"><b>Asamblea ordinaria el 12 de diciembre</b><div class="sm dim">Aviso de la junta · hace 2 días</div></div><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></div></section><div class="fade"></div>
+<div class="stripnext"><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-5-6.3V4a1 1 0 0 0-2 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg></span><div class="grow"><b>Asamblea ordinaria el 12 de diciembre</b><div class="sm dim">Aviso de la junta · hace 2 días</div></div><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></div></section><p class="updated">Actualizado hace 4 min</p><div class="fade"></div>
 </main>
-<nav class="tabbar" aria-label="Navegación principal"><a href="#" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 5.2-4.7 2.6v4.4L12 16.8l4.7-2.6V9.8z"/></svg><span>Suscripciones</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14zM7 11h4v4H7z"/></svg><span>Agenda</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg><span>Servicios</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg><span>Yo</span></a></nav>
+<nav class="tabbar" aria-label="Navegación principal"><a href="#" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 5.2-4.7 2.6v4.4L12 16.8l4.7-2.6V9.8z"/></svg><span>Planes</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14zM7 11h4v4H7z"/></svg><span>Agenda</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg><span>Servicios</span></a><a href="#" class=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg><span>Yo</span></a></nav>
 </div>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>13 Minecraft | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -16,14 +16,18 @@
 <main class="content">
 <section class="card">
 <div class="cardhead"><span class="kicker">Servidor de Minecraft</span><span class="statusword ok">En línea</span></div>
-<div class="flex between"><div><div class="mono b" style="font-size:var(--t-xl)">3</div><div class="sm dim">jugadores conectados</div></div><div class="right"><div class="b">Versión 26.3</div><div class="sm dim">Java y Bedrock</div></div></div></section>
+<div class="flex between"><div><div class="mono b" style="font-size:var(--t-xl)">3</div><div class="sm dim">jugadores conectados</div></div><div class="right"><div class="b">Versión 26.3</div><div class="sm dim">Java y Bedrock</div></div></div>
+<div class="list mt3" style="border-top:1px solid var(--line)">
+<div class="copyrow"><span class="grow"><div class="sm dim">Java</div><b class="mono" style="font-size:var(--t-sm)">mc.multitecua.com:25565</b></span><a class="copybtn" href="#" aria-label="Copiar dirección Java"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg></a></div>
+<div class="copyrow"><span class="grow"><div class="sm dim">Bedrock</div><b class="mono" style="font-size:var(--t-sm)">mc.multitecua.com:19132</b></span><a class="copybtn" href="#" aria-label="Copiar dirección Bedrock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg></a></div></div>
+<p class="sm dim mt2">Nintendo Switch: usa el DNS del router que te explica la guía.</p></section>
 <section class="card"><div class="cardhead"><span class="kicker">Tu acceso</span><span class="statusword ok">Autorizado</span></div>
-<div class="flex" style="gap:var(--s4)"><div class="ring" style="width:104px;height:90px"><svg viewBox="0 0 120 104" aria-hidden="true"><path class="track" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100"/><path class="prog" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100" stroke-dasharray="85.5 100"/></svg><div class="mid"><span class="num">312</span><span class="unit">días</span></div></div><div class="grow"><b>Tu acceso vale 312 días más</b><div class="sm dim mt2">Caduca el 28 sep 2027. Al caducar, vuelves a permitir tu IP.</div></div></div></section>
-<section class="sec"><div class="title">Direcciones autorizadas</div>
-<div class="list">
-<div><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C7.800 3 4 4.700 1 7.400L12 21 23 7.400C20 4.700 16.200 3 12 3z"/></svg></span><span class="grow"><b>Casa</b><div class="sub mono">88.22.•••.••• · añadida 2 sep</div></span></div>
-<div><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a7 7 0 0 0-7 7c0 5.300 7 13 7 13s7-7.700 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg></span><span class="grow"><b>Móvil (datos)</b><div class="sub mono">37.14.•••.••• · añadida 14 oct</div></span></div></div></section>
-<div class="notice mt3"><b class="w">Solo socios.</b> Tu IP actual no está en la lista. Permítela para jugar desde aquí.</div><div class="fade"></div>
+<div class="flex" style="gap:var(--s4)"><div class="ring" style="width:104px;height:90px"><svg viewBox="0 0 120 104" aria-hidden="true"><path class="track" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100"/><path class="prog" d="M30 6H90L114 52 90 98H30L6 52Z" pathLength="100" stroke-dasharray="85.5 100"/></svg><div class="mid"><span class="num" style="font-size:28px">312</span><span class="unit">días de acceso</span></div></div><p class="grow"><b>Tu acceso vale 312 días más.</b><br><span class="sm dim">Caduca el 28 sep 2027. Al caducar, vuelves a permitir tu IP.</span></p></div></section>
+<section class="sec"><div class="flex between"><div class="title">Direcciones autorizadas</div><span class="sm dim">2 de 10</span></div>
+<div class="list mt2">
+<div><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C7.800 3 4 4.700 1 7.400L12 21 23 7.400C20 4.700 16.200 3 12 3z"/></svg></span><span class="grow"><b>Casa</b><div class="sub mono">88.22.•••.••• · añadida 2 sep</div></span><a class="copybtn" href="#" aria-label="Quitar Casa" style="color:var(--text-dim)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></a></div>
+<div><span class="hexicon out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a7 7 0 0 0-7 7c0 5.300 7 13 7 13s7-7.700 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg></span><span class="grow"><b>Móvil (datos)</b><div class="sub mono">37.14.•••.••• · añadida 14 oct</div></span><a class="copybtn" href="#" aria-label="Quitar Móvil" style="color:var(--text-dim)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></a></div></div></section>
+<div class="notice mt3"><b class="w">Tu IP actual no está en la lista.</b> Permítela para jugar desde aquí. El cambio puede tardar unos minutos.</div><p class="updated">Actualizado hace 10 min</p><div class="fade"></div>
 </main>
 <div class="actionbar"><a class="btn lg block" href="#">Permitir mi IP actual</a><span class="sm dim center">Se guarda 365 días. Puedes quitarla cuando quieras.</span></div>
 </div>

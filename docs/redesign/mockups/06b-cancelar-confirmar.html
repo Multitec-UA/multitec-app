@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>06 Cancelar (paso 2) | Multitec app v2 (mockup)</title>
+<title>06 Cancelar cuota (paso 2) | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -22,13 +22,13 @@
 <div><dt>Último cobro</dt><dd>25 jun 2026</dd></div>
 <div><dt>Cobros futuros</dt><dd><b>Ninguno</b></dd></div></dl></section>
 <div class="sec"><div class="title">Un motivo (opcional)</div>
-<div class="list mt2" style="display:flex;flex-direction:column;gap:var(--s2);border:0">
-<div class="radio sel" style="border-bottom:2px solid var(--accent)"><span class="rb"></span><span>Termino mis estudios</span></div>
+<div style="display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)">
+<div class="radio"><span class="rb"></span><span>Termino mis estudios</span></div>
 <div class="radio"><span class="rb"></span><span>No uso los servicios</span></div>
-<div class="radio"><span class="rb"></span><span>Prefiero no decirlo</span></div></div></div>
-<div class="notice mt4"><b class="w">Aviso.</b> Recibirás un correo con la fecha exacta y cómo volver, si cambias de idea.</div>
+<div class="radio"><span class="rb"></span><span>Otro motivo</span></div></div>
+<p class="sm dim mt2">Sin elegir ninguno también vale. Se guarda sin tu nombre para mejorar la asociación.</p></div>
 </main>
-<div class="actionbar"><a class="btn lg block" href="#">Mejor me quedo</a><a class="btn line block" href="#" style="color:var(--warn);border-color:var(--warn)">Cancelar renovación</a></div>
+<div class="actionbar"><a class="btn lg block" href="#">Mantener mi cuota</a><a class="btn line block" href="#" style="color:var(--warn);border-color:var(--warn)">Cancelar cuota</a></div>
 </div>
 </body>
 </html>

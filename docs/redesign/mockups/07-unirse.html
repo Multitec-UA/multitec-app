@@ -6,7 +6,7 @@
 <title>07 Unirse | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -18,12 +18,12 @@
 <h2 class="h1" style="margin-top:var(--s1)">Únete a Multitec</h2>
 <section class="card mt4">
 <div class="pricebig"><b>12 €</b><span>al año</span></div>
-<p class="sm dim mt2">Una cuota al año y estás dentro. Puedes cancelar tu suscripción en cualquier momento.</p></section>
+<p class="sm dim mt2">Una cuota al año y estás dentro. Puedes cancelar cuando quieras y conservas el año pagado.</p></section>
 <ol class="steps mt4">
-<li><div class="hexn now">1</div><div><b>Paga la cuota</b><span class="d">Con tarjeta, en Stripe. Un minuto.</span></div></li>
+<li><div class="hexn now">1</div><div><b>Paga la cuota</b><span class="d">Con tarjeta, en Stripe. Stripe te pide tu DNI y un correo personal.</span></div></li>
 <li><div class="hexn todo"><span>2</span></div><div><b>La junta aprueba tu alta</b><span class="d">Paso manual, hasta 48 horas.</span></div></li>
 <li style="padding-bottom:0"><div class="hexn todo"><span>3</span></div><div><b>Recibe la bienvenida</b><span class="d">Tu cuenta, los grupos y el pack de bienvenida.</span></div></li></ol>
-<div class="approval mt4"><h3>Si no se aprueba, se devuelve</h3><p class="sm dim">El dinero vuelve a tu tarjeta de forma automática.</p></div>
+<div class="approval mt4"><h3>Si no se aprueba, se devuelve</h3><p class="sm dim">El dinero vuelve a tu tarjeta solo, en unos 3 días laborables.</p></div>
 <section class="sec"><div class="title">Qué incluye</div><ul class="perks"><li><span class="hx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Cuenta @multitecua.com con 1 TB de Drive</span></li><li><span class="hx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Claude a mitad de precio</span></li><li><span class="hx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Multicasa: coworking, 3D, electrónica</span></li><li><span class="hx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Servidor de Minecraft solo para socios</span></li><li><span class="hx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Voz y voto en asambleas</span></li></ul></section><div class="fade"></div>
 </main>
 <div class="actionbar"><a class="btn lg block" href="#">Pagar 12 € y unirme</a><span class="sm dim center">Pago seguro con Stripe.</span></div>

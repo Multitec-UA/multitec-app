@@ -41,6 +41,12 @@ ICONS = {
  "flag":"M14.400 6 14 4H5v17h2v-7h5.600l.4 2h7V6z",
  "plus":"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z",
  "home":"M12 3 2 12h3v8h6v-6h2v6h6v-8h3z",
+ "mail":"M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z",
+ "door":"M5 3h14v18h-3V5H8v16H5zm6 8h2v2h-2zM3 21h18v-2H3z",
+ "copy":"M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z",
+ "alert":"M12 2 1 21h22zm1 15h-2v-2h2zm0-4h-2V9h2z",
+ "off":"M2.8 4.2 4.2 2.8 21.200 19.800l-1.400 1.400-3.100-3.100A9 9 0 0 0 12 17c-1.500 0-3 .4-4.200 1L12 21l2-2.500zM12 3C8.700 3 5.600 4.200 3.200 6.200l1.500 1.800A12 12 0 0 1 12 5.500c2 0 4 .5 5.800 1.400l1.500-1.900A14 14 0 0 0 12 3z",
+ "logout":"M10 17v-3H3v-4h7V7l5 5zm4-14h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6z",
 }
 def ic(name, cls="ic"):
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{ICONS[name]}"/></svg>'
@@ -71,19 +77,18 @@ def qr(seed=7):
             cells.append(f'<i class="{"" if on else "w"}"></i>')
     return '<div class="qr" role="img" aria-label="Código QR de ejemplo">' + "".join(cells) + '</div>'
 
-TABS = [("sus","Suscripciones","hexhome"),("agenda","Agenda","cal"),("serv","Servicios","grid"),("yo","Yo","user")]
+TABS = [("sus","Planes","hexhome"),("agenda","Agenda","cal"),("serv","Servicios","grid"),("yo","Yo","user")]
 def tabbar(active, junta=False):
     tabs = TABS + ([("junta","Junta","board")] if junta else [])
     out = []
     for k, label, icon in tabs:
-        if junta and k == 'sus': label = 'Cuotas'
         cur = ' aria-current="page"' if k == active else ''
         out.append(f'<a href="#" class="{"on" if k==active else ""}"{cur}>{ic(icon)}<span>{label}</span></a>')
     return '<nav class="tabbar" aria-label="Navegación principal">' + "".join(out) + '</nav>'
 
 def appbar_home(initial="L", dot=True):
     return (f'<header class="appbar"><div class="brand">{HEXMARK}<span>Multitec</span></div>'
-            f'<a class="act" href="#" aria-label="Avisos">{ic("bell")}{"<span class=dot></span>" if dot else ""}</a><div class="avatar">{initial}</div></header>')
+            f'<a class="act" href="#" aria-label="Avisos">{ic("bell")}{"<span class=dot></span>" if dot else ""}</a><a class="avatar" href="#" aria-label="Mi perfil">{initial}</a></header>')
 
 def appbar_back(title, right=""):
     return f'<header class="appbar"><a class="back" href="#" aria-label="Volver">{ic("back")}</a><h1>{title}</h1>{right}</header>'
@@ -99,7 +104,7 @@ def page(fname_title, body, bar="", appbar="", fade=True, theme="light"):
 <title>{fname_title} | Multitec app v2 (mockup)</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="mockup.css">
-<script>var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.setAttribute("data-theme",t);</script>
+<script>var q=new URLSearchParams(location.search);if(q.get("theme"))document.documentElement.setAttribute("data-theme",q.get("theme"));if(q.has("full"))document.documentElement.classList.add("full");addEventListener("load",function(){{document.body.setAttribute("data-h",document.querySelector(".phone").offsetHeight)}});</script>
 </head>
 <body>
 <a class="tt" href="?theme=dark">Oscuro</a>
@@ -118,3 +123,9 @@ def li(icon, title, sub="", right="", out=False):
     r = right or ic("arrow", "ic chev")
     return (f'<div><span class="hexicon{" out" if out else ""}">{ic(icon)}</span><span class="grow"><b>{title}</b>'
             f'{f"<div class=sub>{sub}</div>" if sub else ""}</span>{r}</div>')
+
+def ticks(total, elapsed, label=""):
+    t = "".join(f'<i class="{"o" if i < elapsed else ""}"></i>' for i in range(total))
+    return f'<div class="ticks" role="img" aria-label="{label}">{t}</div>'
+def updated(n=4):
+    return f'<p class="updated">Actualizado hace {n} min</p>'
