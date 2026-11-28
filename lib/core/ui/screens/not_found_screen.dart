@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/buttons/mt_button.dart';
 import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
@@ -13,7 +14,7 @@ class NotFoundScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Página no encontrada'),
+        title: Text(context.l10n.notFoundTitle),
         backgroundColor: context.colors.background,
       ),
       body: Padding(
@@ -37,7 +38,7 @@ class NotFoundScreen extends StatelessWidget {
               ),
               spacings.y.s8,
               Text(
-                'No se encontró la página',
+                context.l10n.notFoundHeading,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: context.colors.textSecondary,
                 ),
@@ -45,7 +46,7 @@ class NotFoundScreen extends StatelessWidget {
               ),
               spacings.y.s16,
               Text(
-                'La página que buscas no existe o ha sido movida.',
+                context.l10n.notFoundBody,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: context.colors.textSecondary,
                 ),
@@ -53,7 +54,7 @@ class NotFoundScreen extends StatelessWidget {
               ),
               spacings.y.s32,
               MTButton(
-                text: 'Ir al inicio',
+                text: context.l10n.notFoundHome,
                 onPressed: () => context.goNamed(AppRoute.home.name),
               ),
             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_waitlist_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
@@ -26,5 +27,17 @@ Future<void> startJoin(BuildContext context) async {
     (_) async => ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(context.l10n.commonOpenFailed))),
+  );
+}
+
+/// "Avisarme cuando haya plaza": joins the waitlist of the full programme.
+Future<void> joinWaitlist(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final done = context.l10n.seatWaitlistDone;
+  final failed = context.l10n.commonOpenFailed;
+  final result = await locator<JoinClaudeWaitlistUseCase>()();
+  result.when(
+    (_) => messenger.showSnackBar(SnackBar(content: Text(done))),
+    (_) => messenger.showSnackBar(SnackBar(content: Text(failed))),
   );
 }

@@ -24,7 +24,18 @@ String benefitLabel(BuildContext context, MembershipBenefit b) {
 
 /// Mockups 06, 06b, 06c: cancel the fee in two steps, then the result.
 class CancelFeeScreen extends StatefulWidget {
-  const CancelFeeScreen({required this.onDone, super.key});
+  const CancelFeeScreen({
+    required this.onDone,
+    this.initialStep = 0,
+    this.autoConfirm = false,
+    super.key,
+  });
+
+  /// Demo only (`?step=2`): open on the second step.
+  final int initialStep;
+
+  /// Demo only (`?step=done`): confirm as soon as the preview is ready.
+  final bool autoConfirm;
 
   /// Back to Planes once the member has seen the result.
   final VoidCallback onDone;
@@ -34,7 +45,7 @@ class CancelFeeScreen extends StatefulWidget {
 }
 
 class _CancelFeeScreenState extends State<CancelFeeScreen> {
-  int _step = 0;
+  late int _step = widget.initialStep;
   int? _reason;
 
   @override
@@ -46,6 +57,9 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
       listener: (context, s) {
         if (s.phase == CancellationPhase.redirect && s.portalUrl != null) {
           openExternal(context, s.portalUrl!);
+        }
+        if (s.phase == CancellationPhase.ready && widget.autoConfirm) {
+          context.read<CancellationCubit>().confirm();
         }
         if (s.phase == CancellationPhase.done) {
           context.read<SubscriptionsCubit>().refresh();
@@ -82,15 +96,15 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
                   children: [
                     _wide(
                       FilledButton(
-                        onPressed: () => setState(() => _step = 1),
-                        child: Text(l10n.cancelContinue),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Text(l10n.cancelKeep),
                       ),
                     ),
                     const SizedBox(height: 8),
                     _wide(
                       OutlinedButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(l10n.cancelKeep),
+                        onPressed: () => setState(() => _step = 1),
+                        child: Text(l10n.cancelContinue),
                       ),
                     ),
                   ],
@@ -135,28 +149,23 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
                   : const MtSkeleton(height: 200, radius: 14)
             else if (_step == 0) ...[
               _Group(
-                title: l10n.cancelKeepsUntil(until),
+                title: l10n.cancelHeadingKeeps,
                 icon: Icons.check_rounded,
-                items: [for (final b in preview.kept) benefitLabel(context, b)],
+                items: [
+                  l10n.cancelKeepsUntil(until),
+                  l10n.cancelNoMoreCharges,
+                  l10n.cancelAccountCloses,
+                ],
               ),
-              if (preview.lost.isNotEmpty)
-                _Group(
-                  title: l10n.cancelLostTitle,
-                  icon: Icons.close_rounded,
-                  alarm: true,
-                  items: [
-                    for (final b in preview.lost) benefitLabel(context, b),
-                  ],
-                ),
-              if (preview.unaffected.isNotEmpty)
-                _Group(
-                  title: l10n.cancelUnaffectedTitle,
-                  icon: Icons.remove_rounded,
-                  items: [
-                    for (final b in preview.unaffected)
-                      benefitLabel(context, b),
-                  ],
-                ),
+              _Group(
+                title: l10n.cancelUnaffectedTitle,
+                icon: Icons.remove_rounded,
+                items: [
+                  l10n.cancelNoRefund,
+                  if (preview.unaffected.isNotEmpty) l10n.cancelClaudeSeparate,
+                  l10n.cancelCanReturn,
+                ],
+              ),
             ] else ...[
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -311,17 +320,11 @@ class _Row extends StatelessWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group({
-    required this.title,
-    required this.icon,
-    required this.items,
-    this.alarm = false,
-  });
+  const _Group({required this.title, required this.icon, required this.items});
 
   final String title;
   final IconData icon;
   final List<String> items;
-  final bool alarm;
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +357,7 @@ class _Group extends StatelessWidget {
                 child: Row(
                   children: [
                     MtHexDot(
-                      color: alarm ? c.accent : c.stateOff,
+                      color: c.stateOff,
                       size: 24,
                       child: Icon(icon, size: 15, color: c.onAccent),
                     ),

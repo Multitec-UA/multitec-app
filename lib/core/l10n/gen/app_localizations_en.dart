@@ -264,7 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutConfirm => 'Sign out';
 
   @override
-  String get privacyPolicyPrefix => 'By continuing you accept our ';
+  String get privacyPolicyPrefix => 'By continuing you accept the ';
 
   @override
   String get privacyPolicyLinkText => 'privacy policy';
@@ -478,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subActionCancelSeat => 'Cancel my seat';
 
   @override
-  String get subActionChangeTier => 'Change plan';
+  String get subActionChangeTier => 'Change tier';
 
   @override
   String get subRenewNoLoss =>
@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeTitle => 'Your subscriptions';
+  String get homeTitle => 'Your plans';
 
   @override
   String get homeNextTitle => 'Coming up';
@@ -652,8 +652,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Expires in $days days',
-      one: 'Expires in 1 day',
+      other: 'Expires in $days d',
+      one: 'Expires in 1 d',
       zero: 'Expires today',
     );
     return '$_temp0';
@@ -1246,17 +1246,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatFailedHint => 'Update your card so you do not lose the seat.';
 
   @override
-  String get placeholderTitle => 'This section is coming soon';
-
-  @override
-  String get placeholderBody =>
-      'What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.';
-
-  @override
   String get placeholderOldSchedule => 'See activities and events';
-
-  @override
-  String get placeholderOldProfile => 'Profile and settings';
 
   @override
   String get demoSwitchTitle => 'Demo scenario';
@@ -1391,7 +1381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatToday => 'Today';
 
   @override
-  String get seatUnitToday => 'charged today';
+  String get seatUnitToday => 'is charged';
 
   @override
   String seatUnitDaysN(int days) {
@@ -1591,7 +1581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minecraftNotAllowed => 'No access';
 
   @override
-  String get minecraftDaysUnit => 'access days';
+  String get minecraftDaysUnit => 'days';
 
   @override
   String minecraftAccessLasts(int days) {
@@ -1854,4 +1844,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yoCardPaid => 'Fee paid';
+
+  @override
+  String seatSentActiveToday(String amount) {
+    return 'Charge of $amount today.';
+  }
+
+  @override
+  String seatTierLine(String tier) {
+    return '$tier tier';
+  }
+
+  @override
+  String get seatActNotify => 'Notify me when a seat is free';
+
+  @override
+  String get seatWaitlistDone => 'You will get a notice when a seat is free.';
+
+  @override
+  String get feeUnitPaidDays => 'paid fee days';
+
+  @override
+  String seatManageSentence(String date) {
+    return 'You keep the seat until $date. Cancelling takes two steps, without leaving the app.';
+  }
+
+  @override
+  String get seatTimelineRequested => 'Requested';
+
+  @override
+  String get seatTimelineRequestedSub => 'You asked for the seat.';
+
+  @override
+  String get seatTimelinePaid => 'Payment confirmed';
+
+  @override
+  String get seatTimelinePaidSub => 'The first charge went through Stripe.';
+
+  @override
+  String get seatTimelineActive => 'Seat active';
+
+  @override
+  String get seatTimelineActiveSub => 'Your Claude Team account is ready.';
+
+  @override
+  String get seatIndependentTitle => 'It is separate from your fee';
+
+  @override
+  String get seatIndependentBody =>
+      'If you leave Multitec, the Claude seat is not cancelled by itself. Cancel it here.';
+
+  @override
+  String get seatChangeTierTitle => 'Change tier';
+
+  @override
+  String get seatChangeTierBody =>
+      'Cancel and ask for the other tier. You lose the seat if the programme fills up between the two steps.';
+
+  @override
+  String get cancelAccountCloses =>
+      'After that, your @multitecua.com account and member access close';
+
+  @override
+  String get cancelNoRefund => 'There is no refund: the year is already paid';
+
+  @override
+  String get cancelClaudeSeparate =>
+      'Your Claude seat is separate and stays as it is';
+
+  @override
+  String get cancelCanReturn =>
+      'You can become a member again whenever you want';
+
+  @override
+  String applicationPendingLeft(int hours) {
+    return 'About $hours h left.';
+  }
+
+  @override
+  String get applicationApprovedHeading => 'Your membership was approved';
+
+  @override
+  String get applicationApprovedBody => 'You are now a Multitec member.';
+
+  @override
+  String get applicationRejectedHeading =>
+      'The board did not approve your membership';
+
+  @override
+  String get applicationRejectedBody =>
+      'The payment will go back to your card in about 3 working days.';
+
+  @override
+  String get applicationRefundedHeading => 'Payment refunded';
+
+  @override
+  String get applicationRefundedBody =>
+      'The money went back to your card. You can apply again whenever you want.';
+
+  @override
+  String yoApplicationApprovedOn(String date) {
+    return 'Approved on $date';
+  }
+
+  @override
+  String get yoApplicationRejected => 'Not approved';
+
+  @override
+  String get yoApplicationRefunded => 'Payment refunded';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundHeading => 'The page was not found';
+
+  @override
+  String get notFoundBody =>
+      'The page you look for does not exist or was moved.';
+
+  @override
+  String get notFoundHome => 'Go to the start';
+
+  @override
+  String get eventGoingShort => 'Signed up';
+
+  @override
+  String get seatTimelineTitle => 'Your seat step by step';
+
+  @override
+  String get cancelHeadingKeeps => 'When your year ends';
+
+  @override
+  String get offlineBannerFresh => 'No connection. Data from a moment ago.';
 }

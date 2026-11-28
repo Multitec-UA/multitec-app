@@ -25,6 +25,7 @@ class JoinScreen extends StatelessWidget {
     ];
     return SubscriptionsScaffold(
       title: l10n.joinTitle,
+      showUpdated: false,
       children: (context, state) {
         final m = state.membership!;
         final price = MtFormat.moneyShort(context, m.amountCents, m.currency);

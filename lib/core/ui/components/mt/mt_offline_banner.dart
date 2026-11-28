@@ -15,6 +15,8 @@ class MtOfflineBanner extends StatelessWidget {
     final l10n = context.l10n;
     final text = age == null
         ? l10n.offlineBannerNoAge
+        : age!.inMinutes < 1
+        ? l10n.offlineBannerFresh
         : l10n.offlineBanner(age!.inMinutes);
     return Semantics(
       liveRegion: true,

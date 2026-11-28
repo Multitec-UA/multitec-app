@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/invoice.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 
@@ -21,6 +22,12 @@ abstract class MembershipSubscription with _$MembershipSubscription {
     /// Last day to fix a failed payment. Null when the API does not know it:
     /// the UI then shows no date.
     DateTime? graceUntil,
+
+    /// How the application to join went; null when there is none.
+    ApplicationOutcome? application,
+
+    /// Hours the board still has, while the application is pending.
+    int? applicationHoursLeft,
     Invoice? lastPayment,
   }) = _MembershipSubscription;
 

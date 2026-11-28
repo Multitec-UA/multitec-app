@@ -33,6 +33,11 @@ abstract class ClaudeSeat with _$ClaudeSeat {
     DateTime? graceUntil,
   }) = _ClaudeSeat;
 
+  /// The seat is removed the day before the charge (ADR 0037), so a
+  /// cancelling seat works until this day.
+  static DateTime lastDay(DateTime charge) =>
+      charge.subtract(const Duration(days: 1));
+
   /// Seats are charged on day 28 of every month. On day 28 itself the charge
   /// is today.
   static DateTime nextCharge(DateTime now) {

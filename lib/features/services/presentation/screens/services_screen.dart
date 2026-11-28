@@ -60,8 +60,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
       builder: (context, s) {
         final now = widget.clock();
         final isBoard = subs.profile?.role.isBoard ?? false;
+        // Community rows and Info hub have their own block above.
+        const shownAbove = {'discord', 'drive', 'library', 'infohub'};
         final directory = s.links
-            .where((l) => isBoard || l.category != QuickLinkCategory.board)
+            .where(
+              (l) =>
+                  (isBoard || l.category != QuickLinkCategory.board) &&
+                  !shownAbove.contains(l.id),
+            )
             .toList();
         final results = s.matches
             .where((l) => isBoard || l.category != QuickLinkCategory.board)

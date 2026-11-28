@@ -328,7 +328,7 @@ class _AccessCard extends StatelessWidget {
                 value: '$days',
                 unit: l10n.minecraftDaysUnit,
                 fraction: (days / 365).clamp(0, 1).toDouble(),
-                size: 124,
+                size: 144,
               ),
               const SizedBox(width: 16),
               Expanded(

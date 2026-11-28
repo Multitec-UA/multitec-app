@@ -9,8 +9,8 @@ import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
@@ -78,17 +78,23 @@ class YoScreen extends StatelessWidget {
                 : l10n.yoFeeSub(MtFormat.date(context, m!.paidUntil!)),
             onTap: nav.fee,
           ),
-        if (m != null &&
-            (m.state == MembershipState.pendingApproval || isMember)) ...[
+        if (m?.application != null)
           MtActionTile(
             icon: Icons.groups_outlined,
             title: l10n.applicationTitle,
-            subtitle: m.state == MembershipState.pendingApproval
-                ? l10n.yoApplicationPending
-                : l10n.yoApplicationApproved,
+            subtitle: switch (m!.application!) {
+              ApplicationOutcome.pending => l10n.yoApplicationPending,
+              ApplicationOutcome.approved =>
+                m.startedAt == null
+                    ? l10n.yoApplicationApproved
+                    : l10n.yoApplicationApprovedOn(
+                        MtFormat.date(context, m.startedAt!),
+                      ),
+              ApplicationOutcome.rejected => l10n.yoApplicationRejected,
+              ApplicationOutcome.refunded => l10n.yoApplicationRefunded,
+            },
             onTap: nav.application,
           ),
-        ],
         MtActionTile(
           icon: Icons.notifications,
           title: l10n.yoNotices,
@@ -331,7 +337,11 @@ class MemberCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (isMember) MtQrMark(seed: profile.memberNumber ?? 7),
+                    if (isMember)
+                      MtQrMark(
+                        data:
+                            'https://multitecua.com/socio/verificar?n=${profile.memberNumber ?? 0}',
+                      ),
                   ],
                 ),
               ],

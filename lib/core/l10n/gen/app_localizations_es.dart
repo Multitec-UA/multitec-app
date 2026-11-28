@@ -269,7 +269,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signOutConfirm => 'Cerrar sesión';
 
   @override
-  String get privacyPolicyPrefix => 'Al continuar aceptas nuestra ';
+  String get privacyPolicyPrefix => 'Al continuar aceptas la ';
 
   @override
   String get privacyPolicyLinkText => 'política de privacidad';
@@ -479,13 +479,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subActionKeep => 'Mantener mi cuota';
 
   @override
-  String get subActionRequestSeat => 'Pedir un puesto';
+  String get subActionRequestSeat => 'Pedir una plaza';
 
   @override
-  String get subActionCancelSeat => 'Cancelar mi puesto';
+  String get subActionCancelSeat => 'Cancelar mi plaza';
 
   @override
-  String get subActionChangeTier => 'Cambiar de plan';
+  String get subActionChangeTier => 'Cambiar de modalidad';
 
   @override
   String get subRenewNoLoss =>
@@ -531,7 +531,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subCancelSeatSeparate =>
-      'Tu puesto de Claude es otra suscripción y no se cancela.';
+      'Tu plaza de Claude es otra suscripción y no se cancela.';
 
   @override
   String get subBenefitMemberAccess => 'Acceso de socio';
@@ -546,10 +546,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subBenefitEvents => 'Eventos para socios';
 
   @override
-  String get subBenefitClaudeSeat => 'Tu puesto de Claude';
+  String get subBenefitClaudeSeat => 'Tu plaza de Claude';
 
   @override
-  String get subClaudeStateNone => 'Sin puesto';
+  String get subClaudeStateNone => 'Sin plaza';
 
   @override
   String get subClaudeStateRequested => 'Solicitado';
@@ -576,11 +576,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String subClaudeCapacity(int free, int total) {
-    return '$free de $total puestos libres';
+    return '$free de $total plazas libres';
   }
 
   @override
-  String get subClaudeFull => 'No quedan puestos libres.';
+  String get subClaudeFull => 'No quedan plazas libres.';
 
   @override
   String subClaudePerMonth(String amount) {
@@ -589,11 +589,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String subClaudeCancellingUntil(String date) {
-    return 'Tu puesto funciona hasta el $date.';
+    return 'Tu plaza funciona hasta el $date.';
   }
 
   @override
-  String get subClaudeNoneSentence => 'Pide un puesto y empieza hoy.';
+  String get subClaudeNoneSentence => 'Pide una plaza y empieza hoy.';
 
   @override
   String subUpdatedAgo(int minutes) {
@@ -628,7 +628,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeTitle => 'Tus suscripciones';
+  String get homeTitle => 'Tus planes';
 
   @override
   String get homeNextTitle => 'Lo siguiente';
@@ -660,8 +660,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Caduca en $days días',
-      one: 'Caduca en 1 día',
+      other: 'Caduca en $days d',
+      one: 'Caduca en 1 d',
       zero: 'Caduca hoy',
     );
     return '$_temp0';
@@ -783,9 +783,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       free,
       locale: localeName,
-      other: 'Quedan $free plazas de $total.',
-      one: 'Queda 1 plaza de $total.',
-      zero: 'No quedan plazas de $total.',
+      other: 'Quedan $free plazas de $total.',
+      one: 'Queda 1 plaza de $total.',
+      zero: 'No quedan plazas de $total.',
     );
     return '$_temp0';
   }
@@ -1254,17 +1254,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seatFailedHint => 'Actualiza tu tarjeta para no perder la plaza.';
 
   @override
-  String get placeholderTitle => 'Esta sección llega pronto';
-
-  @override
-  String get placeholderBody =>
-      'Aquí vivirá lo que necesitas de Multitec. Mientras tanto, tus suscripciones están en Planes.';
-
-  @override
   String get placeholderOldSchedule => 'Ver actividades y eventos';
-
-  @override
-  String get placeholderOldProfile => 'Perfil y ajustes';
 
   @override
   String get demoSwitchTitle => 'Escenario de demostración';
@@ -1399,7 +1389,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seatToday => 'Hoy';
 
   @override
-  String get seatUnitToday => 'se cobra hoy';
+  String get seatUnitToday => 'se cobra';
 
   @override
   String seatUnitDaysN(int days) {
@@ -1599,7 +1589,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get minecraftNotAllowed => 'Sin acceso';
 
   @override
-  String get minecraftDaysUnit => 'días de acceso';
+  String get minecraftDaysUnit => 'días';
 
   @override
   String minecraftAccessLasts(int days) {
@@ -1861,4 +1851,134 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yoCardPaid => 'Cuota pagada';
+
+  @override
+  String seatSentActiveToday(String amount) {
+    return 'Cobro de $amount hoy.';
+  }
+
+  @override
+  String seatTierLine(String tier) {
+    return 'Modalidad $tier';
+  }
+
+  @override
+  String get seatActNotify => 'Avisarme cuando haya plaza';
+
+  @override
+  String get seatWaitlistDone => 'Recibirás un aviso cuando haya plaza.';
+
+  @override
+  String get feeUnitPaidDays => 'días de cuota pagada';
+
+  @override
+  String seatManageSentence(String date) {
+    return 'Mantienes la plaza hasta el $date. Cancelar son dos pasos, sin salir de la app.';
+  }
+
+  @override
+  String get seatTimelineRequested => 'Solicitada';
+
+  @override
+  String get seatTimelineRequestedSub => 'Pediste la plaza.';
+
+  @override
+  String get seatTimelinePaid => 'Pago confirmado';
+
+  @override
+  String get seatTimelinePaidSub => 'El primer cobro se hizo en Stripe.';
+
+  @override
+  String get seatTimelineActive => 'Plaza activa';
+
+  @override
+  String get seatTimelineActiveSub => 'Tu cuenta de Claude Team está lista.';
+
+  @override
+  String get seatIndependentTitle => 'Es independiente de tu cuota';
+
+  @override
+  String get seatIndependentBody =>
+      'Si dejas Multitec, la plaza de Claude no se cancela sola. Cancélala aquí.';
+
+  @override
+  String get seatChangeTierTitle => 'Cambiar de modalidad';
+
+  @override
+  String get seatChangeTierBody =>
+      'Cancela y pide la otra modalidad. Pierdes la plaza si el programa se llena entre un paso y otro.';
+
+  @override
+  String get cancelAccountCloses =>
+      'Después, tu cuenta @multitecua.com y el acceso de socio se cierran';
+
+  @override
+  String get cancelNoRefund => 'No hay devolución: el año ya está pagado';
+
+  @override
+  String get cancelClaudeSeparate =>
+      'Tu plaza de Claude es independiente y sigue igual';
+
+  @override
+  String get cancelCanReturn => 'Puedes volver a ser socio cuando quieras';
+
+  @override
+  String applicationPendingLeft(int hours) {
+    return 'Quedan unas $hours h.';
+  }
+
+  @override
+  String get applicationApprovedHeading => 'Tu alta fue aprobada';
+
+  @override
+  String get applicationApprovedBody => 'Ya eres socio de Multitec.';
+
+  @override
+  String get applicationRejectedHeading => 'La junta no aprobó tu alta';
+
+  @override
+  String get applicationRejectedBody =>
+      'El pago se devolverá a tu tarjeta en unos 3 días laborables.';
+
+  @override
+  String get applicationRefundedHeading => 'Pago devuelto';
+
+  @override
+  String get applicationRefundedBody =>
+      'El dinero ya volvió a tu tarjeta. Puedes pedir el alta otra vez cuando quieras.';
+
+  @override
+  String yoApplicationApprovedOn(String date) {
+    return 'Aprobada el $date';
+  }
+
+  @override
+  String get yoApplicationRejected => 'No aprobada';
+
+  @override
+  String get yoApplicationRefunded => 'Pago devuelto';
+
+  @override
+  String get notFoundTitle => 'Página no encontrada';
+
+  @override
+  String get notFoundHeading => 'No se encontró la página';
+
+  @override
+  String get notFoundBody => 'La página que buscas no existe o ha sido movida.';
+
+  @override
+  String get notFoundHome => 'Ir al inicio';
+
+  @override
+  String get eventGoingShort => 'Apuntado';
+
+  @override
+  String get seatTimelineTitle => 'Tu plaza paso a paso';
+
+  @override
+  String get cancelHeadingKeeps => 'Cuando termine tu año';
+
+  @override
+  String get offlineBannerFresh => 'Sin conexión. Datos de hace un momento.';
 }

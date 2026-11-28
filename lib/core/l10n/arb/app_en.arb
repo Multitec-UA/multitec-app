@@ -128,7 +128,7 @@
   "signOutDialogTitle": "Sign out",
   "signOutDialogContent": "Are you sure you want to sign out?",
   "signOutConfirm": "Sign out",
-  "privacyPolicyPrefix": "By continuing you accept our ",
+  "privacyPolicyPrefix": "By continuing you accept the ",
   "privacyPolicyLinkText": "privacy policy",
   "privacyPolicySuffix": ".",
   "privacyPolicyUrl": "https://www.google.com",
@@ -231,7 +231,7 @@
   "subActionKeep": "Keep my fee",
   "subActionRequestSeat": "Request a seat",
   "subActionCancelSeat": "Cancel my seat",
-  "subActionChangeTier": "Change plan",
+  "subActionChangeTier": "Change tier",
   "subRenewNoLoss": "You lose no days: the new year starts when the current one ends.",
   "subRenewNewDate": "It will be paid until {date}.",
   "@subRenewNewDate": {
@@ -342,7 +342,7 @@
       }
     }
   },
-  "homeTitle": "Your subscriptions",
+  "homeTitle": "Your plans",
   "homeNextTitle": "Coming up",
   "homeNotifications": "Notifications",
   "homeAccount": "Your account",
@@ -367,7 +367,7 @@
   },
   "feeKicker": "Member fee",
   "feeStatusPaid": "Paid",
-  "feeStatusExpiring": "{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}",
+  "feeStatusExpiring": "{days, plural, =0{Expires today} =1{Expires in 1 d} other{Expires in {days} d}}",
   "@feeStatusExpiring": {
     "placeholders": {
       "days": {
@@ -757,10 +757,7 @@
   "seatSoon": "Coming soon",
   "feeFailedHint": "Update your card so you do not lose the fee.",
   "seatFailedHint": "Update your card so you do not lose the seat.",
-  "placeholderTitle": "This section is coming soon",
-  "placeholderBody": "What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.",
   "placeholderOldSchedule": "See activities and events",
-  "placeholderOldProfile": "Profile and settings",
   "demoSwitchTitle": "Demo scenario",
   "demoSwitchHint": "Change who you are to see every state.",
   "commonRefresh": "Refresh",
@@ -834,7 +831,7 @@
   "feeSentNoAutoSub": "There will be no charge.",
   "feeSentExpiredSub": "Your @multitecua.com account closes after the paid year.",
   "seatToday": "Today",
-  "seatUnitToday": "charged today",
+  "seatUnitToday": "is charged",
   "seatUnitDaysN": "{days, plural, =1{day to charge} other{days to charge}}",
   "@seatUnitDaysN": {
     "placeholders": {
@@ -943,7 +940,7 @@
   "minecraftAccess": "Your access",
   "minecraftAuthorised": "Allowed",
   "minecraftNotAllowed": "No access",
-  "minecraftDaysUnit": "access days",
+  "minecraftDaysUnit": "days",
   "minecraftAccessLasts": "{days, plural, =0{Your access ends today} =1{Your access lasts 1 more day} other{Your access lasts {days} more days}}",
   "@minecraftAccessLasts": {
     "placeholders": {
@@ -1120,5 +1117,78 @@
     }
   },
   "yoCardValidUntil": "Valid until",
-  "yoCardPaid": "Fee paid"
+  "yoCardPaid": "Fee paid",
+  "seatSentActiveToday": "Charge of {amount} today.",
+  "@seatSentActiveToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTierLine": "{tier} tier",
+  "@seatTierLine": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatActNotify": "Notify me when a seat is free",
+  "seatWaitlistDone": "You will get a notice when a seat is free.",
+  "feeUnitPaidDays": "paid fee days",
+  "seatManageSentence": "You keep the seat until {date}. Cancelling takes two steps, without leaving the app.",
+  "@seatManageSentence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTimelineRequested": "Requested",
+  "seatTimelineRequestedSub": "You asked for the seat.",
+  "seatTimelinePaid": "Payment confirmed",
+  "seatTimelinePaidSub": "The first charge went through Stripe.",
+  "seatTimelineActive": "Seat active",
+  "seatTimelineActiveSub": "Your Claude Team account is ready.",
+  "seatIndependentTitle": "It is separate from your fee",
+  "seatIndependentBody": "If you leave Multitec, the Claude seat is not cancelled by itself. Cancel it here.",
+  "seatChangeTierTitle": "Change tier",
+  "seatChangeTierBody": "Cancel and ask for the other tier. You lose the seat if the programme fills up between the two steps.",
+  "cancelAccountCloses": "After that, your @multitecua.com account and member access close",
+  "cancelNoRefund": "There is no refund: the year is already paid",
+  "cancelClaudeSeparate": "Your Claude seat is separate and stays as it is",
+  "cancelCanReturn": "You can become a member again whenever you want",
+  "applicationPendingLeft": "About {hours} h left.",
+  "@applicationPendingLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "applicationApprovedHeading": "Your membership was approved",
+  "applicationApprovedBody": "You are now a Multitec member.",
+  "applicationRejectedHeading": "The board did not approve your membership",
+  "applicationRejectedBody": "The payment will go back to your card in about 3 working days.",
+  "applicationRefundedHeading": "Payment refunded",
+  "applicationRefundedBody": "The money went back to your card. You can apply again whenever you want.",
+  "yoApplicationApprovedOn": "Approved on {date}",
+  "@yoApplicationApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "yoApplicationRejected": "Not approved",
+  "yoApplicationRefunded": "Payment refunded",
+  "notFoundTitle": "Page not found",
+  "notFoundHeading": "The page was not found",
+  "notFoundBody": "The page you look for does not exist or was moved.",
+  "notFoundHome": "Go to the start",
+  "eventGoingShort": "Signed up",
+  "seatTimelineTitle": "Your seat step by step",
+  "cancelHeadingKeeps": "When your year ends",
+  "offlineBannerFresh": "No connection. Data from a moment ago."
 }

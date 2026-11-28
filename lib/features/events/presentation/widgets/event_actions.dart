@@ -10,6 +10,7 @@ class EventRsvpButton extends StatelessWidget {
     required this.onToggle,
     required this.onExternal,
     this.busy = false,
+    this.compact = false,
     super.key,
   });
 
@@ -17,6 +18,10 @@ class EventRsvpButton extends StatelessWidget {
   final VoidCallback onToggle;
   final void Function(Uri url) onExternal;
   final bool busy;
+
+  /// On a list card the label is short ("Apuntado"); the full
+  /// "Apuntado, quitar" lives in the event detail.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +49,7 @@ class EventRsvpButton extends StatelessWidget {
         onPressed: busy ? null : onToggle,
         icon: const Icon(Icons.check_rounded, size: 18),
         label: Text(
-          l10n.eventGoingRemove,
+          compact ? l10n.eventGoingShort : l10n.eventGoingRemove,
           textAlign: TextAlign.center,
           maxLines: 2,
         ),

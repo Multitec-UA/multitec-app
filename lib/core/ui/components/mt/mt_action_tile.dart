@@ -10,6 +10,7 @@ class MtActionTile extends StatelessWidget {
     this.subtitle,
     this.icon,
     this.external = false,
+    this.trailing = true,
     this.leading,
     super.key,
   });
@@ -19,6 +20,10 @@ class MtActionTile extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final bool external;
+
+  /// Arrow (or the outside-link mark); off when another control sits at the
+  /// end of the row.
+  final bool trailing;
   final VoidCallback? onTap;
 
   @override
@@ -74,12 +79,14 @@ class MtActionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Icon(
-                  external ? Icons.open_in_new_rounded : Icons.arrow_forward,
-                  size: 22,
-                  color: c.textDim,
-                ),
+                if (trailing) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    external ? Icons.open_in_new_rounded : Icons.arrow_forward,
+                    size: 22,
+                    color: c.textDim,
+                  ),
+                ],
               ],
             ),
           ),

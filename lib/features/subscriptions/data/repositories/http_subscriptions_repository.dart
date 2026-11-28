@@ -184,6 +184,12 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
       }, hint: 'HttpSubscriptionsRepository.cancelClaudeSeat');
 
   @override
+  Future<Result<Unit, Failure>> joinClaudeWaitlist() => guardAsync(() async {
+    await _send('/v1/claude/waitlist');
+    return unit;
+  }, hint: 'HttpSubscriptionsRepository.joinClaudeWaitlist');
+
+  @override
   Future<Result<Unit, Failure>> resumeClaudeSeat() => guardAsync(() async {
     await _send('/v1/claude/seat/resume');
     return unit;

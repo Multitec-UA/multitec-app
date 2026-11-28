@@ -16,8 +16,6 @@ import 'package:multitec_app/features/junta/presentation/screens/junta_screen.da
 import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
-import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
-import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
@@ -52,7 +50,7 @@ void main() {
     ) async {
       await pumpAgenda(tester);
       expect(find.text('TALLER'), findsWidgets);
-      expect(find.text('Apuntado, quitar'), findsOneWidget);
+      expect(find.text('Apuntado'), findsOneWidget);
       expect(find.text('Apuntarme'), findsWidgets);
     });
 
@@ -287,10 +285,7 @@ void main() {
       await kit.subscriptions.load();
       final settings = FakeSettingsRepository();
       final storage = MemoryStorage();
-      final notifications = NotificationsCubit(
-        DemoNotificationsRepository(testClock),
-        testClock,
-      );
+      final notifications = demoNotificationsCubit();
       addTearDown(notifications.close);
       await notifications.load();
       final theme = ThemeCubit(settings);
@@ -424,10 +419,7 @@ void main() {
 
   group('Avisos', () {
     testWidgets('one title, filters and mark as read', (tester) async {
-      final cubit = NotificationsCubit(
-        DemoNotificationsRepository(testClock),
-        testClock,
-      );
+      final cubit = demoNotificationsCubit();
       addTearDown(cubit.close);
       await cubit.load();
       await tester.pumpMt(
@@ -439,7 +431,7 @@ void main() {
       expect(cubit.state.unread, 2);
       await tester.tap(find.text('Eventos'));
       await tester.pump();
-      expect(find.textContaining('Charla de Flutter'), findsOneWidget);
+      expect(find.textContaining('Taller de Flutter'), findsOneWidget);
       expect(find.textContaining('Cobro de Claude'), findsNothing);
       await tester.tap(find.text('Marcar leídos'));
       await tester.pumpAndSettle();

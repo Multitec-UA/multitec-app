@@ -2,6 +2,7 @@ import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
@@ -46,6 +47,19 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   DemoScenario get _s => _scenario.value;
 
+  bool get _visitor =>
+      _s == DemoScenario.notMember ||
+      _s == DemoScenario.applicationRejected ||
+      _s == DemoScenario.applicationRefunded;
+
+  var _loaded = false;
+
+  /// Demo only: reads fail once the first load is done and `offline` is set.
+  bool get _down => _scenario.offline && _loaded;
+
+  Error<T, Failure> _offline<T extends Object>() =>
+      const Error(NetworkFailure(code: 'network_error'));
+
   DateTime _daysFromNow(int days) =>
       _clock().dateOnly.add(Duration(days: days));
 
@@ -59,35 +73,41 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<MemberProfile, Failure>> getProfile() async {
+    if (_down) return _offline();
     return Success(
       MemberProfile(
         firstName: 'Lucía',
         role: switch (_s) {
-          DemoScenario.notMember => MemberRole.visitor,
+          _ when _visitor => MemberRole.visitor,
           DemoScenario.junta => MemberRole.junta,
           _ => MemberRole.socio,
         },
-        emailDomain: _s == DemoScenario.notMember
-            ? 'gmail.com'
-            : 'multitecua.com',
-        memberNumber: _s == DemoScenario.notMember ? null : 1042,
+        emailDomain: _visitor ? 'gmail.com' : 'multitecua.com',
+        memberNumber: _visitor ? null : 1042,
       ),
     );
   }
 
   /// Days left in the paid year for each scenario (null: no paid year).
   int? get _daysLeft => switch (_s) {
-    DemoScenario.active || DemoScenario.seatPaymentFailed => 165,
+    DemoScenario.active ||
+    DemoScenario.seatPaymentFailed ||
+    DemoScenario.programmeFull => 165,
     DemoScenario.feePaymentFailed => 30,
     DemoScenario.junta => 240,
     DemoScenario.expiring => 12,
     DemoScenario.expired => -9,
     DemoScenario.noAutoRenew => 200,
-    DemoScenario.pendingApproval || DemoScenario.notMember => null,
+    DemoScenario.pendingApproval ||
+    DemoScenario.notMember ||
+    DemoScenario.applicationRejected ||
+    DemoScenario.applicationRefunded => null,
   };
 
   @override
   Future<Result<MembershipSubscription, Failure>> getMembership() async {
+    if (_down) return _offline();
+    _loaded = true;
     final now = _clock();
     final left = _daysLeft;
     final paidUntil = left == null ? null : _daysFromNow(left);
@@ -96,18 +116,19 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         (_s == DemoScenario.active ||
             _s == DemoScenario.feePaymentFailed ||
             _s == DemoScenario.seatPaymentFailed ||
+            _s == DemoScenario.programmeFull ||
             _s == DemoScenario.junta ||
             _s == DemoScenario.pendingApproval);
     final state = MembershipState.derive(
       now: now,
-      isMember: _s != DemoScenario.notMember,
+      isMember: !_visitor,
       autoRenew: autoRenew,
       paidUntil: paidUntil,
       pendingApproval: _s == DemoScenario.pendingApproval,
       paymentFailed: _s == DemoScenario.feePaymentFailed,
     );
     final invoices = switch (_s) {
-      DemoScenario.notMember => <Invoice>[],
+      _ when _visitor => <Invoice>[],
       DemoScenario.pendingApproval => [_invoice('in_demo_new', 1)],
       _ => [
         _invoice('in_demo_2026', 365 - (left ?? 0)),
@@ -127,12 +148,21 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         nextChargeAt: autoRenew ? paidUntil : null,
         lastPayment: invoices.isEmpty ? null : invoices.first,
         invoices: invoices,
+        application: switch (_s) {
+          DemoScenario.pendingApproval => ApplicationOutcome.pending,
+          DemoScenario.applicationRejected => ApplicationOutcome.rejected,
+          DemoScenario.applicationRefunded => ApplicationOutcome.refunded,
+          _ when _visitor => null,
+          _ => ApplicationOutcome.approved,
+        },
+        applicationHoursLeft: _s == DemoScenario.pendingApproval ? 36 : null,
       ),
     );
   }
 
   @override
   Future<Result<ClaudeSeat, Failure>> getClaudeSeat() async {
+    if (_down) return _offline();
     final now = _clock();
     final state =
         _seatOverride ??
@@ -145,7 +175,10 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
           DemoScenario.expired => ClaudeSeatState.cancelled,
           DemoScenario.pendingApproval => ClaudeSeatState.requested,
           DemoScenario.seatPaymentFailed => ClaudeSeatState.paymentFailed,
-          DemoScenario.notMember => ClaudeSeatState.none,
+          DemoScenario.notMember ||
+          DemoScenario.programmeFull ||
+          DemoScenario.applicationRejected ||
+          DemoScenario.applicationRefunded => ClaudeSeatState.none,
         };
     final tier = state == ClaudeSeatState.none
         ? null
@@ -162,14 +195,17 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         tier: tier,
         monthlyPriceCents: price,
         currency: _eur,
-        capacity: const ProgrammeCapacity(free: 23, total: 150),
+        capacity: ProgrammeCapacity(
+          free: _s == DemoScenario.programmeFull ? 0 : 23,
+          total: 150,
+        ),
         nextChargeAt:
             (state == ClaudeSeatState.active ||
                 state == ClaudeSeatState.paymentFailed)
             ? ClaudeSeat.nextCharge(now)
             : null,
         accessUntil: state == ClaudeSeatState.cancelling
-            ? ClaudeSeat.nextCharge(now)
+            ? ClaudeSeat.lastDay(ClaudeSeat.nextCharge(now))
             : null,
       ),
     );
@@ -235,6 +271,14 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   @override
   Future<Result<Unit, Failure>> resumeMembership() async {
     _membershipCancelled = false;
+    return const Success(unit);
+  }
+
+  bool waitlisted = false;
+
+  @override
+  Future<Result<Unit, Failure>> joinClaudeWaitlist() async {
+    waitlisted = true;
     return const Success(unit);
   }
 

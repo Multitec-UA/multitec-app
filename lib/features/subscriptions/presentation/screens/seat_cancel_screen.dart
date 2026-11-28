@@ -15,11 +15,19 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/externa
 class SeatCancelScreen extends StatefulWidget {
   const SeatCancelScreen({
     required this.onDone,
+    this.initialStep = 0,
+    this.autoConfirm = false,
     this.clock = DateTime.now,
     super.key,
   });
 
   final VoidCallback onDone;
+
+  /// Demo only (`?step=2`): open on the second step.
+  final int initialStep;
+
+  /// Demo only (`?step=done`): confirm as soon as the seat is loaded.
+  final bool autoConfirm;
   final Clock clock;
 
   @override
@@ -27,7 +35,7 @@ class SeatCancelScreen extends StatefulWidget {
 }
 
 class _SeatCancelScreenState extends State<SeatCancelScreen> {
-  int _step = 0;
+  late int _step = widget.initialStep;
   bool _confirmed = false;
 
   @override
@@ -35,9 +43,14 @@ class _SeatCancelScreenState extends State<SeatCancelScreen> {
     final l10n = context.l10n;
     final c = context.mtColors;
     return BlocConsumer<ClaudeSeatCubit, ClaudeSeatViewState>(
-      listenWhen: (a, b) => a.redirectUrl != b.redirectUrl,
+      listenWhen: (a, b) =>
+          a.redirectUrl != b.redirectUrl || (a.seat == null && b.seat != null),
       listener: (context, s) {
         if (s.redirectUrl != null) openExternal(context, s.redirectUrl!);
+        if (widget.autoConfirm && !_confirmed && s.seat != null) {
+          setState(() => _confirmed = true);
+          context.read<ClaudeSeatCubit>().cancel();
+        }
       },
       builder: (context, s) {
         final seat = s.seat;
@@ -47,8 +60,9 @@ class _SeatCancelScreenState extends State<SeatCancelScreen> {
             : MtFormat.date(
                 context,
                 seat.accessUntil ??
-                    seat.nextChargeAt ??
-                    ClaudeSeat.nextCharge(now),
+                    ClaudeSeat.lastDay(
+                      seat.nextChargeAt ?? ClaudeSeat.nextCharge(now),
+                    ),
               );
         Widget wide(Widget w) => SizedBox(width: double.infinity, child: w);
 

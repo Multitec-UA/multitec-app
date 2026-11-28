@@ -20,6 +20,7 @@ class PlanesNavigation {
     required this.application,
     required this.manageSeat,
     required this.requestSeat,
+    required this.waitlist,
   });
 
   /// Everything does nothing: for tests that only look.
@@ -33,6 +34,7 @@ class PlanesNavigation {
       application: nop,
       manageSeat: nop,
       requestSeat: nop,
+      waitlist: nop,
     );
   }
 
@@ -43,6 +45,9 @@ class PlanesNavigation {
   final VoidCallback application;
   final VoidCallback manageSeat;
   final VoidCallback requestSeat;
+
+  /// "Avisarme cuando haya plaza" on a full programme.
+  final VoidCallback waitlist;
 }
 
 /// The two subscriptions with the same treatment. One widget, so another home
@@ -157,6 +162,11 @@ class FeeSubscriptionCard extends StatelessWidget {
       case MembershipState.paymentFailed:
         statusLabel = l10n.feeStatusFailed;
         tone = MtTone.alarm;
+        meter = MtFeeRing(
+          value: '$days',
+          unit: l10n.feeUnitPaidDays,
+          fraction: m.fractionLeft(now),
+        );
         headline = l10n.feeSentFailed;
         detail = m.graceUntil == null
             ? l10n.feeFailedHint
@@ -240,6 +250,12 @@ class SeatSubscriptionCard extends StatelessWidget {
     };
     final cap = seat.capacity;
     final capacityText = l10n.seatCapacityLeft(cap.free, cap.total);
+    // The tier lives in the second line, so the kicker never wraps.
+    String? withTier(String? rest) {
+      if (tierName == null) return rest;
+      final line = l10n.seatTierLine(tierName);
+      return rest == null ? line : '$line · $rest';
+    }
 
     var statusLabel = l10n.seatStatusNone;
     var tone = MtTone.neutral;
@@ -259,7 +275,7 @@ class SeatSubscriptionCard extends StatelessWidget {
         if (cap.isFull) {
           statusLabel = l10n.seatStatusFull;
           headline = l10n.seatSentFull;
-          primary = act(l10n.seatActFull, null);
+          primary = act(l10n.seatActNotify, nav.waitlist);
         } else {
           statusLabel = cancelled
               ? l10n.seatStatusCancelled
@@ -298,25 +314,25 @@ class SeatSubscriptionCard extends StatelessWidget {
           lead: left == 0 ? l10n.seatToday : '$left',
           price: price,
         );
-        headline = l10n.seatSentActive(
-          price,
-          MtFormat.dayMonth(context, charge),
-        );
-        detail = capacityText;
+        headline = left == 0
+            ? l10n.seatSentActiveToday(price)
+            : l10n.seatSentActive(price, MtFormat.dayMonth(context, charge));
+        detail = withTier(capacityText);
         primary = act(l10n.seatActManage, nav.manageSeat);
         secondary = act(l10n.seatActPayments, nav.payments);
       case ClaudeSeatState.cancelling:
         statusLabel = l10n.seatStatusCancelling;
-        final until = seat.accessUntil ?? ClaudeSeat.nextCharge(now);
+        final until =
+            seat.accessUntil ??
+            ClaudeSeat.lastDay(seat.nextChargeAt ?? ClaudeSeat.nextCharge(now));
         headline = l10n.seatSentCancelling(MtFormat.dayMonth(context, until));
+        detail = withTier(null);
         primary = act(l10n.seatActManage, nav.manageSeat);
     }
 
     return MtSubscriptionCard(
       key: ValueKey('seat-card-${seat.state.name}'),
-      kicker: tierName == null || !seat.state.hasSeat
-          ? l10n.seatKicker
-          : l10n.seatKickerTier(tierName),
+      kicker: l10n.seatKicker,
       statusLabel: statusLabel,
       tone: tone,
       meter: meter,

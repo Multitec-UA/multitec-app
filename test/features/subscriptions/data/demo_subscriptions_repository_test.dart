@@ -28,6 +28,9 @@ void main() {
     DemoScenario.notMember: MembershipState.notMember,
     DemoScenario.feePaymentFailed: MembershipState.paymentFailed,
     DemoScenario.seatPaymentFailed: MembershipState.active,
+    DemoScenario.programmeFull: MembershipState.active,
+    DemoScenario.applicationRejected: MembershipState.notMember,
+    DemoScenario.applicationRefunded: MembershipState.notMember,
   };
 
   test('every scenario is covered by the table above', () {

@@ -12,6 +12,9 @@ enum DemoScenario {
   noAutoRenew,
   feePaymentFailed,
   seatPaymentFailed,
+  programmeFull,
+  applicationRejected,
+  applicationRefunded,
   notMember,
   junta;
 
@@ -31,6 +34,10 @@ class DemoScenarioStore extends ValueNotifier<DemoScenario> {
        super(initial);
 
   final LocalStorageService? _storage;
+
+  /// Demo only: after the first load every read fails, to show the offline
+  /// state (`?offline=1`).
+  bool offline = false;
 
   Future<void> init() async {
     final saved = await _storage?.getData(LocalStorageKeys.demoScenario);

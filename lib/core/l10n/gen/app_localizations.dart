@@ -581,7 +581,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyPrefix.
   ///
   /// In en, this message translates to:
-  /// **'By continuing you accept our '**
+  /// **'By continuing you accept the '**
   String get privacyPolicyPrefix;
 
   /// No description provided for @privacyPolicyLinkText.
@@ -947,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @subActionChangeTier.
   ///
   /// In en, this message translates to:
-  /// **'Change plan'**
+  /// **'Change tier'**
   String get subActionChangeTier;
 
   /// No description provided for @subRenewNoLoss.
@@ -1175,7 +1175,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your subscriptions'**
+  /// **'Your plans'**
   String get homeTitle;
 
   /// No description provided for @homeNextTitle.
@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeStatusExpiring.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}'**
+  /// **'{days, plural, =0{Expires today} =1{Expires in 1 d} other{Expires in {days} d}}'**
   String feeStatusExpiring(int days);
 
   /// No description provided for @feeStatusExpired.
@@ -2210,29 +2210,11 @@ abstract class AppLocalizations {
   /// **'Update your card so you do not lose the seat.'**
   String get seatFailedHint;
 
-  /// No description provided for @placeholderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This section is coming soon'**
-  String get placeholderTitle;
-
-  /// No description provided for @placeholderBody.
-  ///
-  /// In en, this message translates to:
-  /// **'What you need from Multitec will live here. Meanwhile, your subscriptions are in Plans.'**
-  String get placeholderBody;
-
   /// No description provided for @placeholderOldSchedule.
   ///
   /// In en, this message translates to:
   /// **'See activities and events'**
   String get placeholderOldSchedule;
-
-  /// No description provided for @placeholderOldProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile and settings'**
-  String get placeholderOldProfile;
 
   /// No description provided for @demoSwitchTitle.
   ///
@@ -2447,7 +2429,7 @@ abstract class AppLocalizations {
   /// No description provided for @seatUnitToday.
   ///
   /// In en, this message translates to:
-  /// **'charged today'**
+  /// **'is charged'**
   String get seatUnitToday;
 
   /// No description provided for @seatUnitDaysN.
@@ -2789,7 +2771,7 @@ abstract class AppLocalizations {
   /// No description provided for @minecraftDaysUnit.
   ///
   /// In en, this message translates to:
-  /// **'access days'**
+  /// **'days'**
   String get minecraftDaysUnit;
 
   /// No description provided for @minecraftAccessLasts.
@@ -3199,6 +3181,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fee paid'**
   String get yoCardPaid;
+
+  /// No description provided for @seatSentActiveToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge of {amount} today.'**
+  String seatSentActiveToday(String amount);
+
+  /// No description provided for @seatTierLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier} tier'**
+  String seatTierLine(String tier);
+
+  /// No description provided for @seatActNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when a seat is free'**
+  String get seatActNotify;
+
+  /// No description provided for @seatWaitlistDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You will get a notice when a seat is free.'**
+  String get seatWaitlistDone;
+
+  /// No description provided for @feeUnitPaidDays.
+  ///
+  /// In en, this message translates to:
+  /// **'paid fee days'**
+  String get feeUnitPaidDays;
+
+  /// No description provided for @seatManageSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the seat until {date}. Cancelling takes two steps, without leaving the app.'**
+  String seatManageSentence(String date);
+
+  /// No description provided for @seatTimelineRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get seatTimelineRequested;
+
+  /// No description provided for @seatTimelineRequestedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for the seat.'**
+  String get seatTimelineRequestedSub;
+
+  /// No description provided for @seatTimelinePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get seatTimelinePaid;
+
+  /// No description provided for @seatTimelinePaidSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The first charge went through Stripe.'**
+  String get seatTimelinePaidSub;
+
+  /// No description provided for @seatTimelineActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat active'**
+  String get seatTimelineActive;
+
+  /// No description provided for @seatTimelineActiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude Team account is ready.'**
+  String get seatTimelineActiveSub;
+
+  /// No description provided for @seatIndependentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It is separate from your fee'**
+  String get seatIndependentTitle;
+
+  /// No description provided for @seatIndependentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave Multitec, the Claude seat is not cancelled by itself. Cancel it here.'**
+  String get seatIndependentBody;
+
+  /// No description provided for @seatChangeTierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change tier'**
+  String get seatChangeTierTitle;
+
+  /// No description provided for @seatChangeTierBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and ask for the other tier. You lose the seat if the programme fills up between the two steps.'**
+  String get seatChangeTierBody;
+
+  /// No description provided for @cancelAccountCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'After that, your @multitecua.com account and member access close'**
+  String get cancelAccountCloses;
+
+  /// No description provided for @cancelNoRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no refund: the year is already paid'**
+  String get cancelNoRefund;
+
+  /// No description provided for @cancelClaudeSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude seat is separate and stays as it is'**
+  String get cancelClaudeSeparate;
+
+  /// No description provided for @cancelCanReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can become a member again whenever you want'**
+  String get cancelCanReturn;
+
+  /// No description provided for @applicationPendingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'About {hours} h left.'**
+  String applicationPendingLeft(int hours);
+
+  /// No description provided for @applicationApprovedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership was approved'**
+  String get applicationApprovedHeading;
+
+  /// No description provided for @applicationApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now a Multitec member.'**
+  String get applicationApprovedBody;
+
+  /// No description provided for @applicationRejectedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The board did not approve your membership'**
+  String get applicationRejectedHeading;
+
+  /// No description provided for @applicationRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment will go back to your card in about 3 working days.'**
+  String get applicationRejectedBody;
+
+  /// No description provided for @applicationRefundedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment refunded'**
+  String get applicationRefundedHeading;
+
+  /// No description provided for @applicationRefundedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The money went back to your card. You can apply again whenever you want.'**
+  String get applicationRefundedBody;
+
+  /// No description provided for @yoApplicationApprovedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved on {date}'**
+  String yoApplicationApprovedOn(String date);
+
+  /// No description provided for @yoApplicationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get yoApplicationRejected;
+
+  /// No description provided for @yoApplicationRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment refunded'**
+  String get yoApplicationRefunded;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The page was not found'**
+  String get notFoundHeading;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The page you look for does not exist or was moved.'**
+  String get notFoundBody;
+
+  /// No description provided for @notFoundHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the start'**
+  String get notFoundHome;
+
+  /// No description provided for @eventGoingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up'**
+  String get eventGoingShort;
+
+  /// No description provided for @seatTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat step by step'**
+  String get seatTimelineTitle;
+
+  /// No description provided for @cancelHeadingKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'When your year ends'**
+  String get cancelHeadingKeeps;
+
+  /// No description provided for @offlineBannerFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Data from a moment ago.'**
+  String get offlineBannerFresh;
 }
 
 class _AppLocalizationsDelegate

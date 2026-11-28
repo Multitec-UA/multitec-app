@@ -43,7 +43,7 @@ void main() {
             alarm: false,
           ),
           DemoScenario.expiring: (
-            status: 'CADUCA EN 12 DÍAS',
+            status: 'CADUCA EN 12 D',
             button: 'Renovar',
             alarm: true,
           ),
@@ -124,11 +124,11 @@ void main() {
     ) async {
       await pumpCards(tester, DemoScenario.active);
       // 28 Nov 2026 is the charge day itself.
-      expect(find.text('se cobra hoy'), findsOneWidget);
+      expect(find.text('se cobra'), findsOneWidget);
       expect(find.textContaining('Cobro de'), findsOneWidget);
     });
 
-    testWidgets('full programme says so and cannot be requested', (
+    testWidgets('full programme says so and offers the waitlist', (
       tester,
     ) async {
       await pumpCards(
@@ -141,10 +141,11 @@ void main() {
         ),
       );
       expect(find.text('COMPLETO'), findsOneWidget);
-      final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Programa completo'),
+      // The full programme offers the waitlist instead of a dead button.
+      expect(
+        find.widgetWithText(FilledButton, 'Avisarme cuando haya plaza'),
+        findsOneWidget,
       );
-      expect(button.onPressed, isNull);
     });
   });
 }

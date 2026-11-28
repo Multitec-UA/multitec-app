@@ -32,6 +32,7 @@ class RenewScreen extends StatelessWidget {
       },
       child: SubscriptionsScaffold(
         title: l10n.renewTitle,
+        showUpdated: false,
         clock: clock,
         children: (context, state) {
           final m = state.membership!;

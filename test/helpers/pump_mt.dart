@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
+import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
+import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
@@ -28,6 +32,16 @@ import 'package:provider/single_child_widget.dart';
 /// "Today" of every widget test: 28 Nov 2026.
 final DateTime testNow = DateTime(2026, 11, 28, 10);
 DateTime testClock() => testNow;
+
+/// Demo notices built on the demo events and announcements.
+NotificationsCubit demoNotificationsCubit() => NotificationsCubit(
+  DemoNotificationsRepository(
+    testClock,
+    DemoEventsRepository(testClock),
+    DemoAnnouncementsRepository(testClock),
+  ),
+  testClock,
+);
 
 /// In-memory device storage.
 class MemoryStorage implements LocalStorageService {

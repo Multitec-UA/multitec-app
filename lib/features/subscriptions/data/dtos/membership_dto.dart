@@ -1,4 +1,5 @@
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/invoice.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
@@ -20,6 +21,7 @@ class MembershipDto {
     this.application,
     this.paymentFailed = false,
     this.graceUntil,
+    this.hoursLeft,
   });
 
   factory MembershipDto.fromJson(Map<String, dynamic> json) {
@@ -41,6 +43,7 @@ class MembershipDto {
       paymentFailed:
           json['payment_failed'] as bool? ?? json['state'] == 'past_due',
       graceUntil: _date(json['grace_until']),
+      hoursLeft: (json['hours_left'] as num?)?.toInt(),
     );
   }
 
@@ -55,6 +58,15 @@ class MembershipDto {
   final String? application;
   final bool paymentFailed;
   final DateTime? graceUntil;
+  final int? hoursLeft;
+
+  ApplicationOutcome? get _outcome => switch (application) {
+    'paid_pending_approval' || 'pending' => ApplicationOutcome.pending,
+    'approved' => ApplicationOutcome.approved,
+    'rejected' => ApplicationOutcome.rejected,
+    'refunded' => ApplicationOutcome.refunded,
+    _ => null,
+  };
 
   /// Combines `/v1/me` (paid-until, role) with this payload.
   MembershipSubscription toDomain({required MeDto me, required DateTime now}) {
@@ -64,7 +76,7 @@ class MembershipDto {
       isMember: me.role.isMember,
       autoRenew: autoRenew,
       paidUntil: me.memberUntil,
-      pendingApproval: application == 'paid_pending_approval',
+      pendingApproval: _outcome == ApplicationOutcome.pending,
       paymentFailed: paymentFailed,
     );
     return MembershipSubscription(
@@ -76,6 +88,8 @@ class MembershipDto {
       startedAt: startedAt,
       nextChargeAt: autoRenew ? nextCharge : null,
       graceUntil: graceUntil,
+      application: _outcome,
+      applicationHoursLeft: hoursLeft,
       lastPayment: lastPayment ?? (invoices.isEmpty ? null : invoices.first),
       invoices: invoices,
     );

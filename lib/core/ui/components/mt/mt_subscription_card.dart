@@ -135,12 +135,16 @@ class MtSubscriptionCard extends StatelessWidget {
               children: [
                 if (primary != null)
                   Expanded(
-                    child: _button(primary!, outlined: primaryIsOutlined),
+                    child: _button(
+                      context,
+                      primary!,
+                      outlined: primaryIsOutlined,
+                    ),
                   ),
                 if (primary != null && secondary != null)
                   const SizedBox(width: 8),
                 if (secondary != null)
-                  Expanded(child: _button(secondary!, outlined: true)),
+                  Expanded(child: _button(context, secondary!, outlined: true)),
               ],
             ),
           ],
@@ -149,14 +153,28 @@ class MtSubscriptionCard extends StatelessWidget {
     );
   }
 
-  Widget _button(MtCardAction a, {required bool outlined}) {
+  Widget _button(
+    BuildContext context,
+    MtCardAction a, {
+    required bool outlined,
+  }) {
+    final textDim = context.mtColors.textDim;
     final child = Text(a.label, textAlign: TextAlign.center, maxLines: 2);
     const style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 48)),
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
     );
     return outlined
-        ? OutlinedButton(onPressed: a.onPressed, style: style, child: child)
+        ? OutlinedButton(
+            onPressed: a.onPressed,
+            style: style.merge(
+              OutlinedButton.styleFrom(
+                disabledForegroundColor: textDim,
+                disabledBackgroundColor: Colors.transparent,
+              ),
+            ),
+            child: child,
+          )
         : FilledButton(onPressed: a.onPressed, style: style, child: child);
   }
 }

@@ -205,7 +205,8 @@ class EventCard extends StatelessWidget {
               child: EventRsvpButton(
                 event: event,
                 busy: busy,
-                onToggle: onToggle,
+                compact: true,
+                onToggle: event.attending ? onOpen : onToggle,
                 onExternal: onExternal,
               ),
             ),

@@ -6,7 +6,8 @@ import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 
 IconData linkIcon(QuickLink l) => switch (l.id) {
   'discord' => Icons.groups_outlined,
-  'telegram' || 'whatsapp' => Icons.chat_bubble_outline,
+  'telegram' => Icons.send_outlined,
+  'whatsapp' => Icons.forum_outlined,
   'library' => Icons.menu_book_outlined,
   'mail' => Icons.mail_outline,
   'rooms' => Icons.meeting_room_outlined,
@@ -47,7 +48,8 @@ class LinkTile extends StatelessWidget {
             icon: linkIcon(link),
             title: link.title,
             subtitle: link.description,
-            external: onFavourite == null,
+            external: true,
+            trailing: onFavourite == null,
             onTap: onOpen,
           ),
         ),

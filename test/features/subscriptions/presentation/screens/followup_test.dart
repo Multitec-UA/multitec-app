@@ -61,7 +61,7 @@ void main() {
     ) async {
       await pumpSeat(tester, _seat(charge: charge), DateTime(2026, 11, 28, 10));
       expect(find.text('Hoy'), findsOneWidget);
-      expect(find.text('se cobra hoy'), findsOneWidget);
+      expect(find.text('se cobra'), findsOneWidget);
       expect(find.textContaining('días al cobro'), findsNothing);
       final strip = tester.widget<MtTickStrip>(find.byType(MtTickStrip));
       expect(strip.remaining, strip.total);
@@ -170,7 +170,7 @@ void main() {
     expect(seat.capacity.total, 150);
     expect(seat.capacity.free, 23);
     await pumpSeat(tester, seat, testNow);
-    expect(find.text('Quedan 23 plazas de 150.'), findsOneWidget);
+    expect(find.textContaining('Quedan 23\u00A0plazas'), findsOneWidget);
   });
 
   group('resume and reason', () {

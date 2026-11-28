@@ -41,4 +41,7 @@ abstract class SubscriptionsRepository {
 
   /// Keeps a seat that was cancelling.
   Future<Result<Unit, Failure>> resumeClaudeSeat();
+
+  /// `POST /v1/claude/waitlist`: tell the member when a place opens.
+  Future<Result<Unit, Failure>> joinClaudeWaitlist();
 }

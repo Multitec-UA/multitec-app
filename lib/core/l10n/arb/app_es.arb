@@ -128,7 +128,7 @@
   "signOutDialogTitle": "Cerrar sesión",
   "signOutDialogContent": "¿Estás seguro de que quieres cerrar sesión?",
   "signOutConfirm": "Cerrar sesión",
-  "privacyPolicyPrefix": "Al continuar aceptas nuestra ",
+  "privacyPolicyPrefix": "Al continuar aceptas la ",
   "privacyPolicyLinkText": "política de privacidad",
   "privacyPolicySuffix": ".",
   "privacyPolicyUrl": "https://www.google.com",
@@ -187,9 +187,9 @@
   "subActionCancel": "Cancelar suscripción",
   "subActionConfirmCancel": "Sí, cancelar",
   "subActionKeep": "Mantener mi cuota",
-  "subActionRequestSeat": "Pedir un puesto",
-  "subActionCancelSeat": "Cancelar mi puesto",
-  "subActionChangeTier": "Cambiar de plan",
+  "subActionRequestSeat": "Pedir una plaza",
+  "subActionCancelSeat": "Cancelar mi plaza",
+  "subActionChangeTier": "Cambiar de modalidad",
   "subRenewNoLoss": "No pierdes días: el nuevo año empieza cuando termina el actual.",
   "subRenewNewDate": "Quedará pagada hasta el {date}.",
   "subRenewAmount": "Pagas {amount} hoy.",
@@ -199,13 +199,13 @@
   "subCancelKept": "Hasta esa fecha conservas",
   "subCancelLost": "Después pierdes",
   "subCancelUnaffected": "No cambia",
-  "subCancelSeatSeparate": "Tu puesto de Claude es otra suscripción y no se cancela.",
+  "subCancelSeatSeparate": "Tu plaza de Claude es otra suscripción y no se cancela.",
   "subBenefitMemberAccess": "Acceso de socio",
   "subBenefitWorkspace": "Tu cuenta @multitecua.com",
   "subBenefitDrive": "Tus archivos de Drive",
   "subBenefitEvents": "Eventos para socios",
-  "subBenefitClaudeSeat": "Tu puesto de Claude",
-  "subClaudeStateNone": "Sin puesto",
+  "subBenefitClaudeSeat": "Tu plaza de Claude",
+  "subClaudeStateNone": "Sin plaza",
   "subClaudeStateRequested": "Solicitado",
   "subClaudeStateActive": "Activo",
   "subClaudeStateCancelling": "Se cancela",
@@ -213,11 +213,11 @@
   "subClaudeTierStandard": "Estándar",
   "subClaudeTierPremium": "Premium",
   "subClaudeNextCharge": "Próximo cobro el día 28: {date}",
-  "subClaudeCapacity": "{free} de {total} puestos libres",
-  "subClaudeFull": "No quedan puestos libres.",
+  "subClaudeCapacity": "{free} de {total} plazas libres",
+  "subClaudeFull": "No quedan plazas libres.",
   "subClaudePerMonth": "{amount} al mes",
-  "subClaudeCancellingUntil": "Tu puesto funciona hasta el {date}.",
-  "subClaudeNoneSentence": "Pide un puesto y empieza hoy.",
+  "subClaudeCancellingUntil": "Tu plaza funciona hasta el {date}.",
+  "subClaudeNoneSentence": "Pide una plaza y empieza hoy.",
   "subUpdatedAgo": "Actualizado hace {minutes} min",
   "subStaleNotice": "No se ha podido actualizar. Se muestran los últimos datos.",
   "subLoadError": "No se han podido cargar tus suscripciones.",
@@ -234,7 +234,7 @@
       }
     }
   },
-  "homeTitle": "Tus suscripciones",
+  "homeTitle": "Tus planes",
   "homeNextTitle": "Lo siguiente",
   "homeNotifications": "Avisos",
   "homeAccount": "Tu cuenta",
@@ -259,7 +259,7 @@
   },
   "feeKicker": "Cuota de socio",
   "feeStatusPaid": "Pagada",
-  "feeStatusExpiring": "{days, plural, =0{Caduca hoy} =1{Caduca en 1 día} other{Caduca en {days} días}}",
+  "feeStatusExpiring": "{days, plural, =0{Caduca hoy} =1{Caduca en 1 d} other{Caduca en {days} d}}",
   "@feeStatusExpiring": {
     "placeholders": {
       "days": {
@@ -351,7 +351,7 @@
       }
     }
   },
-  "seatCapacityLeft": "{free, plural, =0{No quedan plazas de {total}.} =1{Queda 1 plaza de {total}.} other{Quedan {free} plazas de {total}.}}",
+  "seatCapacityLeft": "{free, plural, =0{No quedan plazas de {total}.} =1{Queda 1 plaza de {total}.} other{Quedan {free} plazas de {total}.}}",
   "@seatCapacityLeft": {
     "placeholders": {
       "free": {
@@ -649,10 +649,7 @@
   "seatSoon": "Próximamente",
   "feeFailedHint": "Actualiza tu tarjeta para no perder la cuota.",
   "seatFailedHint": "Actualiza tu tarjeta para no perder la plaza.",
-  "placeholderTitle": "Esta sección llega pronto",
-  "placeholderBody": "Aquí vivirá lo que necesitas de Multitec. Mientras tanto, tus suscripciones están en Planes.",
   "placeholderOldSchedule": "Ver actividades y eventos",
-  "placeholderOldProfile": "Perfil y ajustes",
   "demoSwitchTitle": "Escenario de demostración",
   "demoSwitchHint": "Cambia quién eres para ver cada estado.",
   "commonRefresh": "Actualizar",
@@ -726,7 +723,7 @@
   "feeSentNoAutoSub": "No habrá cobro.",
   "feeSentExpiredSub": "Tu cuenta @multitecua.com se cierra tras el año pagado.",
   "seatToday": "Hoy",
-  "seatUnitToday": "se cobra hoy",
+  "seatUnitToday": "se cobra",
   "seatUnitDaysN": "{days, plural, =1{día al cobro} other{días al cobro}}",
   "@seatUnitDaysN": {
     "placeholders": {
@@ -835,7 +832,7 @@
   "minecraftAccess": "Tu acceso",
   "minecraftAuthorised": "Autorizado",
   "minecraftNotAllowed": "Sin acceso",
-  "minecraftDaysUnit": "días de acceso",
+  "minecraftDaysUnit": "días",
   "minecraftAccessLasts": "{days, plural, =0{Tu acceso caduca hoy} =1{Tu acceso vale 1 día más} other{Tu acceso vale {days} días más}}",
   "@minecraftAccessLasts": {
     "placeholders": {
@@ -1012,5 +1009,78 @@
     }
   },
   "yoCardValidUntil": "Válido hasta",
-  "yoCardPaid": "Cuota pagada"
+  "yoCardPaid": "Cuota pagada",
+  "seatSentActiveToday": "Cobro de {amount} hoy.",
+  "@seatSentActiveToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTierLine": "Modalidad {tier}",
+  "@seatTierLine": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatActNotify": "Avisarme cuando haya plaza",
+  "seatWaitlistDone": "Recibirás un aviso cuando haya plaza.",
+  "feeUnitPaidDays": "días de cuota pagada",
+  "seatManageSentence": "Mantienes la plaza hasta el {date}. Cancelar son dos pasos, sin salir de la app.",
+  "@seatManageSentence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTimelineRequested": "Solicitada",
+  "seatTimelineRequestedSub": "Pediste la plaza.",
+  "seatTimelinePaid": "Pago confirmado",
+  "seatTimelinePaidSub": "El primer cobro se hizo en Stripe.",
+  "seatTimelineActive": "Plaza activa",
+  "seatTimelineActiveSub": "Tu cuenta de Claude Team está lista.",
+  "seatIndependentTitle": "Es independiente de tu cuota",
+  "seatIndependentBody": "Si dejas Multitec, la plaza de Claude no se cancela sola. Cancélala aquí.",
+  "seatChangeTierTitle": "Cambiar de modalidad",
+  "seatChangeTierBody": "Cancela y pide la otra modalidad. Pierdes la plaza si el programa se llena entre un paso y otro.",
+  "cancelAccountCloses": "Después, tu cuenta @multitecua.com y el acceso de socio se cierran",
+  "cancelNoRefund": "No hay devolución: el año ya está pagado",
+  "cancelClaudeSeparate": "Tu plaza de Claude es independiente y sigue igual",
+  "cancelCanReturn": "Puedes volver a ser socio cuando quieras",
+  "applicationPendingLeft": "Quedan unas {hours} h.",
+  "@applicationPendingLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "applicationApprovedHeading": "Tu alta fue aprobada",
+  "applicationApprovedBody": "Ya eres socio de Multitec.",
+  "applicationRejectedHeading": "La junta no aprobó tu alta",
+  "applicationRejectedBody": "El pago se devolverá a tu tarjeta en unos 3 días laborables.",
+  "applicationRefundedHeading": "Pago devuelto",
+  "applicationRefundedBody": "El dinero ya volvió a tu tarjeta. Puedes pedir el alta otra vez cuando quieras.",
+  "yoApplicationApprovedOn": "Aprobada el {date}",
+  "@yoApplicationApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "yoApplicationRejected": "No aprobada",
+  "yoApplicationRefunded": "Pago devuelto",
+  "notFoundTitle": "Página no encontrada",
+  "notFoundHeading": "No se encontró la página",
+  "notFoundBody": "La página que buscas no existe o ha sido movida.",
+  "notFoundHome": "Ir al inicio",
+  "eventGoingShort": "Apuntado",
+  "seatTimelineTitle": "Tu plaza paso a paso",
+  "cancelHeadingKeeps": "Cuando termine tu año",
+  "offlineBannerFresh": "Sin conexión. Datos de hace un momento."
 }

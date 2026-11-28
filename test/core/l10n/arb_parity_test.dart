@@ -21,10 +21,6 @@ Set<String> _placeholders(String message) {
   return names;
 }
 
-/// Copy written before the first-person-plural rule (2026-09-11); rewrite
-/// these in Spanish and drop them from the list.
-const _legacyFirstPersonPlural = {'privacyPolicyPrefix'};
-
 void main() {
   final es = _load('es');
   final en = _load('en');
@@ -59,7 +55,7 @@ void main() {
       r'—|\b(nosotros|nosotras|nuestro|nuestra|nuestros|nuestras|hemos|somos|estamos|podemos|queremos|tenemos|vamos)\b',
       caseSensitive: false,
     );
-    for (final key in _keys(es).difference(_legacyFirstPersonPlural)) {
+    for (final key in _keys(es)) {
       final text = es[key] as String;
       expect(banned.hasMatch(text), isFalse, reason: '"$key": $text');
     }

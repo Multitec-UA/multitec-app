@@ -14,6 +14,16 @@ String categoryLabel(BuildContext context, EventCategory c) {
   };
 }
 
+/// Association photo used when the event has none of its own (from the public
+/// multitecua.com site).
+String eventPhotoAsset(EventCategory c) => switch (c) {
+  EventCategory.workshop => 'assets/images/events/taller.webp',
+  EventCategory.talk => 'assets/images/events/charla.webp',
+  EventCategory.gamejam => 'assets/images/events/gamejam.webp',
+  EventCategory.rockets => 'assets/images/events/cohetes.webp',
+  EventCategory.social => 'assets/images/events/social.webp',
+};
+
 /// Google Calendar "add event" address for [e] (opens in the browser).
 Uri googleCalendarUrl(MtEvent e) {
   String stamp(DateTime d) {
@@ -73,12 +83,14 @@ class EventPhoto extends StatelessWidget {
                 ),
               ),
             ),
-            if (event.imageUrl != null)
-              Image.network(
-                event.imageUrl.toString(),
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
+            Image(
+              image: event.imageUrl != null
+                  ? NetworkImage(event.imageUrl.toString()) as ImageProvider
+                  : AssetImage(eventPhotoAsset(event.category)),
+              fit: BoxFit.cover,
+              // The dark plate under it stays as the fallback.
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
@@ -40,6 +41,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/renew_s
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 enum AppRoute {
@@ -88,9 +90,14 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
   application: () => context.push(AppRoute.application.path),
   manageSeat: () => context.push(AppRoute.seat.path),
   requestSeat: () => context.push(AppRoute.seatRequest.path),
+  waitlist: () => joinWaitlist(context),
 );
 
 Clock get _clock => locator<Clock>();
+
+/// Demo only: `?step=2` or `?step=done` in the address opens a flow at that
+/// point (screenshots, reviews).
+String? _demoStep(GoRouterState state) => state.uri.queryParameters['step'];
 
 GoRoute _page(AppRoute route, Widget Function(BuildContext) build) => GoRoute(
   name: route.name,
@@ -246,12 +253,21 @@ final goRouter = GoRouter(
       ),
     ),
     _page(AppRoute.feePayments, (context) => const PaymentsScreen()),
-    _page(
-      AppRoute.feeCancel,
-      (context) => BlocProvider(
-        create: (_) => locator<CancellationCubit>()..loadPreview(),
-        child: CancelFeeScreen(onDone: () => context.go(AppRoute.planes.path)),
-      ),
+    GoRoute(
+      name: AppRoute.feeCancel.name,
+      path: AppRoute.feeCancel.path,
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final step = Environment.demoMode ? _demoStep(state) : null;
+        return BlocProvider(
+          create: (_) => locator<CancellationCubit>()..loadPreview(),
+          child: CancelFeeScreen(
+            onDone: () => context.go(AppRoute.planes.path),
+            initialStep: step == '2' || step == 'done' ? 1 : 0,
+            autoConfirm: step == 'done',
+          ),
+        );
+      },
     ),
     _page(AppRoute.join, (context) => const JoinScreen()),
     _page(AppRoute.application, (context) => const ApplicationScreen()),
@@ -273,15 +289,22 @@ final goRouter = GoRouter(
         child: SeatRequestScreen(clock: _clock),
       ),
     ),
-    _page(
-      AppRoute.seatCancel,
-      (context) => BlocProvider(
-        create: (_) => locator<ClaudeSeatCubit>()..load(),
-        child: SeatCancelScreen(
-          clock: _clock,
-          onDone: () => context.go(AppRoute.planes.path),
-        ),
-      ),
+    GoRoute(
+      name: AppRoute.seatCancel.name,
+      path: AppRoute.seatCancel.path,
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final step = Environment.demoMode ? _demoStep(state) : null;
+        return BlocProvider(
+          create: (_) => locator<ClaudeSeatCubit>()..load(),
+          child: SeatCancelScreen(
+            clock: _clock,
+            onDone: () => context.go(AppRoute.planes.path),
+            initialStep: step == '2' || step == 'done' ? 1 : 0,
+            autoConfirm: step == 'done',
+          ),
+        );
+      },
     ),
     _page(
       AppRoute.minecraft,

@@ -20,6 +20,7 @@ class SubscriptionsScaffold extends StatefulWidget {
     required this.title,
     required this.children,
     this.bottom,
+    this.showUpdated = true,
     this.clock = DateTime.now,
     super.key,
   });
@@ -27,6 +28,9 @@ class SubscriptionsScaffold extends StatefulWidget {
   final String title;
   final SubscriptionsChildren children;
   final SubscriptionsBottom? bottom;
+
+  /// "Actualizado hace N min" only where the screen reads the feed.
+  final bool showUpdated;
   final Clock clock;
 
   @override
@@ -74,7 +78,8 @@ class _SubscriptionsScaffoldState extends State<SubscriptionsScaffold> {
               const SizedBox(height: 12),
             ],
             ...widget.children(context, state),
-            UpdatedAt(lastUpdated: state.lastUpdated, now: now),
+            if (widget.showUpdated)
+              UpdatedAt(lastUpdated: state.lastUpdated, now: now),
           ];
         }
         return MtScreen(

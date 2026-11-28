@@ -64,6 +64,7 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_s
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_waitlist_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
@@ -290,6 +291,9 @@ Future<void> serviceLocatorSetUp() async {
     () => ResumeMembershipUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
+    () => JoinClaudeWaitlistUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
     () => ResumeClaudeSeatUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
@@ -334,7 +338,11 @@ Future<void> serviceLocatorSetUp() async {
     () => DemoServicesRepository(locator<Clock>()),
   );
   locator.registerLazySingleton<NotificationsRepository>(
-    () => DemoNotificationsRepository(locator<Clock>()),
+    () => DemoNotificationsRepository(
+      locator<Clock>(),
+      locator<EventsRepository>(),
+      locator<AnnouncementsRepository>(),
+    ),
   );
   locator.registerLazySingleton<JuntaRepository>(DemoJuntaRepository.new);
 

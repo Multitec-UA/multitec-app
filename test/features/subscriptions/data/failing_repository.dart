@@ -79,4 +79,8 @@ class FailingRepository implements SubscriptionsRepository {
   @override
   Future<Result<Unit, Failure>> resumeClaudeSeat() =>
       failing ? Future.value(const Error(_fail)) : _in.resumeClaudeSeat();
+
+  @override
+  Future<Result<Unit, Failure>> joinClaudeWaitlist() =>
+      failing ? Future.value(const Error(_fail)) : _in.joinClaudeWaitlist();
 }

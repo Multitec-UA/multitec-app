@@ -6,8 +6,6 @@ import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
-import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
-import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
@@ -38,7 +36,7 @@ void main() {
       ),
       providers: [_subs(kit)],
     );
-    expect(find.text('TUS SUSCRIPCIONES'), findsOneWidget);
+    expect(find.text('TUS PLANES'), findsOneWidget);
     expect(find.text('HOLA, LUCÍA'), findsOneWidget);
     expect(find.byKey(const ValueKey('fee-card-active')), findsOneWidget);
     expect(find.byKey(const ValueKey('seat-card-active')), findsOneWidget);
@@ -97,10 +95,7 @@ void main() {
           ),
         ],
       );
-      final notifications = NotificationsCubit(
-        DemoNotificationsRepository(testClock),
-        testClock,
-      );
+      final notifications = demoNotificationsCubit();
       addTearDown(notifications.close);
       await tester.pumpWidget(
         MultiBlocProvider(
