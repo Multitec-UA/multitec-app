@@ -3,6 +3,7 @@ import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
@@ -160,6 +161,10 @@ class ClaudeBandActions extends StatelessWidget {
         onPressed: offline ? null : nav.add,
         expand: true,
       );
+      // Desktop: side by side at their own widths (DK1-7).
+      if (context.isDesktop) {
+        return Wrap(spacing: 8, runSpacing: 8, children: [manage, add]);
+      }
       // Side by side only when "Añadir cuenta" fits on one line in half the
       // band; otherwise one under the other (R2-5).
       return LayoutBuilder(

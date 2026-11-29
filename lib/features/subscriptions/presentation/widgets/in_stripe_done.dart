@@ -34,24 +34,16 @@ class InStripeDone extends StatelessWidget {
     final c = context.mtColors;
     return MtScreen(
       title: title,
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () => openExternal(context, url),
-              icon: const Icon(Icons.open_in_new_rounded, size: 20),
-              label: Text(l10n.inStripeOpen),
-            ),
+      bottom: MtBottomButtons(
+        buttons: [
+          FilledButton.icon(
+            onPressed: () => openExternal(context, url),
+            icon: const Icon(Icons.open_in_new_rounded, size: 20),
+            label: Text(l10n.inStripeOpen),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: onDone,
-              child: Text(l10n.cancelBackToPlans),
-            ),
+          OutlinedButton(
+            onPressed: onDone,
+            child: Text(l10n.cancelBackToPlans),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
@@ -196,12 +197,129 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                 ],
               )
             : null;
+        if (context.isDesktop) {
+          return _desktop(context, c, tier, can, price, first, ws, adding);
+        }
         return MtScreen(
           title: l10n.clScreenTitle,
           bottom: bottom,
           children: children,
         );
       },
+    );
+  }
+
+  /// Desktop (DESKTOP.md §7, mockup 07): the full 1128 column; the account
+  /// types on the left (side by side from 1440), what you pay on the right,
+  /// sticky, with the pay button inside it.
+  Widget _desktop(
+    BuildContext context,
+    ClaudeAccounts c,
+    ClaudeTier tier,
+    bool can,
+    int? price,
+    ClaudeFirstCharge? first,
+    ClaudeWorkspace? ws,
+    bool adding,
+  ) {
+    final l10n = context.l10n;
+    final dim = TextStyle(
+      fontSize: MtFontSize.sm,
+      height: 1.45,
+      color: context.mtColors.textDim,
+    );
+    final tiers = [
+      for (final t in const [ClaudeTier.standard, ClaudeTier.premium])
+        MtTierOption(
+          tier: t,
+          selected: t == tier,
+          offer: c.tiers[t],
+          firstCharge: c.firstCharge[t],
+          showToday: adding,
+          onTap: () => setState(() => _tier = t),
+        ),
+    ];
+    final left = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (adding) ...[
+          MtSectionTitle(l10n.clAccountsSection('${c.count}'), top: 0),
+          MtBox(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                for (var i = 0; i < c.accounts.length; i++)
+                  MtSeatRow(account: c.accounts[i], first: i == 0),
+              ],
+            ),
+          ),
+        ],
+        MtSectionTitle(l10n.clNewType, top: adding ? 32 : 0),
+        if (!c.canAdd)
+          MtInfo(
+            lead: adding ? l10n.clCannotAdd : l10n.clCannotChoose,
+            text: claudeAddBlockedNote(context, c) ?? '',
+          ),
+        if (!c.canAdd &&
+            c.addBlocked == ClaudeAddBlocked.notMember &&
+            widget.onJoin != null) ...[
+          const SizedBox(height: 16),
+          MtBtn(label: l10n.feeActJoin, large: true, onPressed: widget.onJoin),
+        ] else if (!c.canAdd)
+          const SizedBox.shrink()
+        else if (context.isDesktopWide)
+          MtGrid(spans: const [6, 6], children: tiers)
+        else ...[
+          tiers[0],
+          const SizedBox(height: 12),
+          tiers[1],
+        ],
+      ],
+    );
+    final right = !(can && price != null && first != null && ws != null)
+        ? const SizedBox.shrink()
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ..._ladder(context, c, tier, first, price, ws, adding, top: 0),
+              const SizedBox(height: 16),
+              MtBtn(
+                label: l10n.clContinueSeats,
+                trailingIcon: Icons.open_in_new,
+                large: true,
+                expand: true,
+                fillOnDesktop: true,
+                onPressed: _busy ? null : () => _pay(tier),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                adding
+                    ? l10n.clSeatsNoteAdd(
+                        context.tierWord(tier),
+                        context.money(first.amountCents),
+                        context.tierWord(c.accounts.first.tier),
+                      )
+                    : l10n.clSeatsNote(
+                        context.tierWord(tier),
+                        context.money(first.amountCents),
+                      ),
+                style: dim,
+              ),
+            ],
+          );
+    final ledeText = c.canAdd
+        ? (adding && ws != null && ws.chargeDay != null
+              ? l10n.clAddLede(ws.name, '${ws.chargeDay}')
+              : l10n.clChooseLede)
+        : null;
+    return MtScreen(
+      title: adding ? l10n.clAddTitle : l10n.clChooseTitle,
+      kicker: l10n.clKicker,
+      lede: ledeText,
+      width: MtPageWidth.content,
+      children: [
+        MtGrid(spans: const [7, 5], sticky: const {1}, children: [left, right]),
+      ],
     );
   }
 
@@ -212,8 +330,9 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
     ClaudeFirstCharge first,
     int price,
     ClaudeWorkspace ws,
-    bool adding,
-  ) {
+    bool adding, {
+    double top = 32,
+  }) {
     final l10n = context.l10n;
     final lastDay = first.anchor.subtract(const Duration(days: 1));
     final from = first.anchor.subtract(Duration(days: first.days));
@@ -224,7 +343,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
         : context.money(first.amountCents);
     if (!adding) {
       return [
-        MtSectionTitle(l10n.clWhatYouPay),
+        MtSectionTitle(l10n.clWhatYouPay, top: top),
         MtBox(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
@@ -262,7 +381,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
     final now = c.monthTotalCents;
     final days = c.charging.map((a) => a.workspace.chargeDay).toSet();
     return [
-      MtSectionTitle(l10n.clYourTotal),
+      MtSectionTitle(l10n.clYourTotal, top: top),
       MtBox(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(

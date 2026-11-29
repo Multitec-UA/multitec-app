@@ -108,41 +108,29 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
           bottom: preview == null
               ? null
               : _step == 0
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _wide(
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(l10n.cancelKeep),
-                      ),
+              ? MtBottomButtons(
+                  buttons: [
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l10n.cancelKeep),
                     ),
-                    const SizedBox(height: 8),
-                    _wide(
-                      OutlinedButton(
-                        onPressed: () => setState(() => _step = 1),
-                        child: Text(l10n.cancelContinue),
-                      ),
+                    OutlinedButton(
+                      onPressed: () => setState(() => _step = 1),
+                      child: Text(l10n.cancelContinue),
                     ),
                   ],
                 )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _wide(
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(l10n.cancelKeep),
-                      ),
+              : MtBottomButtons(
+                  buttons: [
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l10n.cancelKeep),
                     ),
-                    const SizedBox(height: 8),
-                    _wide(
-                      OutlinedButton(
-                        onPressed: s.phase == CancellationPhase.cancelling
-                            ? null
-                            : context.read<CancellationCubit>().confirm,
-                        child: Text(l10n.cancelConfirm),
-                      ),
+                    OutlinedButton(
+                      onPressed: s.phase == CancellationPhase.cancelling
+                          ? null
+                          : context.read<CancellationCubit>().confirm,
+                      child: Text(l10n.cancelConfirm),
                     ),
                   ],
                 ),
@@ -240,8 +228,6 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
     );
   }
 
-  Widget _wide(Widget child) => SizedBox(width: double.infinity, child: child);
-
   Widget _done(
     BuildContext context,
     CancellationPreview preview,
@@ -251,23 +237,17 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
     final c = context.mtColors;
     return MtScreen(
       title: l10n.feeCancelBtn,
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _wide(
-            FilledButton(
-              onPressed: widget.onDone,
-              child: Text(l10n.cancelBackToPlans),
-            ),
+      bottom: MtBottomButtons(
+        buttons: [
+          FilledButton(
+            onPressed: widget.onDone,
+            child: Text(l10n.cancelBackToPlans),
           ),
-          const SizedBox(height: 8),
-          _wide(
-            OutlinedButton(
-              onPressed: phase == CancellationPhase.resuming
-                  ? null
-                  : context.read<CancellationCubit>().resume,
-              child: Text(l10n.cancelReactivate),
-            ),
+          OutlinedButton(
+            onPressed: phase == CancellationPhase.resuming
+                ? null
+                : context.read<CancellationCubit>().resume,
+            child: Text(l10n.cancelReactivate),
           ),
         ],
       ),

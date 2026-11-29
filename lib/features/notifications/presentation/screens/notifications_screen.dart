@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
@@ -58,28 +59,49 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, s) {
         final now = widget.clock();
+        final desktop = context.isDesktop;
+        final filters = [
+          (NotificationFilter.all, l10n.noticesAll),
+          (NotificationFilter.charges, l10n.noticesCharges),
+          (NotificationFilter.events, l10n.noticesEvents),
+          (NotificationFilter.board, l10n.navBoard),
+        ];
         return MtScreen(
           title: l10n.homeNotifications,
           onRefresh: cubit.load,
+          // Desktop: in the page head, at the right edge of the column, as
+          // a line button (DK1-17).
           actions: [
-            TextButton(
-              onPressed: s.unread == 0 ? null : cubit.markAllRead,
-              child: Text(l10n.noticesMarkRead),
-            ),
+            if (desktop)
+              MtBtn(
+                label: l10n.noticesMarkRead,
+                kind: MtBtnKind.line,
+                icon: Icons.done_all,
+                onPressed: s.unread == 0 ? null : cubit.markAllRead,
+              )
+            else
+              TextButton(
+                onPressed: s.unread == 0 ? null : cubit.markAllRead,
+                child: Text(l10n.noticesMarkRead),
+              ),
           ],
           children: [
-            const SizedBox(height: 8),
-            MtFilterBar<NotificationFilter>(
-              selected: s.filter,
-              onSelected: cubit.setFilter,
-              options: [
-                (NotificationFilter.all, l10n.noticesAll),
-                (NotificationFilter.charges, l10n.noticesCharges),
-                (NotificationFilter.events, l10n.noticesEvents),
-                (NotificationFilter.board, l10n.navBoard),
-              ],
-            ),
-            const SizedBox(height: 8),
+            if (desktop)
+              // The v2 chips, as in Servicios and Agenda (DK1-13).
+              MtChips<NotificationFilter>(
+                selected: s.filter,
+                onSelected: cubit.setFilter,
+                options: filters,
+              )
+            else ...[
+              const SizedBox(height: 8),
+              MtFilterBar<NotificationFilter>(
+                selected: s.filter,
+                onSelected: cubit.setFilter,
+                options: filters,
+              ),
+            ],
+            SizedBox(height: desktop ? 16 : 8),
             if (s.status.isInitial ||
                 (s.status.isLoading && s.lastUpdated == null))
               const MtSkeleton(height: 200, radius: 8)

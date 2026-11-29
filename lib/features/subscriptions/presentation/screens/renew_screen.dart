@@ -150,39 +150,31 @@ class RenewScreen extends StatelessWidget {
             builder: (context, r) {
               final q = r.quote;
               final busy = r.phase == RenewalPhase.starting;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: q == null || busy
-                          ? null
-                          : context.read<RenewalCubit>().confirm,
-                      child: Text(
-                        q == null
-                            ? l10n.renewTitle
-                            : l10n.renewContinue(
-                                MtFormat.money(
-                                  context,
-                                  q.amountCents,
-                                  q.currency,
-                                ),
+              return MtBottomButtons(
+                buttons: [
+                  FilledButton(
+                    onPressed: q == null || busy
+                        ? null
+                        : context.read<RenewalCubit>().confirm,
+                    child: Text(
+                      q == null
+                          ? l10n.renewTitle
+                          : l10n.renewContinue(
+                              MtFormat.money(
+                                context,
+                                q.amountCents,
+                                q.currency,
                               ),
-                      ),
+                            ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: c.text,
-                        side: BorderSide(color: c.line, width: 2),
-                      ),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(l10n.renewNotNow),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: c.text,
+                      side: BorderSide(color: c.line, width: 2),
                     ),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: Text(l10n.renewNotNow),
                   ),
                 ],
               );

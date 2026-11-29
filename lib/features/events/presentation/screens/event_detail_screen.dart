@@ -47,32 +47,22 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         }
         return MtScreen(
           title: l10n.eventDetailTitle,
-          bottom: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: EventRsvpButton(
-                  event: e,
-                  busy: state.busyId == e.id,
-                  onToggle: () =>
-                      context.read<AgendaCubit>().toggleAttending(e.id),
-                  onExternal: (u) => openExternal(context, u),
-                ),
+          bottom: MtBottomButtons(
+            buttons: [
+              EventRsvpButton(
+                event: e,
+                busy: state.busyId == e.id,
+                onToggle: () =>
+                    context.read<AgendaCubit>().toggleAttending(e.id),
+                onExternal: (u) => openExternal(context, u),
               ),
               // A date that may move does not go into a calendar.
-              if (!e.dateUnconfirmed) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        openExternal(context, googleCalendarUrl(e)),
-                    icon: const Icon(Icons.event_available_outlined),
-                    label: Text(l10n.eventAddToCalendar),
-                  ),
+              if (!e.dateUnconfirmed)
+                TextButton.icon(
+                  onPressed: () => openExternal(context, googleCalendarUrl(e)),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text(l10n.eventAddToCalendar),
                 ),
-              ],
             ],
           ),
           children: [

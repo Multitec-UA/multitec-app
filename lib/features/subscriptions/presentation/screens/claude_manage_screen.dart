@@ -6,6 +6,7 @@ import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
@@ -68,27 +69,41 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
     final l10n = context.l10n;
     final name = context.tierName(a.tier);
     final until = a.nextChargeDate?.subtract(const Duration(days: 1));
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.clCancelConfirmTitle(name)),
-        content: Text(
-          until == null
-              ? l10n.clCancelConfirmBodyNoDate
-              : l10n.clCancelConfirmBody(MtFormat.date(ctx, until)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.clKeep),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.clCancelThis),
-          ),
-        ],
-      ),
-    );
+    final body = until == null
+        ? l10n.clCancelConfirmBodyNoDate
+        : l10n.clCancelConfirmBody(MtFormat.date(context, until));
+    // Desktop: the v2 dialog, the safe choice as a line button and the
+    // cancel as a danger one, right-aligned (DK1-11).
+    final ok = context.isDesktop
+        ? await showMtConfirm(
+            context,
+            title: l10n.clCancelConfirmTitle(name),
+            body: body,
+            confirm: l10n.clCancelThis,
+            cancel: l10n.clKeep,
+            destructive: true,
+          )
+        : await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(l10n.clCancelConfirmTitle(name)),
+              content: Text(
+                until == null
+                    ? l10n.clCancelConfirmBodyNoDate
+                    : l10n.clCancelConfirmBody(MtFormat.date(ctx, until)),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(l10n.clKeep),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: Text(l10n.clCancelThis),
+                ),
+              ],
+            ),
+          );
     if (ok != true || !mounted) return;
     setState(() => _busy = a.id);
     final r = await _repo.cancelClaudeAccount(a.id);
@@ -209,16 +224,33 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
       MtSectionTitle(
         one ? l10n.clAccountSection : l10n.clAccountsSection('${c.count}'),
       ),
-      for (final a in c.accounts) ...[
-        _AccountCard(
-          account: a,
-          busy: _busy == a.id,
-          onPortal: () => _portal(a),
-          onCancel: () => _cancel(a),
-          onResume: () => _resume(a),
+      // Desktop with two accounts: side by side (DESKTOP.md §7).
+      if (context.isDesktop && c.accounts.length == 2) ...[
+        MtGrid(
+          spans: const [6, 6],
+          children: [
+            for (final a in c.accounts)
+              _AccountCard(
+                account: a,
+                busy: _busy == a.id,
+                onPortal: () => _portal(a),
+                onCancel: () => _cancel(a),
+                onResume: () => _resume(a),
+              ),
+          ],
         ),
         const SizedBox(height: 12),
-      ],
+      ] else
+        for (final a in c.accounts) ...[
+          _AccountCard(
+            account: a,
+            busy: _busy == a.id,
+            onPortal: () => _portal(a),
+            onCancel: () => _cancel(a),
+            onResume: () => _resume(a),
+          ),
+          const SizedBox(height: 12),
+        ],
       _AddCard(
         claude: c,
         blockedNote: addNote,
@@ -365,7 +397,8 @@ class _AccountCard extends StatelessWidget {
             Row(
               children: [
                 if (resumeOk && a.canResume)
-                  Expanded(
+                  _grow(
+                    context,
                     child: MtBtn(
                       label: l10n.clResume,
                       onPressed: busy ? null : onResume,
@@ -375,7 +408,8 @@ class _AccountCard extends StatelessWidget {
                 if (resumeOk && a.canResume && portalOk)
                   const SizedBox(width: 8),
                 if (portalOk)
-                  Expanded(
+                  _grow(
+                    context,
                     child: MtBtn(
                       label: l10n.clReceipts,
                       kind: MtBtnKind.line,
@@ -461,3 +495,8 @@ class _AddCard extends StatelessWidget {
     );
   }
 }
+
+/// Phone: the button fills its share of the row. Desktop: its own width
+/// (DK1-7).
+Widget _grow(BuildContext context, {required Widget child}) =>
+    context.isDesktop ? child : Expanded(child: child);
