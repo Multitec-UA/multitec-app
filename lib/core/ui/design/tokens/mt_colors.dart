@@ -88,6 +88,16 @@ class MtColors extends ThemeExtension<MtColors> {
     darkBandAccent: MtPalette.rojo1,
   );
 
+  /// A sunken fill that always differs from a card: a bar track, the hover
+  /// of a line button, a photo still loading. In dark `inkSunken` is the
+  /// card colour (Gris 5), so those three vanished (R5-desktop 1); there it
+  /// is Gris 4 at 40 % over the card, the row hover of DESKTOP.md §9, made
+  /// opaque. `inkSunken` itself keeps its value: Material's containers and
+  /// the phone screens read it.
+  Color get sunkenFill => inkSunken == inkRaised
+      ? Color.alphaBlend(MtPalette.gris4.withValues(alpha: 0.4), inkRaised)
+      : inkSunken;
+
   static MtColors of(Brightness brightness) =>
       brightness == Brightness.light ? light : dark;
 

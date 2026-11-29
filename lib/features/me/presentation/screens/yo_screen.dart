@@ -383,18 +383,15 @@ class YoScreen extends StatelessWidget {
         ),
         if (isMember) ...[
           const SizedBox(height: 32),
+          // 16 like every other card, and a bold line above the note, as
+          // in mockup 04 (R5-desktop 5).
           MtBox(
-            padding: const EdgeInsets.all(24),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.yoLeaveNote2,
-                    style: TextStyle(
-                      fontSize: MtFontSize.sm,
-                      height: 1.45,
-                      color: c.textDim,
-                    ),
+                  child: MtDangerText(
+                    title: l10n.yoLeaveCardTitle,
+                    note: l10n.yoLeaveNote2,
                   ),
                 ),
                 const SizedBox(width: 24),

@@ -817,6 +817,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'You keep the paid year. Two steps, without leaving the app.';
 
   @override
+  String get feeCancelCardTitle => 'Cancel the renewal';
+
+  @override
   String get feeCardSection => 'Card and receipts (in Stripe)';
 
   @override
@@ -2907,6 +2910,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yoLeaveNote2 =>
       'Takes you to Cancel fee. You keep the days already paid.';
+
+  @override
+  String get yoLeaveCardTitle => 'Leave the association';
 
   @override
   String get phNoPhotoTitle => 'No profile photo';

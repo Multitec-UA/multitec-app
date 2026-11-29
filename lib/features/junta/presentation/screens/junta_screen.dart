@@ -483,7 +483,7 @@ class _Figure extends StatelessWidget {
                     ),
                     Expanded(
                       flex: (total - used).clamp(0, total),
-                      child: ColoredBox(color: c.inkSunken),
+                      child: ColoredBox(color: c.sunkenFill),
                     ),
                   ],
                 ),

@@ -218,71 +218,84 @@ class _Breadcrumb extends StatelessWidget {
     // for a finger on a touch laptop or an iPad in landscape (R4-desktop 13,
     // R4-design 4). The row is 44, with no gap under it, so the title moves
     // only 4 px against the 32 + 8 it had.
+    // The 16 px arrow sits in the middle of its 44 px box, so the row moves
+    // back by the box's side margin: the glyph lines up with the title and
+    // the column edge, and the hit box overhangs into the page padding
+    // (R5-desktop 2, mockup 06).
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    const inset = (44 - 16) / 2;
     return Semantics(
       container: true,
       label: context.l10n.commonBack,
       explicitChildNodes: true,
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          children: [
-            if (onBack != null)
-              MtFocusRing(
-                radius: context.mtShape.radiusSm,
-                child: Tooltip(
-                  message: context.l10n.commonBack,
-                  child: InkWell(
-                    onTap: onBack,
-                    borderRadius: context.mtShape.radiusSm,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(Icons.arrow_back, size: 16, color: c.textDim),
-                    ),
-                  ),
-                ),
-              ),
-            for (var i = 0; i < crumbs.length; i++) ...[
-              if (i > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('/', style: dim.copyWith(color: c.stateOff)),
-                ),
-              if (i == crumbs.length - 1)
-                Flexible(
-                  child: Text(
-                    crumbs[i].label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: dim.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
-                )
-              else
+      child: Transform.translate(
+        offset: Offset(onBack == null ? 0 : (rtl ? inset : -inset), 0),
+        child: SizedBox(
+          height: 44,
+          child: Row(
+            children: [
+              if (onBack != null)
                 MtFocusRing(
                   radius: context.mtShape.radiusSm,
-                  child: InkWell(
-                    onTap: crumbs[i].onTap,
-                    borderRadius: context.mtShape.radiusSm,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: 44,
-                        minWidth: 44,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(crumbs[i].label, style: dim),
+                  child: Tooltip(
+                    message: context.l10n.commonBack,
+                    child: InkWell(
+                      onTap: onBack,
+                      borderRadius: context.mtShape.radiusSm,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          Icons.arrow_back,
+                          size: 16,
+                          color: c.textDim,
                         ),
                       ),
                     ),
                   ),
                 ),
+              for (var i = 0; i < crumbs.length; i++) ...[
+                if (i > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text('/', style: dim.copyWith(color: c.stateOff)),
+                  ),
+                if (i == crumbs.length - 1)
+                  Flexible(
+                    child: Text(
+                      crumbs[i].label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: dim.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                  )
+                else
+                  MtFocusRing(
+                    radius: context.mtShape.radiusSm,
+                    child: InkWell(
+                      onTap: crumbs[i].onTap,
+                      borderRadius: context.mtShape.radiusSm,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: 44,
+                          minWidth: 44,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(crumbs[i].label, style: dim),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

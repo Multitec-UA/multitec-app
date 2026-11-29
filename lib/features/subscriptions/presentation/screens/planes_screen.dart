@@ -615,7 +615,7 @@ class _EventCompact extends StatelessWidget {
                           // loads, never an empty slot.
                           frameBuilder: (_, child, frame, sync) =>
                               frame == null && !sync
-                              ? ColoredBox(color: c.inkSunken)
+                              ? ColoredBox(color: c.sunkenFill)
                               : child,
                           errorBuilder: (_, _, _) => Image.asset(
                             eventPhotoAsset(e.category),

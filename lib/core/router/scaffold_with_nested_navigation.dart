@@ -7,6 +7,7 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
 import 'package:multitec_app/features/me/presentation/widgets/photo_sheet.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/shell/presentation/widgets/shell_top_bar.dart';
@@ -340,8 +341,12 @@ class _ShellRailState extends State<ShellRail> {
   }
 }
 
-/// The member at the bottom of the rail: avatar, name and number.
-class _RailMember extends StatelessWidget {
+/// The member at the bottom of the rail: avatar, name and number. The whole
+/// row is one button that opens the photo dialog: reachable with Tab, with
+/// the focus ring, the rail's hover fill and a click cursor. It used to be a
+/// bare GestureDetector on the avatar, which keyboard focus skipped
+/// (R5-desktop 6).
+class _RailMember extends StatefulWidget {
   const _RailMember({
     required this.name,
     required this.number,
@@ -355,40 +360,72 @@ class _RailMember extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_RailMember> createState() => _RailMemberState();
+}
+
+class _RailMemberState extends State<_RailMember> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
-    return Row(
-      children: [
-        MtAvatar(
-          url: photoUrl,
-          semanticLabel: l10n.avatarLabel(name),
-          onTap: onTap,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: MtFontSize.sm,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
+    final number = widget.number;
+    final radius = context.mtShape.radius;
+    return MtFocusRing(
+      radius: radius,
+      child: Semantics(
+        button: true,
+        label: l10n.avatarLabel(widget.name),
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHover: (h) => setState(() => _hover = h),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          borderRadius: radius,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _hover ? mtHoverFill(context) : null,
+              borderRadius: radius,
+            ),
+            child: Row(
+              children: [
+                MtAvatar(
+                  url: widget.photoUrl,
+                  semanticLabel: l10n.avatarLabel(widget.name),
                 ),
-              ),
-              if (number != null)
-                Text(
-                  l10n.railMember(number.toString().padLeft(4, '0')),
-                  style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: MtFontSize.sm,
+                          fontWeight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                      ),
+                      if (number != null)
+                        Text(
+                          l10n.railMember(number.toString().padLeft(4, '0')),
+                          style: TextStyle(
+                            fontSize: MtFontSize.sm,
+                            color: c.textDim,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

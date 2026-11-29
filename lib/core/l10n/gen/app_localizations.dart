@@ -1484,6 +1484,12 @@ abstract class AppLocalizations {
   /// **'You keep the paid year. Two steps, without leaving the app.'**
   String get feeCancelNote;
 
+  /// No description provided for @feeCancelCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the renewal'**
+  String get feeCancelCardTitle;
+
   /// No description provided for @feeCardSection.
   ///
   /// In en, this message translates to:
@@ -4873,6 +4879,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takes you to Cancel fee. You keep the days already paid.'**
   String get yoLeaveNote2;
+
+  /// No description provided for @yoLeaveCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the association'**
+  String get yoLeaveCardTitle;
 
   /// No description provided for @phNoPhotoTitle.
   ///

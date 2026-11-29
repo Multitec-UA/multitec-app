@@ -256,11 +256,17 @@ List<Widget> _desktop(
     if (m.autoRenew && serverAllows(ServerFeature.cancel)) ...[
       const SizedBox(height: 32),
       MtSectionTitle(l10n.feeCancelBtn, top: 0),
+      // 16 like every other card, so the text edges line up, and the bold
+      // line of mockup 06 above the note (R5-desktop 5).
       MtBox(
-        padding: const EdgeInsets.all(24),
         child: Row(
           children: [
-            Expanded(child: Text(l10n.feeCancelNote, style: note)),
+            Expanded(
+              child: MtDangerText(
+                title: l10n.feeCancelCardTitle,
+                note: l10n.feeCancelNote,
+              ),
+            ),
             const SizedBox(width: 24),
             MtBtn(
               label: l10n.feeCancelBtn,

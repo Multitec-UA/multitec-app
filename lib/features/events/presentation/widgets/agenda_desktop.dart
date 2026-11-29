@@ -57,18 +57,29 @@ class _EventRowState extends State<EventRow> {
           hoverColor: Colors.transparent,
           focusColor: Colors.transparent,
           borderRadius: radius,
+          // Every row keeps the same 1 px bottom rule (the last one keeps
+          // its transparent slot), and the selected ring is painted over the
+          // row, outside layout: selecting a row moved its text 2 px and the
+          // rows below 3 px (R5-desktop 4).
           child: Container(
             constraints: const BoxConstraints(minHeight: 72),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: _hover && !widget.selected ? mtHoverFill(context) : null,
-              borderRadius: widget.selected ? radius : null,
-              border: widget.selected
-                  ? Border.all(color: c.accent, width: 2)
-                  : widget.last
-                  ? null
-                  : Border(bottom: BorderSide(color: c.line)),
+              border: Border(
+                bottom: BorderSide(
+                  color: widget.last || widget.selected
+                      ? Colors.transparent
+                      : c.line,
+                ),
+              ),
             ),
+            foregroundDecoration: widget.selected
+                ? BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(color: c.accent, width: 2),
+                  )
+                : null,
             child: Row(
               children: [
                 SizedBox(
@@ -250,12 +261,16 @@ class EventDetailPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
+                // With no heading above them, a top rule under the photo
+                // separates nothing (R5-desktop 3): only the bottom one.
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.only(top: heading ? 16 : 0, bottom: 16),
                   decoration: BoxDecoration(
-                    border: Border.symmetric(
-                      horizontal: BorderSide(color: c.line),
-                    ),
+                    border: heading
+                        ? Border.symmetric(
+                            horizontal: BorderSide(color: c.line),
+                          )
+                        : Border(bottom: BorderSide(color: c.line)),
                   ),
                   child: Wrap(
                     runSpacing: 16,
@@ -362,11 +377,11 @@ class _Photo extends StatelessWidget {
           : AssetImage(asset),
       fit: BoxFit.cover,
       frameBuilder: (_, child, frame, sync) =>
-          frame == null && !sync ? ColoredBox(color: c.inkSunken) : child,
+          frame == null && !sync ? ColoredBox(color: c.sunkenFill) : child,
       errorBuilder: (_, _, _) => Image.asset(
         asset,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => ColoredBox(color: c.inkSunken),
+        errorBuilder: (_, _, _) => ColoredBox(color: c.sunkenFill),
       ),
     );
   }

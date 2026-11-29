@@ -111,7 +111,7 @@ class _MtBtnState extends State<MtBtn> {
           fill = c.accentHover;
           border = c.accentHover;
         case MtBtnKind.line:
-          fill = c.inkSunken;
+          fill = c.sunkenFill;
           border = c.stateOff;
         case MtBtnKind.outline:
         case MtBtnKind.ghost:
