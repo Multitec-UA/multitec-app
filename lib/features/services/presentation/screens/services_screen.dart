@@ -5,6 +5,7 @@ import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
@@ -164,9 +165,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final l10n = context.l10n;
     final cubit = context.read<ServicesCubit>();
     final subs = context.watch<SubscriptionsCubit>().state;
-    final width = MediaQuery.sizeOf(context).width;
-    final desktop = width >= mtRailBreakpoint;
-    final wide = width >= 1280;
+    final desktop = context.isDesktop;
+    final wide = context.isDesktopWide;
     return BlocBuilder<ServicesCubit, ServicesState>(
       builder: (context, s) {
         final now = widget.clock();
@@ -203,6 +203,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   rows[i].$1,
                   rows[i].$2,
                   i == rows.length - 1 && !cloud,
+                  oneLine: desktop,
                 ),
               if (cloud)
                 MtListRow(
@@ -217,28 +218,46 @@ class _ServicesScreenState extends State<ServicesScreen> {
         }
 
         bool show(ServiceGroup g) => _filter == null || _filter == g;
+        // Desktop: each group is the first of its grid column or follows
+        // another one 24 below; the column tops line up at 0.
+        final gTop = desktop ? 0.0 : 24.0;
         final multitec = show(ServiceGroup.multitec)
-            ? group(ServiceGroup.multitec, l10n.svGroupMultitec)
+            ? group(ServiceGroup.multitec, l10n.svGroupMultitec, top: gTop)
             : null;
         final google = show(ServiceGroup.google)
-            ? group(ServiceGroup.google, l10n.svGroupGoogle)
+            ? group(ServiceGroup.google, l10n.svGroupGoogle, top: gTop)
             : null;
         final community = show(ServiceGroup.community)
-            ? group(ServiceGroup.community, l10n.svGroupCommunity)
+            ? group(ServiceGroup.community, l10n.svGroupCommunity, top: gTop)
             : null;
-        final board = isBoard && _filter == null
-            ? group(ServiceGroup.board, l10n.svGroupBoard)
+        // The board's chip exists only on a desktop (DESKTOP.md §7).
+        final board =
+            isBoard &&
+                (_filter == null || (desktop && _filter == ServiceGroup.board))
+            ? group(ServiceGroup.board, l10n.svGroupBoard, top: gTop)
             : null;
         final subscriptions = q.isEmpty
-            ? _subscriptions(context, subs, now)
+            ? (desktop
+                  ? _desktopSubscriptions(context, subs, now)
+                  : _subscriptions(context, subs, now))
             : const SizedBox.shrink();
+        int count(ServiceGroup g) =>
+            visible.where((e) => e.$1.group == g).length;
         final chips = MtChips<ServiceGroup?>(
           options: [
             (null, l10n.svAll),
             (ServiceGroup.multitec, l10n.svChipMultitec),
             (ServiceGroup.google, l10n.svChipGoogle),
             (ServiceGroup.community, l10n.svChipCommunity),
+            if (desktop && isBoard) (ServiceGroup.board, l10n.navBoard),
           ],
+          // Counts on a desktop only (DESKTOP.md §7, DK1-12).
+          counts: desktop && s.hasData
+              ? {
+                  null: visible.length,
+                  for (final g in ServiceGroup.values) g: count(g),
+                }
+              : null,
           selected: _filter,
           onSelected: (g) => setState(() => _filter = g),
         );
@@ -278,6 +297,21 @@ class _ServicesScreenState extends State<ServicesScreen> {
               board: board,
             ),
         ];
+        if (desktop) {
+          return MtDesktopPage(
+            head: MtPageHead(
+              title: l10n.svTitle,
+              lede: l10n.svLede,
+              actions: s.isError ? null : SizedBox(width: 360, child: search),
+              below: s.isError ? null : chips,
+            ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: body,
+            ),
+            footer: UpdatedAt(lastUpdated: s.lastUpdated, now: now),
+          );
+        }
         final head = desktop
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -330,6 +364,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
+  /// Desktop groups (DESKTOP.md §7, mockup 02): three columns from 1440
+  /// (Multitec | Google | Comunidad + Junta), two below (Multitec + Comunidad
+  /// | Google + Junta), 32 under "Tus suscripciones".
   Widget _desktopGrid({
     required bool wide,
     required Widget subscriptions,
@@ -338,40 +375,112 @@ class _ServicesScreenState extends State<ServicesScreen> {
     Widget? community,
     Widget? board,
   }) {
-    Widget col(List<Widget?> w) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [for (final x in w) ?x],
-    );
-    if (wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    Widget col(List<Widget?> w) {
+      final kids = [for (final x in w) ?x];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(flex: 115, child: subscriptions),
-          const SizedBox(width: 24),
-          Expanded(flex: 100, child: col([multitec, community])),
-          const SizedBox(width: 24),
-          Expanded(flex: 100, child: col([google, board])),
+          for (var i = 0; i < kids.length; i++) ...[
+            if (i > 0) const SizedBox(height: 24),
+            kids[i],
+          ],
         ],
       );
     }
-    // 1024 to 1279: two columns, then Google and Junta below, Junta last.
+
+    final cols = wide
+        ? [
+            col([multitec]),
+            col([google]),
+            col([community, board]),
+          ]
+        : [
+            col([multitec, community]),
+            col([google, board]),
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        subscriptions,
+        const SizedBox(height: 32),
+        MtGrid(spans: wide ? const [4, 4, 4] : const [6, 6], children: cols),
+      ],
+    );
+  }
+
+  /// "Tus suscripciones" on a desktop: the Claude band (8 columns) and the
+  /// fee card (4) in one row.
+  Widget _desktopSubscriptions(
+    BuildContext context,
+    SubscriptionsState subs,
+    DateTime now,
+  ) {
+    final l10n = context.l10n;
+    final c = context.mtColors;
+    final m = subs.membership;
+    final isMember = subs.profile?.role.isMember ?? true;
+    final active =
+        m != null &&
+        m.paidUntil != null &&
+        (m.state == MembershipState.active ||
+            m.state == MembershipState.noAutoRenew ||
+            m.state == MembershipState.expiring);
+    final fee = MtBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.plFeeTitle.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: MtFontSize.sm,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.82,
+                    color: c.accent,
+                  ),
+                ),
+              ),
+              if (active) MtStatusWord(l10n.clStateActive),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            active
+                ? l10n.svFeeSub(MtFormat.date(context, m.paidUntil!))
+                : (isMember ? l10n.plFeeTitle : l10n.svFeeSubNone),
+            style: TextStyle(
+              fontSize: MtFontSize.md,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 24),
+          MtBtn(
+            label: isMember ? l10n.feeActManage : l10n.svFeeSubNone,
+            kind: MtBtnKind.line,
+            onPressed: widget.onFee,
+          ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MtSectionTitle(l10n.svGroupSubs, top: 0),
+        MtGrid(
+          spans: const [8, 4],
           children: [
-            Expanded(child: subscriptions),
-            const SizedBox(width: 24),
-            Expanded(child: col([multitec, community])),
-          ],
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: col([google])),
-            const SizedBox(width: 24),
-            Expanded(child: col([board])),
+            ClaudeServiceBand(
+              claude: subs.claude,
+              nav: widget.claudeNav,
+              isMember: isMember,
+              failed: subs.claudeMissing,
+              onRetry: context.read<SubscriptionsCubit>().load,
+            ),
+            fee,
           ],
         ),
       ],
@@ -440,10 +549,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
     ServicesState s,
     ServiceSpec spec,
     QuickLink? link,
-    bool last,
-  ) {
+    bool last, {
+    bool oneLine = false,
+  }) {
     final (title, sub, live) = _texts(context.l10n, s, spec.id);
     return MtListRow(
+      oneLine: oneLine,
       leading: MtHexIcon(spec.icon),
       title: title,
       subtitle: sub,
@@ -461,27 +572,39 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
 void _showApps(BuildContext context, ServicesState s) {
   final l10n = context.l10n;
-  showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [
-          MtSectionTitle(l10n.servicesCloudTitle, top: 0),
-          if (s.apps.isEmpty) Text(l10n.servicesCloudNone),
-          for (var i = 0; i < s.apps.length; i++)
-            MtListRow(
-              leading: const MtHexIcon(Icons.cloud_outlined),
-              title: s.apps[i].name,
-              trail: MtRowTrail.external,
-              last: i == s.apps.length - 1,
-              onTap: () => openExternal(ctx, s.apps[i].url),
-            ),
-        ],
+  List<Widget> rows(BuildContext ctx) => [
+    if (s.apps.isEmpty) Text(l10n.servicesCloudNone),
+    for (var i = 0; i < s.apps.length; i++)
+      MtListRow(
+        leading: const MtHexIcon(Icons.cloud_outlined),
+        title: s.apps[i].name,
+        trail: MtRowTrail.external,
+        last: i == s.apps.length - 1,
+        onTap: () => openExternal(ctx, s.apps[i].url),
       ),
-    ),
+  ];
+  // Phone: the bottom sheet as before; desktop: a centred dialog (DK1-11).
+  showMtSheet<void>(
+    context,
+    width: 560,
+    builder: (ctx) => context.isDesktop
+        ? MtDialogBody(
+            title: l10n.servicesCloudTitle,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rows(ctx),
+            ),
+          )
+        : SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                MtSectionTitle(l10n.servicesCloudTitle, top: 0),
+                ...rows(ctx),
+              ],
+            ),
+          ),
   );
 }
 
