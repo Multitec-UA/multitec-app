@@ -2,14 +2,28 @@
 
 ## Pipelines
 
-| Workflow | Runs on | Builds | Artifact |
-|---|---|---|---|
-| `.github/workflows/android.yml` | push to `main`, PR to `main`, manual | `flutter build apk` + `appbundle`, `--release --flavor production -t lib/main_production.dart` | `multitec-android-production-apk-<signing>-signed`, `multitec-android-production-aab-<signing>-signed` |
-| `.github/workflows/ios.yml` | push to `main`, manual | `flutter build ios --release --no-codesign --flavor production -t lib/main_production.dart` | `multitec-ios-production-unsigned-app` (zipped `Runner.app`) |
+**Since 2026-11-29 Android builds on GCP Cloud Build**, and the GitHub workflows are
+disabled (manual `workflow_dispatch` only, kept in case they are needed again; each file's
+header says how to turn it back on).
 
-Both pin Flutter **3.44.0**, the version in `ghcr.io/cirruslabs/flutter:stable` that the web
-`Dockerfile` uses (checked 2026-11-29). When the web image moves, bump `FLUTTER_VERSION` in
-both files. Caches: Flutter SDK, pub, Gradle (Android), CocoaPods (iOS).
+| Pipeline | Runs on | Builds | Artifact |
+|---|---|---|---|
+| Cloud Build trigger `mt-app-android` (project `multitecweb`, template `cloudbuild_files/flutter-android.yaml` in `multitec-terrafrom`) | push to `main` that touches `lib/`, `android/`, `assets/`, `test/`, `pubspec.*`, `analysis_options.yaml` or `l10n.yaml` | `flutter analyze` + `flutter test` (gates), then `flutter build apk` + `appbundle`, `--release --flavor production -t lib/main_production.dart`, versionCode = minutes since 1970 | `gs://mt-multitecweb-flutter-artifacts/multitec-app/main/<sha>/` (kept 30 days) and `.../main/latest/`: `multitec-app-production-<versionCode>-<signing>-signed.{apk,aab}` + `BUILD-INFO.txt` |
+| `.github/workflows/android.yml` | **disabled**, manual only | same APK + AAB, no gates | GitHub artifacts `multitec-android-production-{apk,aab}-<signing>-signed` |
+| `.github/workflows/ios.yml` | **disabled**, manual only | `flutter build ios --release --no-codesign --flavor production -t lib/main_production.dart` | `multitec-ios-production-unsigned-app` (zipped `Runner.app`) |
+
+Download the newest APK: `gcloud storage ls gs://mt-multitecweb-flutter-artifacts/multitec-app/main/latest/`
+then `gcloud storage cp` it. Run a build by hand:
+`gcloud builds triggers run mt-app-android --branch=main --region=europe-west1 --project=multitecweb`.
+
+**iOS has no automatic build**: Cloud Build has no macOS workers. The recommended way back is
+to re-enable `ios.yml` (GitHub's macOS runner); the options are in `cloudbuild_files/FLUTTER.md`
+of `multitec-terrafrom`.
+
+All pin Flutter **3.44.0**, the version in `ghcr.io/cirruslabs/flutter:stable` that the web
+`Dockerfile` uses (checked 2026-11-29). When the web image moves, bump `_FLUTTER_IMAGE` (Cloud
+Build template, or a `substitutions:` line in `settings/multitecweb.yaml`) and
+`FLUTTER_VERSION` in the two workflows.
 
 What it took to build with Flutter 3.44 (2026-11-29): Android Gradle Plugin 8.3.0 → 8.11.1
 and Kotlin 1.8.22 → 2.1.20 (Flutter's floor is AGP 8.6); the Gradle 8.14.3 wrapper jar is now
@@ -31,7 +45,14 @@ Both are **build-only**. Nothing goes to Google Play or the App Store until stor
 `android/app/build.gradle` picks the key in this order: `ANDROID_KEYSTORE_PATH` env vars (CI),
 `android/key.properties` (a developer machine), else the debug key.
 
-To add the keystore later (the keystore itself is never committed):
+On **Cloud Build** (the live pipeline) the keystore goes to Secret Manager instead: two
+secrets (the raw `.jks`, and the `key.properties` text), `secretAccessor` for
+`mt-app-android-build-sa`, and `_KEYSTORE_SECRET` / `_KEYSTORE_PROPERTIES_SECRET` in the
+`app-android` block of `settings/multitecweb.yaml`. Steps in `cloudbuild_files/FLUTTER.md`
+of `multitec-terrafrom`. The build exports the same `ANDROID_KEYSTORE_*` variables, so
+`build.gradle` needs no change.
+
+For the disabled GitHub workflow (the keystore itself is never committed):
 
 ```bash
 base64 -w0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64 -R Multitec-UA/multitec-app

@@ -1,5 +1,14 @@
 name: android
 
+# ============================================================================
+# DISABLED since 2026-11-29: only a manual run (workflow_dispatch) starts it.
+# Why: Sergio wants the Flutter pipelines on GCP Cloud Build. This file is kept
+# in case it is needed again. Android now builds on Cloud Build
+# (trigger mt-app-android, template flutter-android.yaml in multitec-terrafrom;
+# APK/AAB in gs://mt-multitecweb-flutter-artifacts/multitec-app/<branch>/).
+# To re-enable: put back the triggers in the `on:` block below (push and pull_request to main) and push.
+# ============================================================================
+
 # Release APK + AAB of the `production` flavour (lib/main_production.dart).
 # Build-only: nothing is uploaded to Google Play until a store account exists.
 #
@@ -14,10 +23,7 @@ name: android
 # Mobile still signs in with Firebase; see docs/redesign/MOBILE.md.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # Disabled (see the header). Was: push and pull_request to main.
   workflow_dispatch:
 
 concurrency:

@@ -1,13 +1,21 @@
 name: ios
 
+# ============================================================================
+# DISABLED since 2026-11-29: only a manual run (workflow_dispatch) starts it.
+# Why: Sergio wants the Flutter pipelines on GCP Cloud Build. This file is kept
+# in case it is needed again. Cloud Build has no macOS workers, so
+# iOS has no automatic build for now; this is the recommended path back
+# (multitec-terrafrom cloudbuild_files/FLUTTER.md, iOS section).
+# To re-enable: put back the triggers in the `on:` block below (push to main) and push.
+# ============================================================================
+
 # Release build of the `production` flavour (lib/main_production.dart) WITHOUT code
 # signing: proves the iOS app compiles. The zipped Runner.app cannot be installed
 # on a phone; signing and TestFlight wait for an Apple developer account.
 # Mobile still signs in with Firebase; see docs/redesign/MOBILE.md.
 
 on:
-  push:
-    branches: [main]
+  # Disabled (see the header). Was: push to main.
   workflow_dispatch:
 
 concurrency:
