@@ -294,31 +294,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpAndFeedbackTitle => 'Help & Feedback';
 
   @override
-  String get contactDeveloperTitle => 'Contact the developer';
+  String get reportBugTitle => 'Report a bug or suggest an idea';
 
   @override
-  String get contactDeveloperSubtitle =>
-      'Invite for a virtual coffee and get in touch';
+  String get reportBugSubtitle => 'Write to the Multitec UA board';
 
   @override
-  String get contactDeveloperEmailSubject => 'I invite you to a coffee';
-
-  @override
-  String get contactDeveloperEmailBody =>
-      'Hello,\n\nI would like to invite you to a virtual coffee to chat about Multitec UA and get in touch.\n\nLooking forward to your response!\n\nBest, [ Your Name ]';
-
-  @override
-  String get reportBugTitle => 'Report a bug / Suggest a feature';
-
-  @override
-  String get reportBugSubtitle => 'Send bug reports or request new features';
-
-  @override
-  String get reportBugEmailSubject => 'Bug report or feature request';
+  String get reportBugEmailSubject => 'Multitec UA app: bug or idea';
 
   @override
   String get reportBugEmailBody =>
-      'Hi,\n\nI found an issue in Multitec UA I\'d like to report. Here are the details:\n[Brief description of the bug or issue]\n\nDevice and OS version:\n[Device info and OS version]\n\nOr,\n\nI have an idea for a new feature that could be great for Multitec UA:\n[Feature description]\n\nThanks for your attention.\n\nBest, [ Your Name ]';
+      'Hi,\n\nWhat happened, or your idea:\n\n\nIf it is a bug, steps to see it:\n1.\n2.\n\nWhat you expected to happen:\n\n\nDevice and browser or system:\n\n\nThanks.';
 
   @override
   String get settingsTitle => 'Settings';

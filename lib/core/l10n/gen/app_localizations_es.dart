@@ -299,33 +299,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get helpAndFeedbackTitle => 'Ayuda y Feedback';
 
   @override
-  String get contactDeveloperTitle => 'Contactar con el desarrollador';
+  String get reportBugTitle => 'Reportar un error o sugerir una idea';
 
   @override
-  String get contactDeveloperSubtitle =>
-      'Invitar a un café virtual y ponerse en contacto';
+  String get reportBugSubtitle => 'Escribe a la junta de Multitec UA';
 
   @override
-  String get contactDeveloperEmailSubject => 'Te invito a un café';
-
-  @override
-  String get contactDeveloperEmailBody =>
-      '¡Hola! \n\nMe gustaría invitarte a un café virtual para charlar sobre Multitec UA y ponernos en contacto. \n\n¡Espero tu respuesta! \n\nSaludos, [ Tu Nombre ]';
-
-  @override
-  String get reportBugTitle => 'Reportar un bug / Sugerir una funcionalidad';
-
-  @override
-  String get reportBugSubtitle =>
-      'Enviar reporte de errores o solicitar nuevas características';
-
-  @override
-  String get reportBugEmailSubject =>
-      'Reporte de bug o solicitud de funcionalidad';
+  String get reportBugEmailSubject => 'App Multitec UA: error o idea';
 
   @override
   String get reportBugEmailBody =>
-      'Hola, \n\nHe encontrado un problem en Multitec UA que quiero reportar. Aquí están los detalles: \n[Descripción breve del bug o problem] \n\nDispositivo y versión del sistema operativo: \n[Información del dispositivo y versión del SO] \n\nO, \n\nTengo una idea para una nueva funcionalidad que podría ser genial para Multitec UA: \n[Descripción de la funcionalidad sugerida] \n\nGracias por tu atención. \n\nSaludos, [ Tu Nombre ]';
+      'Hola,\n\nQué ha pasado o qué idea tienes:\n\n\nSi es un error, pasos para verlo:\n1.\n2.\n\nQué esperabas que pasara:\n\n\nDispositivo y navegador o sistema:\n\n\nGracias.';
 
   @override
   String get settingsTitle => 'Ajustes';

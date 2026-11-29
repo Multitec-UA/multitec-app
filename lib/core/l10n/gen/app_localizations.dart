@@ -638,52 +638,28 @@ abstract class AppLocalizations {
   /// **'Help & Feedback'**
   String get helpAndFeedbackTitle;
 
-  /// No description provided for @contactDeveloperTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact the developer'**
-  String get contactDeveloperTitle;
-
-  /// No description provided for @contactDeveloperSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite for a virtual coffee and get in touch'**
-  String get contactDeveloperSubtitle;
-
-  /// No description provided for @contactDeveloperEmailSubject.
-  ///
-  /// In en, this message translates to:
-  /// **'I invite you to a coffee'**
-  String get contactDeveloperEmailSubject;
-
-  /// No description provided for @contactDeveloperEmailBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello,\n\nI would like to invite you to a virtual coffee to chat about Multitec UA and get in touch.\n\nLooking forward to your response!\n\nBest, [ Your Name ]'**
-  String get contactDeveloperEmailBody;
-
   /// No description provided for @reportBugTitle.
   ///
   /// In en, this message translates to:
-  /// **'Report a bug / Suggest a feature'**
+  /// **'Report a bug or suggest an idea'**
   String get reportBugTitle;
 
   /// No description provided for @reportBugSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Send bug reports or request new features'**
+  /// **'Write to the Multitec UA board'**
   String get reportBugSubtitle;
 
   /// No description provided for @reportBugEmailSubject.
   ///
   /// In en, this message translates to:
-  /// **'Bug report or feature request'**
+  /// **'Multitec UA app: bug or idea'**
   String get reportBugEmailSubject;
 
   /// No description provided for @reportBugEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'Hi,\n\nI found an issue in Multitec UA I\'d like to report. Here are the details:\n[Brief description of the bug or issue]\n\nDevice and OS version:\n[Device info and OS version]\n\nOr,\n\nI have an idea for a new feature that could be great for Multitec UA:\n[Feature description]\n\nThanks for your attention.\n\nBest, [ Your Name ]'**
+  /// **'Hi,\n\nWhat happened, or your idea:\n\n\nIf it is a bug, steps to see it:\n1.\n2.\n\nWhat you expected to happen:\n\n\nDevice and browser or system:\n\n\nThanks.'**
   String get reportBugEmailBody;
 
   /// No description provided for @settingsTitle.
