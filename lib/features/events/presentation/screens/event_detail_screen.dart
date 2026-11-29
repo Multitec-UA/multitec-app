@@ -60,15 +60,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   onExternal: (u) => openExternal(context, u),
                 ),
               ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton.icon(
-                  onPressed: () => openExternal(context, googleCalendarUrl(e)),
-                  icon: const Icon(Icons.event_available_outlined),
-                  label: Text(l10n.eventAddToCalendar),
+              // A date that may move does not go into a calendar.
+              if (!e.dateUnconfirmed) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        openExternal(context, googleCalendarUrl(e)),
+                    icon: const Icon(Icons.event_available_outlined),
+                    label: Text(l10n.eventAddToCalendar),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
           children: [

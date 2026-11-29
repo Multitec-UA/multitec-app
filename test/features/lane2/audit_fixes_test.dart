@@ -12,15 +12,12 @@ import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.d
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/application_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/join_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -67,15 +64,6 @@ void main() {
       );
     });
 
-    test('demo cancelling seat ends on the 27th', () async {
-      final kit = TestKit(DemoScenario.expiring);
-      addTearDown(kit.dispose);
-      final seat = (await kit.repo.getClaudeSeat()).tryGetSuccess()!;
-      expect(seat.state, ClaudeSeatState.cancelling);
-      // testNow is the 28th (charge day): the seat runs until 27 Dec.
-      expect(seat.accessUntil, DateTime(2026, 12, 27));
-    });
-
     testWidgets('a cancelling Claude account ends the day before its charge', (
       tester,
     ) async {
@@ -97,61 +85,6 @@ void main() {
       expect(find.textContaining('25\u00A0dic'), findsWidgets);
       expect(find.textContaining('26\u00A0dic'), findsNothing);
     });
-  });
-
-  testWidgets(
-    'F2 charge day: Hoy, se cobra, and the line below says hoy once',
-    (tester) async {
-      final kit = TestKit(DemoScenario.active);
-      addTearDown(kit.dispose);
-      final seat = (await kit.repo.getClaudeSeat()).tryGetSuccess()!;
-      final m = (await kit.repo.getMembership()).tryGetSuccess()!;
-      await tester.pumpMt(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: SubscriptionsOverview(
-              membership: m,
-              seat: seat,
-              now: testNow,
-              nav: PlanesNavigation.none(),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Hoy'), findsOneWidget);
-      expect(find.text('se cobra'), findsOneWidget);
-      expect(find.text('Cobro de 45,00 € hoy.'), findsOneWidget);
-      expect(find.textContaining('se cobra hoy'), findsNothing);
-    },
-  );
-
-  testWidgets('F3 seat manage: timeline, capacity, independence, change tier', (
-    tester,
-  ) async {
-    final kit = TestKit(DemoScenario.active);
-    addTearDown(kit.dispose);
-    final seat = kit.seat();
-    addTearDown(seat.close);
-    await seat.load();
-    await tester.pumpMt(
-      SeatManageScreen(onCancel: () {}, onRequest: () {}, clock: testClock),
-      providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
-    );
-    expect(
-      find.textContaining('Mantienes la plaza hasta el 27\u00A0dic'),
-      findsOneWidget,
-    );
-    await tester.scrollTo(find.text('Plaza activa'));
-    expect(find.text('Solicitada'), findsOneWidget);
-    expect(find.text('Pago confirmado'), findsOneWidget);
-    await tester.scrollTo(find.text('ES INDEPENDIENTE DE TU CUOTA'));
-    expect(find.text('ES INDEPENDIENTE DE TU CUOTA'), findsOneWidget);
-    await tester.scrollTo(find.text('Cambiar de modalidad'));
-    expect(
-      find.textContaining('Cancela y pide la otra modalidad'),
-      findsOneWidget,
-    );
-    expect(find.text('Cambiar de plan'), findsNothing);
   });
 
   group('F4 association photos', () {
@@ -231,40 +164,6 @@ void main() {
   });
 
   group('F14 waitlist and application outcomes', () {
-    testWidgets('a full programme offers Avisarme', (tester) async {
-      final kit = TestKit(DemoScenario.programmeFull);
-      addTearDown(kit.dispose);
-      final seat = (await kit.repo.getClaudeSeat()).tryGetSuccess()!;
-      expect(seat.capacity.isFull, isTrue);
-      final m = (await kit.repo.getMembership()).tryGetSuccess()!;
-      var asked = 0;
-      await tester.pumpMt(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: SeatSubscriptionCard(
-              seat: seat,
-              now: testNow,
-              nav: PlanesNavigation(
-                manageFee: () {},
-                payments: () {},
-                renew: () {},
-                join: () {},
-                application: () {},
-                manageSeat: () {},
-                requestSeat: () {},
-                waitlist: () => asked++,
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(m.state.grantsAccess, isTrue);
-      await tester.tap(find.text('Avisarme cuando haya plaza'));
-      expect(asked, 1);
-      expect((await kit.repo.joinClaudeWaitlist()).isSuccess(), isTrue);
-      expect(kit.repo.waitlisted, isTrue);
-    });
-
     Future<void> pumpApplication(WidgetTester tester, DemoScenario s) async {
       final kit = TestKit(s);
       addTearDown(kit.dispose);
@@ -338,7 +237,7 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Continuar'), findsOneWidget);
     expect(find.text('Acceso de socio'), findsNothing);
     await tester.scrollTo(find.textContaining('No hay devolución'));
-    expect(find.textContaining('independiente'), findsOneWidget);
+    expect(find.textContaining('cuentas de Claude son aparte'), findsOneWidget);
   });
 
   testWidgets('F13 screens with no feed do not print Actualizado', (

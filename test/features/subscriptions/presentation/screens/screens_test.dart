@@ -7,16 +7,12 @@ import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
@@ -207,87 +203,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Renovación cancelada'), findsOneWidget);
     expect(find.text('Volver a Planes'), findsOneWidget);
-  });
-
-  testWidgets('cancelling the Claude seat reaches the result', (tester) async {
-    final kit = TestKit(DemoScenario.active);
-    addTearDown(kit.dispose);
-    final seat = kit.seat();
-    addTearDown(seat.close);
-    await seat.load();
-    await tester.pumpMt(
-      SeatCancelScreen(onDone: () {}, clock: testClock),
-      providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
-    );
-    await tester.tap(find.text('Seguir con la cancelación'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar plaza'));
-    await tester.pumpAndSettle();
-    expect(find.text('Plaza cancelada'), findsOneWidget);
-  });
-
-  group('request a seat', () {
-    Future<ClaudeSeatCubit> pumpRequest(
-      WidgetTester tester, {
-      required Map<ClaudeTier, int> prices,
-      Set<ClaudeTier> unavailable = const {},
-    }) async {
-      final kit = TestKit(DemoScenario.notMember);
-      addTearDown(kit.dispose);
-      final seat = kit.seat();
-      addTearDown(seat.close);
-      await seat.load();
-      // The prices are whatever the server read from Stripe.
-      seat.emit(
-        seat.state.copyWith(
-          seat: seat.state.seat!.copyWith(
-            tierPriceCents: prices,
-            unavailableTiers: unavailable,
-          ),
-        ),
-      );
-      await tester.pumpMt(
-        const SeatRequestScreen(clock: testClock),
-        providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
-      );
-      return seat;
-    }
-
-    testWidgets(
-      'prices come from the server; an unavailable tier is "Próximamente"',
-      (tester) async {
-        final seat = await pumpRequest(
-          tester,
-          prices: {ClaudeTier.standard: 1000},
-          unavailable: {ClaudeTier.premium},
-        );
-        expect(find.text('Standard'), findsOneWidget);
-        expect(find.text('Premium'), findsOneWidget);
-        expect(find.text('PRÓXIMAMENTE'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('MODALIDAD STANDARD'), 100);
-        expect(find.textContaining('10,00'), findsWidgets);
-        // No amount on the button: claude-seats shows the first charge.
-        expect(find.textContaining('Pagar'), findsNothing);
-        expect(
-          find.widgetWithText(FilledButton, 'Pedir plaza'),
-          findsOneWidget,
-        );
-        await tester.tap(find.text('Premium'));
-        await tester.pump();
-        expect(seat.state.selectedTier.name, 'standard');
-      },
-    );
-
-    testWidgets('no known price: no amount anywhere, the page shows it', (
-      tester,
-    ) async {
-      await pumpRequest(tester, prices: const {});
-      expect(find.textContaining('€'), findsNothing);
-      expect(
-        find.text('El precio se muestra en la página de pago antes de pagar.'),
-        findsOneWidget,
-      );
-      expect(find.widgetWithText(FilledButton, 'Pedir plaza'), findsOneWidget);
-    });
   });
 }

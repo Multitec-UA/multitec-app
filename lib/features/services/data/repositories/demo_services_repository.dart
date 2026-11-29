@@ -35,7 +35,8 @@ class DemoServicesRepository implements ServicesRepository {
     playersMax: 20,
     version: '26.3',
     myAllowedIps: List.unmodifiable(_ips),
-    accessUntil: _clock().add(const Duration(days: 312)),
+    // A date, like the feed's (midnight): 312 calendar days from today.
+    accessUntil: DateTime(_clock().year, _clock().month, _clock().day + 312),
     currentIpAllowed: _currentAllowed,
   );
 

@@ -4,24 +4,17 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_view_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
@@ -255,83 +248,6 @@ void main() {
             .having((s) => s.phase, 'p', CancellationPhase.redirect)
             .having((s) => s.portalUrl?.host, 'host', 'portal.example.invalid'),
       ],
-    );
-  });
-
-  group('ClaudeSeatCubit', () {
-    ClaudeSeatCubit build(SubscriptionsRepository r) => ClaudeSeatCubit(
-      getSeat: GetClaudeSeatUseCase(r),
-      requestSeat: RequestClaudeSeatUseCase(r),
-      cancelSeat: CancelClaudeSeatUseCase(r),
-    );
-
-    blocTest<ClaudeSeatCubit, ClaudeSeatViewState>(
-      'load shows the seat and adopts its tier',
-      build: () => build(repo),
-      act: (c) => c.load(),
-      expect: () => [
-        isA<ClaudeSeatViewState>().having(
-          (s) => s.status,
-          's',
-          RequestStatus.loading,
-        ),
-        isA<ClaudeSeatViewState>()
-            .having((s) => s.seat?.state, 'seat', ClaudeSeatState.active)
-            .having((s) => s.selectedTier, 'tier', ClaudeTier.standard),
-      ],
-    );
-
-    blocTest<ClaudeSeatCubit, ClaudeSeatViewState>(
-      'request is ignored while the member already has a seat',
-      build: () => build(repo),
-      act: (c) async {
-        await c.load();
-        await c.request();
-      },
-      skip: 2,
-      expect: () => <ClaudeSeatViewState>[],
-    );
-
-    blocTest<ClaudeSeatCubit, ClaudeSeatViewState>(
-      'a visitor picks premium and gets the payment page',
-      build: () {
-        store.value = DemoScenario.notMember;
-        return build(repo);
-      },
-      act: (c) async {
-        await c.load();
-        c.selectTier(ClaudeTier.premium);
-        await c.request();
-      },
-      verify: (c) {
-        expect(c.state.redirectUrl, isNotNull);
-        expect(c.state.action, SeatAction.idle);
-        expect(c.state.selectedTier, ClaudeTier.premium);
-      },
-    );
-
-    blocTest<ClaudeSeatCubit, ClaudeSeatViewState>(
-      'cancel reloads the seat when no page is needed',
-      build: () => build(repo),
-      act: (c) async {
-        await c.load();
-        await c.cancel();
-      },
-      verify: (c) {
-        expect(c.state.seat?.state, ClaudeSeatState.cancelling);
-        expect(c.state.action, SeatAction.idle);
-        expect(c.state.redirectUrl, isNull);
-      },
-    );
-
-    blocTest<ClaudeSeatCubit, ClaudeSeatViewState>(
-      'a failing load is a failure',
-      build: () => build(FailingRepository()),
-      act: (c) => c.load(),
-      verify: (c) {
-        expect(c.state.status, RequestStatus.failure);
-        expect(c.state.failure, isA<NetworkFailure>());
-      },
     );
   });
 }

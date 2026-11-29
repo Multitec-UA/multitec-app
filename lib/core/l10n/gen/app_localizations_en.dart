@@ -281,9 +281,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicySuffix => '.';
 
   @override
-  String get privacyPolicyUrl => 'https://www.google.com';
-
-  @override
   String get loadMoreError => 'Failed to load more items';
 
   @override
@@ -533,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subBenefitEvents => 'Member events';
 
   @override
-  String get subBenefitClaudeSeat => 'Your Claude seat';
+  String get subBenefitClaudeSeat => 'Your Claude accounts';
 
   @override
   String get subClaudeStateNone => 'No seat';
@@ -1436,6 +1433,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agendaEmptyBody => 'Try another filter.';
 
   @override
+  String get eventDateTbc => 'Date to be confirmed';
+
+  @override
   String get eventAddToCalendar => 'Add to calendar';
 
   @override
@@ -1763,6 +1763,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whenToday => 'today';
 
   @override
+  String get whenTomorrow => 'tomorrow';
+
+  @override
   String whenDaysAgo(int days) {
     return '$days d ago';
   }
@@ -1856,7 +1859,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seatActNotify => 'Notify me when a seat is free';
 
   @override
-  String get seatWaitlistDone => 'You will get a notice when a seat is free.';
+  String get seatWaitlistDone =>
+      'You will get a notice when an account is free.';
 
   @override
   String get feeUnitPaidDays => 'paid fee days';
@@ -1907,7 +1911,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelClaudeSeparate =>
-      'Your Claude seat is separate and stays as it is';
+      'Your Claude accounts are separate and stay as they are';
 
   @override
   String get cancelCanReturn =>
@@ -2318,8 +2322,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clProgrammeFullTitle => 'No accounts are free right now';
 
   @override
-  String clProgrammeFullBody(String total) {
+  String get clProgrammeFullNote => 'No accounts are free right now.';
+
+  @override
+  String clProgrammeFullBodyWaitlist(String total) {
     return 'All $total accounts of the programme are in use. You get a notice when one is free.';
+  }
+
+  @override
+  String clProgrammeFullBody(String total) {
+    return 'All $total accounts of the programme are in use. Check again later.';
   }
 
   @override
@@ -2580,6 +2592,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clMoreUse => 'More use';
 
   @override
+  String get clContinueSeats => 'Continue on claude.multitecua.com';
+
+  @override
+  String clSeatsNote(String tier, String amount) {
+    return 'There you pick $tier again and pay $amount with Stripe.';
+  }
+
+  @override
+  String clSeatsNoteAdd(String tier, String amount, String current) {
+    return 'There you pick $tier again and pay $amount with Stripe. Your $current account does not change.';
+  }
+
+  @override
   String get clPayToday => 'You pay today';
 
   @override
@@ -2612,24 +2637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String clSetupNote(String free) {
     return 'The account is set up by hand within 24 hours. $free accounts left.';
-  }
-
-  @override
-  String clPayAndRequest(String amount, String tier) {
-    return 'Pay $amount and request $tier';
-  }
-
-  @override
-  String clPayAndAdd(String amount, String tier) {
-    return 'Pay $amount and add $tier';
-  }
-
-  @override
-  String get clStripeNote => 'Stripe opens for the secure payment.';
-
-  @override
-  String clStripeNoteAdd(String tier) {
-    return 'Stripe opens. Your $tier account does not change.';
   }
 
   @override
@@ -2685,7 +2692,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish the payment in Stripe and come back here.';
 
   @override
-  String get clCannotAdd => 'An account cannot be added now.';
+  String get clCannotChoose => 'An account cannot be requested.';
+
+  @override
+  String get clCannotAdd => 'Another account cannot be added.';
 
   @override
   String get svTitle => 'Services';
@@ -2694,9 +2704,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get svLede => 'Everything you have as a member, in one place.';
 
   @override
-  String svSearch(String count) {
-    return 'Search $count services';
+  String svSearch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Search $count services',
+      one: 'Search 1 service',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get svSearchPlain => 'Search services';
 
   @override
   String get svAll => 'All';
@@ -2857,7 +2876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yoPayments => 'My payments';
 
   @override
-  String get yoPaymentsSub => 'Fee and Claude, with their receipts';
+  String get yoPaymentsSub => 'Your fee and its receipts';
 
   @override
   String get yoApplicationTitle => 'My application';

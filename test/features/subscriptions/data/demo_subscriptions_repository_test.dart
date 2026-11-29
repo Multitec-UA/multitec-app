@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 
@@ -74,19 +72,6 @@ void main() {
     expect(p.firstName, isNotEmpty);
   });
 
-  test('claude seat follows the scenario and charges on day 28', () async {
-    final seat = (await repo.getClaudeSeat()).tryGetSuccess()!;
-    expect(seat.state, ClaudeSeatState.active);
-    expect(seat.nextChargeAt, DateTime(2026, 11, 28));
-    expect(seat.capacity.free, 23);
-    expect(seat.capacity.total, 150);
-    store.value = DemoScenario.notMember;
-    expect(
-      (await repo.getClaudeSeat()).tryGetSuccess()!.state,
-      ClaudeSeatState.none,
-    );
-  });
-
   test('quote keeps the remaining days', () async {
     final q = (await repo.quoteRenewal()).tryGetSuccess()!;
     expect(q.daysKept, 165);
@@ -106,22 +91,6 @@ void main() {
       expect(m.state, MembershipState.active);
     },
   );
-
-  test('requesting and cancelling a seat changes its state', () async {
-    store.value = DemoScenario.notMember;
-    final url = (await repo.requestClaudeSeat(
-      ClaudeTier.premium,
-    )).tryGetSuccess();
-    expect(url, isNotNull);
-    var seat = (await repo.getClaudeSeat()).tryGetSuccess()!;
-    expect(seat.state, ClaudeSeatState.requested);
-    expect(seat.tier, ClaudeTier.premium);
-    store.value = DemoScenario.active;
-    await repo.cancelClaudeSeat();
-    seat = (await repo.getClaudeSeat()).tryGetSuccess()!;
-    expect(seat.state, ClaudeSeatState.cancelling);
-    expect(seat.accessUntil, isNotNull);
-  });
 
   test('cancellation preview ends on the paid-until date', () async {
     final p = (await repo.previewCancellation()).tryGetSuccess()!;

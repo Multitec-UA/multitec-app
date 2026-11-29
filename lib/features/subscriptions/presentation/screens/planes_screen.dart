@@ -400,7 +400,13 @@ class _NextUpState extends State<_NextUp> {
         ? locator<Clock>()()
         : DateTime.now();
     final r = await locator<EventsRepository>().getEvents();
-    return r.when((list) => upcomingEvents(list, now).firstOrNull, (_) => null);
+    return r.when(
+      (list) => upcomingEvents(
+        list.where((e) => !e.dateUnconfirmed),
+        now,
+      ).firstOrNull,
+      (_) => null,
+    );
   }
 
   Future<Announcement?> _loadNotice() async {
@@ -501,13 +507,7 @@ class _EventCompact extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final e = event;
-    final day = MtFormat.dayMonth(context, e.startsAt);
-    final weekday = MtFormat.weekdayShort(context, e.startsAt);
-    final time = eventCardWhen(context, e);
-    final when = [
-      '$weekday $day',
-      if (time != null && time.isNotEmpty) time,
-    ].join(' · ');
+    final when = eventCompactWhen(context, e);
     return Semantics(
       button: true,
       child: InkWell(

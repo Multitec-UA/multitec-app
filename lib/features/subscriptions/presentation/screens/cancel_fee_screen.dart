@@ -156,7 +156,15 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
               _step == 0 ? l10n.cancelHeading : l10n.cancelConfirmHeading,
             ),
             if (preview == null)
-              s.phase == CancellationPhase.failure
+              // A visitor has no fee to cancel: say so, not "could not
+              // load" (R2-functional 10).
+              s.phase == CancellationPhase.failure &&
+                      (s.failure?.code?.endsWith(':not_member') ?? false)
+                  ? MtEmptyState(
+                      title: l10n.subStateNotMember,
+                      body: l10n.subNotMemberSentence,
+                    )
+                  : s.phase == CancellationPhase.failure
                   ? MtEmptyState(
                       title: l10n.errorCardTitle,
                       body: l10n.errorCardBody,

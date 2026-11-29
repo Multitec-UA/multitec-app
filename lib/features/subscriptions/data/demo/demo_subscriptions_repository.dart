@@ -7,8 +7,6 @@ import 'package:multitec_app/features/subscriptions/domain/entities/application_
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/invoice.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
@@ -19,8 +17,6 @@ import 'package:multitec_app/features/subscriptions/domain/entities/renewal_quot
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 
 const int _feeCents = 1200;
-const int _seatStandardCents = 4500;
-const int _seatPremiumCents = 9000;
 const String _eur = 'EUR';
 
 /// Fake data with invented names only. Dates are relative to the injected
@@ -36,8 +32,6 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   // Actions the user took in this demo session, undone when the scenario
   // changes.
   bool _membershipCancelled = false;
-  ClaudeSeatState? _seatOverride;
-  ClaudeTier? _seatTierOverride;
 
   /// The Claude accounts shown (S-6): `?claude=<DemoClaude>` in the demo web
   /// build, else derived from the scenario.
@@ -59,8 +53,6 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   void _reset() {
     _claude.kind = _claudeKind();
     _membershipCancelled = false;
-    _seatOverride = null;
-    _seatTierOverride = null;
   }
 
   void dispose() => _scenario.removeListener(_reset);
@@ -187,61 +179,6 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   }
 
   @override
-  Future<Result<ClaudeSeat, Failure>> getClaudeSeat() async {
-    if (_down) return _offline();
-    final now = _clock();
-    final state =
-        _seatOverride ??
-        switch (_s) {
-          DemoScenario.active ||
-          DemoScenario.feePaymentFailed ||
-          DemoScenario.noAutoRenew ||
-          DemoScenario.junta => ClaudeSeatState.active,
-          DemoScenario.expiring => ClaudeSeatState.cancelling,
-          DemoScenario.expired => ClaudeSeatState.cancelled,
-          DemoScenario.pendingApproval => ClaudeSeatState.requested,
-          DemoScenario.seatPaymentFailed => ClaudeSeatState.paymentFailed,
-          DemoScenario.notMember ||
-          DemoScenario.programmeFull ||
-          DemoScenario.applicationRejected ||
-          DemoScenario.applicationRefunded => ClaudeSeatState.none,
-        };
-    final tier = state == ClaudeSeatState.none
-        ? null
-        : (_seatTierOverride ??
-              (_s == DemoScenario.junta
-                  ? ClaudeTier.premium
-                  : ClaudeTier.standard));
-    final price = tier == null
-        ? null
-        : (tier == ClaudeTier.premium ? _seatPremiumCents : _seatStandardCents);
-    return Success(
-      ClaudeSeat(
-        state: state,
-        tier: tier,
-        monthlyPriceCents: price,
-        currency: _eur,
-        capacity: ProgrammeCapacity(
-          free: _s == DemoScenario.programmeFull ? 0 : 23,
-          total: 150,
-        ),
-        nextChargeAt:
-            (state == ClaudeSeatState.active ||
-                state == ClaudeSeatState.paymentFailed)
-            ? ClaudeSeat.nextCharge(now)
-            : null,
-        accessUntil: state == ClaudeSeatState.cancelling
-            ? ClaudeSeat.endIfCancelled(now, null)
-            : null,
-        tierPriceCents: const {
-          ClaudeTier.standard: _seatStandardCents,
-          ClaudeTier.premium: _seatPremiumCents,
-        },
-      ),
-    );
-  }
-
-  @override
   Future<Result<RenewalQuote, Failure>> quoteRenewal() async {
     final left = _daysLeft;
     return Success(
@@ -261,9 +198,6 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<Uri, Failure>> openBillingPortal() async => Success(_demoPage);
-
-  @override
-  Future<Result<Uri, Failure>> openSeatPortal() async => Success(_demoPage);
 
   @override
   Future<Result<Uri, Failure>> joinUrl() async => Success(_demoPage);
@@ -313,25 +247,6 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   Future<Result<Unit, Failure>> joinClaudeWaitlist() async {
     waitlisted = true;
     return const Success(unit);
-  }
-
-  @override
-  Future<Result<Uri?, Failure>> resumeClaudeSeat() async {
-    _seatOverride = ClaudeSeatState.active;
-    return const Success(null);
-  }
-
-  @override
-  Future<Result<Uri, Failure>> requestClaudeSeat(ClaudeTier tier) async {
-    _seatOverride = ClaudeSeatState.requested;
-    _seatTierOverride = tier;
-    return Success(_demoPage);
-  }
-
-  @override
-  Future<Result<Uri?, Failure>> cancelClaudeSeat() async {
-    _seatOverride = ClaudeSeatState.cancelling;
-    return const Success(null);
   }
 
   // ---- Claude accounts (S-6) ----

@@ -36,15 +36,29 @@ class HttpEventsRepository implements EventsRepository {
     return Uri.parse(Environment.apiBaseUrl).resolveUri(uri);
   }
 
+  static final _yearMonth = RegExp(r'^(\d{4})-(\d{2})$');
+
+  /// `2027-01` (a month, no day) is the first of that month.
+  static DateTime _start(String raw) {
+    final m = _yearMonth.firstMatch(raw);
+    if (m == null) return DateTime.parse(raw);
+    return DateTime(int.parse(m[1]!), int.parse(m[2]!));
+  }
+
   static MtEvent fromJson(Map<String, dynamic> j) {
-    final start = DateTime.parse(j['starts_at'] as String);
+    final raw = j['starts_at'] as String;
+    final start = _start(raw);
     final end = parseDate(j['ends_at']);
+    final monthOnly =
+        j['date_precision'] == 'month' || _yearMonth.hasMatch(raw);
     return MtEvent(
       id: j['id'] as String,
       title: j['title'] as String,
       startsAt: start,
       endsAt: end,
-      allDay: _isAllDay(j, start, end),
+      allDay: monthOnly || _isAllDay(j, start, end),
+      tentative: j['tentative'] as bool? ?? false,
+      monthOnly: monthOnly,
       category:
           EventCategory.values
               .where((c) => c.name == j['category'])

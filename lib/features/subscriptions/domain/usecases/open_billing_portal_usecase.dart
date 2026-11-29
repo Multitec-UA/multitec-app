@@ -7,7 +7,7 @@ class OpenBillingPortalUseCase {
 
   final SubscriptionsRepository _repository;
 
-  /// The fee's portal, or the Claude seat's with [seat].
-  Future<Result<Uri, Failure>> call({bool seat = false}) =>
-      seat ? _repository.openSeatPortal() : _repository.openBillingPortal();
+  /// The fee's portal. Each Claude account has its own
+  /// ([SubscriptionsRepository.claudeAccountPortal]).
+  Future<Result<Uri, Failure>> call() => _repository.openBillingPortal();
 }

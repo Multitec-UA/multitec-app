@@ -3,12 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/network/network_service.dart';
-import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 
@@ -97,28 +94,7 @@ void main() {
     });
   });
 
-  group('ClaudeSeatDto', () {
-    test('maps an active premium seat', () {
-      final seat = ClaudeSeatDto.fromJson({
-        'status': 'active',
-        'tier': 'premium',
-        'price_cents': 9000,
-        'next_charge': '2026-12-28',
-        'capacity': {'free': 4, 'total': 20},
-      }).toDomain();
-      expect(seat.state, ClaudeSeatState.active);
-      expect(seat.tier, ClaudeTier.premium);
-      expect(seat.capacity.free, 4);
-      expect(seat.nextChargeAt, DateTime(2026, 12, 28));
-    });
-
-    test('unknown status is none', () {
-      expect(
-        ClaudeSeatDto.fromJson({'status': '???'}).toDomain().state,
-        ClaudeSeatState.none,
-      );
-    });
-  });
+  group('ClaudeSeatDto', () {});
 
   group('HttpSubscriptionsRepository', () {
     late MockNetworkService api;
@@ -176,33 +152,6 @@ void main() {
       ).thenAnswer((_) async => ok(<String, dynamic>{}, '/p'));
       final result = await repo.openBillingPortal();
       expect(result.tryGetError(), isA<GenericFailure>());
-    });
-
-    test('a network error becomes a Failure', () async {
-      when(() => api.get<dynamic>('/v1/claude/seat')).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(path: '/v1/claude/seat'),
-          type: DioExceptionType.connectionTimeout,
-        ),
-      );
-      final result = await repo.getClaudeSeat();
-      expect(result.isError(), isTrue);
-    });
-
-    test('requestClaudeSeat sends the tier', () async {
-      when(
-        () => api.post<dynamic>(
-          '/v1/claude/seat/subscribe',
-          data: {'tier': 'premium'},
-          options: any<Options?>(named: 'options'),
-        ),
-      ).thenAnswer(
-        (_) async => ok({'url': 'https://pay.example.invalid/s'}, '/s'),
-      );
-      final url = (await repo.requestClaudeSeat(
-        ClaudeTier.premium,
-      )).tryGetSuccess();
-      expect(url?.host, 'pay.example.invalid');
     });
   });
 }

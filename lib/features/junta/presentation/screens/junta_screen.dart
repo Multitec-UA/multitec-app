@@ -7,6 +7,8 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/junta/domain/entities/pending_approval.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/services/presentation/widgets/link_tile.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
@@ -25,12 +27,28 @@ class _JuntaScreenState extends State<JuntaScreen> {
   @override
   void initState() {
     super.initState();
+    _loadIfBoard(context.read<SubscriptionsCubit>().state);
+  }
+
+  /// Only the board may read `/junta/*`: a visitor who types `/board` is
+  /// sent to Planes, and must not fire three 403s on the way
+  /// (R2-functional 10).
+  void _loadIfBoard(SubscriptionsState subs) {
     final cubit = context.read<JuntaCubit>();
-    if (cubit.state.status.isInitial) cubit.load();
+    final isBoard = subs.profile?.role.isBoard ?? false;
+    if (isBoard && cubit.state.status.isInitial) cubit.load();
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SubscriptionsCubit, SubscriptionsState>(
+      listenWhen: (a, b) => a.profile?.role.isBoard != b.profile?.role.isBoard,
+      listener: (context, subs) => _loadIfBoard(subs),
+      child: _content(context),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mtColors;
     final cubit = context.read<JuntaCubit>();

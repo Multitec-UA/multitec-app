@@ -47,7 +47,6 @@ void main() {
     test('calls getScheduleItemsByType with correct parameters', () async {
       const type = ScheduleType.event;
       const cursor = 'cursor123';
-      const limit = 20;
 
       when(
         () => mockRepository.getScheduleItemsByType(any(), any()),

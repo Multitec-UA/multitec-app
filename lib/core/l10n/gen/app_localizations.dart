@@ -608,12 +608,6 @@ abstract class AppLocalizations {
   /// **'.'**
   String get privacyPolicySuffix;
 
-  /// No description provided for @privacyPolicyUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'https://www.google.com'**
-  String get privacyPolicyUrl;
-
   /// No description provided for @loadMoreError.
   ///
   /// In en, this message translates to:
@@ -1025,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @subBenefitClaudeSeat.
   ///
   /// In en, this message translates to:
-  /// **'Your Claude seat'**
+  /// **'Your Claude accounts'**
   String get subBenefitClaudeSeat;
 
   /// No description provided for @subClaudeStateNone.
@@ -2510,6 +2504,12 @@ abstract class AppLocalizations {
   /// **'Try another filter.'**
   String get agendaEmptyBody;
 
+  /// No description provided for @eventDateTbc.
+  ///
+  /// In en, this message translates to:
+  /// **'Date to be confirmed'**
+  String get eventDateTbc;
+
   /// No description provided for @eventAddToCalendar.
   ///
   /// In en, this message translates to:
@@ -3032,6 +3032,12 @@ abstract class AppLocalizations {
   /// **'today'**
   String get whenToday;
 
+  /// No description provided for @whenTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get whenTomorrow;
+
   /// No description provided for @whenDaysAgo.
   ///
   /// In en, this message translates to:
@@ -3197,7 +3203,7 @@ abstract class AppLocalizations {
   /// No description provided for @seatWaitlistDone.
   ///
   /// In en, this message translates to:
-  /// **'You will get a notice when a seat is free.'**
+  /// **'You will get a notice when an account is free.'**
   String get seatWaitlistDone;
 
   /// No description provided for @feeUnitPaidDays.
@@ -3287,7 +3293,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelClaudeSeparate.
   ///
   /// In en, this message translates to:
-  /// **'Your Claude seat is separate and stays as it is'**
+  /// **'Your Claude accounts are separate and stay as they are'**
   String get cancelClaudeSeparate;
 
   /// No description provided for @cancelCanReturn.
@@ -3938,10 +3944,22 @@ abstract class AppLocalizations {
   /// **'No accounts are free right now'**
   String get clProgrammeFullTitle;
 
-  /// No description provided for @clProgrammeFullBody.
+  /// No description provided for @clProgrammeFullNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts are free right now.'**
+  String get clProgrammeFullNote;
+
+  /// No description provided for @clProgrammeFullBodyWaitlist.
   ///
   /// In en, this message translates to:
   /// **'All {total} accounts of the programme are in use. You get a notice when one is free.'**
+  String clProgrammeFullBodyWaitlist(String total);
+
+  /// No description provided for @clProgrammeFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} accounts of the programme are in use. Check again later.'**
   String clProgrammeFullBody(String total);
 
   /// No description provided for @clNotifyMe.
@@ -4304,6 +4322,24 @@ abstract class AppLocalizations {
   /// **'More use'**
   String get clMoreUse;
 
+  /// No description provided for @clContinueSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on claude.multitecua.com'**
+  String get clContinueSeats;
+
+  /// No description provided for @clSeatsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'There you pick {tier} again and pay {amount} with Stripe.'**
+  String clSeatsNote(String tier, String amount);
+
+  /// No description provided for @clSeatsNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'There you pick {tier} again and pay {amount} with Stripe. Your {current} account does not change.'**
+  String clSeatsNoteAdd(String tier, String amount, String current);
+
   /// No description provided for @clPayToday.
   ///
   /// In en, this message translates to:
@@ -4357,30 +4393,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account is set up by hand within 24 hours. {free} accounts left.'**
   String clSetupNote(String free);
-
-  /// No description provided for @clPayAndRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay {amount} and request {tier}'**
-  String clPayAndRequest(String amount, String tier);
-
-  /// No description provided for @clPayAndAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay {amount} and add {tier}'**
-  String clPayAndAdd(String amount, String tier);
-
-  /// No description provided for @clStripeNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Stripe opens for the secure payment.'**
-  String get clStripeNote;
-
-  /// No description provided for @clStripeNoteAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Stripe opens. Your {tier} account does not change.'**
-  String clStripeNoteAdd(String tier);
 
   /// No description provided for @clYourTotal.
   ///
@@ -4466,10 +4478,16 @@ abstract class AppLocalizations {
   /// **'Finish the payment in Stripe and come back here.'**
   String get clCheckoutOpened;
 
+  /// No description provided for @clCannotChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'An account cannot be requested.'**
+  String get clCannotChoose;
+
   /// No description provided for @clCannotAdd.
   ///
   /// In en, this message translates to:
-  /// **'An account cannot be added now.'**
+  /// **'Another account cannot be added.'**
   String get clCannotAdd;
 
   /// No description provided for @svTitle.
@@ -4487,8 +4505,14 @@ abstract class AppLocalizations {
   /// No description provided for @svSearch.
   ///
   /// In en, this message translates to:
-  /// **'Search {count} services'**
-  String svSearch(String count);
+  /// **'{count, plural, =1{Search 1 service} other{Search {count} services}}'**
+  String svSearch(int count);
+
+  /// No description provided for @svSearchPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search services'**
+  String get svSearchPlain;
 
   /// No description provided for @svAll.
   ///
@@ -4793,7 +4817,7 @@ abstract class AppLocalizations {
   /// No description provided for @yoPaymentsSub.
   ///
   /// In en, this message translates to:
-  /// **'Fee and Claude, with their receipts'**
+  /// **'Your fee and its receipts'**
   String get yoPaymentsSub;
 
   /// No description provided for @yoApplicationTitle.

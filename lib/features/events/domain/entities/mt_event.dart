@@ -30,6 +30,14 @@ abstract class MtEvent with _$MtEvent {
 
     /// Null when nobody knows (sign-up happens outside the app).
     int? attendeesCount,
+
+    /// The organisers have not confirmed the date yet ("por confirmar" on
+    /// multitecua.com).
+    @Default(false) bool tentative,
+
+    /// The source gives only a month (`2027-01`): [startsAt] is its first
+    /// day, which must never be shown as the day.
+    @Default(false) bool monthOnly,
   }) = _MtEvent;
 
   const MtEvent._();
@@ -38,6 +46,10 @@ abstract class MtEvent with _$MtEvent {
   /// all-day event; the end of its start day when it has no end (the server
   /// uses the same rule).
   DateTime get finishesAt {
+    if (monthOnly && endsAt == null) {
+      // The whole month: its last day, 23:59:59.
+      return DateTime(startsAt.year, startsAt.month + 1, 0, 23, 59, 59);
+    }
     final end = endsAt;
     if (end != null && !allDay) return end;
     final last = end ?? startsAt;
@@ -45,6 +57,10 @@ abstract class MtEvent with _$MtEvent {
   }
 
   bool isPast(DateTime now) => finishesAt.isBefore(now);
+
+  /// The date may still move: show "Fecha por confirmar", no time and no
+  /// calendar button, and keep it out of "Próximo evento".
+  bool get dateUnconfirmed => tentative || monthOnly;
 
   /// An all-day event that runs over more than one calendar day.
   bool get isMultiDay {

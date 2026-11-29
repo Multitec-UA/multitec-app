@@ -6,13 +6,11 @@ import 'package:multitec_app/core/exceptions/guard.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
-import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
@@ -60,7 +58,9 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Uri?> _send(String path, {Map<String, dynamic>? body}) async {
     final response = await _api.post<dynamic>(
       path,
-      data: body,
+      // Always a JSON body, so every write is `application/json`: the
+      // server refuses cross-site form posts (R2-security 1).
+      data: body ?? const <String, dynamic>{},
       options: Options(
         headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
       ),
@@ -89,7 +89,9 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Uri> _post(String path, {Map<String, dynamic>? body}) async {
     final response = await _api.post<dynamic>(
       path,
-      data: body,
+      // Always a JSON body, so every write is `application/json`: the
+      // server refuses cross-site form posts (R2-security 1).
+      data: body ?? const <String, dynamic>{},
       options: Options(
         headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
       ),
@@ -130,13 +132,6 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   );
 
   @override
-  Future<Result<ClaudeSeat, Failure>> getClaudeSeat() => guardAsync(
-    () async =>
-        ClaudeSeatDto.fromJson(await _get('/v1/claude/seat')).toDomain(),
-    hint: 'HttpSubscriptionsRepository.getClaudeSeat',
-  );
-
-  @override
   Future<Result<RenewalQuote, Failure>> quoteRenewal() => guardAsync(() async {
     final m = (await _membership()).membership;
     return RenewalQuote.compute(
@@ -157,12 +152,6 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Result<Uri, Failure>> openBillingPortal() => guardAsync(
     () => _post('/v1/membership/portal'),
     hint: 'HttpSubscriptionsRepository.openBillingPortal',
-  );
-
-  @override
-  Future<Result<Uri, Failure>> openSeatPortal() => guardAsync(
-    () => _post('/v1/claude/seat/portal'),
-    hint: 'HttpSubscriptionsRepository.openSeatPortal',
   );
 
   @override
@@ -217,30 +206,10 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   );
 
   @override
-  Future<Result<Uri, Failure>> requestClaudeSeat(ClaudeTier tier) => guardAsync(
-    () => _post('/v1/claude/seat/subscribe', body: {'tier': tier.name}),
-    hint: 'HttpSubscriptionsRepository.requestClaudeSeat',
-  );
-
-  /// `POST /v1/claude/seat/cancel`: cancels at period end (or a Stripe page
-  /// to finish in, like [cancel]).
-  @override
-  Future<Result<Uri?, Failure>> cancelClaudeSeat() => guardAsync<Uri?>(
-    () => _send('/v1/claude/seat/cancel'),
-    hint: 'HttpSubscriptionsRepository.cancelClaudeSeat',
-  );
-
-  @override
   Future<Result<Unit, Failure>> joinClaudeWaitlist() => guardAsync(() async {
     await _send('/v1/claude/waitlist');
     return unit;
   }, hint: 'HttpSubscriptionsRepository.joinClaudeWaitlist');
-
-  @override
-  Future<Result<Uri?, Failure>> resumeClaudeSeat() => guardAsync<Uri?>(
-    () => _send('/v1/claude/seat/resume'),
-    hint: 'HttpSubscriptionsRepository.resumeClaudeSeat',
-  );
 
   // ---- Claude accounts (S-6) ----
 

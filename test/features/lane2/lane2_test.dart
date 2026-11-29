@@ -222,17 +222,11 @@ void main() {
 
     test('favourites are saved on the device and come back', () async {
       await cubit.toggleFavourite('books');
-      expect(
-        storage.data[LocalStorageKeys.favouriteLinks],
-        contains('books'),
-      );
+      expect(storage.data[LocalStorageKeys.favouriteLinks], contains('books'));
       final again = build();
       addTearDown(again.close);
       await again.load();
-      expect(
-        again.state.favourites.map((l) => l.id),
-        containsAll(['books']),
-      );
+      expect(again.state.favourites.map((l) => l.id), containsAll(['books']));
       await again.toggleFavourite('books');
       expect(
         storage.data[LocalStorageKeys.favouriteLinks],
@@ -419,6 +413,27 @@ void main() {
   });
 
   group('Junta', () {
+    // R2-functional 10: a visitor who types /board fires no /junta/* call.
+    testWidgets('a visitor never loads the board data', (tester) async {
+      final cubit = JuntaCubit(
+        DemoJuntaRepository(),
+        DemoLinksRepository(),
+        testClock,
+      );
+      addTearDown(cubit.close);
+      final kit = TestKit(DemoScenario.notMember);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
+      await tester.pumpMt(
+        const Scaffold(body: JuntaScreen(clock: testClock)),
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: kit.subscriptions),
+        ],
+      );
+      expect(cubit.state.status.isInitial, isTrue);
+    });
+
     testWidgets('summary, approvals, services and links', (tester) async {
       final cubit = JuntaCubit(
         DemoJuntaRepository(),
@@ -427,9 +442,15 @@ void main() {
       );
       addTearDown(cubit.close);
       await cubit.load();
+      final kit = TestKit(DemoScenario.junta);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
       await tester.pumpMt(
         const Scaffold(body: JuntaScreen(clock: testClock)),
-        providers: [BlocProvider.value(value: cubit)],
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: kit.subscriptions),
+        ],
       );
       expect(find.text('268'), findsOneWidget);
       expect(find.text('127'), findsOneWidget);
@@ -448,9 +469,15 @@ void main() {
       );
       addTearDown(cubit.close);
       await cubit.load();
+      final kit = TestKit(DemoScenario.junta);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
       await tester.pumpMt(
         const Scaffold(body: JuntaScreen(clock: testClock)),
-        providers: [BlocProvider.value(value: cubit)],
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: kit.subscriptions),
+        ],
       );
       await tester.tap(find.text('Revisar').first);
       await tester.pumpAndSettle();

@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:get_it/get_it.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/constants/environment.dart';
@@ -67,10 +67,8 @@ import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
@@ -78,12 +76,9 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_
 import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/user/data/repositories/user_repository_impl.dart';
@@ -93,6 +88,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final locator = GetIt.instance;
 const useMocks = false;
+
+/// The sign out of this build. The IAP web build has no schedule feature and
+/// no Firebase: building the schedule repository there threw before IAP's
+/// sign-out page could open (R2-functional 1), so it is never resolved.
+@visibleForTesting
+SignOutUseCase buildSignOutUseCase(
+  GetIt l, {
+  bool webIap = Environment.webIap,
+}) => SignOutUseCase(
+  l<AuthRepository>(),
+  webIap ? null : l<ScheduleRepository>(),
+);
 
 Future<void> serviceLocatorSetUp() async {
   /// Preferences ///
@@ -172,12 +179,7 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerFactory(
     () => SignInWithGoogleUseCase(locator<AuthRepository>()),
   );
-  locator.registerFactory(
-    () => SignOutUseCase(
-      locator<AuthRepository>(),
-      locator<ScheduleRepository>(),
-    ),
-  );
+  locator.registerFactory(() => buildSignOutUseCase(locator));
 
   /// User Feature ///
   // Repository
@@ -289,9 +291,6 @@ Future<void> serviceLocatorSetUp() async {
     () => GetClaudeAccountsUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
-    () => GetClaudeSeatUseCase(locator<SubscriptionsRepository>()),
-  );
-  locator.registerFactory(
     () => QuoteRenewalUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
@@ -310,19 +309,10 @@ Future<void> serviceLocatorSetUp() async {
     () => GetJoinUrlUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
-    () => RequestClaudeSeatUseCase(locator<SubscriptionsRepository>()),
-  );
-  locator.registerFactory(
-    () => CancelClaudeSeatUseCase(locator<SubscriptionsRepository>()),
-  );
-  locator.registerFactory(
     () => ResumeMembershipUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
     () => JoinClaudeWaitlistUseCase(locator<SubscriptionsRepository>()),
-  );
-  locator.registerFactory(
-    () => ResumeClaudeSeatUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
     () => SubscriptionsCubit(
@@ -343,14 +333,6 @@ Future<void> serviceLocatorSetUp() async {
       locator<PreviewCancellationUseCase>(),
       locator<CancelMembershipUseCase>(),
       locator<ResumeMembershipUseCase>(),
-    ),
-  );
-  locator.registerFactory(
-    () => ClaudeSeatCubit(
-      getSeat: locator<GetClaudeSeatUseCase>(),
-      requestSeat: locator<RequestClaudeSeatUseCase>(),
-      cancelSeat: locator<CancelClaudeSeatUseCase>(),
-      resumeSeat: locator<ResumeClaudeSeatUseCase>(),
     ),
   );
 

@@ -133,7 +133,6 @@
   "privacyPolicyPrefix": "By continuing you accept the ",
   "privacyPolicyLinkText": "privacy policy",
   "privacyPolicySuffix": ".",
-  "privacyPolicyUrl": "https://www.google.com",
   "loadMoreError": "Failed to load more items",
   "languageTitle": "Language",
   "themeSystemTitle": "System theme",
@@ -272,7 +271,7 @@
   "subBenefitWorkspace": "Your @multitecua.com account",
   "subBenefitDrive": "Your Drive files",
   "subBenefitEvents": "Member events",
-  "subBenefitClaudeSeat": "Your Claude seat",
+  "subBenefitClaudeSeat": "Your Claude accounts",
   "subClaudeStateNone": "No seat",
   "subClaudeStateRequested": "Requested",
   "subClaudeStateActive": "Active",
@@ -866,6 +865,7 @@
   "seatSentVisitor": "Members get Claude Team at half price.",
   "agendaEmptyTitle": "There are no events in this category",
   "agendaEmptyBody": "Try another filter.",
+  "eventDateTbc": "Date to be confirmed",
   "eventAddToCalendar": "Add to calendar",
   "eventAttendees": "{count, plural, =0{Nobody signed up yet} =1{1 person signed up} other{{count} people signed up}}",
   "@eventAttendees": {
@@ -1065,6 +1065,7 @@
   "statusFailed": "Failing",
   "statusOk": "All good",
   "whenToday": "today",
+  "whenTomorrow": "tomorrow",
   "whenDaysAgo": "{days} d ago",
   "@whenDaysAgo": {
     "placeholders": {
@@ -1134,7 +1135,7 @@
     }
   },
   "seatActNotify": "Notify me when a seat is free",
-  "seatWaitlistDone": "You will get a notice when a seat is free.",
+  "seatWaitlistDone": "You will get a notice when an account is free.",
   "feeUnitPaidDays": "paid fee days",
   "seatManageSentence": "You keep the seat until {date}. Cancelling takes two steps, without leaving the app.",
   "@seatManageSentence": {
@@ -1156,7 +1157,7 @@
   "seatChangeTierBody": "Cancel and ask for the other tier. You lose the seat if the programme fills up between the two steps.",
   "cancelAccountCloses": "After that, your @multitecua.com account and member access close",
   "cancelNoRefund": "There is no refund: the year is already paid",
-  "cancelClaudeSeparate": "Your Claude seat is separate and stays as it is",
+  "cancelClaudeSeparate": "Your Claude accounts are separate and stay as they are",
   "cancelCanReturn": "You can become a member again whenever you want",
   "applicationPendingLeft": "About {hours} h left.",
   "@applicationPendingLeft": {
@@ -1478,7 +1479,16 @@
     }
   },
   "clProgrammeFullTitle": "No accounts are free right now",
-  "clProgrammeFullBody": "All {total} accounts of the programme are in use. You get a notice when one is free.",
+  "clProgrammeFullNote": "No accounts are free right now.",
+  "clProgrammeFullBodyWaitlist": "All {total} accounts of the programme are in use. You get a notice when one is free.",
+  "@clProgrammeFullBodyWaitlist": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clProgrammeFullBody": "All {total} accounts of the programme are in use. Check again later.",
   "@clProgrammeFullBody": {
     "placeholders": {
       "total": {
@@ -1703,6 +1713,32 @@
     }
   },
   "clMoreUse": "More use",
+  "clContinueSeats": "Continue on claude.multitecua.com",
+  "clSeatsNote": "There you pick {tier} again and pay {amount} with Stripe.",
+  "@clSeatsNote": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clSeatsNoteAdd": "There you pick {tier} again and pay {amount} with Stripe. Your {current} account does not change.",
+  "@clSeatsNoteAdd": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
   "clPayToday": "You pay today",
   "clFreeUntil": "Free until {date}",
   "@clFreeUntil": {
@@ -1746,37 +1782,6 @@
       }
     }
   },
-  "clPayAndRequest": "Pay {amount} and request {tier}",
-  "@clPayAndRequest": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "clPayAndAdd": "Pay {amount} and add {tier}",
-  "@clPayAndAdd": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "clStripeNote": "Stripe opens for the secure payment.",
-  "clStripeNoteAdd": "Stripe opens. Your {tier} account does not change.",
-  "@clStripeNoteAdd": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
   "clYourTotal": "Your total a month",
   "clNowTotal": "Now",
   "clNowOnDay": "Now, on day {day}",
@@ -1815,17 +1820,19 @@
   "clB3Title": "Separate chats and projects",
   "clB3Sub": "What you do in one account does not appear in the other.",
   "clCheckoutOpened": "Finish the payment in Stripe and come back here.",
-  "clCannotAdd": "An account cannot be added now.",
+  "clCannotChoose": "An account cannot be requested.",
+  "clCannotAdd": "Another account cannot be added.",
   "svTitle": "Services",
   "svLede": "Everything you have as a member, in one place.",
-  "svSearch": "Search {count} services",
+  "svSearch": "{count, plural, =1{Search 1 service} other{Search {count} services}}",
   "@svSearch": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
+  "svSearchPlain": "Search services",
   "svAll": "All",
   "svChipMultitec": "Multitec",
   "svChipGoogle": "Google",
@@ -1904,7 +1911,7 @@
   "yoLanguage": "Language",
   "yoAccountSection": "Your account",
   "yoPayments": "My payments",
-  "yoPaymentsSub": "Fee and Claude, with their receipts",
+  "yoPaymentsSub": "Your fee and its receipts",
   "yoApplicationTitle": "My application",
   "yoHelpTitle": "Help and ideas",
   "yoHelpSub": "Report a problem or suggest an idea",

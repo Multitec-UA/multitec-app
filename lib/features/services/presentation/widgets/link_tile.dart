@@ -5,6 +5,9 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 
 IconData linkIcon(QuickLink l) => switch (l.id) {
+  // The board's links look the same here as in Servicios (R2-10).
+  'cms' => Icons.edit,
+  'claude-board' => Icons.table_chart,
   'discord' => Icons.groups_outlined,
   'telegram' => Icons.send_outlined,
   'whatsapp' => Icons.forum_outlined,
@@ -24,6 +27,17 @@ IconData linkIcon(QuickLink l) => switch (l.id) {
   },
 };
 
+/// The app's own name and line for a link Servicios also shows, so one link
+/// never has two names; the server's texts for the rest.
+(String, String?) linkTexts(BuildContext context, QuickLink l) {
+  final l10n = context.l10n;
+  return switch (l.id) {
+    'cms' => (l10n.svCmsTitle, l10n.svCmsSub),
+    'claude-board' => (l10n.svClaudeBoardTitle, l10n.svClaudeBoardSub),
+    _ => (l.title, l.description),
+  };
+}
+
 /// A directory row: icon, title, description, favourite star and the
 /// "opens outside the app" mark.
 class LinkTile extends StatelessWidget {
@@ -41,13 +55,14 @@ class LinkTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
+    final (title, subtitle) = linkTexts(context, link);
     return Row(
       children: [
         Expanded(
           child: MtActionTile(
             icon: linkIcon(link),
-            title: link.title,
-            subtitle: link.description,
+            title: title,
+            subtitle: subtitle,
             external: true,
             trailing: onFavourite == null,
             onTap: onOpen,

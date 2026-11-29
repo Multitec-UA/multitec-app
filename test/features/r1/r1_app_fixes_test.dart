@@ -20,30 +20,21 @@ import 'package:multitec_app/features/notifications/domain/repositories/notifica
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_view_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/fee_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
@@ -269,78 +260,9 @@ void main() {
         findsOneWidget,
       );
     });
-
-    test('a resume answered with a Stripe page is finished there', () async {
-      final kit = TestKit(DemoScenario.active);
-      addTearDown(kit.dispose);
-      final repo = FailingRepository(inner: kit.repo)
-        ..cancelUri = null
-        ..resumeUri = Uri.parse('https://billing.stripe.com/p/session/y');
-      final seat = ClaudeSeatCubit(
-        getSeat: GetClaudeSeatUseCase(repo),
-        requestSeat: RequestClaudeSeatUseCase(repo),
-        cancelSeat: CancelClaudeSeatUseCase(repo),
-        resumeSeat: ResumeClaudeSeatUseCase(repo),
-      );
-      addTearDown(seat.close);
-      await seat.load();
-      await seat.resume();
-      expect(seat.state.inStripe, SeatInStripe.resume);
-      expect(seat.state.redirectUrl?.host, 'billing.stripe.com');
-    });
   });
 
-  group('seat cancel, mockups 10 and 10b (D6)', () {
-    testWidgets('step 1: intro, five consequences, keep is the primary', (
-      tester,
-    ) async {
-      final kit = TestKit(DemoScenario.active);
-      addTearDown(kit.dispose);
-      final seat = kit.seat();
-      addTearDown(seat.close);
-      await seat.load();
-      await tester.pumpMt(
-        SeatCancelScreen(onDone: () {}, clock: testClock),
-        providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
-      );
-      expect(find.text('¿CANCELAR TU PLAZA?'), findsOneWidget);
-      expect(
-        find.textContaining('Tu cuota de socio no cambia'),
-        findsOneWidget,
-      );
-      expect(find.text('No habrá más cobros.'), findsOneWidget);
-      expect(find.textContaining('no se reembolsa'), findsOneWidget);
-      await tester.scrollTo(find.text('Tu plaza queda libre para otro socio.'));
-      expect(
-        find.text('Ese día pierdes el acceso al equipo de Claude.'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Para cambiar de plan, cancela y pide el otro.'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Tu plaza queda libre para otro socio.'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(FilledButton, 'Mantener mi plaza'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(OutlinedButton, 'Seguir con la cancelación'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Seguir con la cancelación'));
-      await tester.pump();
-      expect(find.text('Cobros futuros'), findsOneWidget);
-      expect(find.text('Claude Team Standard'), findsOneWidget);
-      expect(
-        find.widgetWithText(FilledButton, 'Mantener mi plaza'),
-        findsOneWidget,
-      );
-    });
-  });
+  group('seat cancel, mockups 10 and 10b (D6)', () {});
 
   group('partial failures (D5, D7, F3, F4)', () {
     testWidgets('Stripe down: the fee card stays, the Claude card says so', (
@@ -431,33 +353,7 @@ void main() {
     });
   });
 
-  group('seat prices from the server (F2)', () {
-    test('tiers and prices maps, unknown and unavailable tiers', () {
-      final seat = ClaudeSeatDto.fromJson({
-        'status': 'none',
-        'capacity': {'free': 100, 'total': 150},
-        'tiers': {
-          'standard': {
-            'price_cents': 1000,
-            'currency': 'EUR',
-            'available': true,
-          },
-          'premium': {'price_cents': null, 'available': false},
-        },
-      }).toDomain();
-      expect(seat.tierPriceCents, {ClaudeTier.standard: 1000});
-      expect(seat.unavailableTiers, {ClaudeTier.premium});
-      final flat = ClaudeSeatDto.fromJson({
-        'status': 'none',
-        'prices': {'standard': 1000, 'premium': 4500},
-      }).toDomain();
-      expect(flat.tierPriceCents[ClaudeTier.premium], 4500);
-      expect(
-        ClaudeSeatDto.fromJson({'status': 'none'}).toDomain().tierPriceCents,
-        isEmpty,
-      );
-    });
-  });
+  group('seat prices from the server (F2)', () {});
 
   group('desktop (D2, D13)', () {
     // Round D3 (DESIGN-V2 decision 4): from 1024 px the side rail and

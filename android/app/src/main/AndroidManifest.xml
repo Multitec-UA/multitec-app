@@ -38,6 +38,8 @@
          lets the app see the apps that handle these intents when they are
          declared here. -->
     <queries>
+        <!-- M-14: "Correo" opens the Gmail app when it is installed. -->
+        <package android:name="com.google.android.gm" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

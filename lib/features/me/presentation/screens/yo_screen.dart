@@ -11,6 +11,7 @@ import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
@@ -367,7 +368,9 @@ class MemberCard extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (!membership.state.grantsAccess) ...[
+                    // Only a year that ran out is "Caducada"; a visitor
+                    // never had one (R2-functional 4).
+                    if (membership.state == MembershipState.expired) ...[
                       const SizedBox(height: 8),
                       Text(
                         l10n.feeStatusExpired.toUpperCase(),

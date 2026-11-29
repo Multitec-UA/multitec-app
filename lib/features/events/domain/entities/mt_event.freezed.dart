@@ -20,7 +20,11 @@ mixin _$MtEvent {
  bool get allDay; String? get location; String? get summary; Uri? get imageUrl;/// Where to sign up when the event is not signed up in the app
 /// (Eventbrite, a form). Null means the RSVP is native.
  Uri? get signupUrl; bool get free; bool get attending;/// Null when nobody knows (sign-up happens outside the app).
- int? get attendeesCount;
+ int? get attendeesCount;/// The organisers have not confirmed the date yet ("por confirmar" on
+/// multitecua.com).
+ bool get tentative;/// The source gives only a month (`2027-01`): [startsAt] is its first
+/// day, which must never be shown as the day.
+ bool get monthOnly;
 /// Create a copy of MtEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +35,16 @@ $MtEventCopyWith<MtEvent> get copyWith => _$MtEventCopyWithImpl<MtEvent>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MtEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.signupUrl, signupUrl) || other.signupUrl == signupUrl)&&(identical(other.free, free) || other.free == free)&&(identical(other.attending, attending) || other.attending == attending)&&(identical(other.attendeesCount, attendeesCount) || other.attendeesCount == attendeesCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MtEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.signupUrl, signupUrl) || other.signupUrl == signupUrl)&&(identical(other.free, free) || other.free == free)&&(identical(other.attending, attending) || other.attending == attending)&&(identical(other.attendeesCount, attendeesCount) || other.attendeesCount == attendeesCount)&&(identical(other.tentative, tentative) || other.tentative == tentative)&&(identical(other.monthOnly, monthOnly) || other.monthOnly == monthOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,startsAt,category,endsAt,allDay,location,summary,imageUrl,signupUrl,free,attending,attendeesCount);
+int get hashCode => Object.hash(runtimeType,id,title,startsAt,category,endsAt,allDay,location,summary,imageUrl,signupUrl,free,attending,attendeesCount,tentative,monthOnly);
 
 @override
 String toString() {
-  return 'MtEvent(id: $id, title: $title, startsAt: $startsAt, category: $category, endsAt: $endsAt, allDay: $allDay, location: $location, summary: $summary, imageUrl: $imageUrl, signupUrl: $signupUrl, free: $free, attending: $attending, attendeesCount: $attendeesCount)';
+  return 'MtEvent(id: $id, title: $title, startsAt: $startsAt, category: $category, endsAt: $endsAt, allDay: $allDay, location: $location, summary: $summary, imageUrl: $imageUrl, signupUrl: $signupUrl, free: $free, attending: $attending, attendeesCount: $attendeesCount, tentative: $tentative, monthOnly: $monthOnly)';
 }
 
 
@@ -51,7 +55,7 @@ abstract mixin class $MtEventCopyWith<$Res>  {
   factory $MtEventCopyWith(MtEvent value, $Res Function(MtEvent) _then) = _$MtEventCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, DateTime startsAt, EventCategory category, DateTime? endsAt, bool allDay, String? location, String? summary, Uri? imageUrl, Uri? signupUrl, bool free, bool attending, int? attendeesCount
+ String id, String title, DateTime startsAt, EventCategory category, DateTime? endsAt, bool allDay, String? location, String? summary, Uri? imageUrl, Uri? signupUrl, bool free, bool attending, int? attendeesCount, bool tentative, bool monthOnly
 });
 
 
@@ -68,7 +72,7 @@ class _$MtEventCopyWithImpl<$Res>
 
 /// Create a copy of MtEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? category = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? summary = freezed,Object? imageUrl = freezed,Object? signupUrl = freezed,Object? free = null,Object? attending = null,Object? attendeesCount = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? category = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? summary = freezed,Object? imageUrl = freezed,Object? signupUrl = freezed,Object? free = null,Object? attending = null,Object? attendeesCount = freezed,Object? tentative = null,Object? monthOnly = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -83,7 +87,9 @@ as Uri?,signupUrl: freezed == signupUrl ? _self.signupUrl : signupUrl // ignore:
 as Uri?,free: null == free ? _self.free : free // ignore: cast_nullable_to_non_nullable
 as bool,attending: null == attending ? _self.attending : attending // ignore: cast_nullable_to_non_nullable
 as bool,attendeesCount: freezed == attendeesCount ? _self.attendeesCount : attendeesCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,tentative: null == tentative ? _self.tentative : tentative // ignore: cast_nullable_to_non_nullable
+as bool,monthOnly: null == monthOnly ? _self.monthOnly : monthOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -168,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount,  bool tentative,  bool monthOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MtEvent() when $default != null:
-return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount,_that.tentative,_that.monthOnly);case _:
   return orElse();
 
 }
@@ -189,10 +195,10 @@ return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount,  bool tentative,  bool monthOnly)  $default,) {final _that = this;
 switch (_that) {
 case _MtEvent():
-return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount,_that.tentative,_that.monthOnly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +215,10 @@ return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime startsAt,  EventCategory category,  DateTime? endsAt,  bool allDay,  String? location,  String? summary,  Uri? imageUrl,  Uri? signupUrl,  bool free,  bool attending,  int? attendeesCount,  bool tentative,  bool monthOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _MtEvent() when $default != null:
-return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,_that.allDay,_that.location,_that.summary,_that.imageUrl,_that.signupUrl,_that.free,_that.attending,_that.attendeesCount,_that.tentative,_that.monthOnly);case _:
   return null;
 
 }
@@ -224,7 +230,7 @@ return $default(_that.id,_that.title,_that.startsAt,_that.category,_that.endsAt,
 
 
 class _MtEvent extends MtEvent {
-  const _MtEvent({required this.id, required this.title, required this.startsAt, required this.category, this.endsAt, this.allDay = false, this.location, this.summary, this.imageUrl, this.signupUrl, this.free = false, this.attending = false, this.attendeesCount}): super._();
+  const _MtEvent({required this.id, required this.title, required this.startsAt, required this.category, this.endsAt, this.allDay = false, this.location, this.summary, this.imageUrl, this.signupUrl, this.free = false, this.attending = false, this.attendeesCount, this.tentative = false, this.monthOnly = false}): super._();
   
 
 @override final  String id;
@@ -246,6 +252,12 @@ class _MtEvent extends MtEvent {
 @override@JsonKey() final  bool attending;
 /// Null when nobody knows (sign-up happens outside the app).
 @override final  int? attendeesCount;
+/// The organisers have not confirmed the date yet ("por confirmar" on
+/// multitecua.com).
+@override@JsonKey() final  bool tentative;
+/// The source gives only a month (`2027-01`): [startsAt] is its first
+/// day, which must never be shown as the day.
+@override@JsonKey() final  bool monthOnly;
 
 /// Create a copy of MtEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -257,16 +269,16 @@ _$MtEventCopyWith<_MtEvent> get copyWith => __$MtEventCopyWithImpl<_MtEvent>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MtEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.signupUrl, signupUrl) || other.signupUrl == signupUrl)&&(identical(other.free, free) || other.free == free)&&(identical(other.attending, attending) || other.attending == attending)&&(identical(other.attendeesCount, attendeesCount) || other.attendeesCount == attendeesCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MtEvent&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.category, category) || other.category == category)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.signupUrl, signupUrl) || other.signupUrl == signupUrl)&&(identical(other.free, free) || other.free == free)&&(identical(other.attending, attending) || other.attending == attending)&&(identical(other.attendeesCount, attendeesCount) || other.attendeesCount == attendeesCount)&&(identical(other.tentative, tentative) || other.tentative == tentative)&&(identical(other.monthOnly, monthOnly) || other.monthOnly == monthOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,startsAt,category,endsAt,allDay,location,summary,imageUrl,signupUrl,free,attending,attendeesCount);
+int get hashCode => Object.hash(runtimeType,id,title,startsAt,category,endsAt,allDay,location,summary,imageUrl,signupUrl,free,attending,attendeesCount,tentative,monthOnly);
 
 @override
 String toString() {
-  return 'MtEvent(id: $id, title: $title, startsAt: $startsAt, category: $category, endsAt: $endsAt, allDay: $allDay, location: $location, summary: $summary, imageUrl: $imageUrl, signupUrl: $signupUrl, free: $free, attending: $attending, attendeesCount: $attendeesCount)';
+  return 'MtEvent(id: $id, title: $title, startsAt: $startsAt, category: $category, endsAt: $endsAt, allDay: $allDay, location: $location, summary: $summary, imageUrl: $imageUrl, signupUrl: $signupUrl, free: $free, attending: $attending, attendeesCount: $attendeesCount, tentative: $tentative, monthOnly: $monthOnly)';
 }
 
 
@@ -277,7 +289,7 @@ abstract mixin class _$MtEventCopyWith<$Res> implements $MtEventCopyWith<$Res> {
   factory _$MtEventCopyWith(_MtEvent value, $Res Function(_MtEvent) _then) = __$MtEventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, DateTime startsAt, EventCategory category, DateTime? endsAt, bool allDay, String? location, String? summary, Uri? imageUrl, Uri? signupUrl, bool free, bool attending, int? attendeesCount
+ String id, String title, DateTime startsAt, EventCategory category, DateTime? endsAt, bool allDay, String? location, String? summary, Uri? imageUrl, Uri? signupUrl, bool free, bool attending, int? attendeesCount, bool tentative, bool monthOnly
 });
 
 
@@ -294,7 +306,7 @@ class __$MtEventCopyWithImpl<$Res>
 
 /// Create a copy of MtEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? category = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? summary = freezed,Object? imageUrl = freezed,Object? signupUrl = freezed,Object? free = null,Object? attending = null,Object? attendeesCount = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? category = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? summary = freezed,Object? imageUrl = freezed,Object? signupUrl = freezed,Object? free = null,Object? attending = null,Object? attendeesCount = freezed,Object? tentative = null,Object? monthOnly = null,}) {
   return _then(_MtEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -309,7 +321,9 @@ as Uri?,signupUrl: freezed == signupUrl ? _self.signupUrl : signupUrl // ignore:
 as Uri?,free: null == free ? _self.free : free // ignore: cast_nullable_to_non_nullable
 as bool,attending: null == attending ? _self.attending : attending // ignore: cast_nullable_to_non_nullable
 as bool,attendeesCount: freezed == attendeesCount ? _self.attendeesCount : attendeesCount // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,tentative: null == tentative ? _self.tentative : tentative // ignore: cast_nullable_to_non_nullable
+as bool,monthOnly: null == monthOnly ? _self.monthOnly : monthOnly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

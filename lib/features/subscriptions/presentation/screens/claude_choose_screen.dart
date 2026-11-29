@@ -129,7 +129,8 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
             const SizedBox(height: 16),
           if (!c.canAdd)
             MtInfo(
-              lead: l10n.clCannotAdd,
+              // Nobody "adds" a first account (R2-6).
+              lead: adding ? l10n.clCannotAdd : l10n.clCannotChoose,
               text: claudeAddBlockedNote(context, c) ?? '',
             )
           else
@@ -152,16 +153,12 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // claude-seats takes the type on its own page, so the
+                  // button says where it goes and the note says the member
+                  // picks the type there again (R2-functional 6).
                   MtBtn(
-                    label: adding
-                        ? l10n.clPayAndAdd(
-                            context.money(first.amountCents),
-                            context.tierWord(tier),
-                          )
-                        : l10n.clPayAndRequest(
-                            context.money(first.amountCents),
-                            context.tierWord(tier),
-                          ),
+                    label: l10n.clContinueSeats,
+                    trailingIcon: Icons.open_in_new,
                     large: true,
                     expand: true,
                     onPressed: _busy ? null : () => _pay(tier),
@@ -169,10 +166,15 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                   const SizedBox(height: 8),
                   Text(
                     adding
-                        ? l10n.clStripeNoteAdd(
+                        ? l10n.clSeatsNoteAdd(
+                            context.tierWord(tier),
+                            context.money(first.amountCents),
                             context.tierWord(c.accounts.first.tier),
                           )
-                        : l10n.clStripeNote,
+                        : l10n.clSeatsNote(
+                            context.tierWord(tier),
+                            context.money(first.amountCents),
+                          ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: MtFontSize.sm,

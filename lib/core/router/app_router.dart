@@ -39,6 +39,7 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';
 
 enum AppRoute {
   login('/login'),
@@ -87,10 +88,6 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
   renew: () => context.push(AppRoute.feeRenew.path),
   join: () => context.push(AppRoute.join.path),
   application: () => context.push(AppRoute.application.path),
-  manageSeat: () => context.push(AppRoute.seat.path),
-  requestSeat: () => context.push(AppRoute.seatRequest.path),
-  waitlist: () => joinWaitlist(context),
-  seatPayments: () => openSeatPortal(context),
 );
 
 /// Where the Claude band's buttons lead (S-6).
@@ -343,8 +340,22 @@ final goRouter = GoRouter(
         );
       },
     ),
-    _page(AppRoute.join, (context) => const JoinScreen()),
-    _page(AppRoute.application, (context) => const ApplicationScreen()),
+    // Visitor pages: a member is sent to the fee screen (R2-11).
+    _page(
+      AppRoute.join,
+      (context) => VisitorsOnly(
+        onMember: () => context.pushReplacement(AppRoute.fee.path),
+        child: const JoinScreen(),
+      ),
+    ),
+    _page(
+      AppRoute.application,
+      (context) => VisitorsOnly(
+        onMember: () => context.pushReplacement(AppRoute.fee.path),
+        keepWithApplication: true,
+        child: const ApplicationScreen(),
+      ),
+    ),
     _page(
       AppRoute.seat,
       (context) => ClaudeManageScreen(

@@ -35,6 +35,20 @@ String eventTime(MtEvent e) =>
 /// several days its dates ("6 oct – 10 nov"); null for a one-day all-day
 /// event, whose date the card already shows.
 String? eventCardWhen(BuildContext context, MtEvent e) {
+  final l10n = context.l10n;
+  // Provisional dates: the month alone, or the day without a time.
+  if (e.monthOnly) {
+    return '${MtFormat.monthYear(context, e.startsAt)} · ${l10n.eventDateTbc}';
+  }
+  if (e.tentative) {
+    final range = e.isMultiDay
+        ? l10n.eventDateRange(
+            MtFormat.dayMonth(context, e.startsAt),
+            MtFormat.dayMonth(context, e.endsAt!),
+          )
+        : null;
+    return [?range, l10n.eventDateTbc].join(' · ');
+  }
   if (!e.allDay) return eventTime(e);
   if (!e.isMultiDay) return null;
   return context.l10n.eventDateRange(
@@ -43,10 +57,32 @@ String? eventCardWhen(BuildContext context, MtEvent e) {
   );
 }
 
+/// The kicker of the compact card in Planes: "JUE 26 NOV · 18:30", and
+/// for an event over several days only its range ("26 nov – 3 dic"), never
+/// the start day in front of it again (R2-4).
+String eventCompactWhen(BuildContext context, MtEvent e) {
+  final time = eventCardWhen(context, e);
+  if (e.allDay && e.isMultiDay && time != null) return time;
+  final day = MtFormat.dayMonth(context, e.startsAt);
+  final weekday = MtFormat.weekdayShort(context, e.startsAt);
+  return [
+    '$weekday $day',
+    if (time != null && time.isNotEmpty) time,
+  ].join(' · ');
+}
+
 /// The full "when" of the detail screen: "6 oct 2026 · 18:30", "6 oct 2026",
 /// or "26 nov 2026 – 3 dic 2026".
 String eventWhen(BuildContext context, MtEvent e) {
+  final tbc = context.l10n.eventDateTbc;
+  if (e.monthOnly) return '${MtFormat.monthYear(context, e.startsAt)} · $tbc';
   final day = MtFormat.date(context, e.startsAt);
+  if (e.tentative) {
+    final when = e.isMultiDay
+        ? context.l10n.eventDateRange(day, MtFormat.date(context, e.endsAt!))
+        : day;
+    return '$when · $tbc';
+  }
   if (!e.allDay) return '$day · ${eventTime(e)}';
   if (!e.isMultiDay) return day;
   return context.l10n.eventDateRange(day, MtFormat.date(context, e.endsAt!));

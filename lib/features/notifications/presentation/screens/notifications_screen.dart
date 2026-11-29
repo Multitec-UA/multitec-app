@@ -27,10 +27,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (cubit.state.status.isInitial) cubit.load();
   }
 
+  /// Calendar days, not 24 h spans: an event notice carries the event's
+  /// own start, which is usually in the coming days (R2-3).
   String _when(BuildContext context, DateTime at, DateTime now) {
     final l10n = context.l10n;
-    final days = now.difference(at).inDays;
-    if (days <= 0) return l10n.whenToday;
+    final days = now.daysSince(at);
+    if (days == 0) return l10n.whenToday;
+    if (days == -1) return l10n.whenTomorrow;
+    if (days < 0) {
+      return '${MtFormat.weekdayShort(context, at)} '
+          '${MtFormat.dayMonth(context, at)}';
+    }
     if (days < 7) return l10n.whenDaysAgo(days);
     return MtFormat.dayMonth(context, at);
   }

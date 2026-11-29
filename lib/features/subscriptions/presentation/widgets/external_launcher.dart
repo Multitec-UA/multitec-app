@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,9 +25,36 @@ import 'package:url_launcher/url_launcher.dart';
   );
 }
 
+/// The Android app that should open [url] although it does not claim the
+/// link itself: Gmail for `mail.google.com` (M-14). Null for every other
+/// link, and off Android.
+String? ownerAppOf(Uri url, {bool web = kIsWeb, TargetPlatform? platform}) {
+  if (web || (platform ?? defaultTargetPlatform) != TargetPlatform.android) {
+    return null;
+  }
+  if (url.scheme == 'https' && url.host == 'mail.google.com') {
+    return 'com.google.android.gm';
+  }
+  return null;
+}
+
+@visibleForTesting
+const MethodChannel appsChannel = MethodChannel('com.multitec.app/apps');
+
 /// Opens [url] outside the app (see [externalLaunch]). False when nothing
 /// could open it.
 Future<bool> launchExternal(Uri url) async {
+  final app = ownerAppOf(url);
+  if (app != null) {
+    try {
+      final opened = await appsChannel.invokeMethod<bool>('openApp', {
+        'package': app,
+      });
+      if (opened ?? false) return true;
+    } on Object {
+      // No such app or no channel: the web page below.
+    }
+  }
   final how = externalLaunch(url);
   try {
     return await launchUrl(

@@ -11,20 +11,15 @@ import 'package:multitec_app/features/notifications/presentation/cubits/notifica
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/request_claude_seat_usecase.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 // ignore: depend_on_referenced_packages
@@ -99,13 +94,6 @@ class TestKit {
     PreviewCancellationUseCase(repo),
     CancelMembershipUseCase(repo),
     ResumeMembershipUseCase(repo),
-  );
-
-  ClaudeSeatCubit seat() => ClaudeSeatCubit(
-    getSeat: GetClaudeSeatUseCase(repo),
-    requestSeat: RequestClaudeSeatUseCase(repo),
-    cancelSeat: CancelClaudeSeatUseCase(repo),
-    resumeSeat: ResumeClaudeSeatUseCase(repo),
   );
 
   Future<void> dispose() async {

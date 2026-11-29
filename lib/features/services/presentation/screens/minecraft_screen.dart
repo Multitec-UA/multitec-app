@@ -47,7 +47,7 @@ class MinecraftScreen extends StatelessWidget {
               const MtSkeleton(height: 260, radius: 14),
           ];
         } else {
-          final daysLeft = server.accessUntil?.difference(now).inDays ?? 0;
+          final daysLeft = server.accessUntil?.daysSince(now) ?? 0;
           kids = [
             _ServerCard(server: server),
             const SizedBox(height: 12),

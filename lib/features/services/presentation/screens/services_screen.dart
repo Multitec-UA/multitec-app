@@ -182,8 +182,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 ).contains(q))
               (spec, link),
         ];
+        // The count is only known once the list is in (R2-7).
         final search = MtSearchField(
-          hint: l10n.svSearch('${visible.length}'),
+          hint: s.hasData ? l10n.svSearch(visible.length) : l10n.svSearchPlain,
           onChanged: cubit.setQuery,
         );
         Widget group(ServiceGroup g, String title, {double top = 24}) {
@@ -283,17 +284,18 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(child: _Head(l10n.svTitle, l10n.svLede)),
-                  const SizedBox(width: 24),
-                  SizedBox(width: 360, child: search),
+                  if (!s.isError) ...[
+                    const SizedBox(width: 24),
+                    SizedBox(width: 360, child: search),
+                  ],
                 ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Head(l10n.svTitle, null),
-                  search,
-                  const SizedBox(height: 4),
-                  chips,
+                  // Nothing to search or filter in a list that failed.
+                  if (!s.isError) ...[search, const SizedBox(height: 4), chips],
                 ],
               );
         return RefreshIndicator(

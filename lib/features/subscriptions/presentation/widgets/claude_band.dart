@@ -148,20 +148,45 @@ class ClaudeBandActions extends StatelessWidget {
     );
     final canAdd = claude.canAdd && serverAllows(ServerFeature.seatRequest);
     if (canAdd) {
-      return Row(
-        children: [
-          Expanded(child: manage),
-          const SizedBox(width: 8),
-          Expanded(
-            child: MtBtn(
-              label: l10n.clAdd,
-              icon: Icons.add,
-              kind: MtBtnKind.outline,
-              onPressed: offline ? null : nav.add,
-              expand: true,
+      final add = MtBtn(
+        label: l10n.clAdd,
+        icon: Icons.add,
+        kind: MtBtnKind.outline,
+        onPressed: offline ? null : nav.add,
+        expand: true,
+      );
+      // Side by side only when "Añadir cuenta" fits on one line in half the
+      // band; otherwise one under the other (R2-5).
+      return LayoutBuilder(
+        builder: (context, box) {
+          final label = TextPainter(
+            text: TextSpan(
+              text: l10n.clAdd,
+              style: const TextStyle(
+                fontFamily: MtTypography.family,
+                fontSize: MtFontSize.base,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+              ),
             ),
-          ),
-        ],
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          // Icon 18 + gap 8 + padding 2 x 20 + border 2 x 2.
+          final needed = label.width + 18 + 8 + 40 + 4;
+          label.dispose();
+          if ((box.maxWidth - 8) / 2 >= needed) {
+            return Row(
+              children: [
+                Expanded(child: manage),
+                const SizedBox(width: 8),
+                Expanded(child: add),
+              ],
+            );
+          }
+          return Column(children: [manage, const SizedBox(height: 8), add]);
+        },
       );
     }
     final why = claudeAddBlockedNote(context, claude);
@@ -193,7 +218,7 @@ String? claudeAddBlockedNote(BuildContext context, ClaudeAccounts c) {
       // "one in each" would be false.
       return c.count >= 2 ? l10n.clFullNote : l10n.clFullNoteMember;
     case ClaudeAddBlocked.programmeFull:
-      return l10n.clProgrammeFullTitle;
+      return l10n.clProgrammeFullNote;
     case ClaudeAddBlocked.noWorkspace:
       return l10n.clNoWorkspaceTitle;
     case ClaudeAddBlocked.notMember:
@@ -244,19 +269,22 @@ class ClaudeSell extends StatelessWidget {
           ],
         );
     if (full || noWorkspace) {
+      final waitlist =
+          nav.waitlist != null && serverAllows(ServerFeature.waitlist);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           header,
           const SizedBox(height: 8),
+          // Promise a notice only when the waitlist exists (R2-6).
           _Dim(
-            full
-                ? l10n.clProgrammeFullBody('${c.capacityTotal ?? 150}')
-                : l10n.clNoWorkspaceBody,
+            !full
+                ? l10n.clNoWorkspaceBody
+                : waitlist
+                ? l10n.clProgrammeFullBodyWaitlist('${c.capacityTotal ?? 150}')
+                : l10n.clProgrammeFullBody('${c.capacityTotal ?? 150}'),
           ),
-          if (full &&
-              nav.waitlist != null &&
-              serverAllows(ServerFeature.waitlist)) ...[
+          if (full && waitlist) ...[
             const SizedBox(height: 12),
             MtBtn(
               label: l10n.clNotifyMe,

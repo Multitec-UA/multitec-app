@@ -181,7 +181,8 @@ class EventCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${event.startsAt.day}',
+                    // A month-only date has no day to print.
+                    event.monthOnly ? '?' : '${event.startsAt.day}',
                     style: TextStyle(
                       fontSize: MtFontSize.lg,
                       fontWeight: FontWeight.w700,

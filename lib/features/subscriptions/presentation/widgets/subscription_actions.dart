@@ -18,19 +18,6 @@ Future<void> openBillingPortal(BuildContext context) async {
   );
 }
 
-/// Opens the Stripe billing portal of the Claude seat (its card and its
-/// monthly receipts).
-Future<void> openSeatPortal(BuildContext context) async {
-  final result = await locator<OpenBillingPortalUseCase>()(seat: true);
-  if (!context.mounted) return;
-  await result.when(
-    (url) => openExternal(context, url),
-    (_) async => ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.commonOpenFailed))),
-  );
-}
-
 /// Asks for the checkout page of a visitor and opens it.
 Future<void> startJoin(BuildContext context) async {
   final result = await locator<GetJoinUrlUseCase>()();

@@ -489,7 +489,7 @@ class MtSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mtColors;
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(
         color: c.inkRaised,
         borderRadius: context.mtShape.radius,
@@ -505,46 +505,51 @@ class MtSegmented<T> extends StatelessWidget {
                 selected: options[i].$1 == selected,
                 label: options[i].$2,
                 excludeSemantics: true,
+                // The 38 px fill sits inside a 44 px tap area that reaches
+                // over the container's padding (R2-8).
                 child: InkWell(
                   onTap: () => onSelected(options[i].$1),
                   borderRadius: context.mtShape.radiusSm,
-                  child: Container(
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: options[i].$1 == selected ? c.accent : null,
-                      borderRadius: context.mtShape.radiusSm,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (options[i].$3 != null) ...[
-                          Icon(
-                            options[i].$3,
-                            size: 16,
-                            color: options[i].$1 == selected
-                                ? c.onAccent
-                                : c.textDim,
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        Flexible(
-                          child: Text(
-                            options[i].$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: MtFontSize.sm,
-                              fontWeight: options[i].$1 == selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Container(
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: options[i].$1 == selected ? c.accent : null,
+                        borderRadius: context.mtShape.radiusSm,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (options[i].$3 != null) ...[
+                            Icon(
+                              options[i].$3,
+                              size: 16,
                               color: options[i].$1 == selected
                                   ? c.onAccent
                                   : c.textDim,
                             ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              options[i].$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: MtFontSize.sm,
+                                fontWeight: options[i].$1 == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: options[i].$1 == selected
+                                    ? c.onAccent
+                                    : c.textDim,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -589,10 +594,12 @@ class MtChips<T> extends StatelessWidget {
                 height: 44,
                 child: Center(
                   widthFactor: 1,
+                  // No `alignment` on this box: with one it grows to the
+                  // full width the Wrap offers, and the four chips become
+                  // four bars (R2-2). The label centres itself instead.
                   child: Container(
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: value == selected ? c.text : c.inkRaised,
                       borderRadius: context.mtShape.radius,
@@ -600,14 +607,17 @@ class MtChips<T> extends StatelessWidget {
                         color: value == selected ? c.text : c.line,
                       ),
                     ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: MtFontSize.sm,
-                        fontWeight: value == selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: value == selected ? c.ink : c.text,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: MtFontSize.sm,
+                          fontWeight: value == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: value == selected ? c.ink : c.text,
+                        ),
                       ),
                     ),
                   ),

@@ -269,29 +269,6 @@ void main() {
       expect(find.text('Actualizar tarjeta'), findsNothing);
     });
 
-    testWidgets('seat card: no "Avisarme" without the waitlist', (
-      tester,
-    ) async {
-      GetIt.instance.registerSingleton(
-        ServerFeatures.none()..updateFromJson({'seat_request': true}),
-      );
-      final kit = TestKit(DemoScenario.programmeFull);
-      addTearDown(kit.dispose);
-      final seat = (await kit.repo.getClaudeSeat()).tryGetSuccess()!;
-      await tester.pumpMt(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: SeatSubscriptionCard(
-              seat: seat,
-              now: testNow,
-              nav: PlanesNavigation.none(),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Avisarme cuando haya plaza'), findsNothing);
-    });
-
     testWidgets('event: no RSVP without sign-up; generic link label', (
       tester,
     ) async {

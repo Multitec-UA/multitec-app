@@ -38,6 +38,8 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!-- Before Flutter: drop browser languages it cannot parse (else a blank page) -->
+  <script src="locale_guard.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
