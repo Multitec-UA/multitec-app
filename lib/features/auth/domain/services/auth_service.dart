@@ -8,8 +8,9 @@ class AuthService {
 
   final FirebaseAuthDataSource _authRemoteDataSource;
 
-  final ValueNotifier<AuthenticationStatus> _statusNotifier =
-      ValueNotifier(AuthenticationStatus.unknown);
+  final ValueNotifier<AuthenticationStatus> _statusNotifier = ValueNotifier(
+    AuthenticationStatus.unknown,
+  );
   String? _token;
   StreamSubscription<String?>? _tokenSub;
   StreamSubscription<dynamic>? _authSub;
@@ -20,6 +21,25 @@ class AuthService {
   ValueListenable<AuthenticationStatus> get statusListenable => _statusNotifier;
   bool get isAuthenticated =>
       _statusNotifier.value == AuthenticationStatus.authenticated;
+
+  /// A valid ID token for the member API, or null when signed out.
+  ///
+  /// Asks Firebase every time: `getIdToken()` hands back the cached token
+  /// while it is valid and refreshes it when it has expired (1 h), so a
+  /// request never leaves with a stale token. [forceRefresh] skips the cache
+  /// (after the server answered 401). Falls back to the last token seen when
+  /// the call itself fails (no network for the refresh).
+  Future<String?> freshToken({bool forceRefresh = false}) async {
+    try {
+      final fresh = await _authRemoteDataSource.getIdTokenOnce(
+        forceRefresh: forceRefresh,
+      );
+      if (fresh != null) _token = fresh;
+      return fresh;
+    } on Object {
+      return forceRefresh ? null : _token;
+    }
+  }
 
   // Setter to update authentication status reactively
   set status(AuthenticationStatus value) {
