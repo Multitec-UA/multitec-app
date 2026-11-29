@@ -14,6 +14,11 @@ import 'package:flutter/foundation.dart'
 ///   options: DefaultFirebaseOptions.currentPlatform,
 /// );
 /// ```
+/// Android and iOS sign in with Firebase Auth of `multitecweb`, the project
+/// whose ID tokens api.multitecua.com accepts (ADR 0118; apps registered by
+/// Terraform, `firebase.android_apps` / `apple_apps` in multitec-terrafrom).
+/// The web entry is the old `multitec-app-prod` one: the production web build
+/// runs behind IAP and never starts Firebase.
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -57,19 +62,19 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBxgw62rZ1rDTfUFpEIzmR135-59QfqU20',
-    appId: '1:579200226559:android:269955cb18a355439de8ca',
-    messagingSenderId: '579200226559',
-    projectId: 'multitec-app-prod',
-    storageBucket: 'multitec-app-prod.firebasestorage.app',
+    apiKey: 'AIzaSyCwZbCYTCwLH4Zi4Znqe0KtV1xSd5XV15I',
+    appId: '1:882854291514:android:a58384cb4469123c512d03',
+    messagingSenderId: '882854291514',
+    projectId: 'multitecweb',
+    storageBucket: 'multitecweb.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAhKygGDuFjrJdr7EqgRpqgOdwQF9SxtmE',
-    appId: '1:579200226559:ios:9776e2de8fa549a19de8ca',
-    messagingSenderId: '579200226559',
-    projectId: 'multitec-app-prod',
-    storageBucket: 'multitec-app-prod.firebasestorage.app',
+    apiKey: 'AIzaSyDtitW6ssJLCV8pUqmyViF9fZUEkDeuKQE',
+    appId: '1:882854291514:ios:15e8e3e2afefe1a9512d03',
+    messagingSenderId: '882854291514',
+    projectId: 'multitecweb',
+    storageBucket: 'multitecweb.firebasestorage.app',
     iosBundleId: 'com.multitec.app',
   );
 }

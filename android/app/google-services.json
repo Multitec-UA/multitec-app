@@ -1,49 +1,34 @@
 {
   "project_info": {
-    "project_number": "579200226559",
-    "project_id": "multitec-app-prod",
-    "storage_bucket": "multitec-app-prod.firebasestorage.app"
+    "project_number": "882854291514",
+    "project_id": "multitecweb",
+    "storage_bucket": "multitecweb.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:579200226559:android:269955cb18a355439de8ca",
+        "mobilesdk_app_id": "1:882854291514:android:a58384cb4469123c512d03",
         "android_client_info": {
           "package_name": "com.multitec.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "579200226559-morld3316mcdv789dqdaa0sfukafihv1.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.multitec.app",
-            "certificate_hash": "4b1d1b0f90bb71e70f29ff83277e4fce85a4d9f8"
-          }
-        },
-        {
-          "client_id": "579200226559-co676gl1pbj2eda1nhrlh3481j39hphu.apps.googleusercontent.com",
+          "client_id": "882854291514-fqkl8l166fkgukfrgg40be4e0k8gsupu.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBxgw62rZ1rDTfUFpEIzmR135-59QfqU20"
+          "current_key": "AIzaSyCwZbCYTCwLH4Zi4Znqe0KtV1xSd5XV15I"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "579200226559-co676gl1pbj2eda1nhrlh3481j39hphu.apps.googleusercontent.com",
+              "client_id": "882854291514-fqkl8l166fkgukfrgg40be4e0k8gsupu.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "579200226559-had8sl28qbain6bbhob9nogv2qt3pgep.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.multitec.app"
-              }
             }
           ]
         }

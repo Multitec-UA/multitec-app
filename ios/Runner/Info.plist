@@ -52,5 +52,18 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<!-- Firebase Auth's Google sign-in returns to the app through its encoded app id
+	     (multitecweb, ADR 0118). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>app-1-882854291514-ios-15e8e3e2afefe1a9512d03</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
