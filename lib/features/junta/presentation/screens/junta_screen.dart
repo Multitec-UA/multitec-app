@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/junta/domain/entities/pending_approval.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
@@ -55,6 +56,7 @@ class _JuntaScreenState extends State<JuntaScreen> {
     return BlocBuilder<JuntaCubit, JuntaState>(
       builder: (context, s) {
         final sum = s.summary;
+        if (context.isDesktop) return _desktop(context, s);
         return RefreshIndicator(
           onRefresh: cubit.load,
           child: ListView(
@@ -169,9 +171,190 @@ class _JuntaScreenState extends State<JuntaScreen> {
     );
   }
 
+  /// Desktop (DESKTOP.md §7, mockup 05): three figure cards, then approvals
+  /// and the house services left, the board's links right. Status words sit
+  /// inside a card of the column width, next to their name (DK1-10).
+  Widget _desktop(BuildContext context, JuntaState s) {
+    final l10n = context.l10n;
+    final c = context.mtColors;
+    final cubit = context.read<JuntaCubit>();
+    final sum = s.summary;
+    final head = MtPageHead(kicker: l10n.navBoard, title: l10n.juntaTitle);
+    if (sum == null) {
+      return MtDesktopPage(
+        head: head,
+        body: s.isError
+            ? MtEmptyState(
+                title: l10n.errorCardTitle,
+                body: l10n.errorCardBody,
+                icon: Icons.cloud_off_rounded,
+                actionLabel: l10n.retry,
+                onAction: cubit.load,
+              )
+            : const MtSkeleton(height: 120, radius: 14),
+      );
+    }
+    final figures = MtGrid(
+      spans: const [4, 4, 4],
+      equalHeight: true,
+      children: [
+        _Figure(value: '${sum.membersCount}', label: l10n.juntaMembers),
+        _Figure(value: '${sum.renewalsDue}', label: l10n.juntaRenewals),
+        _Figure(
+          value: '${sum.seatsUsed}',
+          of: sum.seatsTotal,
+          label: l10n.juntaSeats(sum.seatsTotal),
+        ),
+      ],
+    );
+    final approvals = s.approvals.isEmpty
+        ? MtBox(
+            child: Row(
+              children: [
+                const MtHexIcon(Icons.check),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    l10n.juntaNoPending,
+                    style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+                  ),
+                ),
+              ],
+            ),
+          )
+        : MtBox(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                for (var i = 0; i < s.approvals.length; i++)
+                  _ApprovalRow(
+                    approval: s.approvals[i],
+                    last: i == s.approvals.length - 1,
+                    onReview: () => _review(context, s.approvals[i]),
+                  ),
+              ],
+            ),
+          );
+    final health = MtBox(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          for (var i = 0; i < s.health.length; i++)
+            Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                border: i == s.health.length - 1
+                    ? null
+                    : Border(bottom: BorderSide(color: c.line)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.health[i].name,
+                      style: TextStyle(
+                        fontSize: MtFontSize.base,
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  MtStatusWord(
+                    s.health[i].ok ? l10n.statusOk : l10n.statusFailed,
+                    kind: s.health[i].ok ? MtStatusKind.ok : MtStatusKind.warn,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    final links = MtBox(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          for (var i = 0; i < s.links.length; i++)
+            MtListRow(
+              leading: MtHexIcon(linkIcon(s.links[i])),
+              title: s.links[i].title,
+              subtitle: s.links[i].description,
+              trail: MtRowTrail.external,
+              oneLine: true,
+              last: i == s.links.length - 1,
+              onTap: () => openExternal(context, s.links[i].url),
+            ),
+        ],
+      ),
+    );
+    return MtDesktopPage(
+      head: head,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          figures,
+          const SizedBox(height: 32),
+          MtGrid(
+            spans: context.isDesktopWide ? const [7, 5] : const [6, 6],
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MtSectionTitle(l10n.juntaApprovals, top: 0),
+                  approvals,
+                  if (s.health.isNotEmpty) ...[
+                    MtSectionTitle(l10n.juntaServices),
+                    health,
+                  ],
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MtSectionTitle(l10n.juntaLinks, top: 0),
+                  if (s.links.isNotEmpty) links,
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      footer: UpdatedAt(lastUpdated: s.lastUpdated, now: widget.clock()),
+    );
+  }
+
   void _review(BuildContext context, PendingApproval a) {
     final l10n = context.l10n;
     final cubit = context.read<JuntaCubit>();
+    if (context.isDesktop) {
+      showMtSheet<void>(
+        context,
+        width: 560,
+        builder: (ctx) => MtDialogBody(
+          title: a.firstName,
+          body: Text(l10n.juntaPaidAgo(a.paidHoursAgo, a.hoursLeft)),
+          actions: [
+            MtBtn(
+              label: l10n.juntaApprove,
+              onPressed: () {
+                cubit.decide(a.id, approve: true);
+                Navigator.of(ctx).pop();
+              },
+            ),
+            MtBtn(
+              label: l10n.juntaReject,
+              kind: MtBtnKind.line,
+              onPressed: () {
+                cubit.decide(a.id, approve: false);
+                Navigator.of(ctx).pop();
+              },
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -225,6 +408,70 @@ class _JuntaScreenState extends State<JuntaScreen> {
   }
 }
 
+/// A figure card of the board (desktop): Martian Mono 34, label 13; with
+/// [of], "/ 150" after the number and a bar of the share in use.
+class _Figure extends StatelessWidget {
+  const _Figure({required this.value, required this.label, this.of});
+
+  final String value;
+  final String label;
+  final int? of;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    final used = int.tryParse(value) ?? 0;
+    final total = of;
+    return MtBox(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              text: value,
+              children: [
+                if (total != null)
+                  TextSpan(
+                    text: '  / $total',
+                    style: mtMono(c.textDim, MtFontSize.md),
+                  ),
+              ],
+            ),
+            style: mtMono(c.text, MtFontSize.xl),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+          ),
+          if (total != null && total > 0) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: SizedBox(
+                height: 8,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: used.clamp(0, total),
+                      child: ColoredBox(color: c.accent),
+                    ),
+                    Expanded(
+                      flex: (total - used).clamp(0, total),
+                      child: ColoredBox(color: c.inkSunken),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
   const _Stat(this.value, this.label);
 
@@ -262,17 +509,30 @@ class _Stat extends StatelessWidget {
 }
 
 class _ApprovalRow extends StatelessWidget {
-  const _ApprovalRow({required this.approval, required this.onReview});
+  const _ApprovalRow({
+    required this.approval,
+    required this.onReview,
+    this.last = true,
+  });
 
   final PendingApproval approval;
   final VoidCallback onReview;
+
+  /// Desktop card: no hairline under the last row.
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+    final desktop = context.isDesktop;
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: desktop ? 12 : 10),
+      decoration: BoxDecoration(
+        border: !desktop || last
+            ? null
+            : Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           MtHexDot(
@@ -308,13 +568,16 @@ class _ApprovalRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton(
-            style: const ButtonStyle(
-              minimumSize: WidgetStatePropertyAll(Size(88, 48)),
+          if (desktop)
+            MtBtn(label: l10n.juntaReview, onPressed: onReview)
+          else
+            FilledButton(
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(Size(88, 48)),
+              ),
+              onPressed: onReview,
+              child: Text(l10n.juntaReview),
             ),
-            onPressed: onReview,
-            child: Text(l10n.juntaReview),
-          ),
         ],
       ),
     );
