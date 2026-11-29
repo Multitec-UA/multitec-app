@@ -386,7 +386,7 @@ def test_actions_respect_feature_flags(web_dir, billing, feeds):
 def test_add_returns_the_checkout(client, billing):
     only_seats(billing)
     r = client.post("/api/v1/claude/seats", headers=as_("tok-ana"), json={"tier": "premium"})
-    assert r.status_code == 200 and r.json() == {"checkout_url": "https://claude.multitecua.com/?lang=es"}
+    assert r.status_code == 200 and r.json() == {"checkout_url": "https://claude.multitecua.com/?lang=es&tier=premium"}
 
 
 @pytest.mark.parametrize("body", [{}, {"tier": "gold"}, {"tier": 3}, {"tier": None}, []])

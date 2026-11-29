@@ -18,7 +18,7 @@ brk app/members.py '        if not self.admins.contains(email):
             raise ApiError(403, "forbidden")' '        return None' "junta role guard"
 brk app/adapters/billing.py '-cape-{int(value)}-{uuid.uuid4().hex}' '-cape-{int(value)}-{int(time.time() // 60)}' "idempotency key per minute (cancel-resume-cancel replays)"
 brk app/main.py '        logging.getLogger(name).setLevel(logging.WARNING)' '        pass' "quiet httpx/stripe loggers (emails in logs)"
-brk app/adapters/events.py 'return [item for until, item in self.rows if until >= now]' 'return [item for until, item in self.rows]' "past events filter"
+brk app/adapters/events.py 'out = [(until, item) for until, item in rows if until >= now]' 'out = [(until, item) for until, item in rows]' "past events filter"
 brk app/members.py '        except BillingForbidden:
             log.warning("stripe key cannot write subscriptions: portal fallback")' '        except BillingForbidden:
             raise ApiError(503, "billing_unavailable") from None' "permission fallback to the billing portal"
@@ -53,4 +53,13 @@ brk app/photos.py '                    if not allowed_url(url):
                         return None
                     with client.stream' '                    with client.stream' "photo SSRF guard: every redirect hop is checked"
 brk app/photos.py '                        if media not in TYPES:' '                        if False:' "photo: image content types only"
+brk app/main.py '        if not api_only and cross_site_write(request, public_base_url):' '        if False:' "R2: cross-site writes refused behind IAP (CSRF)"
+brk app/main.py '        return site.strip().lower() != "same-origin"' '        return site.strip().lower() not in ("same-origin", "same-site", "cross-site")' "R2: only Sec-Fetch-Site same-origin may write"
+brk app/main.py '    return origin.strip().lower().rstrip("/") not in allowed' '    return False' "R2: Origin fallback when there is no fetch metadata"
+brk app/main.py '    if ctype != "application/json":
+        raise ApiError(400, "bad_request")' '    pass' "R2: a body must be sent as application/json"
+brk app/members.py '        done = self._write_cape(email, sub, customers, value, seat_owner=email)' '        done = self._write_cape(email, sub, customers, value)' "R2: old seat routes re-check member_email on the fresh copy"
+brk app/main.py '        if api_only and not service.known_account(identity.email):' '        if False:' "R2: api host wants a known account (member feeds or board)"
+brk app/adapters/events.py '        rows = self.rows + self.unconfirmed if include_tentative else self.rows' '        rows = self.rows + self.unconfirmed' "R2: provisional events only on ?include=tentative"
+brk app/adapters/billing.py '                self._invoices_forbidden_until = time.monotonic() + self._forbidden_ttl' '                pass' "R2: an invoices 403 is remembered"
 echo "== RESTORED"; run

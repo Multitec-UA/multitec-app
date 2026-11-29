@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -45,13 +48,13 @@ LINKS_FILE = Path(__file__).parent / "data" / "links.json"
 # - img/worker blob: and data:: decoded images and the engine's workers.
 # - fonts.gstatic.com: the engine's fallback fonts (Roboto, Noto for glyphs
 #   the bundled Ubuntu font lacks); fetched with fetch(), so also connect-src.
-# - accounts.google.com/gsi/client: the google_sign_in web plugin still loads
-#   it in the IAP build; drop it once the app stops registering that plugin.
+# Nothing from accounts.google.com: the IAP build loads no Google sign-in
+# script (R2: the first load makes no request there), so it is not allowed.
 # Event photos come through /api/v1/events/<id>/image, so img-src stays 'self'.
 CSP = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client",
+        "script-src 'self' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data: https://fonts.gstatic.com",
@@ -91,12 +94,50 @@ def request_lang(request: Request) -> str:
     return "en" if first.startswith("en") else "es"
 
 
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def _origin_of(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}".lower() if parts.scheme and parts.netloc else ""
+
+
+def cross_site_write(request: Request, public_base_url: str) -> bool:
+    """True for a write to /api/ that a browser sent from another site.
+
+    Behind IAP the browser adds the IAP cookie by itself, so a hostile page's
+    `<form method=post>` (a "simple" request: CORS never asks first) would
+    otherwise act as the signed-in member (audit R2 security finding 1).
+    Fetch metadata first: every current browser sends `Sec-Fetch-Site`, and
+    only `same-origin` may write. Without it, `Origin`, when present, must be
+    this host or PUBLIC_BASE_URL. A request with neither header is not from a
+    browser page (curl, the house service account) and carries its own
+    bearer token, so it passes.
+    """
+    if request.method in SAFE_METHODS or not request.url.path.startswith("/api/"):
+        return False
+    site = request.headers.get("sec-fetch-site")
+    if site is not None:
+        return site.strip().lower() != "same-origin"
+    origin = request.headers.get("origin")
+    if origin is None:
+        return False
+    host = (request.headers.get("host") or "").lower()
+    allowed = {_origin_of(public_base_url), f"https://{host}", f"http://{host}"}
+    return origin.strip().lower().rstrip("/") not in allowed
+
+
 async def json_body(request: Request) -> dict[str, Any]:
     """The optional JSON body, read only AFTER the caller is identified, so an
-    anonymous caller gets 401 before any parsing. Bad JSON is 400."""
+    anonymous caller gets 401 before any parsing. Bad JSON is 400, and so is
+    a body that is not sent as `application/json` (a cross-site HTML form can
+    only send text/plain, urlencoded or multipart)."""
     raw = await request.body()
     if not raw.strip():
         return {}
+    ctype = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+    if ctype != "application/json":
+        raise ApiError(400, "bad_request")
     try:
         body = json.loads(raw)
     except ValueError:
@@ -129,13 +170,24 @@ def create_app(
     events: EventsSource | None = None,
     today: Callable[[], datetime] | None = None,
     rate_limiter: RateLimiter | None = None,
+    warm: bool = True,
 ) -> FastAPI:
     import os
 
     settings = settings or Settings.from_env()
     settings.check()
     quiet_third_party_loggers()
-    app = FastAPI(title="Multitec app", docs_url=None, redoc_url=None, openapi_url=None)
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Off the request path: the first request otherwise paid for the
+        # google-auth import, the signing keys and the GCS feed read.
+        if warm:
+            threading.Thread(target=_warm, args=(app,), name="warm-up", daemon=True).start()
+        yield
+
+    app = FastAPI(
+        title="Multitec app", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
+    )
     app.state.verifier = verifier or _verifier(settings)
     app.state.auth_mode = settings.auth_mode
     api_only = settings.auth_mode == "firebase"
@@ -152,11 +204,20 @@ def create_app(
     )
     app.state.service = service
     events = events or EventsSource([settings.events_url, settings.events_fallback_url])
+    app.state.events = events
     now = today or (lambda: datetime.now(MADRID).replace(tzinfo=None))
+
+    public_base_url = settings.public_base_url
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
-        response = await call_next(request)
+        if not api_only and cross_site_write(request, public_base_url):
+            # Only behind IAP: the api host takes bearer tokens, which a
+            # browser never adds by itself.
+            log.warning("cross-site write refused")
+            response = JSONResponse({"code": "forbidden"}, status_code=403)
+        else:
+            response = await call_next(request)
         for k, v in SECURITY_HEADERS.items():
             response.headers.setdefault(k, v)
         path = request.scope.get("path", "")
@@ -188,7 +249,20 @@ def create_app(
     async def call(fn, *args):
         return await run_in_threadpool(fn, *args)
 
-    who = Depends(identity_from_request)
+    def caller(request: Request) -> Identity:
+        """The verified caller. On the api host also a KNOWN account: a row in
+        the member feeds or the board list (audit R2 security finding 3).
+        Firebase tokens carry no Workspace `hd`, so an unmanaged Google
+        account that holds an `@multitecua.com` address (one that is not a
+        Workspace user, so never a member's) is refused here with 403
+        `not_member`. If the feeds cannot be read, the token alone decides
+        (the caller still only sees their own address's data)."""
+        identity = identity_from_request(request)
+        if api_only and not service.known_account(identity.email):
+            raise ApiError(403, "not_member")
+        return identity
+
+    who = Depends(caller)
     api = "/api/v1"
 
     @app.get(f"{api}/me")
@@ -287,15 +361,18 @@ def create_app(
     async def waitlist(i: Identity = who):
         raise ApiError(501, "not_available")
 
-    async def _events() -> tuple[list[dict[str, Any]], int]:
+    async def _events(include_tentative: bool = False) -> tuple[list[dict[str, Any]], int]:
         try:
-            return await call(events.events)
+            return await call(events.events, include_tentative)
         except EventsUnavailable:
             raise ApiError(503, "events_unavailable") from None
 
     @app.get(f"{api}/events")
-    async def list_events(i: Identity = who):
-        items, age = await _events()
+    async def list_events(request: Request, i: Identity = who):
+        # Provisional and month-only events only on request, so an app that
+        # does not know `tentative` never shows them as dated events.
+        include = request.query_params.get("include", "")
+        items, age = await _events("tentative" in include.split(","))
         return {"events": items, "feed_age_seconds": age}
 
     def image_caller(request: Request) -> None:
@@ -400,6 +477,22 @@ def create_app(
     else:
         app.mount("/", FlutterStatic(settings.static_dir), name="web")
     return app
+
+
+def _warm(app: FastAPI) -> None:
+    """Startup work that every first request needs, done once in the
+    background: the JWT library, the key set (network), the feeds (GCS
+    mount) and the admins file. Any failure is left for the request to meet."""
+    try:
+        verifier = app.state.verifier
+        if hasattr(verifier, "warm"):
+            verifier.warm()
+        service = app.state.service
+        service.feeds.warm()
+        service.admins.contains("")
+        app.state.events.events()
+    except Exception as exc:  # noqa: BLE001 - best effort only
+        log.info("warm-up incomplete: %s", type(exc).__name__)
 
 
 def factory() -> FastAPI:

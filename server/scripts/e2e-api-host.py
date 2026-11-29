@@ -119,8 +119,11 @@ def main() -> int:
                     time.sleep(1)
                 st, raw = call("GET", "http://127.0.0.1:18080/api/v1/me", headers=bearer)
                 # No feeds mounted locally: past identity the answer is 200 or
-                # 503 feed_unavailable; a rejected token would be 401.
-                ok = st == 200 or (st == 503 and b"feed_unavailable" in raw)
+                # 503 feed_unavailable (with feeds, a throw-away user that is
+                # in no member feed gets 403 not_member, audit R2 security 3);
+                # a rejected token would be 401.
+                ok = st == 200 or (st == 503 and b"feed_unavailable" in raw) or (
+                    st == 403 and b"not_member" in raw)
                 results.append(check("real image, real token (password allowed in test only) passes identity", ok, f"{st} {raw[:60]!r}"))
                 st, _ = call("GET", "http://127.0.0.1:18080/api/v1/me", headers={"Authorization": "Bearer " + tok[:-4] + "AAAA"})
                 results.append(check("real image, tampered signature -> 401", st == 401, st))

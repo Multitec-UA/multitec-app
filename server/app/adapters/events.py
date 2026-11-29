@@ -43,6 +43,7 @@ IMAGE_BASE = "https://multitecua.com/assets/images/"
 RASTER = re.compile(r"\.(webp|png|jpe?g)$", re.I)
 IMAGE_TYPES = {"webp": "image/webp", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$")
+MONTH = re.compile(r"^(\d{4})-(\d{2})$")
 FETCH_TIMEOUT = 2.5
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
 
@@ -88,12 +89,36 @@ def image_path(event_id: str) -> str:
 class Normalised:
     """Every listable event with the moment it ends, plus the image allowlist."""
 
-    def __init__(self, rows: list[tuple[datetime, dict[str, Any]]], images: dict[str, str]):
+    def __init__(
+        self,
+        rows: list[tuple[datetime, dict[str, Any]]],
+        images: dict[str, str],
+        unconfirmed: list[tuple[datetime, dict[str, Any]]] | None = None,
+    ):
         self.rows = rows
         self.images = images
+        # Provisional (`tentative`) and month-only events: listed only when
+        # the caller asks for them (`?include=tentative`).
+        self.unconfirmed = unconfirmed or []
 
-    def upcoming(self, now: datetime) -> list[dict[str, Any]]:
-        return [item for until, item in self.rows if until >= now]
+    def upcoming(self, now: datetime, include_tentative: bool = False) -> list[dict[str, Any]]:
+        rows = self.rows + self.unconfirmed if include_tentative else self.rows
+        out = [(until, item) for until, item in rows if until >= now]
+        out.sort(key=lambda r: r[1]["starts_at"])
+        return [item for _, item in out]
+
+
+def _month(raw: Any) -> datetime | None:
+    """`YYYY-MM`: the first day of that month."""
+    m = MONTH.match(raw) if isinstance(raw, str) else None
+    if not m or not 1 <= int(m.group(2)) <= 12:
+        return None
+    return datetime(int(m.group(1)), int(m.group(2)), 1)
+
+
+def _month_end(first: datetime) -> datetime:
+    nxt = first.replace(year=first.year + 1, month=1) if first.month == 12 else first.replace(month=first.month + 1)
+    return (nxt - timedelta(days=1)).replace(hour=23, minute=59)
 
 
 def normalise(doc: Any) -> Normalised:
@@ -101,22 +126,34 @@ def normalise(doc: Any) -> Normalised:
     if not isinstance(events, list):
         raise EventsUnavailable("no events list")
     rows: list[tuple[datetime, dict[str, Any]]] = []
+    unconfirmed: list[tuple[datetime, dict[str, Any]]] = []
     images: dict[str, str] = {}
     vague = 0
     for e in events:
-        if not isinstance(e, dict) or e.get("cancelled") or e.get("tentative"):
+        if not isinstance(e, dict) or e.get("cancelled"):
             continue
         start = _parse(e.get("start"))
         title = _es(e.get("title"))
         if title is None or not e.get("id"):
             continue
+        tentative = bool(e.get("tentative"))
+        precision = "day"
+        month_end: datetime | None = None
         if start is None:
-            vague += 1  # e.g. "2027-01": no day to show yet
-            continue
+            first = _month(e.get("start"))
+            if first is None:
+                continue  # no usable date at all
+            # e.g. "2027-01": the month is known, the day is not yet.
+            vague += 1
+            precision = "month"
+            start = (first, False)
+            month_end = _month_end(first)
         start_at, start_has_time = start
-        end = _parse(e.get("end"))
+        end = _parse(e.get("end")) if precision == "day" else None
         all_day = not start_has_time
-        if end is not None:
+        if month_end is not None:
+            end_at = month_end
+        elif end is not None:
             end_at, end_has_time = end
             if not end_has_time:
                 # Inclusive last day: the event lasts until that day ends.
@@ -137,7 +174,8 @@ def normalise(doc: Any) -> Normalised:
             images[event_id] = IMAGE_BASE + image.lstrip("/")
             image_url = image_path(event_id)
         link = e.get("link")
-        rows.append(
+        target = unconfirmed if tentative or precision == "month" else rows
+        target.append(
             (
                 until,
                 {
@@ -158,13 +196,18 @@ def normalise(doc: Any) -> Normalised:
                     "free": None,
                     "attending": None,
                     "attendees_count": None,
+                    # `tentative`: the date may still change ("por confirmar").
+                    # `date_precision`: "month" when only the month is known;
+                    # then starts_at is the 1st and ends_at the last day.
+                    "tentative": tentative,
+                    "date_precision": precision,
                 },
             )
         )
     if vague:
-        log.info("events without a day skipped: %d", vague)
+        log.info("events with only a month: %d (listed with ?include=tentative)", vague)
     rows.sort(key=lambda r: r[1]["starts_at"])
-    return Normalised(rows, images)
+    return Normalised(rows, images, unconfirmed)
 
 
 def _spawn_thread(fn: Callable[[], Any]) -> None:
@@ -259,10 +302,11 @@ class EventsSource:
                 assert self._cache is not None
                 return self._cache[1], 0
 
-    def events(self) -> tuple[list[dict[str, Any]], int]:
-        """Events that have not ended, and the age of the copy in seconds."""
+    def events(self, include_tentative: bool = False) -> tuple[list[dict[str, Any]], int]:
+        """Events that have not ended, and the age of the copy in seconds.
+        Provisional and month-only events only with `include_tentative`."""
         data, age = self._data()
-        return data.upcoming(self._clock()), age
+        return data.upcoming(self._clock(), include_tentative), age
 
     def image(self, event_id: str) -> tuple[bytes, str]:
         """The photo of one listed event. KeyError when there is none."""

@@ -114,6 +114,13 @@ class _GoogleKeys:
             self._next_try = self._fetched + 60 if force else 0.0
         return fresh
 
+    def warm(self) -> None:
+        """Startup: import the JWT library and fetch the keys once, so the
+        first request does neither. Failures are left to that request."""
+        from google.auth import jwt  # noqa: F401
+
+        self._keys()
+
     def _decode(self, token: str, audience: str, clock_skew: int = 0) -> dict:
         from google.auth import jwt
 

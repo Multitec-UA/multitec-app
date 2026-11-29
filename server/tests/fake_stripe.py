@@ -63,6 +63,9 @@ class FakeStripe:
         self.portal_requests: list[dict] = []
         self.forbid_writes = False
         self.forbid_invoices = False
+        self.invoice_requests = 0
+        self.page_size = 100
+        self.last_headers: dict = {}
         self.open_invoices: list[dict] = []
         self.fail_writes_500 = False
         self.prices = {
@@ -110,7 +113,11 @@ class FakeStripe:
                     s for s in self.subs.values()
                     if s["status"] == query.get("status") and s["items"]["data"][0]["price"]["id"] == query["price"]
                 ]
-            return 200, {"object": "list", "data": data, "has_more": False, "url": "/v1/subscriptions"}
+            if "starting_after" in query:
+                ids = [s["id"] for s in data]
+                data = data[ids.index(query["starting_after"]) + 1:]
+            size = min(int(query.get("limit") or 10), self.page_size)
+            return 200, {"object": "list", "data": data[:size], "has_more": len(data) > size, "url": "/v1/subscriptions"}
         if method == "GET" and len(parts) == 2 and parts[0] == "subscriptions":
             return 200, self.subs[parts[1]]
         if method == "POST" and len(parts) == 2 and parts[0] == "subscriptions":
@@ -119,6 +126,7 @@ class FakeStripe:
             self.portal_requests.append(form)
             return 200, {"object": "billing_portal.session", "id": "bps_1", "url": f"https://billing.stripe.com/p/session/test_{form.get('customer')}"}
         if method == "GET" and parts == ["invoices"]:
+            self.invoice_requests += 1
             if self.forbid_invoices:
                 return 403, PERMISSION_ERROR
             data = self.open_invoices if query.get("status") == "open" else []
@@ -160,6 +168,7 @@ class FakeStripe:
                 length = int(self.headers.get("Content-Length") or 0)
                 raw = self.rfile.read(length).decode() if length else ""
                 form = dict(parse_qsl(raw))
+                fake.last_headers = dict(self.headers)
                 status, body = fake._route(method, parts.path, query, form, self.headers)
                 out = json.dumps(body).encode()
                 self.send_response(status)

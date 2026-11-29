@@ -32,6 +32,15 @@ email/password users for icaroRS: they never count).
   served), under one shared anonymous limit (600/min).
 - Without `FIREBASE_PROJECT_ID` every personal call is 401. With
   `MT_INSECURE_FAKE_IAP` the server refuses to start in this mode.
+- **Known accounts only** (audit R2 security 3). Firebase tokens carry no
+  Workspace `hd`, so a consumer Google account holding an `@multitecua.com`
+  address that is not a Workspace user would pass every token check. Past the
+  token, the email must also be a row in `member-membership` or
+  `member-subscription`, or be in `ADMINS_FILE`; anything else is
+  `403 {"code":"not_member"}` on every personal path (the anonymous event
+  photos and `/salud` are not affected). When the feeds cannot be read the
+  token alone decides (the caller still sees only their own address's data).
+  A brand-new member is let in once the house's next feed run lists them.
 
 ## Identity on app.multitecua.com (`MT_AUTH_MODE=iap`)
 
@@ -43,6 +52,23 @@ read for identity. Without `IAP_AUDIENCE` every personal call answers 401.
 
 `MT_INSECURE_FAKE_IAP=1` accepts `fake:<email>` for local smoke tests only;
 the server refuses to start with it when `K_SERVICE` is set (Cloud Run).
+
+**Writes from another site are refused** (audit R2 security 1, CSRF). The
+browser adds the IAP cookie by itself, and a hostile page's
+`<form method="post">` is a "simple" request that CORS never checks first.
+So, on this host only, every non-GET `/api/` request is `403
+{"code":"forbidden"}`, before identity and before any Stripe call, when:
+
+- `Sec-Fetch-Site` is present and is not `same-origin` (every current
+  browser sends it), or
+- there is no `Sec-Fetch-Site` and `Origin` is present and is neither this
+  host nor `PUBLIC_BASE_URL`.
+
+A request with neither header is not from a browser page (curl, the house
+service account) and passes. A request body must also be sent as
+`Content-Type: application/json` (an HTML form cannot send that), else 400
+`bad_request`; an empty body needs no type. The app's own requests are
+same-origin and already send JSON, so nothing changes for it.
 
 ## Environment
 
@@ -75,7 +101,7 @@ the server refuses to start with it when `K_SERVICE` is set (Cloud Run).
 | `POST /api/v1/claude/seat/cancel`, `/resume` | Stripe `cancel_at_period_end` on the caller's own seat |
 | `POST /api/v1/claude/seat/portal` | Stripe billing portal for the customer that pays the caller's seat (often not the membership's customer); gated by `seat_portal` |
 | `GET /api/v1/minecraft` | feeds `minecraft`, `member-minecraft`; changes on minecraft.multitecua.com |
-| `GET /api/v1/events` | multiweb events JSON (see "Events" below) |
+| `GET /api/v1/events` | multiweb events JSON (see "Events" below); `?include=tentative` adds provisional and month-only events |
 | `GET /api/v1/events/<id>/image` | the photo of a listed event, fetched from multitecua.com and served from this origin (CORS-safe), cached; only images named in events.json |
 | `GET /api/v1/links` | `app/data/links.json` (board links only for junta) |
 | `GET /api/v1/notifications` | the caller's fee and the next 7 days of agenda |
@@ -125,7 +151,7 @@ The app (lane F2) reads every new field as optional.
 | Endpoint | Answer |
 |---|---|
 | `GET /claude/seats` | Every seat subscription of the caller's own Stripe customers, the espacio of each, what a new account would cost, and whether one can be added. Field names are in `docs/redesign/mockups-v2/DESIGN-V2.md`. |
-| `POST /claude/seats` `{tier}` | `{"checkout_url": "https://claude.multitecua.com/?lang=es"}`. Tier must be `standard` or `premium` (400 `bad_request`). 403 `not_member`; 409 `all_workspaces_taken`, `programme_full`, `no_workspace`. claude-seats owns the Checkout and picks the espacio with the same rule. Feature `seat_request`. |
+| `POST /claude/seats` `{tier}` | `{"checkout_url": "https://claude.multitecua.com/?lang=es&tier=<tier>"}` (the tier rides along so claude-seats can preselect it; today its page ignores the parameter and the member picks the type there again). Tier must be `standard` or `premium` (400 `bad_request`). 403 `not_member`; 409 `all_workspaces_taken`, `programme_full`, `no_workspace`. claude-seats owns the Checkout and picks the espacio with the same rule. Feature `seat_request`. |
 | `POST /claude/seats/{id}/cancel` | `{action, access_until}`. Cancels at period end, the other accounts are untouched. Feature `seat_cancel`. |
 | `POST /claude/seats/{id}/resume` | `{action, state}`. 409 `already_ended` once `access_until` has come. Feature `seat_resume`. |
 | `POST /claude/seats/{id}/portal` | `{url}` of Stripe's billing portal for that subscription's customer. Feature `seat_portal`. |
@@ -220,8 +246,21 @@ Madrid wall-clock as multiweb writes them.
 Only events that have not ended are listed (in progress and upcoming,
 ascending); the filter runs on every request, so a cached copy never brings a
 past event back. A date without a time is all-day; an end date is inclusive.
-An event without an end is over when its start day is over. Entries without a
-day (`"2027-01"`) are skipped and counted in the log. The JSON is cached
+An event without an end is over when its start day is over.
+
+Every event carries `tentative` (bool) and `date_precision` (`"day"` or
+`"month"`). By default the list is what it always was: confirmed events with
+a day. With `?include=tentative` (audit R2 functional 5) it also has:
+
+- provisional events (`"tentative": true` in multiweb, shown there as "por
+  confirmar"), with the date as published;
+- month-only events (`"start": "2027-01"`): `date_precision: "month"`,
+  `all_day: true`, `starts_at` the 1st at `T00:00`, `ends_at` the last day of
+  the month at `T23:59`; listed until that month is over.
+
+All in one list, ascending by `starts_at`. The app should label both "Fecha
+por confirmar" (no time, no calendar button). `/notifications` never
+announces them. Their photos are served like any listed event's. The JSON is cached
 5 min; an old copy is served at once while ONE background refresh runs, and a
 failed refresh is not retried for 60 s, so a source that is down never makes a
 request (events, notifications) wait. Only a cold start waits, at most 2.5 s
@@ -231,7 +270,10 @@ per source.
 
 No personal data in logs. `httpx`, `httpcore` and `stripe` are held at
 WARNING (they log every request URL, and Stripe URLs carry the member's email
-and customer ids). Stripe errors are logged by exception type only. Test:
+and customer ids). Stripe errors are logged by error type only (the
+stripe-python names: `PermissionError`, `APIConnectionError`…), never
+Stripe's message. uvicorn runs with `--no-access-log`: Cloud Run's own request
+log already records every request, and uvicorn's copy kept the query string. Test:
 `tests/test_stripe_http.py::test_no_email_or_stripe_id_in_logs`.
 
 ## Web serving
@@ -242,10 +284,9 @@ and customer ids). Stripe errors are logged by exception type only. Test:
   with `Content-Encoding: gzip` and `Vary: Accept-Encoding` when accepted.
 - Full CSP (`app/main.py` `CSP`): `'self'` plus exactly what the Flutter
   CanvasKit build needs (`'wasm-unsafe-eval'`, inline styles, `blob:`/`data:`
-  images and workers, `fonts.gstatic.com` fallback fonts). It also allows
-  `https://accounts.google.com/gsi/client`, which the google_sign_in web
-  plugin still loads in the IAP build; remove it when the app stops
-  registering that plugin.
+  images and workers, `fonts.gstatic.com` fallback fonts). It allows
+  nothing from `accounts.google.com` (M-10: the IAP build loads no Google
+  sign-in script).
 - IAP keys: refetched hourly outside the lock; on a failed fetch the last
   good keys stay in use and the next try is in 60 s; a forced refetch (unknown
   key id) is also limited to one per 60 s. With no keys at all: 401.
@@ -257,6 +298,37 @@ On: `portal`, `cancel`, `resume`, `renew`, `join`, `seat_request`,
 button): `waitlist`, `minecraft_allow` (link to minecraft.multitecua.com),
 `rsvp` (events link out), `junta_decide`. `renew_keeps_days` is per member:
 true only with a valid personal renewal link.
+
+## Stripe client
+
+`StripeBilling` speaks Stripe's HTTP API with httpx, pinned to API version
+`2024-12-18.acacia` (the one stripe-python 11.4.1 used). Not the SDK: its
+import took 2 s of CPU at every cold start. One retry on a lost connection,
+409, 429 and 5xx (writes keep their idempotency key, so a retry is a replay).
+HTTP 403 is `BillingForbidden`; any other failure `BillingUnavailable`.
+
+- A 403 on invoices is remembered for an hour (the production key cannot
+  read them; asking on every `/membership` cost about 1 s).
+- Seats in use: the eight Stripe lists run side by side. The count is fresh
+  for 60 s; up to 10 min old it is answered at once while one background
+  refresh runs.
+- Seat prices: cached 10 min.
+
+## Cold start
+
+Scale to zero, no minimum instance (`min_instances: 1` with `cpu_idle` would
+cost about 9 EUR a month for one idle instance of 1 vCPU and 512 MiB, over
+the 3 EUR budget). What keeps the first request short instead:
+
+- no Stripe SDK (above); `uvicorn` without the `[standard]` extras it never
+  uses (websockets, watchfiles, PyYAML, dotenv); no pip in the image;
+  bytecode compiled at build time;
+- no network at import time; at startup ONE background thread imports the
+  JWT library, fetches the signing keys, reads the feeds and the admins file,
+  and loads the events, so the first request finds them ready;
+- the feeds directory is read once per minute for every feed (it was one full
+  read of the GCS mount per feed name, five or six for a cold `/me`);
+- Cloud Run: startup CPU boost, startup probe every second (Terraform).
 
 ## Tests
 

@@ -153,6 +153,17 @@ class MemberService:
             feed_age=max(ages) if ages else None,
         )
 
+    def known_account(self, email: str) -> bool:
+        """A row in the member feeds or on the board list. When the feeds
+        cannot be read this answers True: the caller is still only ever
+        shown their own address's data."""
+        try:
+            if self.member(email).known:
+                return True
+        except ApiError:
+            return True
+        return self.admins.contains(email)
+
     def role(self, member: Member) -> str:
         if not member.known:
             return "visitor"
@@ -752,7 +763,8 @@ class MemberService:
         if self._capacity()["free"] <= 0:
             raise ApiError(409, "programme_full")
         # claude-seats owns the Checkout and picks the espacio with the same rule.
-        return {"checkout_url": SEATS_CHECKOUT}
+        # The chosen tier rides along (`&tier=`) so its page can preselect it.
+        return {"checkout_url": f"{SEATS_CHECKOUT}&tier={tier}"}
 
     def _own_seat(self, email: str, seat_id: str) -> tuple[list[Customer], Subscription]:
         """The caller's own seat subscription with this id, re-read from Stripe.
@@ -799,7 +811,8 @@ class MemberService:
         customers, sub = self._seat_sub(email)
         if sub is None:
             raise ApiError(404, "no_seat")
-        done = self._write_cape(email, sub, customers, value)
+        # The same owner re-check on the fresh copy as the per-seat routes.
+        done = self._write_cape(email, sub, customers, value, seat_owner=email)
         if isinstance(done, dict):
             return done
         return {

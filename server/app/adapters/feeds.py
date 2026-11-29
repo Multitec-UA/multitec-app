@@ -113,6 +113,11 @@ class FeedStore:
         self._ttl = ttl
         self._cache: dict[str, tuple[float, Feed | None]] = {}
         self._lock = threading.Lock()
+        # A directory source parses every bundle in one go: one read serves
+        # every feed name (it used to be one full read of the GCS mount per
+        # name, five or six on a cold /me), and only one runs at a time.
+        self._all: tuple[float, dict[str, Feed]] | None = None
+        self._load = threading.Lock()
 
     @property
     def configured(self) -> bool:
@@ -123,6 +128,11 @@ class FeedStore:
             raise ValueError("bad feed name")
         if self._source is None:
             raise FeedUnavailable("no feed source configured")
+        if hasattr(self._source, "read_all"):
+            feed = self._snapshot().get(name)
+            if feed is None:
+                raise FeedUnavailable(f"feed {name} missing")
+            return feed
         now = time.monotonic()
         with self._lock:
             hit = self._cache.get(name)
@@ -138,6 +148,28 @@ class FeedStore:
         if feed is None:
             raise FeedUnavailable(f"feed {name} missing")
         return feed
+
+
+    def _snapshot(self) -> dict[str, Feed]:
+        with self._lock:
+            if self._all and time.monotonic() - self._all[0] < self._ttl:
+                return self._all[1]
+        with self._load:
+            with self._lock:
+                if self._all and time.monotonic() - self._all[0] < self._ttl:
+                    return self._all[1]
+            feeds = self._source.read_all()  # type: ignore[union-attr]
+            with self._lock:
+                self._all = (time.monotonic(), feeds)
+            return feeds
+
+    def warm(self) -> None:
+        """Reads the feeds once (startup), so the first request does not."""
+        try:
+            if hasattr(self._source, "read_all"):
+                self._snapshot()
+        except FeedUnavailable:
+            pass
 
 
 def store_from_env(feed_dir: str) -> FeedStore:

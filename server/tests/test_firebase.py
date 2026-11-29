@@ -78,7 +78,7 @@ def bearer(tok):
     return {"Authorization": f"Bearer {tok}"}
 
 
-def api_client(web_dir, billing=None, verifier=None, limiter=None, features=None):
+def api_client(web_dir, billing=None, verifier=None, limiter=None, features=None, feeds=None, admins=None):
     from app.adapters.events import EventsSource
     from app.adapters.feeds import FeedStore
     from app.main import create_app
@@ -87,9 +87,9 @@ def api_client(web_dir, billing=None, verifier=None, limiter=None, features=None
         Settings(static_dir=str(web_dir), auth_mode="firebase", firebase_project_id=PROJECT,
                  features=features or Features()),
         verifier=verifier or make_verifier(),
-        feeds=FeedStore(DictSource(feeds_payload())),
+        feeds=feeds or FeedStore(DictSource(feeds_payload())),
         billing=billing or FakeBilling(),
-        admins=FixedAdmins({JUNTA}),
+        admins=admins or FixedAdmins({JUNTA}),
         events=EventsSource(["fake://events"], fetch=lambda url: EVENTS_DOC),
         rate_limiter=limiter,
     )
@@ -268,19 +268,35 @@ def test_api_host_serves_no_web_files(api):
     assert api.get("/salud").json() == {"ok": True}
 
 
-def test_api_host_non_member_same_answer_as_web(api, client):
-    # A domain account with no member row: the same codes on both hosts, and
-    # the answers depend only on the caller (no way to name anyone else).
+def test_api_host_refuses_an_account_that_is_in_no_feed(api, client):
+    # Audit R2 security 3: Firebase tokens carry no Workspace `hd`, so a
+    # consumer Google account holding an @multitecua.com address would pass
+    # the token checks. The api host also wants a member row or the board
+    # list; anything else is 403 not_member on every personal path.
     tok = token(claims(sub="uid-nadie", email=NOBODY))
-    for path in ("/api/v1/membership", "/api/v1/membership/cancel-info"):
+    for path in ("/api/v1/me", "/api/v1/membership", "/api/v1/events", "/api/v1/junta/summary"):
         r = api.get(path, headers=bearer(tok))
-        assert r.status_code == 404 and r.json() == {"code": "not_member"}
-    r = api.get("/api/v1/junta/summary", headers=bearer(tok))
-    assert r.status_code == 403
+        assert r.status_code == 403 and r.json() == {"code": "not_member"}, path
+    r = api.post("/api/v1/membership/join", headers=bearer(tok))
+    assert r.status_code == 403 and r.json() == {"code": "not_member"}
+    # A member passes, and the board check still answers for them.
+    assert api.get("/api/v1/me", headers=bearer(token())).status_code == 200
     r_member = api.get("/api/v1/junta/summary", headers=bearer(token()))
-    assert r_member.status_code == 403 and r_member.json() == r.json()
-    me = api.get("/api/v1/me", headers=bearer(tok)).json()
-    assert me.get("number") in (None, 0)
+    assert r_member.status_code == 403 and r_member.json() == {"code": "forbidden"}
+    # The web host (IAP: Workspace accounts only) still answers a visitor.
+    assert client.get("/api/v1/me", headers=as_("tok-sa")).json()["role"] == "visitor"
+
+
+def test_api_host_gate_lets_the_board_in_and_fails_open_without_feeds(web_dir):
+    from app.adapters.feeds import FeedStore
+
+    tok = token(claims(sub="uid-nadie", email=NOBODY))
+    board = api_client(web_dir, admins=FixedAdmins({NOBODY}))
+    assert board.get("/api/v1/me", headers=bearer(tok)).status_code == 200
+    # No feeds at all: the token decides (the caller sees only their own data).
+    nofeeds = api_client(web_dir, feeds=FeedStore(None))
+    r = nofeeds.get("/api/v1/events", headers=bearer(tok))
+    assert r.status_code == 200
 
 
 def test_rate_limit_per_uid(web_dir):

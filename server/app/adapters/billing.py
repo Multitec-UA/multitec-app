@@ -13,6 +13,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol
+from urllib.parse import quote
 
 log = logging.getLogger("mt.billing")
 
@@ -181,44 +182,171 @@ def _sub_from_stripe(obj: Any) -> Subscription:
     )
 
 
+STRIPE_API = "https://api.stripe.com"
+# The API version stripe-python 11.4.1 pinned, so every answer keeps the shape
+# `_sub_from_stripe` reads (period dates on the items).
+STRIPE_VERSION = "2024-12-18.acacia"
+# Retried once, like the SDK's `max_network_retries=1`: a lost connection, a
+# timeout, 409 (lock), 429 and 5xx. Writes carry an idempotency key, so the
+# retry of a POST is a replay, never a second write.
+RETRY_STATUS = {409, 429, 500, 502, 503, 504}
+
+
+def _form(data: dict[str, Any], prefix: str = "") -> list[tuple[str, str]]:
+    """Stripe's form encoding: nested dicts as `a[b][c]`, booleans as
+    `true`/`false`, None left out."""
+    out: list[tuple[str, str]] = []
+    for key, value in data.items():
+        name = f"{prefix}[{key}]" if prefix else str(key)
+        if value is None:
+            continue
+        if isinstance(value, dict):
+            out.extend(_form(value, name))
+        elif isinstance(value, bool):
+            out.append((name, "true" if value else "false"))
+        else:
+            out.append((name, str(value)))
+    return out
+
+
+def _error_name(status: int, body: Any) -> str:
+    """The stripe-python exception name for an HTTP error, for the log and
+    the BillingUnavailable message. Never Stripe's message (it names the key
+    prefix and the account)."""
+    if status == 403:
+        return "PermissionError"
+    if status == 401:
+        return "AuthenticationError"
+    if status == 429:
+        return "RateLimitError"
+    err = body.get("error") if isinstance(body, dict) else None
+    kind = err.get("type") if isinstance(err, dict) else None
+    if kind == "idempotency_error":
+        return "IdempotencyError"
+    if kind == "card_error":
+        return "CardError"
+    if 400 <= status < 500:
+        return "InvalidRequestError"
+    return "APIError"
+
+
 class StripeBilling:
-    """Real Stripe. Every call has a timeout; errors become BillingUnavailable."""
+    """Real Stripe over plain HTTPS (httpx). Every call has a timeout; every
+    failure becomes BillingUnavailable, and HTTP 403 BillingForbidden.
 
-    def __init__(self, secret_key: str, timeout: float = 8.0, api_base: str | None = None) -> None:
-        import stripe
+    Not the stripe SDK on purpose: importing it took 2 s of CPU (18 MB of
+    modules), the largest single part of a cold start, for ten endpoints.
+    """
 
-        self._client = stripe.StripeClient(
-            secret_key,
-            **({"base_addresses": {"api": api_base}} if api_base else {}),
-            http_client=stripe.HTTPXClient(timeout=timeout, allow_sync_methods=True),
-            max_network_retries=1,
-        )
+    def __init__(
+        self,
+        secret_key: str,
+        timeout: float = 8.0,
+        api_base: str | None = None,
+        forbidden_ttl: float = 3600.0,
+    ) -> None:
+        self._key = secret_key
+        self._base = (api_base or STRIPE_API).rstrip("/")
+        self._timeout = timeout
+        self._http: Any = None
         self._seats_cache: tuple[float, int] | None = None
+        self._seats_refreshing = False
         self._prices_cache: tuple[float, dict[str, tuple[int, str] | None]] | None = None
+        # When the key cannot read invoices (403), asking again on every
+        # /membership cost a Stripe round trip that always failed (p50 1.2 s).
+        # The refusal is remembered for `forbidden_ttl` seconds.
+        self._forbidden_ttl = forbidden_ttl
+        self._invoices_forbidden_until = 0.0
         self._lock = threading.Lock()
 
-    def _call(self, fn, *args, **kwargs):
-        import stripe
+    def _client(self) -> Any:
+        if self._http is None:
+            import httpx
 
+            with self._lock:
+                if self._http is None:
+                    self._http = httpx.Client(
+                        timeout=self._timeout,
+                        follow_redirects=False,
+                        headers={
+                            "Authorization": f"Bearer {self._key}",
+                            "Stripe-Version": STRIPE_VERSION,
+                            "User-Agent": "mt-app",
+                        },
+                    )
+        return self._http
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        params: dict[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        import httpx
+
+        url = f"{self._base}{path}"
+        pairs = _form(params or {})
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else {}
+        name = "APIError"
+        for attempt in (0, 1):
+            try:
+                if method == "GET":
+                    resp = self._client().get(url, params=pairs, headers=headers)
+                else:
+                    resp = self._client().post(url, data=dict(pairs), headers=headers)
+            except httpx.HTTPError:
+                name = "APIConnectionError"
+            else:
+                try:
+                    body = resp.json()
+                except ValueError:
+                    body = None
+                if resp.status_code < 300 and isinstance(body, dict):
+                    return body
+                name = _error_name(resp.status_code, body) if resp.status_code >= 300 else "APIError"
+                if resp.status_code == 403:
+                    # Type name only: Stripe's message names the key prefix and account.
+                    log.warning("stripe permission refused %s", name)
+                    raise BillingForbidden(name)
+                if resp.status_code not in RETRY_STATUS:
+                    break
+            if attempt == 0:
+                time.sleep(0.25)
+        log.warning("stripe error %s", name)
+        raise BillingUnavailable(name)
+
+    def _call(self, fn, *args, **kwargs):
+        """Runs `fn`; anything unexpected is a card error, never a 500."""
         try:
             return fn(*args, **kwargs)
-        except stripe.PermissionError as exc:
-            # Type name only: Stripe's message names the key prefix and account.
-            log.warning("stripe permission refused %s", type(exc).__name__)
-            raise BillingForbidden(type(exc).__name__) from None
-        except stripe.StripeError as exc:
-            log.warning("stripe error %s", type(exc).__name__)
-            raise BillingUnavailable(type(exc).__name__) from None
-        except Exception as exc:  # noqa: BLE001 - a card error, never a 500
+        except BillingUnavailable:
+            raise
+        except Exception as exc:  # noqa: BLE001
             log.error("stripe client failure %s", type(exc).__name__)
             raise BillingUnavailable(type(exc).__name__) from None
+
+    def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        return self._call(self._request, "GET", path, params)
+
+    def _list_all(self, path: str, params: dict[str, Any], cap: int = 2000) -> list[dict[str, Any]]:
+        """Every page of a list (the SDK's auto_paging_iter)."""
+        out: list[dict[str, Any]] = []
+        query = dict(params)
+        while True:
+            page = self._get(path, query)
+            data = page.get("data") or []
+            out.extend(data)
+            if not page.get("has_more") or not data or len(out) >= cap:
+                return out
+            query["starting_after"] = data[-1]["id"]
 
     def customers_for(self, email: str, hint: str | None = None) -> list[Customer]:
         e = email.strip().lower()
         found: dict[str, Customer] = {}
 
         def add(c: Any) -> None:
-            if c.get("deleted"):
+            if not isinstance(c, dict) or c.get("deleted") or not c.get("id"):
                 return
             found[c["id"]] = Customer(
                 id=c["id"],
@@ -227,49 +355,46 @@ class StripeBilling:
                 description=c.get("description") or "",
             )
 
-        listed = self._call(
-            self._client.customers.list, params={"email": e, "limit": 10}
-        )
-        for c in listed.data:
+        for c in self._get("/v1/customers", {"email": e, "limit": 10}).get("data") or []:
             add(c)
         safe = e.replace("'", "").replace("\\", "")
         try:
-            searched = self._call(
-                self._client.customers.search,
-                params={"query": f"metadata['multitec_email']:'{safe}'", "limit": 10},
+            searched = self._get(
+                "/v1/customers/search",
+                {"query": f"metadata['multitec_email']:'{safe}'", "limit": 10},
             )
-            for c in searched.data:
+            for c in searched.get("data") or []:
                 add(c)
         except BillingUnavailable:
             pass  # search is best effort (eventual consistency)
         if hint and hint.startswith("cus_") and hint not in found:
             try:
-                add(self._call(self._client.customers.retrieve, hint))
+                add(self._get(f"/v1/customers/{quote(hint, safe='')}"))
             except BillingUnavailable:
                 pass
         return list(found.values())
 
     def subscriptions(self, customer_id: str) -> list[Subscription]:
-        res = self._call(
-            self._client.subscriptions.list,
-            params={"customer": customer_id, "status": "all", "limit": 30},
+        res = self._get(
+            "/v1/subscriptions", {"customer": customer_id, "status": "all", "limit": 30}
         )
-        return [_sub_from_stripe(s) for s in res.data]
+        return [_sub_from_stripe(s) for s in res.get("data") or []]
 
     def get_subscription(self, sub_id: str) -> Subscription:
-        return _sub_from_stripe(self._call(self._client.subscriptions.retrieve, sub_id))
+        return _sub_from_stripe(self._get(f"/v1/subscriptions/{quote(sub_id, safe='')}"))
 
     def set_cancel_at_period_end(self, sub_id: str, value: bool) -> Subscription:
         # A fresh key per request. Stripe replays the saved response for 24 h
         # when a key comes back with the same parameters, so a key built from
         # (sub, value, minute) turned cancel -> resume -> cancel inside one
-        # minute into a replay that changed nothing. The SDK reuses this key
-        # for its own network retry, which is the only replay we want.
+        # minute into a replay that changed nothing. The one network retry in
+        # `_request` reuses this key, which is the only replay we want.
         obj = self._call(
-            self._client.subscriptions.update,
-            sub_id,
-            params={"cancel_at_period_end": value},
-            options={"idempotency_key": f"mt-app-{sub_id}-cape-{int(value)}-{uuid.uuid4().hex}"},
+            self._request,
+            "POST",
+            f"/v1/subscriptions/{quote(sub_id, safe='')}",
+            {"cancel_at_period_end": value},
+            idempotency_key=f"mt-app-{sub_id}-cape-{int(value)}-{uuid.uuid4().hex}",
         )
         done = _sub_from_stripe(obj)
         if done.cancel_at_period_end != value:
@@ -299,9 +424,11 @@ class StripeBilling:
 
         def create() -> Any:
             return self._call(
-                self._client.billing_portal.sessions.create,
-                params=params,
-                options={"idempotency_key": f"mt-app-portal-{uuid.uuid4().hex}"},
+                self._request,
+                "POST",
+                "/v1/billing_portal/sessions",
+                params,
+                idempotency_key=f"mt-app-portal-{uuid.uuid4().hex}",
             )
 
         try:
@@ -315,15 +442,27 @@ class StripeBilling:
             # plain portal still lets the member cancel there.
             params.pop("flow_data")
             session = create()
-        return session["url"]
+        url = session.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            raise BillingUnavailable("no_url")
+        return url
+
+    def _invoices(self, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """GET /v1/invoices, remembering a 403 for `forbidden_ttl` seconds."""
+        with self._lock:
+            if time.monotonic() < self._invoices_forbidden_until:
+                raise BillingForbidden("PermissionError")
+        try:
+            return self._get("/v1/invoices", params).get("data") or []
+        except BillingForbidden:
+            with self._lock:
+                self._invoices_forbidden_until = time.monotonic() + self._forbidden_ttl
+            raise
 
     def invoices(self, customer_id: str, subscription_id: str) -> list[InvoiceRow]:
-        res = self._call(
-            self._client.invoices.list,
-            params={"customer": customer_id, "subscription": subscription_id, "limit": 12},
-        )
+        rows = self._invoices({"customer": customer_id, "subscription": subscription_id, "limit": 12})
         out = []
-        for inv in res.data:
+        for inv in rows:
             if inv.get("status") in ("draft", "void"):
                 continue
             out.append(
@@ -342,33 +481,65 @@ class StripeBilling:
         """Newest open invoice of the subscription (read only). `created` is the
         day the cycle's invoice was made and first tried. May raise
         BillingForbidden: the production key cannot read invoices today."""
-        res = self._call(
-            self._client.invoices.list,
-            params={"customer": customer_id, "subscription": subscription_id,
-                    "status": "open", "limit": 3},
+        data = self._invoices(
+            {"customer": customer_id, "subscription": subscription_id, "status": "open", "limit": 3}
         )
-        rows = [i for i in res.data if i.get("status") == "open"]
+        rows = [i for i in data if i.get("status") == "open"]
         if not rows:
             return None
         inv = max(rows, key=lambda i: int(i.get("created") or 0))
         return OpenInvoice(int(inv.get("created") or 0), int(inv.get("amount_due") or 0))
 
-    def seats_taken(self) -> int:
-        """Same count as claude-seats (`seats.py`): per price, per occupying status."""
-        with self._lock:
-            if self._seats_cache and time.monotonic() - self._seats_cache[0] < 60:
-                return self._seats_cache[1]
-        total = 0
-        for price in SEAT_PRICES:
-            for status in SEAT_OCCUPYING:
-                res = self._call(
-                    self._client.subscriptions.list,
-                    params={"price": price, "status": status, "limit": 100},
+    def _count_seats(self) -> int:
+        """Same count as claude-seats (`seats.py`): per price, per occupying
+        status. The eight lists run side by side: one after another they took
+        about 3 s on a cache miss."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        jobs = [(price, status) for price in SEAT_PRICES for status in SEAT_OCCUPYING]
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            counts = list(
+                pool.map(
+                    lambda j: len(
+                        self._list_all("/v1/subscriptions", {"price": j[0], "status": j[1], "limit": 100})
+                    ),
+                    jobs,
                 )
-                total += sum(1 for _ in res.auto_paging_iter())
+            )
+        total = sum(counts)
         with self._lock:
             self._seats_cache = (time.monotonic(), total)
         return total
+
+    def _refresh_seats(self) -> None:
+        try:
+            self._count_seats()
+        except BillingUnavailable:
+            pass
+        finally:
+            with self._lock:
+                self._seats_refreshing = False
+
+    def seats_taken(self) -> int:
+        """Seats in use. Fresh for 60 s; up to 10 min old, the cached count is
+        answered at once while ONE background refresh runs (a seat is bought
+        through claude-seats' Checkout, minutes apart). Older or missing: read
+        now."""
+        now = time.monotonic()
+        with self._lock:
+            cache = self._seats_cache
+            age = now - cache[0] if cache else None
+            if cache and age < 60:
+                return cache[1]
+            stale_ok = cache is not None and age < 600
+            kick = stale_ok and not self._seats_refreshing
+            if kick:
+                self._seats_refreshing = True
+        if stale_ok:
+            if kick:
+                threading.Thread(target=self._refresh_seats, name="seats-refresh", daemon=True).start()
+            return cache[1]
+        return self._count_seats()
 
     def seat_prices(self) -> dict[str, tuple[int, str] | None]:
         """Monthly price per seat tier, from the prices claude-seats charges.
@@ -382,7 +553,7 @@ class StripeBilling:
         out: dict[str, tuple[int, str] | None] = {}
         for price_id, tier in SEAT_PRICES.items():
             try:
-                p = self._call(self._client.prices.retrieve, price_id)
+                p = self._get(f"/v1/prices/{price_id}")
             except BillingUnavailable:
                 out[tier] = None
                 continue

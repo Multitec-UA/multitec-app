@@ -28,7 +28,9 @@ def stripe_fake():
 @pytest.fixture
 def real(web_dir, feeds, stripe_fake):
     billing = StripeBilling("rk_test_fake", timeout=3.0, api_base=stripe_fake.url)
-    return make_client(web_dir, billing, feeds)
+    client = make_client(web_dir, billing, feeds)
+    client.billing = billing
+    return client
 
 
 def test_cancel_resume_cancel_in_one_minute_really_cancels(real, stripe_fake):
@@ -92,9 +94,15 @@ def test_invoice_permission_refused_is_flagged_not_empty(real, stripe_fake):
     stripe_fake.forbid_invoices = True
     r = real.get("/api/v1/membership", headers=as_("tok-ana")).json()
     assert r["invoices"] == [] and r["invoices_unavailable"] is True
+    asked = stripe_fake.invoice_requests
     stripe_fake.forbid_invoices = False
+    # The refusal is remembered (it cost a failing round trip on every call):
+    # Stripe is not asked again until it expires.
     r = real.get("/api/v1/membership", headers=as_("tok-ana")).json()
-    assert r["invoices_unavailable"] is False
+    assert r["invoices_unavailable"] is True and stripe_fake.invoice_requests == asked
+    real.billing._invoices_forbidden_until = 0.0
+    r = real.get("/api/v1/membership", headers=as_("tok-ana")).json()
+    assert r["invoices_unavailable"] is False and stripe_fake.invoice_requests == asked + 1
 
 
 def test_seat_prices_come_from_stripe(real):

@@ -30,9 +30,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /srv
 COPY server/requirements.txt /srv/requirements.txt
-RUN pip install --no-cache-dir -r /srv/requirements.txt
+# pip is not needed after this step: it leaves the image (smaller, and one
+# tool less inside a container on the internet).
+RUN pip install --no-cache-dir --root-user-action=ignore -r /srv/requirements.txt \
+ && python -m pip uninstall -y -q --root-user-action=ignore pip
 COPY server/app /srv/app
+# Bytecode made at build time: the app runs as a user that cannot write
+# /srv/app, so without this every cold start compiled it again in memory.
+RUN python -m compileall -q /srv/app
 COPY --from=web /app/build/web /srv/web
 USER 10001
 EXPOSE 8080
-CMD ["sh", "-c", "exec uvicorn --factory app.main:factory --host 0.0.0.0 --port ${PORT} --no-server-header"]
+# --no-access-log: Cloud Run writes its own request log; uvicorn's copy only
+# repeated it, with the query string (audit R2 security note 3), on the
+# request's CPU time.
+CMD ["sh", "-c", "exec uvicorn --factory app.main:factory --host 0.0.0.0 --port ${PORT} --no-server-header --no-access-log"]
