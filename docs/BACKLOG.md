@@ -24,7 +24,7 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | # | Item | State |
 |---|---|---|
 | M-1 | Audit round 1 fixes: server (F1) | done (deployed, rev mt-app-00007) |
-| M-2 | Audit round 1 fixes: app (F2) | doing (F2) |
+| M-2 | Audit round 1 fixes: app (F2) | done |
 | M-3 | Audit round 1 fixes: infra (F3) | done |
 | M-4 | Cloud Build templates for Flutter web and Android; GitHub workflows disabled, kept | doing (M4) |
 | M-5 | Audit round 2 (security, functional, design) until no objections | todo |
@@ -32,3 +32,4 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | M-7 | Dedicated restricted Stripe key `mt-app-stripe-key` for the app | blocked (Sergio creates it in Stripe) |
 | M-8 | Android signing keystore in Secret Manager for Play | blocked (Sergio) |
 | M-9 | iOS build path (no macOS on Cloud Build) | blocked (Sergio picks an option) |
+| M-10 | server CSP: drop `accounts.google.com/gsi/client` (the app no longer loads it); keep `fonts.gstatic.com` (CanvasKit fallback fonts) | todo |
