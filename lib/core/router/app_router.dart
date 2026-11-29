@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
+import 'package:multitec_app/core/router/location_hash.dart'
+    if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -119,10 +121,16 @@ const Map<String, String> _aliases = {
 
 /// The web app used `/#/fee` addresses before it moved to path addresses
 /// (`/fee`). A hash link from then is read once, on the first navigation.
-String? _legacyHash = Environment.webIap ? _hashLocation(Uri.base) : null;
+String? _legacyHash;
 
-String? _hashLocation(Uri base) {
-  final f = base.fragment;
+/// Reads an old `/#/fee` link before Flutter rewrites the address. Called
+/// first thing in `main_web.dart`.
+void rememberLegacyHashLink() {
+  if (Environment.webIap) _legacyHash = _hashLocation(locationHash());
+}
+
+String? _hashLocation(String hash) {
+  final f = hash.startsWith('#') ? hash.substring(1) : hash;
   if (!f.startsWith('/') || f == '/') return null;
   return f;
 }
@@ -149,7 +157,16 @@ final goRouter = GoRouter(
     if (authService.status == AuthenticationStatus.authenticated) {
       final legacy = _legacyHash;
       _legacyHash = null;
-      final normal = normalizeLocation(state.uri, legacyHash: legacy);
+      // The old hash link wins over the start pages (`/`, sign-in, home).
+      final start = state.uri.path;
+      if (legacy != null &&
+          (start == '/' ||
+              start.isEmpty ||
+              start == AppRoute.login.path ||
+              start == AppRoute.home.path)) {
+        return legacy;
+      }
+      final normal = normalizeLocation(state.uri);
       if (normal != null) return normal;
     }
     final path = state.matchedLocation;

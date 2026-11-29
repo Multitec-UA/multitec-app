@@ -1,5 +1,6 @@
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:multitec_app/bootstrap.dart';
+import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/features/app/presentation/app.dart';
 
 /// The web build at app.multitecua.com, behind Google IAP. Build with
@@ -11,6 +12,7 @@ import 'package:multitec_app/features/app/presentation/app.dart';
 /// every path without a dot with `index.html`. Old `/#/fee` links still work
 /// (the router reads the hash once).
 void main() {
+  rememberLegacyHashLink();
   usePathUrlStrategy();
   bootstrap(() => const App());
 }

@@ -88,8 +88,9 @@ class MtSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
+    // 44 px options inside a 1 px border.
     return Container(
-      height: 44,
+      height: 46,
       decoration: BoxDecoration(
         color: c.inkRaised,
         borderRadius: context.mtShape.radius,
