@@ -1,3 +1,5 @@
+import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/local_storage_keys.dart';
@@ -96,6 +98,7 @@ class ServicesCubit extends SafeCubit<ServicesState> {
     required LinksRepository links,
     required Clock clock,
     LocalStorageService? storage,
+    this.cloud = Environment.cloudEnabled,
   }) : _services = services,
        _links = links,
        _clock = clock,
@@ -106,6 +109,9 @@ class ServicesCubit extends SafeCubit<ServicesState> {
   final LinksRepository _links;
   final Clock _clock;
   final LocalStorageService? _storage;
+
+  /// Cloud (Autodespliegue) is asked for only when it is switched on.
+  final bool cloud;
   Set<String>? _favourites;
 
   Future<Set<String>> _loadFavourites() async {
@@ -117,7 +123,9 @@ class ServicesCubit extends SafeCubit<ServicesState> {
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final results = await (
       _services.getMinecraftStatus(),
-      _services.getCloudApps(),
+      cloud
+          ? _services.getCloudApps()
+          : Future.value(const Success<List<CloudApp>, Failure>([])),
       _services.getHighlights(),
       _links.getLinks(),
       _loadFavourites(),

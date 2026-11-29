@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/preferences/local_storage_keys.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
@@ -126,7 +127,11 @@ void main() {
     });
     tearDown(() => cubit.close());
 
-    Future<void> pumpServices(WidgetTester tester, DemoScenario s) async {
+    Future<void> pumpServices(
+      WidgetTester tester,
+      DemoScenario s, {
+      bool showCloud = false,
+    }) async {
       final kit = TestKit(s);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
@@ -136,6 +141,7 @@ void main() {
             clock: testClock,
             onClaude: (_) {},
             onMinecraft: () {},
+            showCloud: showCloud,
           ),
         ),
         providers: [
@@ -148,12 +154,47 @@ void main() {
     testWidgets('native cards and the directory', (tester) async {
       await pumpServices(tester, DemoScenario.active);
       expect(find.text('Claude Team'), findsOneWidget);
-      expect(find.text('Cloud'), findsOneWidget);
       expect(find.text('Minecraft'), findsOneWidget);
       expect(find.text('Biblioteca'), findsOneWidget);
       expect(find.text('Tu plaza Standard'), findsOneWidget);
-      expect(find.text('2 apps desplegadas'), findsOneWidget);
       expect(find.textContaining('240 libros'), findsOneWidget);
+    });
+
+    testWidgets('Cloud is not announced unless the build switches it on', (
+      tester,
+    ) async {
+      expect(Environment.cloudEnabled, isFalse);
+      await pumpServices(tester, DemoScenario.active);
+      expect(find.text('Cloud'), findsNothing);
+      expect(find.textContaining('desplegad'), findsNothing);
+      expect(find.byIcon(Icons.cloud), findsNothing);
+    });
+
+    test('with Cloud off the cubit does not ask for the apps', () async {
+      final off = ServicesCubit(
+        services: DemoServicesRepository(testClock),
+        links: DemoLinksRepository(),
+        clock: testClock,
+        storage: MemoryStorage(),
+      );
+      addTearDown(off.close);
+      await off.load();
+      expect(off.state.apps, isEmpty);
+    });
+
+    testWidgets('with Cloud on, its card is there', (tester) async {
+      await cubit.close();
+      cubit = ServicesCubit(
+        services: DemoServicesRepository(testClock),
+        links: DemoLinksRepository(),
+        clock: testClock,
+        storage: storage,
+        cloud: true,
+      );
+      await cubit.load();
+      await pumpServices(tester, DemoScenario.active, showCloud: true);
+      expect(find.text('Cloud'), findsOneWidget);
+      expect(find.text('2 apps desplegadas'), findsOneWidget);
     });
 
     testWidgets('search filters the directory, ignoring accents and case', (

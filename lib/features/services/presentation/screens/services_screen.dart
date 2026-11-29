@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -24,12 +25,16 @@ class ServicesScreen extends StatefulWidget {
     required this.onClaude,
     required this.onMinecraft,
     this.clock = DateTime.now,
+    this.showCloud = Environment.cloudEnabled,
     super.key,
   });
 
   final void Function(ClaudeSeat? seat) onClaude;
   final VoidCallback onMinecraft;
   final Clock clock;
+
+  /// Cloud (Autodespliegue) card, off unless the build switches it on.
+  final bool showCloud;
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
@@ -246,6 +251,15 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ],
       ),
     );
+    if (!widget.showCloud) {
+      return Column(
+        children: [
+          row(seatCard, minecraft),
+          const SizedBox(height: 12),
+          library,
+        ],
+      );
+    }
     return Column(
       children: [
         row(seatCard, cloud),

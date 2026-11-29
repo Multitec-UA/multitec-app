@@ -26,6 +26,11 @@ class Environment {
   /// origin (`/api`) and the server knows who calls from the IAP token.
   static const bool webIap = bool.fromEnvironment('MT_WEB_IAP');
 
+  /// `--dart-define MT_CLOUD=true` shows Cloud (Autodespliegue) in Servicios.
+  /// Off by default: it is a beta nobody has tested, so the app does not
+  /// announce it.
+  static const bool cloudEnabled = bool.fromEnvironment('MT_CLOUD');
+
   /// Where the member API lives, or null when the app runs on demo data.
   ///
   /// - web behind IAP: the same origin, `<origin>/api`;
