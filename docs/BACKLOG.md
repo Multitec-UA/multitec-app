@@ -11,6 +11,7 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 
 | # | Asked | Request | State |
 |---|---|---|---|
+| S-1 | 2026-11-29 | Help screen (`help_and_feedback_screen.dart`): the bug report / feature idea mail goes to `direccion@multitecua.com`, not a personal Gmail; remove the "invite the developer to a coffee" entry and its strings (the app belongs to the community). Keep the bug report entry, improve its template (no placeholder typos like "problem"). | todo |
 
 ## Open from the mission
 
