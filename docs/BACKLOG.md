@@ -36,3 +36,7 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | M-8 | Android signing keystore in Secret Manager for Play | done 2026-11-29: upload key (RSA 4096, alias `upload`, to 2056) in secrets `multitec-app-upload-keystore` / `-key-properties` of `multitecweb`, read only by `mt-app-android-build-sa`; SHA-1/256 on the Firebase app; build ea79534e release-signed, apksigner SHA-256 `3e998cc5…8cd39d` (multitec-terrafrom 156e902) |
 | M-9 | iOS build path (no macOS on Cloud Build) | blocked (Sergio picks an option) |
 | M-10 | server CSP: drop `accounts.google.com/gsi/client` (the app no longer loads it); keep `fonts.gstatic.com` (CanvasKit fallback fonts) | todo |
+| M-11 | Privacy policy link points to https://www.google.com: point it to Multitec's real privacy page (find it on multitecua.com / info hub; if none exists, report it) | todo (round 2 fixes) |
+| M-12 | English seat card "Today" line overflows at 390 px on the charge day | todo (round 2 fixes) |
+| M-13 | App starts blank when the browser sends no language (date-format init): fall back to Spanish | todo (round 2 fixes) |
+| M-14 | "Correo" opens Chrome even with Gmail installed (Gmail does not claim mail.google.com links): on Android launch the Gmail app (package com.google.android.gm) with a web fallback | todo (round 2 fixes) |
