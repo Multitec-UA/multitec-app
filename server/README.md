@@ -195,6 +195,23 @@ docker run --rm -v $PWD/server:/r python:3.12-slim sh -c \
 saved response), answers 403 like a restricted key, and records portal
 sessions.
 
+## Live check of api.multitecua.com with real Firebase tokens
+
+`scripts/e2e-api-host.py` (Sergio's interactive gcloud only, never a cron): creates a
+throw-away `m6-e2e-<random>@multitecua.com` user in multitecweb's Identity Platform
+(email verified, password provider), signs it in for a REAL ID token, checks the live
+host refuses it (provider is not Google) along with no token, a tampered signature and an
+IAP header, checks the web files are not served, and, with `--local-image`, that the
+real image accepts the genuine token past identity when the test alone widens the
+provider list. The user is deleted at the end. No token is printed.
+
+```bash
+KEY=$(gcloud services api-keys get-key-string \
+  projects/882854291514/locations/global/keys/89977bd8-183c-4dfd-8fab-cd1d0d991271 --format='value(keyString)')
+python3 -I server/scripts/e2e-api-host.py --api-key "$KEY" \
+  --local-image europe-west1-docker.pkg.dev/multitecweb/mt-app/app:<sha>
+```
+
 ## Local smoke test of the image
 
 ```bash

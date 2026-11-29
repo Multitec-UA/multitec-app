@@ -67,45 +67,46 @@ gh secret set ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD -R Multitec-UA/multitec-app
 an `.ipa` and TestFlight need an Apple Developer account, its certificate and a provisioning
 profile as secrets.
 
-## Sign-in and data on mobile: what works today
+## Sign-in and data on mobile (M-6, 2026-11-29)
 
-Mobile does **not** use IAP. `lib/main_production.dart` starts Firebase (`bootstrap.dart`) and
-the member signs in with Google through Firebase Auth, as before the redesign.
+Mobile does **not** use IAP. The phone apps talk to their own host, from the same image as
+the web (ADR 0118 in quantumpc-management-agent):
 
-The member API (`server/`, `https://app.multitecua.com/api/v1`) **cannot serve the mobile apps
-yet**:
+| | Web | Android / iOS |
+|---|---|---|
+| Host | `https://app.multitecua.com` (`mt-app`, IAP) | `https://api.multitecua.com` (`mt-api`, public) |
+| Identity | IAP-signed `X-Goog-IAP-JWT-Assertion` | `Authorization: Bearer <Firebase ID token>` |
+| Firebase | none | project `multitecweb`, app `com.multitec.app` |
+| Server mode | `MT_AUTH_MODE=iap` | `MT_AUTH_MODE=firebase` |
 
-- The whole site, `/api` included, sits behind Google IAP for browsers. A phone app has no IAP
-  cookie, so IAP answers with a redirect to the Google login page, not JSON.
-- The server trusts exactly one identity: the email in the IAP-signed
-  `X-Goog-IAP-JWT-Assertion` header (`server/app/identity.py`). It ignores any other token,
-  on purpose.
-- The pipelines build without `MT_API_BASE_URL`, so the production mobile build shows the
-  **demo data** in the subscription screens. It is a build check, not a release for members.
+- The `app` Cloud Build rolls each image out to both services (`cloudbuild.companion_service`
+  in `multitec-terrafrom`), so both hosts always run one commit.
+- The api host accepts only a Firebase ID token of `multitecweb` from **Google sign-in**, with
+  `email_verified` and an `@multitecua.com` email, enforced by the server
+  (`server/app/identity.py`, `FirebaseVerifier`; checks listed in `server/README.md`). An IAP
+  header there is refused; it serves no web files; calls are limited per uid.
+- The app (`lib/core/constants/environment.dart`): on Android/iOS, unless `MT_DEMO=true`, it
+  always uses the member API, default `https://api.multitecua.com/api`
+  (`--dart-define=MT_API_BASE_URL=...` only to point elsewhere). No demo repository is
+  registered in a phone build. Every call gets a fresh ID token; a 401 is retried once with a
+  forced refresh (`auth_interceptor.dart`).
+- Firebase config: `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`,
+  `lib/firebase_options.dart`, from the apps Terraform registered (`firebase.android_apps`,
+  `firebase.apple_apps` in `settings/multitecweb.yaml`). The old `multitec-app-prod` project is
+  not used: nobody in the association can read it.
 
-### Plan (not built yet)
+### What a member still needs before signing in on a phone
 
-Recommended: **the server accepts a Firebase ID token**.
+1. **Google provider on in `multitecweb`** (Sergio, one click, no API exists for it): Firebase
+   console → project `multitecweb` → Authentication → Sign-in method → Add provider → Google →
+   Enable, support email `direccion@multitecua.com`, Save. It uses the web OAuth client Firebase
+   created when the Android app was registered. The OAuth consent screen of the project is
+   internal (`multitecua.com` accounts only), which is what we want.
+2. **A stable signing key and its fingerprints** (backlog M-8): Google sign-in on Android only
+   accepts an APK whose signing certificate is registered on the Firebase Android app. Add
+   `sha1_hashes` / `sha256_hashes` to the `com.multitec.app` entry in `settings/multitecweb.yaml`
+   and apply. A CI debug key changes per runner, so it cannot be registered usefully.
 
-1. Add a second route to the same service for mobile, e.g. `api.multitecua.com`, as a Cloud
-   Run domain mapping or a load balancer backend **without IAP**. Only `/api/v1/*` is served
-   there, never the web files. Terraform only (`multitec-terrafrom`, `settings/multitecweb.yaml`).
-2. The app sends `Authorization: Bearer <Firebase ID token>` (the existing
-   `auth_interceptor.dart` is the place). Build mobile with
-   `--dart-define=MT_API_BASE_URL=https://api.multitecua.com/api`.
-3. In `server/app/identity.py`, a `FirebaseVerifier` beside `IapVerifier`: check signature
-   against Google's securetoken keys, `aud` = the Firebase project id, `iss`,
-   expiry, and `email_verified == true`. The identity is still only the verified email, never
-   an email from the client. IAP requests keep using the IAP header; a request is never
-   accepted with neither.
-4. Tests for both verifiers, including a token from another Firebase project and an
-   unverified email.
-
-Alternative: **IAP programmatic access** (an OAuth client allow-listed in IAP; the app gets a
-Google ID token for that client and sends it as `Authorization: Bearer`). It keeps one front
-door, but it needs a Google-only sign-in flow per platform and an extra OAuth client per app,
-and IAP then rejects members who sign in with anything other than Google. More moving parts
-for the same result, so it is second choice.
-
-Until one of these is built, the web at `app.multitecua.com` is the members' app; the mobile
-pipelines only keep Android and iOS compiling.
+Until both are done the APK builds and opens the sign-in screen, but "Continuar con Google"
+fails, and the api host answers 401 to everything else. App Check is not on yet (same blocker
+as point 2).
