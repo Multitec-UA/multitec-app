@@ -172,7 +172,7 @@ class MTSwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: enabled ? onChanged : null,
-        activeColor: colors.primaryBase,
+        activeThumbColor: colors.primaryBase,
         inactiveThumbColor: colors.gray30,
         inactiveTrackColor: colors.gray20,
       ),

@@ -40,9 +40,9 @@ Python member API in `server/` (see `server/README.md`: sources, identity, flags
 server cannot do yet arrive as `features: {name: false}` in `/api/v1/me` and the app hides their
 buttons. Deploy = push to `main`.
 
-Codegen on Flutter 3.44 needs `flutter pub upgrade source_gen freezed json_serializable
-build_runner` before `dart run build_runner build --delete-conflicting-outputs`; revert
-`pubspec.lock` afterwards.
+Codegen runs with the locked packages (M-16: build_runner 2.15, freezed 3.2.5,
+json_serializable 6.15, source_gen 4.2, analyzer 10.2): `dart run build_runner build`. Commit
+the generated files; a run on unchanged sources must leave `git status` clean.
 
 ## Gates (verified on this branch)
 

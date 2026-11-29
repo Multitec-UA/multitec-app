@@ -209,7 +209,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   leading: const MtHexIcon(Icons.cloud),
                   title: 'Cloud',
                   subtitle: l10n.servicesCloudApps(s.apps.length),
-                  trail: MtRowTrail.inApp,
                   last: true,
                   onTap: () => _showApps(context, s),
                 ),

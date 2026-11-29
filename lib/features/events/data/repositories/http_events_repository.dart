@@ -1,7 +1,7 @@
 import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
-import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
