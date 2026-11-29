@@ -588,6 +588,7 @@ class MtChips<T> extends StatelessWidget {
               child: SizedBox(
                 height: 44,
                 child: Center(
+                  widthFactor: 1,
                   child: Container(
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 12),

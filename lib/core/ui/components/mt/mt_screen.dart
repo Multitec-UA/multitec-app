@@ -33,6 +33,16 @@ class MtScreen extends StatelessWidget {
     if (onRefresh != null) {
       list = RefreshIndicator(onRefresh: onRefresh!, child: list);
     }
+    // Desktop: a readable column, not a 1280 px wide form.
+    if (MediaQuery.sizeOf(context).width >= 1024) {
+      list = Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: list,
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -61,9 +71,15 @@ class MtScreen extends StatelessWidget {
               ),
               child: SafeArea(
                 top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: bottom,
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: bottom,
+                    ),
+                  ),
                 ),
               ),
             ),

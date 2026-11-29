@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/ui/components/mt/mt_btn.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_status_pill.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_tone.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -158,7 +159,6 @@ class MtSubscriptionCard extends StatelessWidget {
     MtCardAction a, {
     required bool outlined,
   }) {
-    final textDim = context.mtColors.textDim;
     final child = Text(a.label, textAlign: TextAlign.center, maxLines: 2);
     const style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 48)),
@@ -167,16 +167,14 @@ class MtSubscriptionCard extends StatelessWidget {
         EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       ),
     );
+    // The secondary action is the v2 line button: border `line`, text
+    // `text`; red stays for the one filled action of a region.
     return outlined
-        ? OutlinedButton(
+        ? MtBtn(
+            label: a.label,
             onPressed: a.onPressed,
-            style: style.merge(
-              OutlinedButton.styleFrom(
-                disabledForegroundColor: textDim,
-                disabledBackgroundColor: Colors.transparent,
-              ),
-            ),
-            child: child,
+            kind: MtBtnKind.line,
+            expand: true,
           )
         : FilledButton(onPressed: a.onPressed, style: style, child: child);
   }

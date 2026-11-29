@@ -60,7 +60,7 @@ void main() {
     );
     for (final b in [
       find.widgetWithText(FilledButton, 'Gestionar'),
-      find.widgetWithText(OutlinedButton, 'Pagos'),
+      find.widgetWithText(MtBtn, 'Pagos'),
     ]) {
       expect(tester.getSize(b).height, greaterThanOrEqualTo(44));
     }
