@@ -31,7 +31,7 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | M-3 | Audit round 1 fixes: infra (F3) | done |
 | M-4 | Cloud Build templates for Flutter web and Android; GitHub workflows disabled, kept | doing (M4) |
 | M-5 | Audit round 2 (security, functional, design) until no objections | todo |
-| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md). Prerequisite of S-8. | todo |
+| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md). Prerequisite of S-8. | doing (M6) |
 | M-7 | Dedicated restricted Stripe key `mt-app-stripe-key` for the app | blocked (Sergio creates it in Stripe) |
 | M-8 | Android signing keystore in Secret Manager for Play | blocked (Sergio) |
 | M-9 | iOS build path (no macOS on Cloud Build) | blocked (Sergio picks an option) |
