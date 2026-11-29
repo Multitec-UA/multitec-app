@@ -3986,6 +3986,12 @@ abstract class AppLocalizations {
   /// **'The workspace is not ready yet. Nothing was charged. Try again later.'**
   String get clNoWorkspaceBody;
 
+  /// No description provided for @clNoWorkspaceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No Claude workspace has room right now. Check again later.'**
+  String get clNoWorkspaceNote;
+
   /// No description provided for @clNotMemberNote.
   ///
   /// In en, this message translates to:

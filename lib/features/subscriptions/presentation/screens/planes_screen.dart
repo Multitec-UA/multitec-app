@@ -29,7 +29,7 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/updated
 class PlanesScreen extends StatefulWidget {
   const PlanesScreen({
     required this.nav,
-    this.claudeNav,
+    required this.claudeNav,
     this.clock = DateTime.now,
     this.showNextUp = true,
     this.onEvent,
@@ -41,7 +41,10 @@ class PlanesScreen extends StatefulWidget {
   });
 
   final PlanesNavigation nav;
-  final ClaudeNav? claudeNav;
+
+  /// Where the Claude band's buttons lead. Required: a route that forgot it
+  /// left "Gestionar" doing nothing on the home tab (R4-functional 1).
+  final ClaudeNav claudeNav;
   final Clock clock;
   final bool showNextUp;
   final void Function(String eventId)? onEvent;
@@ -77,7 +80,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
             final now = widget.clock();
             final offline = state.isStale || widget.offline;
             final claude = state.claude;
-            final claudeNav = widget.claudeNav ?? ClaudeNav.none();
+            final claudeNav = widget.claudeNav;
 
             final failed = claude?.pastDue;
             final top = <Widget>[

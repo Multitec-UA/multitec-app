@@ -287,6 +287,7 @@ void main() {
       await tester.pumpMt(
         PlanesScreen(
           nav: PlanesNavigation.none(),
+          claudeNav: ClaudeNav.none(),
           clock: testClock,
           showNextUp: false,
         ),

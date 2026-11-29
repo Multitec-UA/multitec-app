@@ -230,7 +230,8 @@ String? claudeAddBlockedNote(BuildContext context, ClaudeAccounts c) {
     case ClaudeAddBlocked.programmeFull:
       return l10n.clProgrammeFullNote;
     case ClaudeAddBlocked.noWorkspace:
-      return l10n.clNoWorkspaceTitle;
+      // The reason and what to do, not the title again (R4-design 6).
+      return l10n.clNoWorkspaceNote;
     case ClaudeAddBlocked.notMember:
       return l10n.clNotMemberNote;
     case ClaudeAddBlocked.unknown:

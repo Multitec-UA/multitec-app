@@ -137,15 +137,19 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
               lead: adding ? l10n.clCannotAdd : l10n.clCannotChoose,
               text: claudeAddBlockedNote(context, c) ?? '',
             ),
-          if (c.addBlocked == ClaudeAddBlocked.notMember &&
-              widget.onJoin != null) ...[
-            const SizedBox(height: 16),
-            MtBtn(
-              label: l10n.feeActJoin,
-              large: true,
-              expand: true,
-              onPressed: widget.onJoin,
-            ),
+          // Blocked: the note (and "Únete" for a visitor), never the plan
+          // cards; they would offer a choice with no button (R4-functional 2).
+          if (!c.canAdd) ...[
+            if (c.addBlocked == ClaudeAddBlocked.notMember &&
+                widget.onJoin != null) ...[
+              const SizedBox(height: 16),
+              MtBtn(
+                label: l10n.feeActJoin,
+                large: true,
+                expand: true,
+                onPressed: widget.onJoin,
+              ),
+            ],
           ] else
             for (final t in const [ClaudeTier.standard, ClaudeTier.premium])
               Padding(

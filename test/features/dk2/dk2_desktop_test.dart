@@ -213,7 +213,11 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: themeLight,
-            home: PlanesScreen(nav: PlanesNavigation.none(), clock: testClock),
+            home: PlanesScreen(
+              nav: PlanesNavigation.none(),
+              claudeNav: ClaudeNav.none(),
+              clock: testClock,
+            ),
           ),
         ),
       );

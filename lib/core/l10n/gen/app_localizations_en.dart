@@ -2349,6 +2349,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The workspace is not ready yet. Nothing was charged. Try again later.';
 
   @override
+  String get clNoWorkspaceNote =>
+      'No Claude workspace has room right now. Check again later.';
+
+  @override
   String get clNotMemberNote => 'Claude accounts are for members. Join first.';
 
   @override

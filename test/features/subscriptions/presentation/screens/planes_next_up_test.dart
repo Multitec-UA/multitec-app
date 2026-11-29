@@ -12,6 +12,7 @@ import 'package:multitec_app/features/events/domain/repositories/events_reposito
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../../../helpers/pump_mt.dart';
@@ -51,7 +52,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: themeLight,
-          home: PlanesScreen(nav: PlanesNavigation.none(), clock: testClock),
+          home: PlanesScreen(
+            nav: PlanesNavigation.none(),
+            claudeNav: ClaudeNav.none(),
+            clock: testClock,
+          ),
         ),
       ),
     );

@@ -1503,6 +1503,7 @@
   "clNotifyMe": "Notify me",
   "clNoWorkspaceTitle": "An account cannot be added right now",
   "clNoWorkspaceBody": "The workspace is not ready yet. Nothing was charged. Try again later.",
+  "clNoWorkspaceNote": "No Claude workspace has room right now. Check again later.",
   "clNotMemberNote": "Claude accounts are for members. Join first.",
   "clSvcSub": "{tiers} · {amount} a month",
   "@clSvcSub": {

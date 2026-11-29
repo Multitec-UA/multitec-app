@@ -260,6 +260,9 @@ final goRouter = GoRouter(
               pageBuilder: (context, state) => NoTransitionPage(
                 child: PlanesScreen(
                   nav: _planesNavigation(context),
+                  // The band's buttons on the home tab lead to the same
+                  // places as in Servicios (R4-functional 1).
+                  claudeNav: _claudeNav(context),
                   clock: _clock,
                   onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
                   onAnnouncement: (a) =>

@@ -275,6 +275,7 @@ void main() {
         Scaffold(
           body: PlanesScreen(
             nav: PlanesNavigation.none(),
+            claudeNav: ClaudeNav.none(),
             clock: testClock,
             showNextUp: false,
           ),

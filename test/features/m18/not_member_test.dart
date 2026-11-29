@@ -22,6 +22,7 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/get_membersh
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../helpers/pump_mt.dart';
@@ -137,6 +138,7 @@ void main() {
       Scaffold(
         body: PlanesScreen(
           nav: PlanesNavigation.none(),
+          claudeNav: ClaudeNav.none(),
           clock: testClock,
           showNextUp: false,
         ),

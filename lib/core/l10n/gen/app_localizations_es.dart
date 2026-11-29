@@ -2352,6 +2352,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El espacio de trabajo todavía no está listo. No se te ha cobrado nada. Prueba más tarde.';
 
   @override
+  String get clNoWorkspaceNote =>
+      'Ahora no hay ningún espacio de Claude con sitio. Vuelve a mirar más adelante.';
+
+  @override
   String get clNotMemberNote =>
       'Las cuentas de Claude son para socios. Hazte socio primero.';
 

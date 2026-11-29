@@ -1224,6 +1224,7 @@
   "clNotifyMe": "Avisarme",
   "clNoWorkspaceTitle": "Ahora mismo no se puede añadir una cuenta",
   "clNoWorkspaceBody": "El espacio de trabajo todavía no está listo. No se te ha cobrado nada. Prueba más tarde.",
+  "clNoWorkspaceNote": "Ahora no hay ningún espacio de Claude con sitio. Vuelve a mirar más adelante.",
   "clNotMemberNote": "Las cuentas de Claude son para socios. Hazte socio primero.",
   "clSvcSub": "{tiers} · {amount} al mes",
   "clActiveCount": "{count, plural, =1{1 activa} other{{count} activas}}",

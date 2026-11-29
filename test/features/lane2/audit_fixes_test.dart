@@ -18,6 +18,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_
 import 'package:multitec_app/features/subscriptions/presentation/screens/join_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -75,6 +76,7 @@ void main() {
         Scaffold(
           body: PlanesScreen(
             nav: PlanesNavigation.none(),
+            claudeNav: ClaudeNav.none(),
             clock: testClock,
             showNextUp: false,
           ),
@@ -153,6 +155,7 @@ void main() {
       Scaffold(
         body: PlanesScreen(
           nav: PlanesNavigation.none(),
+          claudeNav: ClaudeNav.none(),
           clock: testClock,
           showNextUp: false,
         ),
