@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
@@ -16,6 +17,45 @@ Future<void> showPhotoSheet(BuildContext context, MemberProfile? profile) {
   final l10n = context.l10n;
   final url = Uri.tryParse(profile?.changePhotoUrl ?? '') ?? googlePhotoPage;
   final hasPhoto = profile?.photoUrl != null;
+  // Desktop: a centred dialog (DESKTOP.md §8, mockup 08; DK1-11).
+  if (context.isDesktop) {
+    return showMtSheet<void>(
+      context,
+      builder: (ctx) => MtDialogBody(
+        title: hasPhoto ? l10n.phPhotoTitle : l10n.phNoPhotoTitle,
+        leading: MtAvatar(
+          url: profile?.photoUrl,
+          size: MtAvatarSize.large,
+          semanticLabel: l10n.avatarLabel(profile?.displayName ?? ''),
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.phBody),
+            const SizedBox(height: 8),
+            Text(l10n.phNote, style: const TextStyle(fontSize: MtFontSize.sm)),
+          ],
+        ),
+        actions: [
+          MtBtn(
+            label: l10n.phButton,
+            icon: Icons.photo_camera,
+            trailingIcon: Icons.open_in_new,
+            autofocus: true,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              openExternal(context, url);
+            },
+          ),
+          MtBtn(
+            label: l10n.phClose,
+            kind: MtBtnKind.line,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     barrierColor: MtPalette.gris5.withValues(alpha: 0.62),

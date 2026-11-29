@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/settings/presentation/screens/help_and_feedback_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
@@ -17,6 +18,48 @@ Future<void> showHelpSheet(BuildContext context) {
     subject: l10n.reportBugEmailSubject,
     body: l10n.reportBugEmailBody,
   );
+  // Desktop: a centred dialog, actions right-aligned (DK1-11).
+  if (context.isDesktop) {
+    return showMtSheet<void>(
+      context,
+      builder: (ctx) => MtDialogBody(
+        title: l10n.yoHelpTitle,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.hlBody),
+            const SizedBox(height: 8),
+            const Text(
+              feedbackEmail,
+              style: TextStyle(fontSize: MtFontSize.sm),
+            ),
+          ],
+        ),
+        actions: [
+          MtBtn(
+            label: l10n.hlMail,
+            icon: Icons.mail,
+            trailingIcon: Icons.open_in_new,
+            autofocus: true,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              openExternal(context, mail);
+            },
+          ),
+          MtBtn(
+            label: l10n.hlGuides,
+            icon: Icons.menu_book,
+            trailingIcon: Icons.open_in_new,
+            kind: MtBtnKind.line,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              openExternal(context, helpGuidesUrl);
+            },
+          ),
+        ],
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     barrierColor: MtPalette.gris5.withValues(alpha: 0.62),
