@@ -22,6 +22,8 @@ Future<void> showHelpSheet(BuildContext context) {
   if (context.isDesktop) {
     return showMtSheet<void>(
       context,
+      // 560: both actions on one line, as in the photo dialog (R4-desktop 12).
+      width: 560,
       builder: (ctx) => MtDialogBody(
         title: l10n.yoHelpTitle,
         body: Column(
@@ -36,9 +38,11 @@ Future<void> showHelpSheet(BuildContext context) {
           ],
         ),
         actions: [
+          // No leading icons here: with them the two buttons need 533 px
+          // and wrapped even at 560 (R4-desktop 12). The open-in-new mark
+          // still says each one leaves the app.
           MtBtn(
             label: l10n.hlMail,
-            icon: Icons.mail,
             trailingIcon: Icons.open_in_new,
             autofocus: true,
             onPressed: () {
@@ -48,7 +52,6 @@ Future<void> showHelpSheet(BuildContext context) {
           ),
           MtBtn(
             label: l10n.hlGuides,
-            icon: Icons.menu_book,
             trailingIcon: Icons.open_in_new,
             kind: MtBtnKind.line,
             onPressed: () {

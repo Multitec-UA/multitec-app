@@ -5,6 +5,7 @@ import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/services/domain/entities/service_status.dart';
@@ -78,6 +79,37 @@ class MinecraftScreen extends StatelessWidget {
               _AccessCard(server: server, days: until.daysSince(now), now: now),
             if (!visitor &&
                 !role.pending &&
+                (until != null || server.myAllowedIps.isNotEmpty) &&
+                context.isDesktop) ...[
+              // Desktop: the section title of every desktop page with the
+              // count on its line, and the rows in a card (R4-desktop 10).
+              MtSectionTitle(
+                l10n.minecraftAllowed,
+                top: 20,
+                count: l10n.minecraftCount(
+                  server.myAllowedIps.length,
+                  server.maxIps,
+                ),
+              ),
+              if (server.myAllowedIps.isNotEmpty)
+                MtBox(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < server.myAllowedIps.length; i++)
+                        _IpRow(
+                          ip: server.myAllowedIps[i],
+                          onRemove: !canWrite || s.busy
+                              ? null
+                              : () => cubit.remove(server.myAllowedIps[i].id),
+                          removable: canWrite,
+                          last: i == server.myAllowedIps.length - 1,
+                        ),
+                    ],
+                  ),
+                ),
+            ] else if (!visitor &&
+                !role.pending &&
                 (until != null || server.myAllowedIps.isNotEmpty)) ...[
               const SizedBox(height: 16),
               MtSectionHeader(
@@ -137,55 +169,49 @@ class MinecraftScreen extends StatelessWidget {
           onRefresh: cubit.load,
           bottom: server == null || visitor || role.pending
               ? null
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: !canWrite
-                      ? [
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () =>
-                                  openExternal(context, _minecraftPage),
-                              icon: const Icon(
-                                Icons.open_in_new_rounded,
-                                size: 20,
-                              ),
-                              label: Text(l10n.minecraftManageOnWeb),
-                            ),
+              // Phone: the same stack as before. Desktop: an action row,
+              // the note left and the button right (R4-desktop 9).
+              : !canWrite
+              ? MtBottomButtons(
+                  buttons: [
+                    FilledButton.icon(
+                      onPressed: () => openExternal(context, _minecraftPage),
+                      icon: const Icon(Icons.open_in_new_rounded, size: 20),
+                      label: Text(l10n.minecraftManageOnWeb),
+                    ),
+                  ],
+                  note: Text(
+                    l10n.minecraftManageOnWebHint,
+                    textAlign: context.isDesktop ? null : TextAlign.center,
+                    // Desktop: the action row's 13 px note style.
+                    style: context.isDesktop
+                        ? null
+                        : TextStyle(
+                            fontSize: MtFontSize.base,
+                            color: c.textDim,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.minecraftManageOnWebHint,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: MtFontSize.base,
-                              color: c.textDim,
-                            ),
+                  ),
+                )
+              : MtBottomButtons(
+                  buttons: [
+                    FilledButton(
+                      onPressed: s.busy || server.currentIpAllowed || full
+                          ? null
+                          : cubit.allowMyIp,
+                      child: Text(l10n.minecraftAllowMine),
+                    ),
+                  ],
+                  note: Text(
+                    full ? l10n.minecraftLimit : l10n.minecraftAllowNote,
+                    textAlign: context.isDesktop ? null : TextAlign.center,
+                    // Desktop: the action row's 13 px note style.
+                    style: context.isDesktop
+                        ? null
+                        : TextStyle(
+                            fontSize: MtFontSize.base,
+                            color: c.textDim,
                           ),
-                        ]
-                      : [
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed:
-                                  s.busy || server.currentIpAllowed || full
-                                  ? null
-                                  : cubit.allowMyIp,
-                              child: Text(l10n.minecraftAllowMine),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            full
-                                ? l10n.minecraftLimit
-                                : l10n.minecraftAllowNote,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: MtFontSize.base,
-                              color: c.textDim,
-                            ),
-                          ),
-                        ],
+                  ),
                 ),
           children: kids,
         );
@@ -531,6 +557,7 @@ class _IpRow extends StatelessWidget {
     required this.ip,
     required this.onRemove,
     this.removable = true,
+    this.last = true,
   });
 
   final AllowedIp ip;
@@ -539,10 +566,14 @@ class _IpRow extends StatelessWidget {
   /// False when addresses are managed on minecraft.multitecua.com.
   final bool removable;
 
+  /// Desktop card: no hairline under the last row.
+  final bool last;
+
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
+    if (context.isDesktop) return _desktop(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -590,6 +621,69 @@ class _IpRow extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: onRemove,
               icon: const Icon(Icons.close_rounded),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A row of a desktop list card: hexagon 40, title 16 / 700, the masked
+  /// address and the date 13, a hairline between rows.
+  Widget _desktop(BuildContext context) {
+    final c = context.mtColors;
+    final l10n = context.l10n;
+    final sub = [
+      if (ip.maskedIp.isNotEmpty) ip.maskedIp,
+      if (ip.addedAt.year > 2000)
+        l10n.minecraftAdded(MtFormat.dayMonth(context, ip.addedAt)),
+    ].join(' · ');
+    return Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: last ? null : Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              shape: const MtHexagon(),
+              color: c.line,
+            ),
+            child: Icon(Icons.wifi, size: 18, color: c.text),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ip.label,
+                  style: TextStyle(
+                    fontSize: MtFontSize.base,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+                if (sub.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    sub,
+                    style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (removable)
+            IconButton(
+              tooltip: l10n.minecraftRemove,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: onRemove,
+              icon: const Icon(Icons.close_rounded, size: 20),
             ),
         ],
       ),

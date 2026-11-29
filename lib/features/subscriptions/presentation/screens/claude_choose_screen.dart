@@ -280,7 +280,8 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
         ],
       ],
     );
-    final right = !(can && price != null && first != null && ws != null)
+    final summary = can && price != null && first != null && ws != null;
+    final right = !summary
         ? const SizedBox.shrink()
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -320,9 +321,18 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
       title: adding ? l10n.clAddTitle : l10n.clChooseTitle,
       kicker: l10n.clKicker,
       lede: ledeText,
-      width: MtPageWidth.content,
+      // No summary card (nothing to pay): the reading column, not the left
+      // 7 columns of a 1128 one with the right side empty.
+      width: summary ? MtPageWidth.content : MtPageWidth.reading,
       children: [
-        MtGrid(spans: const [7, 5], sticky: const {1}, children: [left, right]),
+        if (summary)
+          MtGrid(
+            spans: const [7, 5],
+            sticky: const {1},
+            children: [left, right],
+          )
+        else
+          left,
       ],
     );
   }
