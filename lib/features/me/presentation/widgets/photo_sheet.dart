@@ -21,6 +21,8 @@ Future<void> showPhotoSheet(BuildContext context, MemberProfile? profile) {
   if (context.isDesktop) {
     return showMtSheet<void>(
       context,
+      // 560: both actions on one line at their own widths.
+      width: 560,
       builder: (ctx) => MtDialogBody(
         title: hasPhoto ? l10n.phPhotoTitle : l10n.phNoPhotoTitle,
         leading: MtAvatar(
