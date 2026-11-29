@@ -195,6 +195,19 @@ def create_app(
     async def me(i: Identity = who):
         return await call(service.me, i.email)
 
+    @app.get(f"{api}/me/photo")
+    async def my_photo(i: Identity = who):
+        # No parameter is read: the photo is the verified caller's, only.
+        found = await call(service.photos.fetch, i.email)
+        if found is None:
+            raise ApiError(404, "no_photo")
+        body, media = found
+        return Response(
+            body,
+            media_type=media,
+            headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"},
+        )
+
     @app.get(f"{api}/membership")
     async def membership(i: Identity = who):
         return await call(service.membership, i.email)
@@ -248,6 +261,27 @@ def create_app(
     @app.post(f"{api}/claude/seat/resume")
     async def seat_resume(i: Identity = who):
         return await call(service.seat_resume, i.email)
+
+    @app.get(f"{api}/claude/seats")
+    async def seats(i: Identity = who):
+        return await call(service.seats, i.email)
+
+    @app.post(f"{api}/claude/seats")
+    async def seats_add(request: Request, i: Identity = who):
+        tier = (await json_body(request)).get("tier")
+        return await call(service.seats_add, i.email, tier if isinstance(tier, str) else None)
+
+    @app.post(f"{api}/claude/seats/{{seat_id}}/cancel")
+    async def seats_cancel(seat_id: str, i: Identity = who):
+        return await call(service.seat_cancel_one, i.email, seat_id)
+
+    @app.post(f"{api}/claude/seats/{{seat_id}}/resume")
+    async def seats_resume(seat_id: str, i: Identity = who):
+        return await call(service.seat_resume_one, i.email, seat_id)
+
+    @app.post(f"{api}/claude/seats/{{seat_id}}/portal")
+    async def seats_portal(seat_id: str, i: Identity = who):
+        return await call(service.seat_portal_one, i.email, seat_id)
 
     @app.post(f"{api}/claude/waitlist")
     async def waitlist(i: Identity = who):

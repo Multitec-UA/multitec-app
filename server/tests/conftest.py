@@ -16,6 +16,7 @@ from app.adapters.billing import (
     BillingUnavailable,
     Customer,
     InvoiceRow,
+    OpenInvoice,
     Subscription,
 )
 from app.adapters.events import EventsSource
@@ -70,6 +71,16 @@ def feeds_payload() -> dict[str, dict]:
             ANA: {"direcciones": 2, "etiquetas": ["Casa", "Piso"], "expiraEl": "2027-08-20"},
             BOB: {"direcciones": 1, "etiquetas": ["Bob-casa"], "expiraEl": "2027-01-01"},
         },
+        "claude-workspaces": {
+            "workspaces": [
+                {"key": "main", "uuid": "feeabb25-dc6e-4b58-9a65-42d04c6a53d8", "name": "MultitecUA", "order": 1, "next_charge_at": "2026-12-28T07:00:00Z", "members_sha256": []},
+                {"key": "second", "uuid": "448ec21c-2966-41d0-bbbe-a4d475fc472c", "name": "Multitecua-Teams", "order": 2, "next_charge_at": "2026-12-26T07:16:40Z", "members_sha256": []},
+            ]
+        },
+        "member-photo": {
+            ANA: {"url": "https://lh3.googleusercontent.com/a/ana-photo=s96-c", "v": "3f9a1c2b"},
+            BOB: {"url": "https://lh3.googleusercontent.com/a/bob-photo=s96-c", "v": "bb00bb00"},
+        },
         "minecraft": {"up": True, "online": 3, "max": 20, "version": "26.2"},
         "members": {"socios": 268},
         "claude-seats": {"usuarios": 127, "maximo": 150},
@@ -111,9 +122,13 @@ class FakeBilling:
         self.forbid_writes = False
         self.forbid_invoices = False
         self.taken = 127
+        self.open_invoices: dict[str, OpenInvoice] = {}
+        self.invoice_calls: list[str] = []
+        self.n_calls = 0  # every Stripe call, to prove "no Stripe call"
         self.prices = {"standard": (1000, "eur"), "premium": (4500, "eur")}
 
     def _check(self):
+        self.n_calls += 1
         if self.down:
             raise BillingUnavailable("down")
 
@@ -150,6 +165,13 @@ class FakeBilling:
         if self.forbid_invoices:
             raise BillingForbidden("PermissionError")
         return [InvoiceRow("in_1", NOW - 100 * DAY, 1200, "eur", True, "https://pay.stripe.com/invoice/x/pdf")]
+
+    def open_invoice(self, customer_id, subscription_id):
+        self._check()
+        self.invoice_calls.append(subscription_id)
+        if self.forbid_invoices:
+            raise BillingForbidden("PermissionError")
+        return self.open_invoices.get(subscription_id)
 
     def seats_taken(self):
         self._check()

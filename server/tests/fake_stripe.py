@@ -63,6 +63,7 @@ class FakeStripe:
         self.portal_requests: list[dict] = []
         self.forbid_writes = False
         self.forbid_invoices = False
+        self.open_invoices: list[dict] = []
         self.fail_writes_500 = False
         self.prices = {
             "price_1UgO7PA0uAixpfy3tQ3OtjjK": {"id": "price_1UgO7PA0uAixpfy3tQ3OtjjK", "object": "price", "unit_amount": 1000, "currency": "eur", "active": True},
@@ -120,7 +121,8 @@ class FakeStripe:
         if method == "GET" and parts == ["invoices"]:
             if self.forbid_invoices:
                 return 403, PERMISSION_ERROR
-            return 200, {"object": "list", "data": [], "has_more": False, "url": "/v1/invoices"}
+            data = self.open_invoices if query.get("status") == "open" else []
+            return 200, {"object": "list", "data": data, "has_more": False, "url": "/v1/invoices"}
         if method == "GET" and len(parts) == 2 and parts[0] == "prices":
             return 200, self.prices[parts[1]]
         return 404, {"error": {"type": "invalid_request_error", "message": "no route"}}

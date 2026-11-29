@@ -115,3 +115,18 @@ def test_no_email_or_stripe_id_in_logs(real, caplog):
     assert caplog.records, "the calls above must have logged something to make this test meaningful"
     for needle in ("ana@", "ana%40", "%40multitecua", "cus_ana", "sub_ana", "/v1/customers", "/v1/subscriptions"):
         assert needle not in text, needle
+
+
+def test_seats_through_the_real_client_past_due_invoice(real, stripe_fake):
+    stripe_fake.subs["sub_ana_seat"]["status"] = "past_due"
+    stripe_fake.subs["sub_ana_seat"]["default_payment_method"] = {"id": "pm_1", "card": {"brand": "visa", "last4": "4242"}}
+    stripe_fake.open_invoices = [{"id": "in_1", "status": "open", "created": 1795780000, "amount_due": 1000}]
+    r = real.get("/api/v1/claude/seats", headers=as_("tok-ana")).json()
+    seat = r["seats"][0]
+    assert seat["state"] == "past_due" and seat["amount_due_cents"] == 1000 and seat["payment_failed_at"] == "2026-11-27"
+    assert seat["card"] == {"brand": "visa", "last4": "4242"}
+    assert r["upcoming"][0]["due"] is True
+    # A key that cannot read invoices degrades, it does not fail the page.
+    stripe_fake.forbid_invoices = True
+    seat = real.get("/api/v1/claude/seats", headers=as_("tok-ana")).json()["seats"][0]
+    assert seat["state"] == "past_due" and seat["amount_due_cents"] is None

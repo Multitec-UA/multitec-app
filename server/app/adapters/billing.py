@@ -74,6 +74,8 @@ class Subscription:
     unit_amount: int | None = None
     currency: str = "eur"
     metadata: dict[str, str] = field(default_factory=dict)
+    # (brand, last4) of the default card, only when Stripe sent it expanded.
+    card: tuple[str, str] | None = None
 
     @property
     def is_membership(self) -> bool:
@@ -108,6 +110,14 @@ class InvoiceRow:
     pdf_url: str | None
 
 
+@dataclass(frozen=True)
+class OpenInvoice:
+    """The latest open (unpaid) invoice of a subscription, read-only."""
+
+    created: int
+    amount_due_cents: int
+
+
 class Billing(Protocol):
     def customers_for(self, email: str, hint: str | None = None) -> list[Customer]: ...
     def subscriptions(self, customer_id: str) -> list[Subscription]: ...
@@ -117,6 +127,7 @@ class Billing(Protocol):
         self, customer_id: str, return_url: str, cancel_subscription: str | None = None
     ) -> str: ...
     def invoices(self, customer_id: str, subscription_id: str) -> list[InvoiceRow]: ...
+    def open_invoice(self, customer_id: str, subscription_id: str) -> OpenInvoice | None: ...
     def seats_taken(self) -> int: ...
     def seat_prices(self) -> dict[str, tuple[int, str] | None]: ...
 
@@ -143,6 +154,12 @@ def _sub_from_stripe(obj: Any) -> Subscription:
             ends.append(int(it["current_period_end"]))
         if it.get("current_period_start"):
             starts.append(int(it["current_period_start"]))
+    card = None
+    dpm = obj.get("default_payment_method")
+    if isinstance(dpm, dict) and isinstance(dpm.get("card"), dict):
+        brand, last4 = dpm["card"].get("brand"), dpm["card"].get("last4")
+        if isinstance(brand, str) and isinstance(last4, str) and brand and last4:
+            card = (brand, last4)
     cpe = obj.get("current_period_end") or (max(ends) if ends else None)
     cps = obj.get("current_period_start") or (min(starts) if starts else None)
     return Subscription(
@@ -160,6 +177,7 @@ def _sub_from_stripe(obj: Any) -> Subscription:
         unit_amount=unit_amount,
         currency=currency,
         metadata=dict(obj.get("metadata") or {}),
+        card=card,
     )
 
 
@@ -319,6 +337,21 @@ class StripeBilling:
                 )
             )
         return out
+
+    def open_invoice(self, customer_id: str, subscription_id: str) -> OpenInvoice | None:
+        """Newest open invoice of the subscription (read only). `created` is the
+        day the cycle's invoice was made and first tried. May raise
+        BillingForbidden: the production key cannot read invoices today."""
+        res = self._call(
+            self._client.invoices.list,
+            params={"customer": customer_id, "subscription": subscription_id,
+                    "status": "open", "limit": 3},
+        )
+        rows = [i for i in res.data if i.get("status") == "open"]
+        if not rows:
+            return None
+        inv = max(rows, key=lambda i: int(i.get("created") or 0))
+        return OpenInvoice(int(inv.get("created") or 0), int(inv.get("amount_due") or 0))
 
     def seats_taken(self) -> int:
         """Same count as claude-seats (`seats.py`): per price, per occupying status."""

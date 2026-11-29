@@ -13,6 +13,7 @@ import re
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 from typing import Any
 from urllib.parse import quote
@@ -29,12 +30,19 @@ from .adapters.billing import (
 )
 from .adapters.feeds import AdminList, Feed, FeedStore, FeedUnavailable
 from .config import Features
+from .photos import PhotoService
+from . import seatlogic
 
 log = logging.getLogger("mt.members")
 
 PAYMENT_LINK = "https://buy.stripe.com/bJefZg4Hu6Zw1zc0nT8IU00"
 RENEW_URL = re.compile(r"^https://n8n\.multitecua\.com/webhook/renovar\?t=[A-Za-z0-9_-]{16,64}$")
 SEATS_PAGE = "https://claude.multitecua.com/"
+SEATS_CHECKOUT = "https://claude.multitecua.com/?lang=es"
+CHANGE_PHOTO_URL = "https://myaccount.google.com/personal-info"
+SEAT_ID = re.compile(r"^sub_[A-Za-z0-9]{1,64}$")
+REQUESTED_WINDOW = 24 * 3600
+SEAT_USAGE = {"standard": "1.25", "premium": "6.25"}
 MINECRAFT_PAGE = "https://minecraft.multitecua.com/"
 CANCEL_REASONS = {"finished_studies", "not_using", "other"}
 # Every date a member reads is a Madrid calendar date: Stripe stamps are cut
@@ -114,7 +122,9 @@ class MemberService:
         admins: AdminList,
         features: Features,
         public_base_url: str,
+        photos: PhotoService | None = None,
     ) -> None:
+        self.photos = photos or PhotoService(feeds)
         self.feeds = feeds
         self.billing = billing
         self.admins = admins
@@ -156,6 +166,8 @@ class MemberService:
             "email_domain": email.split("@", 1)[1],
             "features": {**self.features.as_dict(), "renew_keeps_days": self.renew_keeps_days(member)},
             "feed_age_seconds": member.feed_age,
+            "photo": self.photos.public(email),
+            "change_photo_url": CHANGE_PHOTO_URL,
         }
         if role == "visitor":
             return {**base, "state": "visitor"}
@@ -166,6 +178,7 @@ class MemberService:
         return {
             **base,
             "state": "member",
+            "name": name,
             "first_name": name.split()[0] if name.split() else "",
             "number": int(number) if number.isdigit() else None,
             "member_until": paid.isoformat() if paid else None,
@@ -318,7 +331,12 @@ class MemberService:
     # ---- membership writes ------------------------------------------------
 
     def _write_cape(
-        self, email: str, sub: Subscription, customers: list[Customer], value: bool
+        self,
+        email: str,
+        sub: Subscription,
+        customers: list[Customer],
+        value: bool,
+        seat_owner: str | None = None,
     ) -> Subscription | dict[str, Any]:
         """Second ownership check on a fresh copy, then the write.
 
@@ -336,6 +354,9 @@ class MemberService:
         if fresh.customer not in {c.id for c in customers}:
             log.error("ownership check failed on write")
             raise ApiError(403, "not_owner")
+        if seat_owner is not None and not self._seat_mine(fresh, seat_owner):
+            log.error("seat owner check failed on write")
+            raise ApiError(404, "no_seat")
         if fresh.cancel_at_period_end == value:
             return fresh  # idempotent
         try:
@@ -431,16 +452,24 @@ class MemberService:
 
     # ---- Claude seat ------------------------------------------------------
 
-    def _seat_sub(self, email: str) -> tuple[list[Customer], Subscription | None]:
+    @staticmethod
+    def _seat_mine(s: Subscription, email: str) -> bool:
+        """`metadata.member_email`, when present, must be the caller's."""
+        return s.metadata.get("member_email", email).strip().lower() == email.strip().lower()
+
+    def _seat_subs(self, email: str) -> tuple[list[Customer], list[Subscription]]:
+        """EVERY seat subscription of the caller's own customers (newest first)."""
         customers = self._owned_customers(email, None)
         subs = [
             s
             for s in self._subs(customers)
-            if s.seat_tier
-            and s.status in SEAT_OCCUPYING
-            and s.metadata.get("member_email", email).strip().lower() == email
+            if s.seat_tier and s.status in SEAT_OCCUPYING and self._seat_mine(s, email)
         ]
         subs.sort(key=lambda s: s.created, reverse=True)
+        return customers, subs
+
+    def _seat_sub(self, email: str) -> tuple[list[Customer], Subscription | None]:
+        customers, subs = self._seat_subs(email)
         return customers, (subs[0] if subs else None)
 
     def seats_in_use(self) -> tuple[int, str]:
@@ -537,6 +566,234 @@ class MemberService:
         # claude-seats owns the Checkout (anchor day 28, prorations, seat
         # metadata): the member picks the plan on its own page.
         return {"url": SEATS_PAGE}
+
+    # ---- Claude seats (several per member) ---------------------------------
+
+    def _mirrors(self) -> tuple[dict[str, dict | None], Feed | None]:
+        """Per workspace uuid, what the house publishes in `claude-workspaces`.
+
+        Main needs no mirror (its day is the constant 28): `{}` when absent.
+        Any other workspace without an entry (or with no feed at all) is None,
+        which claude-seats' `choose_workspace` treats as not for sale.
+        """
+        try:
+            feed: Feed | None = self.feeds.get("claude-workspaces")
+        except FeedUnavailable:
+            feed = None
+        rows: dict[str, dict] = {}
+        raw = (feed.payload.get("workspaces") if feed else None) or []
+        for row in raw if isinstance(raw, list) else []:
+            if isinstance(row, dict) and isinstance(row.get("uuid"), str):
+                rows[row["uuid"].strip().lower()] = row
+        main = seatlogic.main_org()["uuid"]
+        out: dict[str, dict | None] = {}
+        for org in seatlogic.REGISTRY:
+            out[org["uuid"]] = rows.get(org["uuid"], {} if org["uuid"] == main else None)
+        return out, feed
+
+    def _ws(self, org: dict, mirrors: dict[str, dict | None]) -> dict[str, Any]:
+        return {
+            "key": org["key"],
+            "name": org["name"],
+            "charge_day": seatlogic.charge_day(org["uuid"], mirrors.get(org["uuid"])),
+        }
+
+    def _seat_state(self, sub: Subscription) -> str:
+        if sub.status in ("past_due", "unpaid"):
+            return "past_due"
+        if sub.cancel_at_period_end:
+            return "cancelling"
+        # `requested`: claude-seats' own request state is in its Firestore, which
+        # this server cannot read. Rule: paid and active, created under 24 h ago,
+        # and nothing in the metadata says the account is ready (`seat_assigned`).
+        if (
+            sub.status in ("active", "trialing")
+            and sub.created
+            and time.time() - sub.created < REQUESTED_WINDOW
+            and not sub.metadata.get("seat_assigned")
+        ):
+            return "requested"
+        return "active"
+
+    def _seat_row(self, sub: Subscription, mirrors: dict[str, dict | None]) -> dict[str, Any]:
+        org = seatlogic.org_for_seat(sub.metadata.get("org_uuid"))
+        state = self._seat_state(sub)
+        cape = sub.cancel_at_period_end
+        end = sub.paid_until if not cape else sub.current_period_end
+        failed_at: str | None = None
+        due: int | None = None
+        if state == "past_due":
+            inv = None
+            try:
+                inv = self._billing().open_invoice(sub.customer, sub.id)
+            except BillingUnavailable:  # includes Forbidden: dates degrade, no 5xx
+                inv = None
+            failed_at = _iso(inv.created) if inv else _iso(sub.current_period_start)
+            due = inv.amount_due_cents if inv else None
+        return {
+            "id": sub.id,
+            "tier": seatlogic.tier_for_refs(set(sub.prices), set(sub.products), sub.metadata),
+            "state": state,
+            "workspace": self._ws(org, mirrors),
+            "price_cents": sub.unit_amount,
+            "currency": sub.currency.upper(),
+            "next_charge": (
+                {"date": _iso(end), "amount_cents": sub.unit_amount}
+                if not cape and end
+                else None
+            ),
+            # ADR 0037: the account goes the day before the charge.
+            "access_until": _iso(sub.current_period_end - 86400) if cape and sub.current_period_end else None,
+            "payment_failed_at": failed_at,
+            "amount_due_cents": due,
+            "grace_until": None,
+            "card": {"brand": sub.card[0], "last4": sub.card[1]} if sub.card else None,
+            "can_cancel": not cape,
+            "can_resume": cape,
+            "_order": (org["order"], sub.id),
+        }
+
+    def seats(self, email: str) -> dict[str, Any]:
+        member = self.member(email)
+        _, subs = self._seat_subs(email)
+        mirrors, ws_feed = self._mirrors()
+        rows = [self._seat_row(s, mirrors) for s in subs]
+        rows.sort(key=lambda r: r["_order"])
+        for r in rows:
+            del r["_order"]
+        capacity = self._capacity()
+        tiers = self._tiers(capacity["free"])
+        out_tiers: dict[str, Any] = {}
+        for tier in ("standard", "premium"):
+            t = tiers[tier]
+            out_tiers[tier] = {
+                "price_cents": t["price_cents"],
+                "usage": SEAT_USAGE[tier],
+                **({"list_price_cents": seatlogic.LIST_PRICE_CENTS} if tier == "premium" else {}),
+                "available": t["available"],
+            }
+
+        # Where a new account would go: claude-seats `pick_workspace` (multi on).
+        occupied = {seatlogic.org_for_seat(s.metadata.get("org_uuid"))["uuid"] for s in subs}
+        target, why = seatlogic.choose_workspace(email, occupied, mirrors, multi=True)
+        next_ws = self._ws(target, mirrors) if target else None
+        first_charge = None
+        if target:
+            day = seatlogic.charge_day(target["uuid"], mirrors.get(target["uuid"]))
+            today = madrid_today()
+            first_charge = {}
+            for tier in ("standard", "premium"):
+                cents = out_tiers[tier]["price_cents"]
+                if cents is None or day is None:
+                    first_charge[tier] = None
+                    continue
+                plan = seatlogic.first_charge_plan(Decimal(cents) / 100, today, day)
+                first_charge[tier] = {
+                    "amount_cents": int(plan["amount"] * 100),
+                    "days": plan["days"],
+                    "anchor": plan["anchor"].isoformat(),
+                    "free_start": plan["free_start"],
+                }
+
+        blocked: str | None = None
+        if not member.known:
+            blocked = "not_member"
+        elif target is None:
+            blocked = "no_workspace" if why == seatlogic.NO_WORKSPACE else "all_workspaces_taken"
+        elif capacity["free"] <= 0:
+            blocked = "programme_full"
+        frees_on = None
+        if blocked == "all_workspaces_taken":
+            dates = [r["access_until"] for r in rows if r["access_until"]]
+            frees_on = min(dates) if dates else None
+
+        charging = [r for r in rows if r["can_cancel"] and r["next_charge"]]
+        upcoming = [
+            {"seat_id": r["id"], "date": r["payment_failed_at"],
+             "amount_cents": r["amount_due_cents"] if r["amount_due_cents"] is not None else r["price_cents"],
+             "due": True}
+            for r in rows
+            if r["state"] == "past_due" and r["payment_failed_at"]
+        ]
+        upcoming.sort(key=lambda u: (u["date"], u["seat_id"]))
+        later = [
+            {"seat_id": r["id"], "date": r["next_charge"]["date"], "amount_cents": r["next_charge"]["amount_cents"]}
+            for r in charging
+        ]
+        later.sort(key=lambda u: (u["date"], u["seat_id"]))
+        ages = [a for a in (member.feed_age, ws_feed.age_seconds() if ws_feed else None) if a is not None]
+        return {
+            "seats": rows,
+            "month_total_cents": sum(r["price_cents"] or 0 for r in rows if r["can_cancel"]),
+            "upcoming": upcoming + later,
+            "tiers": out_tiers,
+            "can_add": blocked is None,
+            "add_blocked": blocked,
+            "add_frees_on": frees_on,
+            "next_workspace": next_ws,
+            "first_charge": first_charge,
+            "capacity": capacity,
+            "feed_age_seconds": max(ages) if ages else None,
+        }
+
+    def seats_add(self, email: str, tier: str | None) -> dict[str, Any]:
+        self._require("seat_request")
+        if tier not in ("standard", "premium"):
+            raise ApiError(400, "bad_request")
+        member = self.member(email)
+        if not member.known:
+            raise ApiError(403, "not_member")
+        _, subs = self._seat_subs(email)
+        mirrors, _ = self._mirrors()
+        occupied = {seatlogic.org_for_seat(s.metadata.get("org_uuid"))["uuid"] for s in subs}
+        target, why = seatlogic.choose_workspace(email, occupied, mirrors, multi=True)
+        if target is None:
+            raise ApiError(409, "no_workspace" if why == seatlogic.NO_WORKSPACE else "all_workspaces_taken")
+        if self._capacity()["free"] <= 0:
+            raise ApiError(409, "programme_full")
+        # claude-seats owns the Checkout and picks the espacio with the same rule.
+        return {"checkout_url": SEATS_CHECKOUT}
+
+    def _own_seat(self, email: str, seat_id: str) -> tuple[list[Customer], Subscription]:
+        """The caller's own seat subscription with this id, re-read from Stripe.
+        Malformed, unknown and someone else's are the same 404 (no enumeration)."""
+        if not isinstance(seat_id, str) or not SEAT_ID.match(seat_id):
+            raise ApiError(404, "no_seat")
+        customers, subs = self._seat_subs(email)
+        for s in subs:
+            if s.id == seat_id:
+                return customers, s
+        raise ApiError(404, "no_seat")
+
+    def seat_cancel_one(self, email: str, seat_id: str) -> dict[str, Any]:
+        self._require("seat_cancel")
+        customers, sub = self._own_seat(email, seat_id)
+        done = self._write_cape(email, sub, customers, True, seat_owner=email)
+        if isinstance(done, dict):
+            return done
+        return {
+            "action": "done",
+            "access_until": _iso(done.current_period_end - 86400) if done.current_period_end else None,
+        }
+
+    def seat_resume_one(self, email: str, seat_id: str) -> dict[str, Any]:
+        self._require("seat_resume")
+        customers, sub = self._own_seat(email, seat_id)
+        if sub.cancel_at_period_end and sub.current_period_end and sub.current_period_end - 86400 < time.time():
+            raise ApiError(409, "already_ended")
+        done = self._write_cape(email, sub, customers, False, seat_owner=email)
+        if isinstance(done, dict):
+            return done
+        return {"action": "done", "state": "active"}
+
+    def seat_portal_one(self, email: str, seat_id: str) -> dict[str, Any]:
+        self._require("seat_portal")
+        _, sub = self._own_seat(email, seat_id)
+        try:
+            url = self._billing().portal_url(sub.customer, f"{self.public_base_url}/planes")
+        except BillingUnavailable:
+            raise ApiError(503, "billing_unavailable") from None
+        return {"url": url}
 
     def _seat_cape(self, email: str, value: bool) -> dict[str, Any]:
         customers, sub = self._seat_sub(email)
