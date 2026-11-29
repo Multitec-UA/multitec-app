@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
-from fastapi import Body, Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from .adapters.billing import Billing, StripeBilling
@@ -35,13 +36,70 @@ log = logging.getLogger("mt.app")
 MADRID = ZoneInfo("Europe/Madrid")
 LINKS_FILE = Path(__file__).parent / "data" / "links.json"
 
+# What the Flutter web build (CanvasKit served from this origin, see the
+# Dockerfile's --no-web-resources-cdn) needs, and nothing else:
+# - script 'wasm-unsafe-eval': CanvasKit compiles its WebAssembly.
+# - style 'unsafe-inline': Flutter writes inline styles on its host elements.
+# - img/worker blob: and data:: decoded images and the engine's workers.
+# - fonts.gstatic.com: the engine's fallback fonts (Roboto, Noto for glyphs
+#   the bundled Ubuntu font lacks); fetched with fetch(), so also connect-src.
+# - accounts.google.com/gsi/client: the google_sign_in web plugin still loads
+#   it in the IAP build; drop it once the app stops registering that plugin.
+# Event photos come through /api/v1/events/<id>/image, so img-src stays 'self'.
+CSP = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data: https://fonts.gstatic.com",
+        "connect-src 'self' https://fonts.gstatic.com",
+        "worker-src 'self' blob:",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
+
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
-    "Content-Security-Policy": "frame-ancestors 'none'",
+    "Content-Security-Policy": CSP,
     "Strict-Transport-Security": "max-age=31536000",
 }
+
+# Loggers that would write request URLs: the Stripe SDK and httpx log every
+# call at INFO/DEBUG, and Stripe URLs carry the member's email
+# (`/v1/customers?email=`) and customer ids. Warnings and errors only.
+QUIET_LOGGERS = ("httpx", "httpcore", "stripe", "hpack", "urllib3")
+
+
+def quiet_third_party_loggers() -> None:
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def request_lang(request: Request) -> str:
+    """`?lang=` first, then the first Accept-Language tag; Spanish otherwise."""
+    raw = request.query_params.get("lang") or request.headers.get("accept-language") or ""
+    first = raw.split(",", 1)[0].split(";", 1)[0].strip().lower()
+    return "en" if first.startswith("en") else "es"
+
+
+async def json_body(request: Request) -> dict[str, Any]:
+    """The optional JSON body, read only AFTER the caller is identified, so an
+    anonymous caller gets 401 before any parsing. Bad JSON is 400."""
+    raw = await request.body()
+    if not raw.strip():
+        return {}
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise ApiError(400, "bad_request") from None
+    return body if isinstance(body, dict) else {}
 
 
 def _verifier(settings: Settings) -> Verifier:
@@ -68,12 +126,13 @@ def create_app(
 
     settings = settings or Settings.from_env()
     settings.check()
+    quiet_third_party_loggers()
     app = FastAPI(title="Multitec app", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.verifier = verifier or _verifier(settings)
     if billing is None and settings.stripe_secret_key:
         billing = StripeBilling(settings.stripe_secret_key)
     service = MemberService(
-        feeds=feeds or store_from_env(os.environ.get("FEED_DIR", ""), settings.db_url),
+        feeds=feeds or store_from_env(os.environ.get("FEED_DIR", "")),
         billing=billing,
         admins=admins or AdminList(os.environ.get("ADMINS_FILE", "")),
         features=settings.features,
@@ -88,13 +147,21 @@ def create_app(
         response = await call_next(request)
         for k, v in SECURITY_HEADERS.items():
             response.headers.setdefault(k, v)
-        if request.url.path.startswith("/api/") or request.url.path == "/salud":
-            response.headers["Cache-Control"] = "no-store"
+        path = request.scope.get("path", "")
+        if path.startswith("/api/") or path == "/salud":
+            # Personal answers are never cached; an endpoint that sets its own
+            # policy (the public event photos) keeps it.
+            response.headers.setdefault("Cache-Control", "no-store")
         return response
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError):
         return JSONResponse({"code": exc.code}, status_code=exc.status)
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(_: Request, exc: RequestValidationError):
+        # No framework detail and no echo of the input.
+        return JSONResponse({"code": "bad_request"}, status_code=400)
 
     @app.exception_handler(HTTPException)
     async def http_error(_: Request, exc: HTTPException):
@@ -129,8 +196,8 @@ def create_app(
         return await call(service.cancel_info, i.email)
 
     @app.post(f"{api}/membership/cancel")
-    async def cancel(i: Identity = who, body: dict[str, Any] | None = Body(default=None)):
-        reason = (body or {}).get("reason")
+    async def cancel(request: Request, i: Identity = who):
+        reason = (await json_body(request)).get("reason")
         return await call(service.cancel_membership, i.email, reason if isinstance(reason, str) else None)
 
     @app.post(f"{api}/membership/resume")
@@ -154,9 +221,13 @@ def create_app(
         return await call(service.seat, i.email)
 
     @app.post(f"{api}/claude/seat/subscribe")
-    async def seat_subscribe(i: Identity = who, body: dict[str, Any] | None = Body(default=None)):
-        tier = (body or {}).get("tier")
+    async def seat_subscribe(request: Request, i: Identity = who):
+        tier = (await json_body(request)).get("tier")
         return await call(service.seat_subscribe, i.email, tier if isinstance(tier, str) else None)
+
+    @app.post(f"{api}/claude/seat/portal")
+    async def seat_portal(i: Identity = who):
+        return await call(service.seat_portal, i.email)
 
     @app.post(f"{api}/claude/seat/cancel")
     async def seat_cancel(i: Identity = who):
@@ -181,6 +252,17 @@ def create_app(
         items, age = await _events()
         return {"events": items, "feed_age_seconds": age}
 
+    @app.get(f"{api}/events/{{event_id}}/image")
+    async def event_image(event_id: str, i: Identity = who):
+        try:
+            body, media = await call(events.image, event_id)
+        except KeyError:
+            raise ApiError(404, "not_found") from None
+        except EventsUnavailable:
+            raise ApiError(503, "events_unavailable") from None
+        # Public photos from multitecua.com: the browser may keep them.
+        return Response(body, media_type=media, headers={"Cache-Control": "private, max-age=3600"})
+
     @app.get(f"{api}/minecraft")
     async def minecraft(i: Identity = who):
         return await call(service.minecraft, i.email)
@@ -195,23 +277,38 @@ def create_app(
         return {"apps": []}
 
     @app.get(f"{api}/links")
-    async def links(i: Identity = who):
+    async def links(request: Request, i: Identity = who):
         member = await call(service.member, i.email)
         role = service.role(member)
+        en = request_lang(request) == "en"
         data = json.loads(LINKS_FILE.read_text(encoding="utf-8"))["links"]
-        return {"links": [l for l in data if l["category"] != "board" or role == "junta"]}
+        out = []
+        for l in data:
+            if l["category"] == "board" and role != "junta":
+                continue
+            out.append(
+                {
+                    "id": l["id"],
+                    "title": (l.get("title_en") if en else None) or l["title"],
+                    "url": l["url"],
+                    "category": l["category"],
+                    "description": (l.get("description_en") if en else None) or l["description"],
+                }
+            )
+        return {"links": out}
 
     @app.get(f"{api}/announcements")
     async def announcements(i: Identity = who):
         return {"announcements": []}
 
     @app.get(f"{api}/notifications")
-    async def notifications(i: Identity = who):
+    async def notifications(request: Request, i: Identity = who):
         try:
             items, _ = await call(events.events)
         except EventsUnavailable:
             items = []
-        return {"notifications": await call(service.notifications, i.email, items, now().date())}
+        lang = request_lang(request)
+        return {"notifications": await call(service.notifications, i.email, items, now().date(), lang)}
 
     @app.get(f"{api}/junta/summary")
     async def junta_summary(i: Identity = who):
@@ -223,8 +320,8 @@ def create_app(
         return {"approvals": []}
 
     @app.get(f"{api}/junta/services")
-    async def junta_services(i: Identity = who):
-        return {"services": await call(service.junta_services, i.email)}
+    async def junta_services(request: Request, i: Identity = who):
+        return {"services": await call(service.junta_services, i.email, request_lang(request))}
 
     @app.post(f"{api}/junta/approvals/{{approval_id}}")
     async def junta_decide(approval_id: str, i: Identity = who):
@@ -242,6 +339,5 @@ def create_app(
 def factory() -> FastAPI:
     """`uvicorn --factory app.main:factory` (the image's CMD)."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
-    # The SDK logs every API error at INFO with a masked key and account id.
-    logging.getLogger("stripe").setLevel(logging.ERROR)
+    quiet_third_party_loggers()  # again in create_app(); no URL may reach the log
     return create_app()

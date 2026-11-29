@@ -1,19 +1,19 @@
 {
   "_source": "Member-facing apps of socios.multitecua.com (docs/portal/portal-state.json in quantumpc-management-agent), without shared-credential entries.",
   "links": [
-    {"id": "discord", "title": "Discord", "url": "https://discord.gg/t6ytC25qGt", "category": "community", "description": "Voz y canales de la comunidad"},
-    {"id": "chat", "title": "Google Chat", "url": "https://chat.google.com/", "category": "community", "description": "Chat de la asociación"},
-    {"id": "directory", "title": "Directorio de socios", "url": "https://contacts.google.com/directory", "category": "community", "description": "Quién es quién en Multitec"},
-    {"id": "books", "title": "Biblioteca", "url": "https://books.multitecua.com/", "category": "learning", "description": "Libros para leer"},
-    {"id": "info", "title": "Info de Multitec", "url": "https://info.multitecua.com/", "category": "learning", "description": "Guías y documentación para socios"},
-    {"id": "mail", "title": "Correo", "url": "https://mail.google.com/", "category": "tools", "description": "Tu cuenta @multitecua.com"},
-    {"id": "drive", "title": "Drive de Multitec", "url": "https://drive.google.com/drive/my-drive", "category": "tools", "description": "Documentación de la asociación"},
-    {"id": "calendar", "title": "Calendario", "url": "https://calendar.google.com/", "category": "events", "description": "Eventos y reuniones"},
-    {"id": "web", "title": "multitecua.com", "url": "https://multitecua.com/", "category": "events", "description": "La web pública y la agenda"},
-    {"id": "claude", "title": "Claude", "url": "https://claude.multitecua.com/", "category": "tools", "description": "Tu plaza de Claude"},
-    {"id": "minecraft", "title": "Minecraft", "url": "https://minecraft.multitecua.com/", "category": "tools", "description": "Autoriza tu conexión al servidor"},
-    {"id": "portal", "title": "Portal de socios", "url": "https://socios.multitecua.com/", "category": "tools", "description": "El panel de socios de siempre"},
-    {"id": "claude-board", "title": "Claude: vista de junta", "url": "https://claude.multitecua.com/board", "category": "board", "description": "Plazas libres y solicitudes"},
-    {"id": "cms", "title": "CMS de la web", "url": "https://admin.multitecua.com", "category": "board", "description": "Gestor de contenidos de la web"}
+    {"id": "discord", "title": "Discord", "url": "https://discord.gg/t6ytC25qGt", "category": "community", "description": "Voz y canales de la comunidad", "title_en": "Discord", "description_en": "Community voice and channels"},
+    {"id": "chat", "title": "Google Chat", "url": "https://chat.google.com/", "category": "community", "description": "Chat de la asociación", "title_en": "Google Chat", "description_en": "The association's chat"},
+    {"id": "directory", "title": "Directorio de socios", "url": "https://contacts.google.com/directory", "category": "community", "description": "Quién es quién en Multitec", "title_en": "Member directory", "description_en": "Who is who in Multitec"},
+    {"id": "books", "title": "Biblioteca", "url": "https://books.multitecua.com/", "category": "learning", "description": "Libros para leer", "title_en": "Library", "description_en": "Books to read"},
+    {"id": "info", "title": "Info de Multitec", "url": "https://info.multitecua.com/", "category": "learning", "description": "Guías y documentación para socios", "title_en": "Multitec info", "description_en": "Guides and documents for members"},
+    {"id": "mail", "title": "Correo", "url": "https://mail.google.com/", "category": "tools", "description": "Tu cuenta @multitecua.com", "title_en": "Mail", "description_en": "Your @multitecua.com account"},
+    {"id": "drive", "title": "Drive de Multitec", "url": "https://drive.google.com/drive/my-drive", "category": "tools", "description": "Documentación de la asociación", "title_en": "Multitec Drive", "description_en": "The association's documents"},
+    {"id": "calendar", "title": "Calendario", "url": "https://calendar.google.com/", "category": "events", "description": "Eventos y reuniones", "title_en": "Calendar", "description_en": "Events and meetings"},
+    {"id": "web", "title": "multitecua.com", "url": "https://multitecua.com/", "category": "events", "description": "La web pública y la agenda", "title_en": "multitecua.com", "description_en": "The public website and the agenda"},
+    {"id": "claude", "title": "Claude", "url": "https://claude.multitecua.com/", "category": "tools", "description": "Tu plaza de Claude", "title_en": "Claude", "description_en": "Your Claude seat"},
+    {"id": "minecraft", "title": "Minecraft", "url": "https://minecraft.multitecua.com/", "category": "tools", "description": "Autoriza tu conexión al servidor", "title_en": "Minecraft", "description_en": "Allow your connection to the server"},
+    {"id": "portal", "title": "Portal de socios", "url": "https://socios.multitecua.com/", "category": "tools", "description": "El panel de socios de siempre", "title_en": "Member portal", "description_en": "The classic member panel"},
+    {"id": "claude-board", "title": "Claude: vista de junta", "url": "https://claude.multitecua.com/board", "category": "board", "description": "Plazas libres y solicitudes", "title_en": "Claude: board view", "description_en": "Free seats and requests"},
+    {"id": "cms", "title": "CMS de la web", "url": "https://admin.multitecua.com", "category": "board", "description": "Gestor de contenidos de la web", "title_en": "Website CMS", "description_en": "Content manager of the website"}
   ]
 }

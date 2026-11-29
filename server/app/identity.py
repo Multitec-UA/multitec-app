@@ -42,16 +42,53 @@ class IapVerifier:
         self._certs_url = certs_url
         self._certs: dict[str, str] = {}
         self._fetched = 0.0
+        self._next_try = 0.0  # no fetch before this (after a failure or a forced one)
+        self._fetching = False
         self._lock = threading.Lock()
 
+    def _fetch(self) -> dict[str, str]:
+        resp = httpx.get(self._certs_url, timeout=5.0)
+        resp.raise_for_status()
+        certs = resp.json()
+        if not isinstance(certs, dict) or not certs:
+            raise ValueError("empty IAP key set")
+        return certs
+
     def _keys(self, force: bool = False) -> dict[str, str]:
+        """The IAP keys, refetched hourly.
+
+        The fetch runs OUTSIDE the lock, so a slow gstatic never queues every
+        request behind it. On a failed fetch the last good keys stay in use
+        (they are still valid; Google rotates slowly) and the next try is in
+        60 s. A forced refetch (unknown key id) also waits 60 s between tries,
+        so forged key ids cannot turn every request into a fetch. Only with
+        no keys at all does a failure reach the caller (fail closed: 401).
+        """
+        now = time.time()
         with self._lock:
-            if force or not self._certs or time.time() - self._fetched > 3600:
-                resp = httpx.get(self._certs_url, timeout=5.0)
-                resp.raise_for_status()
-                self._certs = resp.json()
-                self._fetched = time.time()
-            return self._certs
+            certs = self._certs
+            due = not certs or force or now - self._fetched > 3600
+            if certs and (now < self._next_try or self._fetching):
+                due = False
+            if not due:
+                return certs
+            self._fetching = True
+        try:
+            fresh = self._fetch()
+        except Exception as exc:  # noqa: BLE001
+            with self._lock:
+                self._fetching = False
+                self._next_try = time.time() + 60
+            if certs:
+                log.warning("IAP key refresh failed, keeping the old keys: %s", type(exc).__name__)
+                return certs
+            raise
+        with self._lock:
+            self._certs = fresh
+            self._fetched = time.time()
+            self._fetching = False
+            self._next_try = self._fetched + 60 if force else 0.0
+        return fresh
 
     def verify(self, assertion: str) -> str:
         from google.auth import jwt

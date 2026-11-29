@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -31,6 +32,14 @@ MAX_SEATS = 150
 
 class BillingUnavailable(Exception):
     pass
+
+
+class BillingForbidden(BillingUnavailable):
+    """Stripe answered 403: the restricted key lacks the permission.
+
+    Only `stripe.PermissionError` (HTTP 403) becomes this, so a network
+    failure or a 5xx is never mistaken for a missing permission.
+    """
 
 
 @dataclass(frozen=True)
@@ -104,9 +113,12 @@ class Billing(Protocol):
     def subscriptions(self, customer_id: str) -> list[Subscription]: ...
     def get_subscription(self, sub_id: str) -> Subscription: ...
     def set_cancel_at_period_end(self, sub_id: str, value: bool) -> Subscription: ...
-    def portal_url(self, customer_id: str, return_url: str) -> str: ...
+    def portal_url(
+        self, customer_id: str, return_url: str, cancel_subscription: str | None = None
+    ) -> str: ...
     def invoices(self, customer_id: str, subscription_id: str) -> list[InvoiceRow]: ...
     def seats_taken(self) -> int: ...
+    def seat_prices(self) -> dict[str, tuple[int, str] | None]: ...
 
 
 def _sub_from_stripe(obj: Any) -> Subscription:
@@ -164,6 +176,7 @@ class StripeBilling:
             max_network_retries=1,
         )
         self._seats_cache: tuple[float, int] | None = None
+        self._prices_cache: tuple[float, dict[str, tuple[int, str] | None]] | None = None
         self._lock = threading.Lock()
 
     def _call(self, fn, *args, **kwargs):
@@ -171,6 +184,10 @@ class StripeBilling:
 
         try:
             return fn(*args, **kwargs)
+        except stripe.PermissionError as exc:
+            # Type name only: Stripe's message names the key prefix and account.
+            log.warning("stripe permission refused %s", type(exc).__name__)
+            raise BillingForbidden(type(exc).__name__) from None
         except stripe.StripeError as exc:
             log.warning("stripe error %s", type(exc).__name__)
             raise BillingUnavailable(type(exc).__name__) from None
@@ -225,19 +242,61 @@ class StripeBilling:
         return _sub_from_stripe(self._call(self._client.subscriptions.retrieve, sub_id))
 
     def set_cancel_at_period_end(self, sub_id: str, value: bool) -> Subscription:
+        # A fresh key per request. Stripe replays the saved response for 24 h
+        # when a key comes back with the same parameters, so a key built from
+        # (sub, value, minute) turned cancel -> resume -> cancel inside one
+        # minute into a replay that changed nothing. The SDK reuses this key
+        # for its own network retry, which is the only replay we want.
         obj = self._call(
             self._client.subscriptions.update,
             sub_id,
             params={"cancel_at_period_end": value},
-            options={"idempotency_key": f"mt-app-{sub_id}-cape-{int(value)}-{int(time.time() // 60)}"},
+            options={"idempotency_key": f"mt-app-{sub_id}-cape-{int(value)}-{uuid.uuid4().hex}"},
         )
-        return _sub_from_stripe(obj)
+        done = _sub_from_stripe(obj)
+        if done.cancel_at_period_end != value:
+            log.error("stripe update returned the old state")
+            raise BillingUnavailable("state_mismatch")
+        return done
 
-    def portal_url(self, customer_id: str, return_url: str) -> str:
-        session = self._call(
-            self._client.billing_portal.sessions.create,
-            params={"customer": customer_id, "return_url": return_url, "locale": "es"},
-        )
+    def portal_url(
+        self, customer_id: str, return_url: str, cancel_subscription: str | None = None
+    ) -> str:
+        """A billing portal session. With `cancel_subscription`, it opens
+        straight on Stripe's cancel flow for that subscription."""
+        params: dict[str, Any] = {
+            "customer": customer_id,
+            "return_url": return_url,
+            "locale": "es",
+        }
+        if cancel_subscription:
+            params["flow_data"] = {
+                "type": "subscription_cancel",
+                "subscription_cancel": {"subscription": cancel_subscription},
+                "after_completion": {
+                    "type": "redirect",
+                    "redirect": {"return_url": return_url},
+                },
+            }
+
+        def create() -> Any:
+            return self._call(
+                self._client.billing_portal.sessions.create,
+                params=params,
+                options={"idempotency_key": f"mt-app-portal-{uuid.uuid4().hex}"},
+            )
+
+        try:
+            session = create()
+        except BillingForbidden:
+            raise
+        except BillingUnavailable:
+            if "flow_data" not in params:
+                raise
+            # The portal configuration may not allow the cancel flow; the
+            # plain portal still lets the member cancel there.
+            params.pop("flow_data")
+            session = create()
         return session["url"]
 
     def invoices(self, customer_id: str, subscription_id: str) -> list[InvoiceRow]:
@@ -277,3 +336,27 @@ class StripeBilling:
         with self._lock:
             self._seats_cache = (time.monotonic(), total)
         return total
+
+    def seat_prices(self) -> dict[str, tuple[int, str] | None]:
+        """Monthly price per seat tier, from the prices claude-seats charges.
+
+        Cached 10 minutes. A price that cannot be read is None, so the app
+        never shows an amount the charging side did not give.
+        """
+        with self._lock:
+            if self._prices_cache and time.monotonic() - self._prices_cache[0] < 600:
+                return self._prices_cache[1]
+        out: dict[str, tuple[int, str] | None] = {}
+        for price_id, tier in SEAT_PRICES.items():
+            try:
+                p = self._call(self._client.prices.retrieve, price_id)
+            except BillingUnavailable:
+                out[tier] = None
+                continue
+            amount = p.get("unit_amount")
+            ok = bool(p.get("active")) and amount is not None
+            out[tier] = (int(amount), str(p.get("currency") or "eur")) if ok else None
+        if all(v is not None for v in out.values()):
+            with self._lock:
+                self._prices_cache = (time.monotonic(), out)
+        return out

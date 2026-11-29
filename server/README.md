@@ -20,11 +20,10 @@ the server refuses to start with it when `K_SERVICE` is set (Cloud Run).
 |---|---|---|
 | `IAP_AUDIENCE` | `/projects/<number>/locations/<region>/services/app` | yes |
 | `FEED_DIR` | read-only mount of `gs://mt-portal-feeds` (the portal's bundles, written by `qpc-portal-feed --to gcs`) | yes (primary feed source) |
-| `DB_URL` | Neon `multitec_feeds` (secret `mt-portal-db-url`); used only when `FEED_DIR` is unset. The publisher no longer writes it | fallback |
 | `ADMINS_FILE` | the portal's `admins.json` (`{"members": [...]}`), the same GCS volume the portal mounts; decides role `junta` | for the board tab |
-| `STRIPE_SECRET_KEY` | secret `claude-seats-stripe-key` | for live billing |
+| `STRIPE_SECRET_KEY` | secret `claude-seats-stripe-key` today; a dedicated restricted key `mt-app-member` is the target (Customers read, Subscriptions write, Invoices read, Customer portal write, Prices and Products read). With a key that only reads subscriptions, cancel and resume open Stripe's portal instead (see below) | for live billing |
 | `PUBLIC_BASE_URL` | default `https://app.multitecua.com` (billing portal return) | no |
-| `EVENTS_URL`, `EVENTS_FALLBACK_URL` | multiweb `i18n/events.json`; multitecua.com does not serve it, GitHub raw does | no |
+| `EVENTS_URL`, `EVENTS_FALLBACK_URL` | multiweb `i18n/events.json`. Default: GitHub raw of MultiWeb (200); `multitecua.com/i18n/events.json` is 404, so it is no longer tried. No fallback by default | no |
 | `MT_FEATURE_<NAME>` | `1`/`0` to switch an action on or off (see below) | no |
 
 ## Endpoints and sources
@@ -42,8 +41,10 @@ the server refuses to start with it when `K_SERVICE` is set (Cloud Run).
 | `GET /api/v1/claude/seat` | Stripe, the same reads as claude-seats (Customer by email, seat prices, capacity 150) |
 | `POST /api/v1/claude/seat/subscribe` | claude-seats' own page (it owns the Checkout) |
 | `POST /api/v1/claude/seat/cancel`, `/resume` | Stripe `cancel_at_period_end` on the caller's own seat |
+| `POST /api/v1/claude/seat/portal` | Stripe billing portal for the customer that pays the caller's seat (often not the membership's customer); gated by `seat_portal` |
 | `GET /api/v1/minecraft` | feeds `minecraft`, `member-minecraft`; changes on minecraft.multitecua.com |
-| `GET /api/v1/events` | multiweb events JSON, cached 5 min, stale copy on failure |
+| `GET /api/v1/events` | multiweb events JSON (see "Events" below) |
+| `GET /api/v1/events/<id>/image` | the photo of a listed event, fetched from multitecua.com and served from this origin (CORS-safe), cached; only images named in events.json |
 | `GET /api/v1/links` | `app/data/links.json` (board links only for junta) |
 | `GET /api/v1/notifications` | the caller's fee and the next 7 days of agenda |
 | `GET /api/v1/junta/*` | aggregates only, 403 unless junta |
@@ -54,10 +55,95 @@ or it is the `stripeCliente` the house join put in the caller's own feed row.
 The subscription is re-read right before the write and its customer checked
 again.
 
+## API shapes added in audit round 1 (all backward compatible)
+
+The app (lane F2) reads every new field as optional.
+
+- `POST /membership/cancel`, `/membership/resume`, `/claude/seat/cancel`,
+  `/claude/seat/resume`: on success the old body plus `"action": "done"`.
+  When Stripe refuses the write for lack of permission (HTTP 403,
+  `stripe.PermissionError`, e.g. a restricted key with Subscriptions: read),
+  200 `{"action": "redirect", "url": "https://billing.stripe.com/..."}`: a
+  portal session for the caller's OWN customer, on the `subscription_cancel`
+  flow of that subscription for a cancel, the plain portal for a resume. The
+  ownership check on the fresh copy runs before either path. Any other Stripe
+  failure stays 503 `billing_unavailable`.
+- `GET /claude/seat`: `tiers: {standard|premium: {price_cents, currency, available}}`
+  and `prices: {standard, premium}` (cents), read from the two seat prices
+  claude-seats charges, cached 10 min. `null` when a price cannot be read: the
+  app then shows no amount.
+- `GET /membership`: `invoices_unavailable: true` when the receipts could not
+  be read (the production key gets 403 on invoices today), so the app must not
+  say "no payments".
+- `GET /events`: `all_day` per event. For all-day events `starts_at` stays
+  `YYYY-MM-DDT00:00` and `ends_at` is the LAST day (inclusive) at `T23:59`.
+  `attendees_count`, `attending` and `free` are `null` (unknown: RSVP is on
+  the event page). `image_url` is the relative `/api/v1/events/<id>/image`.
+- `GET /links`, `/junta/services`, `/notifications`: the language comes from
+  `?lang=` then `Accept-Language` (`en*` = English, anything else Spanish).
+  Same keys, translated values (`title_en`/`description_en` in
+  `app/data/links.json`).
+- `GET /junta/summary`: `seats_used` is the seats-in-use count below, plus
+  `seats_source: "stripe" | "feed" | null`.
+- Any body that is not JSON: 400 `{"code": "bad_request"}`, and only after
+  the caller is identified (401 first). No framework detail is echoed.
+
+## Seats in use: one definition
+
+Stripe subscriptions on either seat price (`SEAT_PRICES`) whose status still
+holds the seat: `active`, `trialing`, `past_due`, `unpaid` (claude-seats
+`seats.py`). A `past_due` seat keeps its place until Stripe gives up, so it
+counts. `/claude/seat` shows `capacity.free = 150 - that`, and the board's
+`seats_used` is the same number (`MemberService.seats_in_use`). Only when
+Stripe cannot be read do both fall back to the hourly claude-seats feed
+(`usuarios`, people).
+
+## Dates
+
+Every date a member reads is a Madrid calendar date: Stripe timestamps
+(`next_charge`, `ends_on`, `access_until`, `started_at`, receipts) are cut in
+`Europe/Madrid`, and so is "today" for `renew_keeps_days`. Event times are
+Madrid wall-clock as multiweb writes them.
+
+## Events
+
+Only events that have not ended are listed (in progress and upcoming,
+ascending); the filter runs on every request, so a cached copy never brings a
+past event back. A date without a time is all-day; an end date is inclusive.
+An event without an end is over when its start day is over. Entries without a
+day (`"2027-01"`) are skipped and counted in the log. The JSON is cached
+5 min; an old copy is served at once while ONE background refresh runs, and a
+failed refresh is not retried for 60 s, so a source that is down never makes a
+request (events, notifications) wait. Only a cold start waits, at most 2.5 s
+per source.
+
+## Logging
+
+No personal data in logs. `httpx`, `httpcore` and `stripe` are held at
+WARNING (they log every request URL, and Stripe URLs carry the member's email
+and customer ids). Stripe errors are logged by exception type only. Test:
+`tests/test_stripe_http.py::test_no_email_or_stripe_id_in_logs`.
+
+## Web serving
+
+- Paths without a dot (`/fee/manage`) get `index.html`: they are app routes.
+  Missing files with an extension are 404; unknown `/api/*` is JSON 404.
+- The Dockerfile writes a `.gz` copy of every compressible file; it is sent
+  with `Content-Encoding: gzip` and `Vary: Accept-Encoding` when accepted.
+- Full CSP (`app/main.py` `CSP`): `'self'` plus exactly what the Flutter
+  CanvasKit build needs (`'wasm-unsafe-eval'`, inline styles, `blob:`/`data:`
+  images and workers, `fonts.gstatic.com` fallback fonts). It also allows
+  `https://accounts.google.com/gsi/client`, which the google_sign_in web
+  plugin still loads in the IAP build; remove it when the app stops
+  registering that plugin.
+- IAP keys: refetched hourly outside the lock; on a failed fetch the last
+  good keys stay in use and the next try is in 60 s; a forced refetch (unknown
+  key id) is also limited to one per 60 s. With no keys at all: 401.
+
 ## Actions and flags
 
 On: `portal`, `cancel`, `resume`, `renew`, `join`, `seat_request`,
-`seat_cancel`, `seat_resume`. Off (no source or API yet, the app hides the
+`seat_cancel`, `seat_resume`, `seat_portal`. Off (no source or API yet, the app hides the
 button): `waitlist`, `minecraft_allow` (link to minecraft.multitecua.com),
 `rsvp` (events link out), `junta_decide`. `renew_keeps_days` is per member:
 true only with a valid personal renewal link.
@@ -65,10 +151,17 @@ true only with a valid personal renewal link.
 ## Tests
 
 ```bash
-docker run --rm -v $PWD/server:/s -w /s python:3.12-slim \
-  sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q"
-sh server/scripts/prove-negative-controls.sh   # from server/: each guard broken in turn must fail tests
+docker build -t mt-app-server-test -f server/Dockerfile.test server
+docker run --rm -v $PWD/server:/s mt-app-server-test python -m pytest -q
+(cd server && sh scripts/prove-negative-controls.sh)   # each guard broken in turn must fail tests
+docker run --rm -v $PWD/server:/r python:3.12-slim sh -c \
+  "pip install -q pip-audit && pip-audit -r /r/requirements.txt -r /r/requirements-dev.txt"
 ```
+
+`tests/fake_stripe.py` is a fake Stripe HTTP server for the real
+`StripeBilling` client: it honours idempotency keys (a reused key replays the
+saved response), answers 403 like a restricted key, and records portal
+sessions.
 
 ## Local smoke test of the image
 

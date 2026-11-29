@@ -4,9 +4,8 @@ Same sources and rules as mt-private-portal (`feed-store.ts`):
 - FEED_DIR: a directory of bundle files `{"feeds": {name: {"payload", "updatedAt"}}}`
   (the read-only mount of gs://mt-portal-feeds). Files are read in sorted
   order; a later file wins for the same feed name.
-- DB_URL: Neon table `multitec_feeds(name, payload text, updated_at)`, only
-  when FEED_DIR is not set (the publisher no longer writes it, so it is a
-  fallback).
+The old Neon fallback (DB_URL) is gone: the publisher stopped writing it, and
+a mounted database credential the service never uses is only a risk.
 Whole feeds are cached 60 s; a member's slice is cut on every request.
 """
 
@@ -106,39 +105,6 @@ class DirFeedSource:
         return self.read_all().get(name)
 
 
-class NeonFeedSource:
-    def __init__(self, db_url: str, timeout: float = 5.0) -> None:
-        self._db_url = db_url
-        self._timeout = timeout
-
-    def read(self, name: str) -> Feed | None:
-        import psycopg
-
-        try:
-            with psycopg.connect(
-                self._db_url, connect_timeout=int(self._timeout)
-            ) as conn, conn.cursor() as cur:
-                cur.execute(
-                    "set statement_timeout = %s", (int(self._timeout * 1000),)
-                )
-                cur.execute(
-                    "select payload, updated_at from multitec_feeds where name = %s limit 1",
-                    (name,),
-                )
-                row = cur.fetchone()
-        except Exception as exc:  # noqa: BLE001
-            raise FeedUnavailable(type(exc).__name__) from None
-        if not row:
-            return None
-        try:
-            payload = json.loads(row[0])
-        except ValueError:
-            return None
-        if not isinstance(payload, dict):
-            return None
-        return Feed(name, payload, _parse_stamp(row[1]))
-
-
 class FeedStore:
     """Cached access to whole feeds. Never caches a member's slice."""
 
@@ -174,11 +140,9 @@ class FeedStore:
         return feed
 
 
-def store_from_env(feed_dir: str, db_url: str) -> FeedStore:
+def store_from_env(feed_dir: str) -> FeedStore:
     if feed_dir:
         return FeedStore(DirFeedSource(feed_dir))
-    if db_url:
-        return FeedStore(NeonFeedSource(db_url))
     return FeedStore(None)
 
 

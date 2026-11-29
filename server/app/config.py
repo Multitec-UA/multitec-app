@@ -56,14 +56,12 @@ class Settings:
     static_dir: str = "/srv/web"
     iap_audience: str = ""
     insecure_fake_iap: bool = False
-    db_url: str = ""
     stripe_secret_key: str = ""
-    events_url: str = "https://multitecua.com/i18n/events.json"
-    events_fallback_url: str = (
+    # multitecua.com answers 404 for the JSON; GitHub raw serves it (200).
+    events_url: str = (
         "https://raw.githubusercontent.com/Multitec-UA/MultiWeb/main/i18n/events.json"
     )
-    seats_api_url: str = ""
-    seats_api_token: str = ""
+    events_fallback_url: str = ""
     public_base_url: str = "https://app.multitecua.com"
     features: Features = field(default_factory=Features)
 
@@ -73,14 +71,11 @@ class Settings:
             static_dir=os.environ.get("STATIC_DIR", "/srv/web"),
             iap_audience=os.environ.get("IAP_AUDIENCE", ""),
             insecure_fake_iap=_flag("MT_INSECURE_FAKE_IAP"),
-            db_url=os.environ.get("DB_URL", ""),
             stripe_secret_key=os.environ.get("STRIPE_SECRET_KEY", ""),
             events_url=os.environ.get("EVENTS_URL", cls.events_url),
             events_fallback_url=os.environ.get(
                 "EVENTS_FALLBACK_URL", cls.events_fallback_url
             ),
-            seats_api_url=os.environ.get("SEATS_API_URL", ""),
-            seats_api_token=os.environ.get("SEATS_API_TOKEN", ""),
             public_base_url=os.environ.get("PUBLIC_BASE_URL", cls.public_base_url),
             features=Features.from_env(),
         )

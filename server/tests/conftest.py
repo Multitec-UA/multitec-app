@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.adapters.billing import (
     MEMBERSHIP_PRODUCT,
+    BillingForbidden,
     BillingUnavailable,
     Customer,
     InvoiceRow,
@@ -105,8 +106,12 @@ class FakeBilling:
             "sub_ana_seat": sub("sub_ana_seat", "cus_ana", product="prod_VhniDfZvZPraAD", price="price_1UgO7PA0uAixpfy3tQ3OtjjK", amount=1000, metadata={"member_email": ANA}),
         }
         self.writes: list[tuple[str, bool]] = []
+        self.portals: list[tuple[str, str | None]] = []
         self.down = False
+        self.forbid_writes = False
+        self.forbid_invoices = False
         self.taken = 127
+        self.prices = {"standard": (1000, "eur"), "premium": (4500, "eur")}
 
     def _check(self):
         if self.down:
@@ -129,20 +134,30 @@ class FakeBilling:
 
     def set_cancel_at_period_end(self, sub_id, value):
         self._check()
+        if self.forbid_writes:
+            raise BillingForbidden("PermissionError")
         self.writes.append((sub_id, value))
         self.subs[sub_id] = replace(self.subs[sub_id], cancel_at_period_end=value)
         return self.subs[sub_id]
 
-    def portal_url(self, customer_id, return_url):
+    def portal_url(self, customer_id, return_url, cancel_subscription=None):
         self._check()
+        self.portals.append((customer_id, cancel_subscription))
         return f"https://billing.stripe.com/p/session/test_{customer_id}"
 
     def invoices(self, customer_id, subscription_id):
+        self._check()
+        if self.forbid_invoices:
+            raise BillingForbidden("PermissionError")
         return [InvoiceRow("in_1", NOW - 100 * DAY, 1200, "eur", True, "https://pay.stripe.com/invoice/x/pdf")]
 
     def seats_taken(self):
         self._check()
         return self.taken
+
+    def seat_prices(self):
+        self._check()
+        return dict(self.prices)
 
 
 class FixedAdmins(AdminList):

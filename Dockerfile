@@ -13,6 +13,13 @@ RUN flutter build web --release \
       -t lib/main_web.dart \
       --dart-define=MT_WEB_IAP=true \
       --no-web-resources-cdn
+# gzip copies next to every compressible file over 1 KB (server/app/static.py
+# sends them with Content-Encoding: gzip): 11 MB first load becomes about 4 MB.
+RUN find build/web -type f -size +1k \
+      \( -name '*.js' -o -name '*.mjs' -o -name '*.wasm' -o -name '*.json' \
+         -o -name '*.ttf' -o -name '*.otf' -o -name '*.html' -o -name '*.css' \
+         -o -name '*.svg' -o -name '*.txt' -o -name '*.map' \) \
+      -exec gzip -9 -k -n {} +
 
 # ---- 2. Python runtime ----------------------------------------------------
 FROM python:3.12-slim

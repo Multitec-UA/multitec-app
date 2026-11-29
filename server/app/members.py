@@ -12,7 +12,8 @@ import logging
 import re
 import time
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from typing import Any
 from urllib.parse import quote
 
@@ -21,6 +22,7 @@ from .adapters.billing import (
     SEAT_OCCUPYING,
     MAX_SEATS,
     Billing,
+    BillingForbidden,
     BillingUnavailable,
     Customer,
     Subscription,
@@ -35,6 +37,9 @@ RENEW_URL = re.compile(r"^https://n8n\.multitecua\.com/webhook/renovar\?t=[A-Za-
 SEATS_PAGE = "https://claude.multitecua.com/"
 MINECRAFT_PAGE = "https://minecraft.multitecua.com/"
 CANCEL_REASONS = {"finished_studies", "not_using", "other"}
+# Every date a member reads is a Madrid calendar date: Stripe stamps are cut
+# here, not in UTC (a charge at 23:30 UTC is the next day in Madrid).
+MADRID = ZoneInfo("Europe/Madrid")
 
 
 class ApiError(Exception):
@@ -47,7 +52,15 @@ class ApiError(Exception):
 def _iso(ts: int | None) -> str | None:
     if not ts:
         return None
-    return datetime.fromtimestamp(ts, tz=timezone.utc).date().isoformat()
+    return datetime.fromtimestamp(ts, tz=MADRID).date().isoformat()
+
+
+def madrid_today() -> date:
+    return datetime.now(MADRID).date()
+
+
+def _en(lang: str | None) -> bool:
+    return lang == "en"
 
 
 def _book_date(raw: Any) -> date | None:
@@ -170,7 +183,7 @@ class MemberService:
         paid = member.paid_until
         if paid is None:
             return False
-        left = (paid - datetime.now(timezone.utc).date()).days
+        left = (paid - madrid_today()).days
         return left > 2 or left < 0
 
     def _billing(self) -> Billing:
@@ -215,6 +228,9 @@ class MemberService:
             "amount_cents": 1200,
             "currency": "EUR",
             "invoices": [],
+            # True when the receipts could not be read: the app must not say
+            # "no payments" then (the key may lack Invoices: read).
+            "invoices_unavailable": True,
             "manual": bool(row.get("pagoManual")),
             "can_prepay": False,
             "renew_keeps_days": self.renew_keeps_days(member),
@@ -256,8 +272,12 @@ class MemberService:
         if sub:
             try:
                 rows = self._billing().invoices(sub.customer, sub.id)
+            except BillingForbidden:
+                log.error("stripe key cannot read invoices: receipts hidden")
+                rows = None
             except BillingUnavailable:
-                rows = []
+                rows = None
+            out["invoices_unavailable"] = rows is None
             out["invoices"] = [
                 {
                     "id": r.id,
@@ -267,8 +287,10 @@ class MemberService:
                     "paid": r.paid,
                     "pdf_url": r.pdf_url if (r.pdf_url or "").startswith("https://") else None,
                 }
-                for r in rows
+                for r in rows or []
             ]
+        else:
+            out["invoices_unavailable"] = False  # no subscription, nothing to list
         return out
 
     def application(self, email: str) -> dict[str, Any]:
@@ -295,8 +317,17 @@ class MemberService:
 
     # ---- membership writes ------------------------------------------------
 
-    def _write_cape(self, email: str, sub: Subscription, customers: list[Customer], value: bool) -> Subscription:
-        """Second ownership check on a fresh copy, then the write."""
+    def _write_cape(
+        self, email: str, sub: Subscription, customers: list[Customer], value: bool
+    ) -> Subscription | dict[str, Any]:
+        """Second ownership check on a fresh copy, then the write.
+
+        When Stripe refuses the write for lack of permission (a restricted key
+        that only reads subscriptions), the member is sent to Stripe's own
+        billing portal for THIS subscription instead: the cancel flow for a
+        cancel, the plain portal for a resume. The answer is then
+        `{"action": "redirect", "url": ...}`.
+        """
         billing = self._billing()
         try:
             fresh = billing.get_subscription(sub.id)
@@ -309,8 +340,20 @@ class MemberService:
             return fresh  # idempotent
         try:
             return billing.set_cancel_at_period_end(fresh.id, value)
+        except BillingForbidden:
+            log.warning("stripe key cannot write subscriptions: portal fallback")
         except BillingUnavailable:
             raise ApiError(503, "billing_unavailable") from None
+        # `fresh` passed the ownership check above: its customer is the caller's.
+        try:
+            url = billing.portal_url(
+                fresh.customer,
+                f"{self.public_base_url}/planes",
+                cancel_subscription=fresh.id if value else None,
+            )
+        except BillingUnavailable:
+            raise ApiError(503, "billing_unavailable") from None
+        return {"action": "redirect", "url": url}
 
     def cancel_membership(self, email: str, reason: str | None) -> dict[str, Any]:
         self._require("cancel")
@@ -321,9 +364,11 @@ class MemberService:
         if sub is None or sub.status not in MEMBERSHIP_LIVE:
             raise ApiError(404, "no_subscription")
         done = self._write_cape(email, sub, customers, True)
+        if isinstance(done, dict):
+            return done
         if reason in CANCEL_REASONS:
             log.info("membership cancel reason=%s", reason)  # no member id
-        return {"ends_on": _iso(done.paid_until), "cancel_at_period_end": True}
+        return {"action": "done", "ends_on": _iso(done.paid_until), "cancel_at_period_end": True}
 
     def resume_membership(self, email: str) -> dict[str, Any]:
         self._require("resume")
@@ -336,7 +381,9 @@ class MemberService:
         if sub.paid_until and sub.paid_until < time.time():
             raise ApiError(409, "already_ended")
         done = self._write_cape(email, sub, customers, False)
-        return {"next_charge": _iso(done.paid_until), "cancel_at_period_end": False}
+        if isinstance(done, dict):
+            return done
+        return {"action": "done", "next_charge": _iso(done.paid_until), "cancel_at_period_end": False}
 
     def membership_portal(self, email: str) -> dict[str, Any]:
         self._require("portal")
@@ -396,19 +443,48 @@ class MemberService:
         subs.sort(key=lambda s: s.created, reverse=True)
         return customers, (subs[0] if subs else None)
 
-    def _capacity(self) -> dict[str, int]:
-        try:
-            taken = self._billing().seats_taken()
-        except BillingUnavailable:
-            taken = None
-        if taken is None:
-            # The shared claude-seats feed (hourly) as a fallback.
+    def seats_in_use(self) -> tuple[int, str]:
+        """THE count of seats in use, for members and the board alike.
+
+        Definition (claude-seats `seats.py`): Stripe subscriptions on either
+        seat price whose status still holds the seat (active, trialing,
+        past_due, unpaid). A past_due seat keeps its place until Stripe gives
+        up, so it counts. Fallback when Stripe cannot be read: the hourly
+        claude-seats feed. Returns (count, "stripe" | "feed").
+        """
+        billing = self.billing
+        if billing is not None:
             try:
-                feed = self.feeds.get("claude-seats").payload
-                taken = int(feed.get("usuarios") or feed.get("members"))
-            except (FeedUnavailable, TypeError, ValueError):
-                raise ApiError(503, "billing_unavailable") from None
+                return billing.seats_taken(), "stripe"
+            except BillingUnavailable:
+                pass
+        try:
+            feed = self.feeds.get("claude-seats").payload
+            raw = feed.get("usuarios") if feed.get("usuarios") is not None else feed.get("members")
+            return int(raw), "feed"
+        except (FeedUnavailable, TypeError, ValueError):
+            raise ApiError(503, "billing_unavailable") from None
+
+    def _capacity(self) -> dict[str, int]:
+        taken, _ = self.seats_in_use()
         return {"free": max(0, MAX_SEATS - taken), "total": MAX_SEATS}
+
+    def _tiers(self, free: int) -> dict[str, dict[str, Any]]:
+        prices: dict[str, Any] = {}
+        if self.billing is not None:
+            try:
+                prices = self.billing.seat_prices()
+            except BillingUnavailable:
+                prices = {}
+        out = {}
+        for tier in ("standard", "premium"):
+            p = prices.get(tier)
+            out[tier] = {
+                "price_cents": p[0] if p else None,
+                "currency": p[1].upper() if p else None,
+                "available": bool(p) and free > 0,
+            }
+        return out
 
     def seat(self, email: str) -> dict[str, Any]:
         _, sub = self._seat_sub(email)
@@ -420,6 +496,9 @@ class MemberService:
             "currency": "EUR",
             "grace_until": None,
         }
+        tiers = self._tiers(capacity["free"])
+        out["tiers"] = tiers
+        out["prices"] = {t: v["price_cents"] for t, v in tiers.items()}
         if sub is None:
             if capacity["free"] <= 0:
                 out["state"] = "full"
@@ -464,10 +543,26 @@ class MemberService:
         if sub is None:
             raise ApiError(404, "no_seat")
         done = self._write_cape(email, sub, customers, value)
+        if isinstance(done, dict):
+            return done
         return {
+            "action": "done",
             "ends_on": _iso(done.current_period_end - 86400) if value and done.current_period_end else None,
             "cancel_at_period_end": value,
         }
+
+    def seat_portal(self, email: str) -> dict[str, Any]:
+        """Billing portal for the customer that pays the caller's own seat
+        (often not the membership's customer), so its card and receipts show."""
+        self._require("seat_portal")
+        _, sub = self._seat_sub(email)
+        if sub is None:
+            raise ApiError(404, "no_seat")
+        try:
+            url = self._billing().portal_url(sub.customer, f"{self.public_base_url}/planes")
+        except BillingUnavailable:
+            raise ApiError(503, "billing_unavailable") from None
+        return {"url": url}
 
     def seat_cancel(self, email: str) -> dict[str, Any]:
         self._require("seat_cancel")
@@ -538,29 +633,30 @@ class MemberService:
             left = r.get("diasRestantes")
             if isinstance(left, int) and 0 <= left <= 30:
                 due += 1
-        seats_used = None
+        # Same definition as the member view (150 - capacity.free).
         try:
-            s = self.feeds.get("claude-seats").payload
-            seats_used = int(s.get("usuarios") if s.get("usuarios") is not None else s.get("members"))
-        except (FeedUnavailable, TypeError, ValueError):
-            pass
+            seats_used, seats_source = self.seats_in_use()
+        except ApiError:
+            seats_used, seats_source = None, None
         return {
             "members_count": int(members.get("socios") or 0),
             "pending_approvals": 0,
             "pending_known": False,
             "renewals_due": due,
             "seats_used": seats_used or 0,
+            "seats_source": seats_source,
             "seats_total": MAX_SEATS,
             "feed_age_seconds": self._feed("members").age_seconds(),
         }
 
-    def junta_services(self, email: str) -> list[dict[str, Any]]:
+    def junta_services(self, email: str, lang: str | None = None) -> list[dict[str, Any]]:
         self.require_junta(email)
+        en = _en(lang)
         out = []
         for feed, name, ok in (
             ("minecraft", "Minecraft", lambda p: bool(p.get("up"))),
-            ("books", "Biblioteca", lambda p: not p.get("error")),
-            ("backups", "Copias de seguridad", lambda p: p.get("color") in ("teal", "yellow")),
+            ("books", "Library" if en else "Biblioteca", lambda p: not p.get("error")),
+            ("backups", "Backups" if en else "Copias de seguridad", lambda p: p.get("color") in ("teal", "yellow")),
         ):
             try:
                 out.append({"name": name, "ok": ok(self.feeds.get(feed).payload)})
@@ -570,7 +666,10 @@ class MemberService:
 
     # ---- notifications ------------------------------------------------------
 
-    def notifications(self, email: str, events: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
+    def notifications(
+        self, email: str, events: list[dict[str, Any]], today: date, lang: str | None = None
+    ) -> list[dict[str, Any]]:
+        en = _en(lang)
         member = self.member(email)
         out: list[dict[str, Any]] = []
         paid = member.paid_until
@@ -582,8 +681,16 @@ class MemberService:
                     {
                         "id": f"fee-{paid.isoformat()}",
                         "kind": "charge",
-                        "title": f"Tu cuota vence en {left} {'día' if left == 1 else 'días'}",
-                        "detail": "Renuévala desde Planes para no perder el acceso.",
+                        "title": (
+                            f"Your fee ends in {left} {'day' if left == 1 else 'days'}"
+                            if en
+                            else f"Tu cuota vence en {left} {'día' if left == 1 else 'días'}"
+                        ),
+                        "detail": (
+                            "Renew it from Plans to keep your access."
+                            if en
+                            else "Renuévala desde Planes para no perder el acceso."
+                        ),
                         "at": datetime.combine(today, datetime.min.time()).isoformat(),
                         "unread": True,
                     }
@@ -593,8 +700,12 @@ class MemberService:
                     {
                         "id": f"fee-expired-{paid.isoformat()}",
                         "kind": "payment",
-                        "title": "Tu cuota ha vencido",
-                        "detail": "Puedes volver a ser socio desde Planes.",
+                        "title": "Your fee has ended" if en else "Tu cuota ha vencido",
+                        "detail": (
+                            "You can become a member again from Plans."
+                            if en
+                            else "Puedes volver a ser socio desde Planes."
+                        ),
                         "at": datetime.combine(paid, datetime.min.time()).isoformat(),
                         "unread": True,
                     }

@@ -36,10 +36,10 @@ def test_junta_role_in_me(client):
 
 
 def test_events_normalised():
-    items = normalise(EVENTS_DOC, datetime.now())
+    items = normalise(EVENTS_DOC).upcoming(datetime.now())
     ids = [e["id"] for e in items]
     assert ids == ["taller-x", "svg"]
-    assert items[0]["category"] == "workshop" and items[0]["image_url"].endswith("events/x.webp")
+    assert items[0]["category"] == "workshop" and items[0]["image_url"] == "/api/v1/events/taller-x/image"
     assert items[0]["signup_url"] == "https://example.org/x"
     assert items[1]["image_url"] is None and items[1]["category"] == "gamejam"
 
@@ -60,7 +60,7 @@ def test_events_stale_copy_when_source_fails():
             raise OSError("down")
         return EVENTS_DOC
 
-    src = EventsSource(["a"], ttl=0, fetch=fetch)
+    src = EventsSource(["a"], ttl=0, fetch=fetch, spawn=lambda f: f())
     first, _ = src.events()
     again, _ = src.events()
     assert first == again
