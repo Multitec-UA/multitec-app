@@ -53,10 +53,22 @@ class _JuntaScreenState extends State<JuntaScreen> {
     final l10n = context.l10n;
     final c = context.mtColors;
     final cubit = context.read<JuntaCubit>();
+    // The board data waits for the role. If the profile never loads, the
+    // wait never ends: say so and retry the profile, which then loads the
+    // board data (R4-design 5).
+    final profileFailed = context.select<SubscriptionsCubit, bool>(
+      (c) => c.state.isError && c.state.profile == null,
+    );
+    final retry = profileFailed
+        ? context.read<SubscriptionsCubit>().load
+        : cubit.load;
     return BlocBuilder<JuntaCubit, JuntaState>(
       builder: (context, s) {
         final sum = s.summary;
-        if (context.isDesktop) return _desktop(context, s);
+        final failed = s.isError || (profileFailed && sum == null);
+        if (context.isDesktop) {
+          return _desktop(context, s, failed: failed, retry: retry);
+        }
         return RefreshIndicator(
           onRefresh: cubit.load,
           child: ListView(
@@ -65,13 +77,13 @@ class _JuntaScreenState extends State<JuntaScreen> {
             children: [
               MtPageTitle(l10n.juntaTitle, kicker: l10n.navBoard),
               if (sum == null)
-                s.isError
+                failed
                     ? MtEmptyState(
                         title: l10n.errorCardTitle,
                         body: l10n.errorCardBody,
                         icon: Icons.cloud_off_rounded,
                         actionLabel: l10n.retry,
-                        onAction: cubit.load,
+                        onAction: retry,
                       )
                     : const MtSkeleton(height: 120, radius: 14)
               else ...[
@@ -174,22 +186,26 @@ class _JuntaScreenState extends State<JuntaScreen> {
   /// Desktop (DESKTOP.md §7, mockup 05): three figure cards, then approvals
   /// and the house services left, the board's links right. Status words sit
   /// inside a card of the column width, next to their name (DK1-10).
-  Widget _desktop(BuildContext context, JuntaState s) {
+  Widget _desktop(
+    BuildContext context,
+    JuntaState s, {
+    required bool failed,
+    required Future<void> Function() retry,
+  }) {
     final l10n = context.l10n;
     final c = context.mtColors;
-    final cubit = context.read<JuntaCubit>();
     final sum = s.summary;
     final head = MtPageHead(kicker: l10n.navBoard, title: l10n.juntaTitle);
     if (sum == null) {
       return MtDesktopPage(
         head: head,
-        body: s.isError
+        body: failed
             ? MtEmptyState(
                 title: l10n.errorCardTitle,
                 body: l10n.errorCardBody,
                 icon: Icons.cloud_off_rounded,
                 actionLabel: l10n.retry,
-                onAction: cubit.load,
+                onAction: retry,
               )
             : const MtSkeleton(height: 120, radius: 14),
       );
@@ -200,10 +216,12 @@ class _JuntaScreenState extends State<JuntaScreen> {
       children: [
         _Figure(value: '${sum.membersCount}', label: l10n.juntaMembers),
         _Figure(value: '${sum.renewalsDue}', label: l10n.juntaRenewals),
+        // "50 / 150" over "cuentas de Claude en uso": the total once
+        // (R4-design 3, R4-desktop 8).
         _Figure(
           value: '${sum.seatsUsed}',
           of: sum.seatsTotal,
-          label: l10n.juntaSeats(sum.seatsTotal),
+          label: l10n.juntaSeatsInUse,
         ),
       ],
     );
@@ -278,8 +296,10 @@ class _JuntaScreenState extends State<JuntaScreen> {
           for (var i = 0; i < s.links.length; i++)
             MtListRow(
               leading: MtHexIcon(linkIcon(s.links[i])),
-              title: s.links[i].title,
-              subtitle: s.links[i].description,
+              // The app's names, as in Servicios and the phone Junta: one
+              // link never has two names (R4-design 2).
+              title: linkTexts(context, s.links[i]).$1,
+              subtitle: linkTexts(context, s.links[i]).$2,
               trail: MtRowTrail.external,
               oneLine: true,
               last: i == s.links.length - 1,
@@ -433,7 +453,7 @@ class _Figure extends StatelessWidget {
               children: [
                 if (total != null)
                   TextSpan(
-                    text: '  / $total',
+                    text: ' / $total',
                     style: mtMono(c.textDim, MtFontSize.md),
                   ),
               ],
@@ -451,7 +471,11 @@ class _Figure extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
               child: SizedBox(
                 height: 8,
+                // stretch: a ColoredBox with no child takes the smallest
+                // height it is allowed, so under the Row's loose height the
+                // bar was 0 px and never painted (R4-desktop 8).
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
                       flex: used.clamp(0, total),

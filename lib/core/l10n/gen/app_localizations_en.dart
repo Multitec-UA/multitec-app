@@ -1510,6 +1510,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get juntaSeatsInUse => 'Claude accounts in use';
+
+  @override
   String get juntaApprovals => 'Applications to approve';
 
   @override
@@ -2976,6 +2979,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agendaLede => 'Events, workshops and meetups of Multitec.';
+
+  @override
+  String get noticesLede => 'Charges, events and board notices.';
 
   @override
   String get yoLede => 'Your card, your notices and your account.';

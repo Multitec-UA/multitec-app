@@ -2636,6 +2636,12 @@ abstract class AppLocalizations {
   /// **'of {total} Claude seats in use'**
   String juntaSeats(int total);
 
+  /// No description provided for @juntaSeatsInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude accounts in use'**
+  String get juntaSeatsInUse;
+
   /// No description provided for @juntaApprovals.
   ///
   /// In en, this message translates to:
@@ -4993,6 +4999,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Events, workshops and meetups of Multitec.'**
   String get agendaLede;
+
+  /// No description provided for @noticesLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges, events and board notices.'**
+  String get noticesLede;
 
   /// No description provided for @yoLede.
   ///

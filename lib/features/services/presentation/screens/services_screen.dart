@@ -458,6 +458,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          // The row shares one height: the button sits on the card's
+          // bottom edge, like the band's (mockup 02).
+          const Spacer(),
           MtBtn(
             label: isMember ? l10n.feeActManage : l10n.svFeeSubNone,
             kind: MtBtnKind.line,
@@ -472,6 +475,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
         MtSectionTitle(l10n.svGroupSubs, top: 0),
         MtGrid(
           spans: const [8, 4],
+          // DESKTOP.md §5: this row is equal height (R4-desktop 7).
+          equalHeight: true,
           children: [
             ClaudeServiceBand(
               claude: subs.claude,

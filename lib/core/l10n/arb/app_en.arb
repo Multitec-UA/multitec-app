@@ -901,6 +901,7 @@
       }
     }
   },
+  "juntaSeatsInUse": "Claude accounts in use",
   "juntaApprovals": "Applications to approve",
   "juntaNoApprovals": "There are no pending applications.",
   "juntaPaidAgo": "Paid {hours} h ago · {left} h left",
@@ -1958,6 +1959,7 @@
   "yoCardNoName": "Not a member yet",
   "plYourPlans": "Your plans",
   "agendaLede": "Events, workshops and meetups of Multitec.",
+  "noticesLede": "Charges, events and board notices.",
   "yoLede": "Your card, your notices and your account.",
   "yoThemeSub": "System follows your computer's mode.",
   "yoLanguageSub": "The app's, not the browser's.",

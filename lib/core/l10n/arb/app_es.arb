@@ -793,6 +793,7 @@
       }
     }
   },
+  "juntaSeatsInUse": "cuentas de Claude en uso",
   "juntaApprovals": "Altas por aprobar",
   "juntaNoApprovals": "No hay altas pendientes.",
   "juntaPaidAgo": "Pagó hace {hours} h · quedan {left} h",
@@ -1392,6 +1393,7 @@
   "yoCardNoName": "Aún no eres socio",
   "plYourPlans": "Tus planes",
   "agendaLede": "Eventos, talleres y quedadas de Multitec.",
+  "noticesLede": "Cobros, eventos y avisos de la junta.",
   "yoLede": "Tu carné, tus avisos y tu cuenta.",
   "yoThemeSub": "Sistema sigue el modo de tu ordenador.",
   "yoLanguageSub": "El de la app, no el del navegador.",
