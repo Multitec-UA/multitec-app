@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 
 /// The one action of an event: sign up in the app ("Apuntarme" / "Apuntado,
@@ -26,6 +28,7 @@ class EventRsvpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktop) return _desktop(context);
     final l10n = context.l10n;
     final url = event.signupUrl;
     const style = ButtonStyle(
@@ -65,5 +68,32 @@ class EventRsvpButton extends StatelessWidget {
       onPressed: busy ? null : onToggle,
       child: Text(l10n.eventGoing),
     );
+  }
+
+  /// Desktop: one button system, 44 tall, next to "Añadir al calendario"
+  /// (R4-desktop 5). The way to sign up is the filled primary; "Apuntado,
+  /// quitar" undoes, so it is a line button.
+  Widget _desktop(BuildContext context) {
+    final l10n = context.l10n;
+    final url = event.signupUrl;
+    if (url != null) {
+      return MtBtn(
+        label: url.toString().contains('eventbrite')
+            ? l10n.eventSignupEventbrite
+            : l10n.eventMoreInfo,
+        trailingIcon: Icons.open_in_new,
+        onPressed: () => onExternal(url),
+      );
+    }
+    if (!serverAllows(ServerFeature.rsvp)) return const SizedBox.shrink();
+    if (event.attending) {
+      return MtBtn(
+        label: compact ? l10n.eventGoingShort : l10n.eventGoingRemove,
+        kind: MtBtnKind.line,
+        icon: Icons.check_rounded,
+        onPressed: busy ? null : onToggle,
+      );
+    }
+    return MtBtn(label: l10n.eventGoing, onPressed: busy ? null : onToggle);
   }
 }

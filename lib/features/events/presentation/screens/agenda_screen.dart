@@ -157,15 +157,24 @@ class _AgendaScreenState extends State<AgendaScreen> {
   ) {
     final l10n = context.l10n;
     final cubit = context.read<AgendaCubit>();
+    final chips = MtChips<EventCategory?>(
+      options: filters,
+      selected: state.filter,
+      onSelected: cubit.setFilter,
+    );
+    // Below 1280 the head is too narrow for the lede and six chips side by
+    // side: the chips go under it, so the lede stays on one line and the
+    // title sits where it sits on every other tab (R4-desktop 3, 6).
+    final roomy = context.isDesktopM;
     final head = MtPageHead(
       title: l10n.navAgenda,
       lede: l10n.agendaLede,
-      actions: MtChips<EventCategory?>(
-        options: filters,
-        selected: state.filter,
-        onSelected: cubit.setFilter,
-      ),
+      actions: roomy ? chips : null,
+      below: roomy ? null : chips,
     );
+    // 5 / 7 from 1280; below it 5 columns are 282 px and titles broke in
+    // the middle of words, so the list and the detail share 6 / 6.
+    final spans = roomy ? const [5, 7] : const [6, 6];
     final all = [...upcoming, ...past];
     final want = _picked ?? widget.selectedId;
     final selected =
@@ -175,6 +184,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
     void pick(MtEvent e) {
       setState(() => _picked = e.id);
       widget.onSelect?.call(e.id);
+    }
+
+    // The event in the address is hidden by the filter: the pane shows the
+    // first visible one, so the address must name that one too, or a copied
+    // link opens a different event (R4-functional 3).
+    if (want != null && selected != null && selected.id != want) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) pick(selected);
+      });
     }
 
     Widget group(String title, List<MtEvent> events, {required bool isPast}) =>
@@ -230,7 +248,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
     final Widget body;
     if (state.isLoading || state.status.isInitial) {
       body = MtGrid(
-        spans: const [5, 7],
+        spans: spans,
         children: const [
           MtSkeleton(height: 360, radius: 14),
           MtSkeleton(height: 480, radius: 14),
@@ -252,7 +270,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
       );
     } else {
       body = MtGrid(
-        spans: const [5, 7],
+        spans: spans,
         sticky: const {1},
         children: [
           Column(

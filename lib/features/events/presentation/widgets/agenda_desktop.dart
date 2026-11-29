@@ -126,8 +126,13 @@ class _EventRowState extends State<EventRow> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                _Tag(categoryLabel(context, e.category)),
+                // Below 1280 the tag took a third of the row and pushed the
+                // title into mid-word breaks; the detail pane names the
+                // category anyway (R4-desktop 3).
+                if (context.isDesktopM) ...[
+                  const SizedBox(width: 12),
+                  _Tag(categoryLabel(context, e.category)),
+                ],
               ],
             ),
           ),
@@ -172,6 +177,7 @@ class EventDetailPanel extends StatelessWidget {
     required this.onToggle,
     required this.onExternal,
     this.busy = false,
+    this.heading = true,
     super.key,
   });
 
@@ -179,6 +185,10 @@ class EventDetailPanel extends StatelessWidget {
   final VoidCallback onToggle;
   final void Function(Uri url) onExternal;
   final bool busy;
+
+  /// Kicker and title inside the card. Off on the event page, whose head
+  /// already says them (R4-desktop 4).
+  final bool heading;
 
   @override
   Widget build(BuildContext context) {
@@ -214,30 +224,32 @@ class EventDetailPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  categoryLabel(context, e.category).toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.82,
-                    color: c.accent,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    e.title.toUpperCase(),
+                if (heading) ...[
+                  Text(
+                    categoryLabel(context, e.category).toUpperCase(),
                     style: TextStyle(
-                      fontSize: MtFontSize.lg,
+                      fontSize: MtFontSize.sm,
                       fontWeight: FontWeight.w700,
-                      height: 1.2,
-                      letterSpacing: 0.52,
-                      color: c.text,
+                      letterSpacing: 1.82,
+                      color: c.accent,
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 4),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      e.title.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: MtFontSize.lg,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        letterSpacing: 0.52,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(

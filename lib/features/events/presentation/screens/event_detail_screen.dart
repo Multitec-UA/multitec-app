@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
@@ -42,6 +44,25 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 const MtSkeleton(height: 200, radius: 8)
               else
                 MtEmptyState(title: l10n.eventNotFound),
+            ],
+          );
+        }
+        if (context.isDesktop) {
+          // Desktop: the Agenda's detail card in the reading column. The
+          // head says the event's name under its category, once; the photo
+          // is 16:9, not the phone's 200 px banner (R4-desktop 4).
+          return MtScreen(
+            title: e.title,
+            kicker: categoryLabel(context, e.category),
+            children: [
+              EventDetailPanel(
+                event: e,
+                heading: false,
+                busy: state.busyId == e.id,
+                onToggle: () =>
+                    context.read<AgendaCubit>().toggleAttending(e.id),
+                onExternal: (u) => openExternal(context, u),
+              ),
             ],
           );
         }
