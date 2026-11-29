@@ -483,6 +483,22 @@ void main() {
       expect(day.monthOnly, isFalse);
     });
 
+    test("the server's month shape (F4): first day, last day, precision", () {
+      final e = HttpEventsRepository.fromJson({
+        'id': 'explorer',
+        'title': 'Explorer',
+        'starts_at': '2027-01-01T00:00',
+        'ends_at': '2027-01-31T23:59',
+        'all_day': true,
+        'tentative': false,
+        'date_precision': 'month',
+      });
+      expect(e.monthOnly, isTrue);
+      expect(e.dateUnconfirmed, isTrue);
+      expect(e.isPast(DateTime(2027, 1, 31, 12)), isFalse);
+      expect(HttpEventsRepository.eventsPath, contains('include=tentative'));
+    });
+
     testWidgets('labelled "Fecha por confirmar", no time', (tester) async {
       final tentative = MtEvent(
         id: 'g',

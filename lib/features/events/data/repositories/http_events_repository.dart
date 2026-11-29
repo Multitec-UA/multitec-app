@@ -45,6 +45,10 @@ class HttpEventsRepository implements EventsRepository {
     return DateTime(int.parse(m[1]!), int.parse(m[2]!));
   }
 
+  /// Provisional and month-only events are opt-in on the server; the app
+  /// asks for them and labels them "Fecha por confirmar" (R2-functional 5).
+  static const eventsPath = '/v1/events?include=tentative';
+
   static MtEvent fromJson(Map<String, dynamic> j) {
     final raw = j['starts_at'] as String;
     final start = _start(raw);
@@ -77,7 +81,7 @@ class HttpEventsRepository implements EventsRepository {
   @override
   Future<Result<List<MtEvent>, Failure>> getEvents() => guardAsync(
     () async =>
-        (await _api.getList('/v1/events', 'events')).map(fromJson).toList(),
+        (await _api.getList(eventsPath, 'events')).map(fromJson).toList(),
     hint: 'HttpEventsRepository.getEvents',
   );
 

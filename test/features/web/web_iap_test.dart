@@ -126,7 +126,7 @@ void main() {
     test('events', () async {
       final repo = HttpEventsRepository(
         api({
-          '/v1/events': {
+          HttpEventsRepository.eventsPath: {
             'events': [
               {
                 'id': 'taller-x',
