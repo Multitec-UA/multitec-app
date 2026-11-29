@@ -102,6 +102,15 @@ class FailureMapper {
 
   Failure _fromFirebaseAuth(FirebaseAuthException e) {
     switch (e.code) {
+      case 'network-request-failed':
+        return const NetworkFailure(code: 'network_error');
+      // The member closed the Google sheet: not an error to show.
+      case 'canceled':
+      case 'cancelled':
+      case 'web-context-canceled':
+      case 'web-context-cancelled':
+      case 'popup-closed-by-user':
+        return const GenericFailure(code: 'sign_in_cancelled');
       case 'email-already-in-use':
         return const EmailAlreadyInUseFailure(code: 'email_already_in_use');
       case 'invalid-credential':

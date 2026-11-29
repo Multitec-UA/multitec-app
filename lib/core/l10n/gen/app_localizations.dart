@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInNetworkError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t sign in due to a connection error'**
+  /// **'No connection. Check your network and try again.'**
   String get signInNetworkError;
 
   /// No description provided for @signInTimeoutError.
@@ -401,31 +401,31 @@ abstract class AppLocalizations {
   /// No description provided for @signInWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Multitec'**
+  /// **'Sign in to Multitec'**
   String get signInWelcomeTitle;
 
   /// No description provided for @signInWelcomeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to access the Multitec UA community'**
+  /// **'Your fee, your Claude seat, the agenda and the association services, on your phone.'**
   String get signInWelcomeDescription;
 
   /// No description provided for @domainRestrictionNotice.
   ///
   /// In en, this message translates to:
-  /// **'@multitecua.com accounts only'**
+  /// **'Only with your @multitecua.com account. Personal Gmail accounts do not work.'**
   String get domainRestrictionNotice;
 
   /// No description provided for @signInWithGoogle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Google'**
+  /// **'Continue with Google'**
   String get signInWithGoogle;
 
   /// No description provided for @signInHelpContent.
   ///
   /// In en, this message translates to:
-  /// **'You must use a Google account with the @multitecua.com domain.\n\nIf you need access, contact your coordinator or support.'**
+  /// **'Sign in with the association Google account, the one ending in @multitecua.com. You have it since you paid the fee.\n\nIf you do not remember it or it does not work, write to direccion@multitecua.com.'**
   String get signInHelpContent;
 
   /// No description provided for @understood.
@@ -439,6 +439,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Need help?'**
   String get needHelpQuestion;
+
+  /// No description provided for @signInDomainError.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Multitec account. Try again and pick your @multitecua.com account.'**
+  String get signInDomainError;
+
+  /// No description provided for @signInEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec UA association'**
+  String get signInEyebrow;
 
   /// No description provided for @reportSentSuccess.
   ///

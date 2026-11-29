@@ -86,7 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInNetworkError =>
-      'Couldn\'t sign in due to a connection error';
+      'No connection. Check your network and try again.';
 
   @override
   String get signInTimeoutError => 'Couldn\'t sign in because it took too long';
@@ -172,27 +172,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerClearDbSubtitle => 'Delete local data';
 
   @override
-  String get signInWelcomeTitle => 'Welcome to Multitec';
+  String get signInWelcomeTitle => 'Sign in to Multitec';
 
   @override
   String get signInWelcomeDescription =>
-      'Sign in to access the Multitec UA community';
+      'Your fee, your Claude seat, the agenda and the association services, on your phone.';
 
   @override
-  String get domainRestrictionNotice => '@multitecua.com accounts only';
+  String get domainRestrictionNotice =>
+      'Only with your @multitecua.com account. Personal Gmail accounts do not work.';
 
   @override
-  String get signInWithGoogle => 'Sign in with Google';
+  String get signInWithGoogle => 'Continue with Google';
 
   @override
   String get signInHelpContent =>
-      'You must use a Google account with the @multitecua.com domain.\n\nIf you need access, contact your coordinator or support.';
+      'Sign in with the association Google account, the one ending in @multitecua.com. You have it since you paid the fee.\n\nIf you do not remember it or it does not work, write to direccion@multitecua.com.';
 
   @override
   String get understood => 'Got it';
 
   @override
   String get needHelpQuestion => 'Need help?';
+
+  @override
+  String get signInDomainError =>
+      'That is not a Multitec account. Try again and pick your @multitecua.com account.';
+
+  @override
+  String get signInEyebrow => 'Multitec UA association';
 
   @override
   String get reportSentSuccess => 'Report sent successfully';

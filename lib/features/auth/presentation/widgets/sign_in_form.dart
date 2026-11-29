@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/ui/components/buttons/mt_button.dart';
 import 'package:multitec_app/core/ui/components/dialogs/info_dialog.dart';
-import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
 
+/// One button, Google, and a help link: the app has no other way in.
 class SignInForm extends StatelessWidget {
   const SignInForm({super.key});
 
@@ -14,56 +14,49 @@ class SignInForm extends StatelessWidget {
     final isLoading = context.select<SignInCubit, bool>(
       (c) => c.state.status.isLoading,
     );
+    final c = context.mtColors;
+    final s = context.mtSpacing;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _GoogleSignInButton(isLoading: isLoading),
-        spacings.y.s16,
-        _HelpButton(isLoading: isLoading),
-      ],
-    );
-  }
-}
-
-class _GoogleSignInButton extends StatelessWidget {
-  const _GoogleSignInButton({required this.isLoading});
-
-  final bool isLoading;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: paddings.x.s32,
-      child: SizedBox(
-        width: double.infinity,
-        child: MTButton(
+        SizedBox(
+          height: s.tapLg,
+          child: FilledButton.icon(
+            key: const Key('sign-in-google'),
+            onPressed: isLoading
+                ? null
+                : () => context.read<SignInCubit>().signInWithGoogle(),
+            icon: isLoading
+                ? SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: c.onAccent,
+                    ),
+                  )
+                : const Icon(Icons.login, size: 20),
+            label: Text(
+              context.l10n.signInWithGoogle,
+              style: const TextStyle(
+                fontSize: MtFontSize.base,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: s.s2),
+        TextButton(
           onPressed: isLoading
               ? null
-              : () => context.read<SignInCubit>().signInWithGoogle(),
-          isLoading: isLoading,
-          text: context.l10n.signInWithGoogle,
+              : () => showInfoDialog(
+                  context: context,
+                  content: context.l10n.signInHelpContent,
+                  actionButtonText: context.l10n.understood,
+                ),
+          child: Text(context.l10n.needHelpQuestion),
         ),
-      ),
-    );
-  }
-}
-
-class _HelpButton extends StatelessWidget {
-  const _HelpButton({required this.isLoading});
-
-  final bool isLoading;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: isLoading
-          ? null
-          : () => showInfoDialog(
-              context: context,
-              content: context.l10n.signInHelpContent,
-              actionButtonText: context.l10n.understood,
-            ),
-      child: Text(context.l10n.needHelpQuestion),
+      ],
     );
   }
 }

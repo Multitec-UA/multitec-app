@@ -89,7 +89,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signInNetworkError =>
-      'No se ha podido iniciar sesión debido a un fallo de conexión';
+      'Sin conexión. Comprueba tu red y vuelve a intentarlo.';
 
   @override
   String get signInTimeoutError =>
@@ -176,27 +176,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get developerClearDbSubtitle => 'Eliminar datos locales';
 
   @override
-  String get signInWelcomeTitle => 'Bienvenido a Multitec';
+  String get signInWelcomeTitle => 'Entra en Multitec';
 
   @override
   String get signInWelcomeDescription =>
-      'Inicia sesión para acceder a la comunidad de Multitec UA';
+      'Tu cuota, tu asiento de Claude, la agenda y los servicios de la asociación, en el móvil.';
 
   @override
-  String get domainRestrictionNotice => 'Solo cuentas @multitecua.com';
+  String get domainRestrictionNotice =>
+      'Solo con tu cuenta @multitecua.com. Las cuentas personales de Gmail no sirven.';
 
   @override
-  String get signInWithGoogle => 'Iniciar sesión con Google';
+  String get signInWithGoogle => 'Continuar con Google';
 
   @override
   String get signInHelpContent =>
-      'Debes usar una cuenta de Google con el dominio @multitecua.com.\n\nSi necesitas acceso, contacta con tu coordinador o soporte.';
+      'Entra con la cuenta de Google de la asociación, la que acaba en @multitecua.com. La tienes desde que pagaste la cuota.\n\nSi no la recuerdas o no te funciona, escribe a direccion@multitecua.com.';
 
   @override
   String get understood => 'Entendido';
 
   @override
   String get needHelpQuestion => '¿Necesitas ayuda?';
+
+  @override
+  String get signInDomainError =>
+      'Esa cuenta no es de Multitec. Vuelve a intentarlo y elige tu cuenta @multitecua.com.';
+
+  @override
+  String get signInEyebrow => 'Asociación Multitec UA';
 
   @override
   String get reportSentSuccess => 'Informe enviado correctamente';
