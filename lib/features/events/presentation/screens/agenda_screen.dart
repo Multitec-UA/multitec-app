@@ -21,6 +21,7 @@ class AgendaScreen extends StatefulWidget {
     this.clock = DateTime.now,
     this.selectedId,
     this.onSelect,
+    this.onRedirect,
     super.key,
   });
 
@@ -34,6 +35,12 @@ class AgendaScreen extends StatefulWidget {
   /// Desktop: a row was picked. Null keeps the choice inside the screen.
   final void Function(String eventId)? onSelect;
 
+  /// Desktop: the screen corrects the address (the event in it is hidden by
+  /// the filter). The router replaces the history entry instead of pushing
+  /// one, so a correction never adds a Back step (R5-functional 1). Null
+  /// falls back to [onSelect].
+  final void Function(String eventId)? onRedirect;
+
   @override
   State<AgendaScreen> createState() => _AgendaScreenState();
 }
@@ -41,11 +48,27 @@ class AgendaScreen extends StatefulWidget {
 class _AgendaScreenState extends State<AgendaScreen> {
   String? _picked;
 
+  /// The address named a new event since the last build (a deep link, a
+  /// pick, Back or Forward). Then the address wins over the filter.
+  bool _addressMoved = true;
+
   @override
   void initState() {
     super.initState();
     final cubit = context.read<AgendaCubit>();
     if (cubit.state.status.isInitial) cubit.load();
+  }
+
+  @override
+  void didUpdateWidget(AgendaScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The route keeps this state when only `?e=` changes, so a tap stored in
+    // [_picked] used to beat the address after a browser Back: the address
+    // moved and the pane did not (R5-functional 1). The address wins.
+    if (oldWidget.selectedId != widget.selectedId) {
+      _picked = null;
+      _addressMoved = true;
+    }
   }
 
   @override
@@ -186,14 +209,28 @@ class _AgendaScreenState extends State<AgendaScreen> {
       widget.onSelect?.call(e.id);
     }
 
-    // The event in the address is hidden by the filter: the pane shows the
-    // first visible one, so the address must name that one too, or a copied
-    // link opens a different event (R4-functional 3).
+    // The event in the address is not in the list. Two cases:
+    // - The address just moved to an event the filter hides (Back, Forward,
+    //   a link): show every category, so the pane follows the address.
+    //   Rewriting the address instead would undo the Back press.
+    // - The filter just changed and hides it: the pane shows the first
+    //   visible one, so the address must name that one too, or a copied
+    //   link opens a different event (R4-functional 3). That correction
+    //   replaces the history entry, so it adds no Back step.
     if (want != null && selected != null && selected.id != want) {
+      final hidden = state.filter != null && state.byId(want) != null;
+      final reset = _addressMoved && _picked == null && hidden;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) pick(selected);
+        if (!mounted) return;
+        if (reset) {
+          cubit.setFilter(null);
+        } else {
+          setState(() => _picked = selected.id);
+          (widget.onRedirect ?? widget.onSelect)?.call(selected.id);
+        }
       });
     }
+    if (state.hasData) _addressMoved = false;
 
     Widget group(String title, List<MtEvent> events, {required bool isPast}) =>
         Column(

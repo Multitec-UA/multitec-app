@@ -286,6 +286,12 @@ final goRouter = GoRouter(
                   // Desktop: the event in the detail pane is in the address.
                   selectedId: state.uri.queryParameters['e'],
                   onSelect: (id) => context.go('${AppRoute.agenda.path}?e=$id'),
+                  // A correction of the address replaces the history entry,
+                  // so it adds no Back step (R5-functional 1).
+                  onRedirect: (id) => Router.neglect(
+                    context,
+                    () => context.go('${AppRoute.agenda.path}?e=$id'),
+                  ),
                 ),
               ),
             ),
