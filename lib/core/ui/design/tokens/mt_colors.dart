@@ -15,6 +15,12 @@ abstract final class MtPalette {
   static const Color gris4 = Color(0xFF505353);
   static const Color gris5 = Color(0xFF1E2121);
   static const Color blanco = Color(0xFFFFFFFF);
+
+  /// Hover of a Rojo 1 button with a Rojo 5 label (dark theme, the Claude
+  /// band): Rojo 1 with 24 % Blanco, a tint of a brand colour, not a new
+  /// hue. A darker red (Rojo 3, Rojo 4) under that dark label drops the
+  /// contrast to 3.6 and 1.3 (R4-desktop 1); this one keeps it at 6.7.
+  static const Color rojo1Tint = Color(0xFFFF696F);
 }
 
 /// Semantic colours of the app, light and dark (03-design-language 12.1).
@@ -75,7 +81,7 @@ class MtColors extends ThemeExtension<MtColors> {
     textDim: MtPalette.gris,
     accent: MtPalette.rojo1,
     onAccent: MtPalette.rojo5,
-    accentHover: MtPalette.rojo3,
+    accentHover: MtPalette.rojo1Tint,
     warnText: MtPalette.rojo1,
     stateOff: MtPalette.gris3,
     darkBand: MtPalette.gris5,

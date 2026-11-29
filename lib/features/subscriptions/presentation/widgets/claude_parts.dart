@@ -77,6 +77,8 @@ class MtBandTheme extends StatelessWidget {
       textDim: MtPalette.gris,
       accent: MtPalette.rojo1,
       onAccent: MtPalette.rojo5,
+      // The page's hover red would sit under the dark label (R4-desktop 1).
+      accentHover: MtPalette.rojo1Tint,
       warnText: MtPalette.rojo1,
       stateOff: MtPalette.gris3,
     );
