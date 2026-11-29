@@ -18,6 +18,8 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | S-5 | 2026-11-29 | Servicios list mixes Google tools, other services and Claude, and shows English texts in the Spanish UI ("The association's chat"). Group it into clear sections (e.g. Suscripciones / Claude, Servicios Multitec, Google Workspace, Comunidad), localised names and descriptions, distinct icons. | reserved for design round D |
 | S-6 | 2026-11-29 | Claude is a core subscription next to the fee: more prominent and attractive on Planes AND in Servicios, both to manage it and to subscribe. Real tiers from claude-seats: **Premium 45 EUR/month** and **Standard 10 EUR/month** (Standard is new, 2026-11-27); the app wrongly calls the 45 EUR seat "Standard". A member can hold **several seats** (several subscriptions on one address): the whole design must show 0, 1 or N seats clearly, per seat its tier, state and next charge, and how to add another, so nobody gets confused. Server must return a list of seats with tier from claude-seats' own tier logic (tier_for_refs). | reserved for design round D |
 | S-7 | 2026-11-29 | Design audit and improvement rounds over the whole app (buttons, components, hierarchy), with total creative freedom, until the design auditor has no findings. | reserved for design round D |
+| S-8 | 2026-11-29 | When every audit is clean: build an Android APK (Cloud Build Android template) and publish it as a **GitHub Release** of Multitec-UA/multitec-app so Sergio and any tester can download and install it. Needs M-6 first (the phone app must reach the member API with real data, not demo). Release notes in Spanish: what it is, how to install (allow unknown sources), that it is a test build. | todo (last, after M-6 and clean audits) |
+| S-9 | 2026-11-29 | Everything opens NATIVELY: an email link opens the phone's mail app (mailto), Google Chat / Gmail / Calendar / Drive / Maps / Telegram / WhatsApp / Discord links open their installed apps (Android app links, `url_launcher` with `LaunchMode.externalApplication`, the right URL schemes, and the Android `<queries>` entries), never an in-app browser; same behaviour in the web app on a phone (plain https/mailto links that Android hands to the app). Test on Android: every link in Servicios, Yo/Ayuda and event detail. | todo |
 
 ## Open from the mission
 
@@ -28,7 +30,7 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | M-3 | Audit round 1 fixes: infra (F3) | done |
 | M-4 | Cloud Build templates for Flutter web and Android; GitHub workflows disabled, kept | doing (M4) |
 | M-5 | Audit round 2 (security, functional, design) until no objections | todo |
-| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md) | todo |
+| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md). Prerequisite of S-8. | todo |
 | M-7 | Dedicated restricted Stripe key `mt-app-stripe-key` for the app | blocked (Sergio creates it in Stripe) |
 | M-8 | Android signing keystore in Secret Manager for Play | blocked (Sergio) |
 | M-9 | iOS build path (no macOS on Cloud Build) | blocked (Sergio picks an option) |
