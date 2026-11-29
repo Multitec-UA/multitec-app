@@ -10,6 +10,31 @@ One image (root `Dockerfile`), two Cloud Run services:
 Python 3.12, FastAPI, uvicorn. The `app` build rolls each image out to both
 (ADR 0117 and 0118 in quantumpc-management-agent).
 
+## Deploy and rollback (audit R4 security 2)
+
+A push to `main` runs the `mt-app` trigger as its own `mt-app-build-sa`. It
+builds `app:<short sha>`, pushes it, and deploys **the digest it just pushed**
+to both services: `…/mt-app/app:<sha>@sha256:<digest>`. Cloud Run pulls the
+digest; the tag is there so a revision still names its commit.
+(`multitec-terrafrom`, `digest_deploy: true` on the `app` build.)
+
+- The `mt-app` registry has **immutable tags**, and only `mt-app-build-sa`
+  writes to it. The shared `run-cloudbuild-sa`, which builds 15 other
+  repositories, can still push a *new* tag (project-wide role), but it cannot
+  move an existing one, and nothing deploys a tag.
+- No `:latest` is pushed any more. The old `app:latest` is a stale image from
+  before this change: never deploy it.
+- **Roll back by revision**, which is pinned to its digest:
+  `gcloud run services update-traffic mt-app --region europe-west1 --to-revisions <revision>=100`
+  (and the same for `mt-api`). Or deploy by digest:
+  `--image …/mt-app/app@sha256:<digest>`. Never `--image …/app:<sha>`.
+- **Re-running a build of the same commit fails at the push** (the tag exists
+  and cannot move). To redeploy, roll back by revision, or push a new commit.
+- Check what runs: `gcloud run services describe mt-app --region europe-west1
+  --format='value(spec.template.spec.containers[0].image)'` shows the commit
+  and the digest. The digest must equal
+  `gcloud artifacts docker images describe …/mt-app/app:<sha> --format='value(image_summary.digest)'`.
+
 ## Identity on api.multitecua.com (`MT_AUTH_MODE=firebase`)
 
 Only `Authorization: Bearer <Firebase ID token>` of `FIREBASE_PROJECT_ID`
