@@ -99,19 +99,20 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
             adding ? l10n.clAddTitle : l10n.clChooseTitle,
             kicker: l10n.clKicker,
           ),
-          Transform.translate(
-            offset: const Offset(0, -8),
-            child: Text(
-              adding && ws != null && ws.chargeDay != null
-                  ? l10n.clAddLede(ws.name, '${ws.chargeDay}')
-                  : l10n.clChooseLede,
-              style: TextStyle(
-                fontSize: MtFontSize.sm,
-                height: 1.5,
-                color: context.mtColors.textDim,
+          if (c.canAdd)
+            Transform.translate(
+              offset: const Offset(0, -8),
+              child: Text(
+                adding && ws != null && ws.chargeDay != null
+                    ? l10n.clAddLede(ws.name, '${ws.chargeDay}')
+                    : l10n.clChooseLede,
+                style: TextStyle(
+                  fontSize: MtFontSize.sm,
+                  height: 1.5,
+                  color: context.mtColors.textDim,
+                ),
               ),
             ),
-          ),
           const SizedBox(height: 8),
           if (adding) ...[
             MtBox(

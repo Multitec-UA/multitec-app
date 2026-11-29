@@ -1373,5 +1373,6 @@
   "phClose": "Cerrar",
   "avatarLabel": "Tu perfil: {name}",
   "railMember": "Socio nº {number}",
-  "navNotices": "Avisos"
+  "navNotices": "Avisos",
+  "clFullNoteMember": "Ya estás en todos los espacios de Claude, así que no queda ninguno para otra cuenta."
 }

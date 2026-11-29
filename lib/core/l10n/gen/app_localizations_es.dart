@@ -2909,4 +2909,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navNotices => 'Avisos';
+
+  @override
+  String get clFullNoteMember =>
+      'Ya estás en todos los espacios de Claude, así que no queda ninguno para otra cuenta.';
 }

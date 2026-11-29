@@ -335,6 +335,29 @@ void main() {
     });
   });
 
+  testWidgets('one account but no espacio left: no "one in each" claim', (
+    tester,
+  ) async {
+    final one = DemoClaudeAccounts(DemoClaude.premium).build(testNow);
+    final blocked = ClaudeAccounts(
+      accounts: one.accounts,
+      monthTotalCents: one.monthTotalCents,
+      upcoming: one.upcoming,
+      addBlocked: ClaudeAddBlocked.allWorkspacesTaken,
+    );
+    await tester.pumpMt(
+      SingleChildScrollView(
+        child: ClaudeBand(claude: blocked, nav: ClaudeNav.none()),
+      ),
+    );
+    expect(find.text('Añadir cuenta'), findsNothing);
+    expect(find.textContaining('Ya estás en todos los espacios'), findsOne);
+    expect(
+      find.textContaining('Tienes una cuenta en cada espacio'),
+      findsNothing,
+    );
+  });
+
   group('Claude manage', () {
     Future<TestKit> pumpManage(WidgetTester tester, DemoClaude kind) async {
       final kit = TestKit(DemoScenario.active);

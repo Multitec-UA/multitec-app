@@ -188,7 +188,10 @@ String? claudeAddBlockedNote(BuildContext context, ClaudeAccounts c) {
           context.dayMonth(ending.accessUntil!),
         );
       }
-      return l10n.clFullNote;
+      // One account per espacio is the rule, but a member can also be in an
+      // espacio without a paid account (an invitation, the owner): then
+      // "one in each" would be false.
+      return c.count >= 2 ? l10n.clFullNote : l10n.clFullNoteMember;
     case ClaudeAddBlocked.programmeFull:
       return l10n.clProgrammeFullTitle;
     case ClaudeAddBlocked.noWorkspace:

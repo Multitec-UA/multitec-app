@@ -4885,6 +4885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notices'**
   String get navNotices;
+
+  /// No description provided for @clFullNoteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in every Claude workspace, so none is left for another account.'**
+  String get clFullNoteMember;
 }
 
 class _AppLocalizationsDelegate

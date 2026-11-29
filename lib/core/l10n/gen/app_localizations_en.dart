@@ -2909,4 +2909,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navNotices => 'Notices';
+
+  @override
+  String get clFullNoteMember =>
+      'You are already in every Claude workspace, so none is left for another account.';
 }

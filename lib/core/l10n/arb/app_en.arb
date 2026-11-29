@@ -1933,5 +1933,6 @@
       }
     }
   },
-  "navNotices": "Notices"
+  "navNotices": "Notices",
+  "clFullNoteMember": "You are already in every Claude workspace, so none is left for another account."
 }
