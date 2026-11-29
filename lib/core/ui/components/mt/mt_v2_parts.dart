@@ -83,6 +83,7 @@ class MtSectionTitle extends StatelessWidget {
     this.linkLabel,
     this.onLink,
     this.top = 32,
+    this.count,
     super.key,
   });
 
@@ -90,6 +91,9 @@ class MtSectionTitle extends StatelessWidget {
   final String? linkLabel;
   final VoidCallback? onLink;
   final double top;
+
+  /// A count on the right ("4 de 10"), 13 `textDim`, on the title's line.
+  final String? count;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +124,15 @@ class MtSectionTitle extends StatelessWidget {
               ],
             ),
           ),
+          if (count != null)
+            Padding(
+              // On the title's line, not the accent bar's.
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                count!,
+                style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+              ),
+            ),
           if (linkLabel != null)
             MtFocusRing(
               radius: context.mtShape.radiusSm,

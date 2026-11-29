@@ -120,15 +120,15 @@ class MtScreen extends StatelessWidget {
             if (b != null)
               b is MtBottomButtons
                   ? b
+                  // One button the phone draws full width: here at its own
+                  // width (160 to 360), not stretched to 360 (R4-desktop 9).
                   : MtActionRow(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: MtLayout.buttonMax,
-                          ),
-                          child: b,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: MtLayout.buttonMin,
+                          maxWidth: MtLayout.buttonMax,
                         ),
+                        child: IntrinsicWidth(child: b),
                       ),
                     ),
           ],
@@ -192,6 +192,7 @@ class MtPageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
+    if (context.isDesktop) return _desktop(context);
     return Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 16),
       child: Column(
@@ -228,6 +229,59 @@ class MtPageTitle extends StatelessWidget {
                 fontSize: MtFontSize.md,
                 height: 1.4,
                 color: c.textDim,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Desktop: the page head already holds the 34 px uppercase title, so a
+  /// second one under it reads as two titles (R4-desktop 10). Here it is a
+  /// section heading: 20 / 700 in sentence case, the subtitle as a lede.
+  Widget _desktop(BuildContext context) {
+    final c = context.mtColors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (kicker != null) ...[
+            Text(
+              kicker!.toUpperCase(),
+              style: TextStyle(
+                fontSize: MtFontSize.sm,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.82,
+                color: c.accent,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: MtFontSize.md,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: MtLayout.paragraph),
+              child: Text(
+                subtitle!,
+                style: TextStyle(
+                  fontSize: MtFontSize.base,
+                  height: 1.45,
+                  color: c.textDim,
+                ),
               ),
             ),
           ],

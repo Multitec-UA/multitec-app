@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
@@ -115,6 +116,17 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
                       child: Text(l10n.cancelKeep),
                     ),
                     OutlinedButton(
+                      // Desktop: the secondary is a grey line button next
+                      // to the red primary (DESKTOP.md §7 Cancelar cuota).
+                      style: context.isDesktop
+                          ? OutlinedButton.styleFrom(
+                              foregroundColor: context.mtColors.text,
+                              side: BorderSide(
+                                color: context.mtColors.line,
+                                width: 2,
+                              ),
+                            )
+                          : null,
                       onPressed: () => setState(() => _step = 1),
                       child: Text(l10n.cancelContinue),
                     ),

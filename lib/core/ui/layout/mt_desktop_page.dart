@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
@@ -137,7 +138,6 @@ class MtPageHead extends StatelessWidget {
       children: [
         if (crumbs != null && crumbs!.isNotEmpty) ...[
           _Breadcrumb(crumbs: crumbs!, onBack: onBack),
-          const SizedBox(height: 8),
         ],
         if (kicker != null) ...[
           Text(
@@ -180,18 +180,19 @@ class MtPageHead extends StatelessWidget {
         ],
       ],
     );
+    // The title block hangs from the TOP of the head, so the title sits at
+    // the same y on every page whatever is beside or under it; only the
+    // actions sit on the bottom line (R4-desktop 6: Avisos, with no lede,
+    // was 31 px lower than its neighbours).
+    final row = actions == null
+        ? block
+        : _HeadRow(gap: 24, children: [block, actions!]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 72),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: block),
-              if (actions != null) ...[const SizedBox(width: 24), actions!],
-            ],
-          ),
+          child: Align(alignment: AlignmentDirectional.topStart, child: row),
         ),
         if (below != null) ...[const SizedBox(height: 16), below!],
       ],
@@ -213,12 +214,16 @@ class _Breadcrumb extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: c.textDim,
     );
+    // Every target is 44 tall (the arrow 44 x 44): the app's own minimum,
+    // for a finger on a touch laptop or an iPad in landscape (R4-desktop 13,
+    // R4-design 4). The row is 44, with no gap under it, so the title moves
+    // only 4 px against the 32 + 8 it had.
     return Semantics(
       container: true,
       label: context.l10n.commonBack,
       explicitChildNodes: true,
       child: SizedBox(
-        height: 32,
+        height: 44,
         child: Row(
           children: [
             if (onBack != null)
@@ -230,8 +235,8 @@ class _Breadcrumb extends StatelessWidget {
                     onTap: onBack,
                     borderRadius: context.mtShape.radiusSm,
                     child: SizedBox(
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       child: Icon(Icons.arrow_back, size: 16, color: c.textDim),
                     ),
                   ),
@@ -261,12 +266,18 @@ class _Breadcrumb extends StatelessWidget {
                   child: InkWell(
                     onTap: crumbs[i].onTap,
                     borderRadius: context.mtShape.radiusSm,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 6,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: 44,
+                        minWidth: 44,
                       ),
-                      child: Text(crumbs[i].label, style: dim),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(crumbs[i].label, style: dim),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -315,7 +326,13 @@ class MtGrid extends StatelessWidget {
         for (var i = 0; i < children.length; i++) {
           if (i > 0) kids.add(const SizedBox(width: MtLayout.gutter));
           final w = mtSpanWidth(total, spans[i]);
-          final cell = SizedBox(width: w, child: children[i]);
+          // One traversal group per column: Tab finishes the left column
+          // before the right one, instead of hopping by height between
+          // them (R4-desktop 11).
+          final cell = SizedBox(
+            width: w,
+            child: FocusTraversalGroup(child: children[i]),
+          );
           kids.add(sticky.contains(i) ? MtSticky(child: cell) : cell);
         }
         final row = Row(
@@ -414,9 +431,16 @@ class MtActionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 24),
-          ] else
-            const Spacer(),
-          Flexible(flex: note == null ? 3 : 1, child: child),
+          ],
+          // The buttons take the rest of the row and sit at its END. A Wrap
+          // in a loose Flexible shrinks to its content and lands at the
+          // start of its slot, a quarter into the row (R4-desktop 2).
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: MtDesktopButtonTheme(child: child),
+            ),
+          ),
         ],
       ),
     );
@@ -439,4 +463,147 @@ class MtDesktopButtons extends StatelessWidget {
       children: buttons.reversed.toList(),
     );
   }
+}
+
+/// Material buttons that a screen shares with its phone layout (the phone
+/// keeps them as they are) get the desktop button metrics here: 44 tall,
+/// at least 160 wide, 24 side padding, like `MtBtn` (DESKTOP.md §6).
+class MtDesktopButtonTheme extends StatelessWidget {
+  const MtDesktopButtonTheme({required this.child, super.key});
+
+  final Widget child;
+
+  static const ButtonStyle _metrics = ButtonStyle(
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    minimumSize: WidgetStatePropertyAll(Size(MtLayout.buttonMin, 44)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Theme(
+      data: t.copyWith(
+        filledButtonTheme: FilledButtonThemeData(
+          style: _metrics.merge(t.filledButtonTheme.style),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: _metrics.merge(t.outlinedButtonTheme.style),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: _metrics.merge(t.textButtonTheme.style),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// The head's row: the title block at the TOP left, the actions on the
+/// BOTTOM line at the right, [gap] between. The block gets the width the
+/// actions leave. A plain Row cannot align its two children differently,
+/// and an IntrinsicHeight around one mis-measured the wrapping lede next to
+/// the search field.
+class _HeadRow extends MultiChildRenderObjectWidget {
+  const _HeadRow({required this.gap, required super.children});
+
+  final double gap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHeadRow(gap, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHeadRow renderObject) {
+    renderObject
+      ..gap = gap
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _HeadRowParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderHeadRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _HeadRowParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _HeadRowParentData> {
+  _RenderHeadRow(this._gap, this._textDirection);
+
+  double _gap;
+  double get gap => _gap;
+  set gap(double v) {
+    if (v == _gap) return;
+    _gap = v;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  TextDirection get textDirection => _textDirection;
+  set textDirection(TextDirection v) {
+    if (v == _textDirection) return;
+    _textDirection = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _HeadRowParentData) {
+      child.parentData = _HeadRowParentData();
+    }
+  }
+
+  RenderBox get _block => firstChild!;
+  RenderBox get _actions => lastChild!;
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth;
+    _actions.layout(BoxConstraints(maxWidth: w), parentUsesSize: true);
+    final aw = _actions.size.width;
+    final bw = math.max(0, w - aw - _gap).toDouble();
+    _block.layout(BoxConstraints(maxWidth: bw), parentUsesSize: true);
+    final h = math.max(_block.size.height, _actions.size.height);
+    size = constraints.constrain(Size(w, h));
+    final rtl = _textDirection == TextDirection.rtl;
+    (_block.parentData! as _HeadRowParentData).offset = Offset(
+      rtl ? size.width - _block.size.width : 0,
+      0,
+    );
+    (_actions.parentData! as _HeadRowParentData).offset = Offset(
+      rtl ? 0 : size.width - aw,
+      size.height - _actions.size.height,
+    );
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => math.max(
+    _block.getMinIntrinsicHeight(width),
+    _actions.getMinIntrinsicHeight(width),
+  );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => math.max(
+    _block.getMaxIntrinsicHeight(width),
+    _actions.getMaxIntrinsicHeight(width),
+  );
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _block.getMinIntrinsicWidth(height) +
+      _gap +
+      _actions.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _block.getMaxIntrinsicWidth(height) +
+      _gap +
+      _actions.getMaxIntrinsicWidth(height);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }

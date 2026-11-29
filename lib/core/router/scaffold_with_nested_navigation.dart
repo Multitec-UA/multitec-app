@@ -67,7 +67,13 @@ class _ScaffoldWithNestedNavigationState
         }
       },
       builder: (context, state) {
-        final isBoard = state.profile?.role.isBoard ?? false;
+        // On /board before the role is known (or when the profile failed),
+        // keep the Junta item, so the bar lights Junta and not Yo
+        // (R4-design 5). A loaded non-board role leaves for Planes above.
+        final isBoard =
+            (state.profile?.role.isBoard ?? false) ||
+            (state.profile == null &&
+                navigationShell.currentIndex == boardBranchIndex);
         final items = [
           MtNavItem(
             label: l10n.navPlanes,
@@ -108,16 +114,30 @@ class _ScaffoldWithNestedNavigationState
         if (MediaQuery.sizeOf(context).width >= mtRailBreakpoint) {
           return Scaffold(
             body: SafeArea(
-              child: Row(
-                children: [
-                  ShellRail(
-                    current: current,
-                    onTab: openTab,
-                    onNotices: () =>
-                        GoRouter.of(context).push(AppRoute.notifications.path),
-                  ),
-                  Expanded(child: navigationShell),
-                ],
+              // Tab order: the rail, then the page (DESKTOP.md §9,
+              // R4-desktop 11).
+              child: FocusTraversalGroup(
+                policy: OrderedTraversalPolicy(),
+                child: Row(
+                  children: [
+                    FocusTraversalOrder(
+                      order: const NumericFocusOrder(1),
+                      child: ShellRail(
+                        current: current,
+                        onTab: openTab,
+                        onNotices: () => GoRouter.of(
+                          context,
+                        ).push(AppRoute.notifications.path),
+                      ),
+                    ),
+                    Expanded(
+                      child: FocusTraversalOrder(
+                        order: const NumericFocusOrder(2),
+                        child: FocusTraversalGroup(child: navigationShell),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -237,7 +257,10 @@ class _ShellRailState extends State<ShellRail> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = context.watch<SubscriptionsCubit>().state;
-    final isBoard = state.profile?.role.isBoard ?? false;
+    // As in the bottom bar: on /board with no profile yet, Junta stays lit.
+    final isBoard =
+        (state.profile?.role.isBoard ?? false) ||
+        (state.profile == null && widget.current == boardBranchIndex);
     final profile = state.profile;
     final unread = context.watch<NotificationsCubit>().state.unread;
     final tabs = [

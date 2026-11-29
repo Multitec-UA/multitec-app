@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
@@ -142,26 +143,25 @@ class JoinScreen extends StatelessWidget {
       },
       bottom: (context, state) {
         final m = state.membership!;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => (onPay ?? startJoin)(context),
-                child: Text(
-                  l10n.joinPay(
-                    MtFormat.moneyShort(context, m.amountCents, m.currency),
-                  ),
+        // Phone: the same stack as before. Desktop: an action row
+        // (R4-desktop 9).
+        return MtBottomButtons(
+          buttons: [
+            FilledButton(
+              onPressed: () => (onPay ?? startJoin)(context),
+              child: Text(
+                l10n.joinPay(
+                  MtFormat.moneyShort(context, m.amountCents, m.currency),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.joinSecure,
-              style: TextStyle(fontSize: MtFontSize.base, color: c.textDim),
-            ),
           ],
+          note: Text(
+            l10n.joinSecure,
+            style: context.isDesktop
+                ? null
+                : TextStyle(fontSize: MtFontSize.base, color: c.textDim),
+          ),
         );
       },
     );
