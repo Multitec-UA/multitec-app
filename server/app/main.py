@@ -24,7 +24,9 @@ from .config import Settings
 from .identity import (
     DenyAllVerifier,
     FakeVerifier,
+    FirebaseVerifier,
     IapVerifier,
+    RateLimiter,
     Identity,
     Verifier,
     identity_from_request,
@@ -103,6 +105,11 @@ async def json_body(request: Request) -> dict[str, Any]:
 
 
 def _verifier(settings: Settings) -> Verifier:
+    if settings.auth_mode == "firebase":
+        if settings.firebase_project_id:
+            return FirebaseVerifier(settings.firebase_project_id)
+        log.error("FIREBASE_PROJECT_ID is not set: every personal endpoint answers 401")
+        return DenyAllVerifier()
     if settings.insecure_fake_iap:
         log.warning("MT_INSECURE_FAKE_IAP is on: local smoke tests only")
         return FakeVerifier()
@@ -121,6 +128,7 @@ def create_app(
     admins: AdminList | None = None,
     events: EventsSource | None = None,
     today: Callable[[], datetime] | None = None,
+    rate_limiter: RateLimiter | None = None,
 ) -> FastAPI:
     import os
 
@@ -129,6 +137,10 @@ def create_app(
     quiet_third_party_loggers()
     app = FastAPI(title="Multitec app", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.verifier = verifier or _verifier(settings)
+    app.state.auth_mode = settings.auth_mode
+    api_only = settings.auth_mode == "firebase"
+    # Per-uid limits on the public api host only; IAP already fronts the web.
+    app.state.rate_limiter = (rate_limiter or RateLimiter()) if api_only else None
     if billing is None and settings.stripe_secret_key:
         billing = StripeBilling(settings.stripe_secret_key)
     service = MemberService(
@@ -252,8 +264,22 @@ def create_app(
         items, age = await _events()
         return {"events": items, "feed_age_seconds": age}
 
+    def image_caller(request: Request) -> None:
+        """The event photos are public pictures from multitecua.com, and a
+        phone's image widget sends no Authorization header. On the api host
+        they need no token, under ONE shared limit for every anonymous caller
+        (it cannot be dodged by changing address); behind IAP nothing
+        changes. Only images named in events.json are ever served."""
+        if not api_only:
+            identity_from_request(request)
+            return
+        if not app.state.image_limiter.allow("anonymous-images"):
+            raise ApiError(429, "rate_limited")
+
+    app.state.image_limiter = RateLimiter(rate_per_min=600, burst=200)
+
     @app.get(f"{api}/events/{{event_id}}/image")
-    async def event_image(event_id: str, i: Identity = who):
+    async def event_image(event_id: str, _: None = Depends(image_caller)):
         try:
             body, media = await call(events.image, event_id)
         except KeyError:
@@ -332,7 +358,13 @@ def create_app(
     async def api_not_found(rest: str):
         raise ApiError(404, "not_found")
 
-    app.mount("/", FlutterStatic(settings.static_dir), name="web")
+    if api_only:
+        # The phone host serves the API and /salud, never the web files.
+        @app.api_route("/{rest:path}", methods=["GET", "HEAD", "POST", "PUT", "DELETE"])
+        async def not_here(rest: str):
+            raise ApiError(404, "not_found")
+    else:
+        app.mount("/", FlutterStatic(settings.static_dir), name="web")
     return app
 
 

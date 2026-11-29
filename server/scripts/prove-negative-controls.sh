@@ -10,7 +10,7 @@ brk() { # file python-replace-old python-replace-new label
   echo "== BROKEN: $4"; run; cp /tmp/mt-bak "$1"
 }
 brk app/identity.py '    if not assertion:
-        raise HTTPException(status_code=401, detail={"code": "unauthenticated"})' '    if not assertion:
+        raise _unauthenticated()' '    if not assertion:
         return Identity(email=(request.headers.get("x-goog-authenticated-user-email") or "ana@multitecua.com").split(":")[-1])' "no-header guard (trust the plain email header)"
 brk app/members.py 'return [c for c in customers if c.belongs_to(email) or (hint and c.id == hint)]' 'return list(customers)' "customer ownership filter"
 brk app/members.py '        if fresh.customer not in {c.id for c in customers}:' '        if False:' "fresh-copy owner check before write"
@@ -25,4 +25,22 @@ brk app/members.py '        except BillingForbidden:
 brk app/identity.py '            if certs:
                 log.warning' '            if False:
                 log.warning' "IAP keys: keep the last good keys"
+brk app/identity.py '        if claims.get("email_verified") is not True:' '        if False:' "firebase: email_verified"
+brk app/identity.py '        if not local or not at or "@" in domain or domain != ALLOWED_DOMAIN:' '        if not local or not at:' "firebase: @multitecua.com only"
+brk app/identity.py '        if provider not in self._providers:' '        if False:' "firebase: Google sign-in only (no password/custom users)"
+brk app/identity.py '        claims = self._decode(token, self._project, clock_skew=self.SKEW)' '        claims = self._decode(token, None, clock_skew=self.SKEW)' "firebase: audience = the project"
+brk app/identity.py '        if claims.get("iss") != self._issuer:' '        if False:' "firebase: issuer = securetoken/<project>"
+brk app/identity.py '        if request.headers.get(IAP_HEADER) is not None:
+            raise _unauthenticated()' '        pass' "api host refuses an IAP header"
+brk app/identity.py '        assertion = request.headers.get(IAP_HEADER)
+    if not assertion:' '        assertion = request.headers.get(IAP_HEADER) or _bearer(request)
+    if not assertion:' "IAP host never reads Authorization"
+brk app/identity.py '    if limiter is not None and not limiter.allow(identity.uid or identity.email):' '    if False:' "per-uid rate limit"
+brk app/main.py '        if not api_only:
+            identity_from_request(request)
+            return' '        return' "event photos: token still required behind IAP"
+brk app/main.py '        if not app.state.image_limiter.allow("anonymous-images"):' '        if False:' "event photos: shared anonymous limit on the api host"
+brk app/main.py '    if api_only:
+        # The phone host' '    if False:
+        # The phone host' "api host serves no web files"
 echo "== RESTORED"; run

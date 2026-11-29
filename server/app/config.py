@@ -54,7 +54,11 @@ class Features:
 @dataclass(frozen=True)
 class Settings:
     static_dir: str = "/srv/web"
+    # `iap` (app.multitecua.com, web) or `firebase` (api.multitecua.com, the
+    # phone apps). See identity.py. Anything else refuses to start.
+    auth_mode: str = "iap"
     iap_audience: str = ""
+    firebase_project_id: str = ""
     insecure_fake_iap: bool = False
     stripe_secret_key: str = ""
     # multitecua.com answers 404 for the JSON; GitHub raw serves it (200).
@@ -69,7 +73,9 @@ class Settings:
     def from_env(cls) -> "Settings":
         return cls(
             static_dir=os.environ.get("STATIC_DIR", "/srv/web"),
+            auth_mode=os.environ.get("MT_AUTH_MODE", "iap").strip().lower() or "iap",
             iap_audience=os.environ.get("IAP_AUDIENCE", ""),
+            firebase_project_id=os.environ.get("FIREBASE_PROJECT_ID", "").strip(),
             insecure_fake_iap=_flag("MT_INSECURE_FAKE_IAP"),
             stripe_secret_key=os.environ.get("STRIPE_SECRET_KEY", ""),
             events_url=os.environ.get("EVENTS_URL", cls.events_url),
@@ -86,3 +92,9 @@ class Settings:
             raise RuntimeError(
                 "MT_INSECURE_FAKE_IAP is set on Cloud Run; refusing to start"
             )
+        if self.auth_mode not in ("iap", "firebase"):
+            raise RuntimeError(f"MT_AUTH_MODE must be iap or firebase, not {self.auth_mode!r}")
+        if self.auth_mode == "firebase" and self.insecure_fake_iap:
+            # The fake verifier would accept `fake:<email>` on a host with no
+            # IAP in front of it.
+            raise RuntimeError("MT_INSECURE_FAKE_IAP cannot be used with MT_AUTH_MODE=firebase")

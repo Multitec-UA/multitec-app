@@ -1,11 +1,41 @@
-# Member API and web server (app.multitecua.com)
+# Member API and web server (app.multitecua.com, api.multitecua.com)
 
-One container (root `Dockerfile`): the Flutter web build at `/` and the member
-API at `/api/v1/*`, behind Google IAP. Python 3.12, FastAPI, uvicorn.
+One image (root `Dockerfile`), two Cloud Run services:
 
-## Identity
+| Host | Service | `MT_AUTH_MODE` | Who | Serves |
+|---|---|---|---|---|
+| `app.multitecua.com` | `mt-app`, behind Google IAP | `iap` (default) | browsers | web build at `/`, API at `/api/v1/*` |
+| `api.multitecua.com` | `mt-api`, public, no IAP | `firebase` | Android/iOS apps | API at `/api/v1/*` and `/salud` only |
 
-Every personal endpoint reads the email ONLY from the signed
+Python 3.12, FastAPI, uvicorn. The `app` build rolls each image out to both
+(ADR 0117 and 0118 in quantumpc-management-agent).
+
+## Identity on api.multitecua.com (`MT_AUTH_MODE=firebase`)
+
+Only `Authorization: Bearer <Firebase ID token>` of `FIREBASE_PROJECT_ID`
+(`multitecweb`). `FirebaseVerifier` checks: RS256 only; signature with Google's
+securetoken keys (cached, refetched hourly, last good keys kept); `aud` = the
+project; `iss` = `https://securetoken.google.com/<project>`; `exp`, `iat`,
+`auth_time` (10 s skew); a `sub`; `email_verified` literally `true`; the email
+is exactly `<local>@multitecua.com` (a constant, not configurable);
+`firebase.sign_in_provider` is `google.com` (the same project has
+email/password users for icaroRS: they never count).
+
+- An `X-Goog-IAP-JWT-Assertion` on this host refuses the request (no IAP in
+  front: the caller wrote it).
+- Every failure is the same `401 {"code":"unauthenticated"}`.
+- Web files are not served: any non-API path is JSON 404.
+- Rate limit per Firebase uid: 120/min, burst 60, per instance; `429
+  {"code":"rate_limited"}`.
+- `GET /api/v1/events/<id>/image` needs no token here (a phone's image widget
+  sends none; the photos are public and only those named in events.json are
+  served), under one shared anonymous limit (600/min).
+- Without `FIREBASE_PROJECT_ID` every personal call is 401. With
+  `MT_INSECURE_FAKE_IAP` the server refuses to start in this mode.
+
+## Identity on app.multitecua.com (`MT_AUTH_MODE=iap`)
+
+`Authorization` is never read for identity here. Every personal endpoint reads the email ONLY from the signed
 `X-Goog-IAP-JWT-Assertion` (ES256, Google IAP keys, audience `IAP_AUDIENCE`,
 issuer `https://cloud.google.com/iap`). The plain
 `X-Goog-Authenticated-User-Email` header, query strings and bodies are never
@@ -18,7 +48,9 @@ the server refuses to start with it when `K_SERVICE` is set (Cloud Run).
 
 | Variable | What | Needed |
 |---|---|---|
-| `IAP_AUDIENCE` | `/projects/<number>/locations/<region>/services/app` | yes |
+| `MT_AUTH_MODE` | `iap` (default) or `firebase`; anything else refuses to start | no |
+| `IAP_AUDIENCE` | `/projects/<number>/locations/<region>/services/app` | iap mode |
+| `FIREBASE_PROJECT_ID` | `multitecweb` | firebase mode |
 | `FEED_DIR` | read-only mount of `gs://mt-portal-feeds` (the portal's bundles, written by `qpc-portal-feed --to gcs`) | yes (primary feed source) |
 | `ADMINS_FILE` | the portal's `admins.json` (`{"members": [...]}`), the same GCS volume the portal mounts; decides role `junta` | for the board tab |
 | `STRIPE_SECRET_KEY` | secret `claude-seats-stripe-key` today; a dedicated restricted key `mt-app-member` is the target (Customers read, Subscriptions write, Invoices read, Customer portal write, Prices and Products read). With a key that only reads subscriptions, cancel and resume open Stripe's portal instead (see below) | for live billing |
