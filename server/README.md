@@ -28,6 +28,24 @@ digest; the tag is there so a revision still names its commit.
   `gcloud run services update-traffic mt-app --region europe-west1 --to-revisions <revision>=100`
   (and the same for `mt-api`). Or deploy by digest:
   `--image …/mt-app/app@sha256:<digest>`. Never `--image …/app:<sha>`.
+- **How far back a rollback can go** (audit R5 security 2026-11-30): only to a
+  revision whose image is still in the registry. Cloud Run keeps its own copy
+  of an image only while a revision *serves*, and a revision you roll back to
+  serves nothing until you move the traffic. The `mt-app` registry keeps the
+  20 newest images and every image younger than 30 days (`artifact_cleanup`
+  on the `app` service in `multitec-terrafrom`); older ones are deleted. So
+  check before you roll back:
+
+  ```sh
+  d=$(gcloud run revisions describe <revision> --project multitecweb \
+        --region europe-west1 \
+        --format='value(status.imageDigest)')
+  gcloud artifacts docker images list \
+    europe-west1-docker.pkg.dev/multitecweb/mt-app/app --project multitecweb \
+    --format='value(version)' | grep -qx "${d#*@}" && echo ok || echo GONE
+  ```
+
+  `GONE`: do not move traffic there. Revert the bad commit and push instead.
 - **Re-running a build of the same commit fails at the push** (the tag exists
   and cannot move). To redeploy, roll back by revision, or push a new commit.
 - Check what runs: `gcloud run services describe mt-app --region europe-west1
