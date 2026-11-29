@@ -15,6 +15,7 @@ class ClaudeNav {
     required this.add,
     required this.portal,
     this.waitlist,
+    this.join,
   });
 
   factory ClaudeNav.none() {
@@ -36,6 +37,10 @@ class ClaudeNav {
 
   /// "Avisarme" when the programme is full; null hides it.
   final VoidCallback? waitlist;
+
+  /// "Únete a Multitec" for a visitor (R3-2); null where the screen already
+  /// offers it (Planes, under the fee card).
+  final VoidCallback? join;
 }
 
 /// The Claude band of Planes (`MtClaudeBand`): sells both tiers without an
@@ -222,6 +227,7 @@ String? claudeAddBlockedNote(BuildContext context, ClaudeAccounts c) {
     case ClaudeAddBlocked.noWorkspace:
       return l10n.clNoWorkspaceTitle;
     case ClaudeAddBlocked.notMember:
+      return l10n.clNotMemberNote;
     case ClaudeAddBlocked.unknown:
     case null:
       return null;
@@ -314,8 +320,18 @@ class ClaudeSell extends StatelessWidget {
             large: true,
             expand: true,
           )
-        else if (!isMember)
+        else if (!isMember) ...[
           _Dim(l10n.clNotMemberNote),
+          if (nav.join != null) ...[
+            const SizedBox(height: 12),
+            MtBtn(
+              label: l10n.feeActJoin,
+              onPressed: offline ? null : nav.join,
+              large: true,
+              expand: true,
+            ),
+          ],
+        ],
         const SizedBox(height: 12),
         _Dim(free == null ? l10n.clSellNoteNoCount : l10n.clSellNote('$free')),
       ],

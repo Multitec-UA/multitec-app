@@ -148,6 +148,14 @@ def normalise(doc: Any) -> Normalised:
             precision = "month"
             start = (first, False)
             month_end = _month_end(first)
+            # A month-only end ("2027-04") or a full end date keeps the real
+            # span: a Jan-Apr programme is upcoming until April is over.
+            last_month = _month(e.get("end"))
+            last_day = _parse(e.get("end"))
+            if last_month is not None and last_month > first:
+                month_end = _month_end(last_month)
+            elif last_day is not None and last_day[0] > month_end:
+                month_end = last_day[0].replace(hour=23, minute=59)
         start_at, start_has_time = start
         end = _parse(e.get("end")) if precision == "day" else None
         all_day = not start_has_time

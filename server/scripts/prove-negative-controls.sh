@@ -62,4 +62,5 @@ brk app/members.py '        done = self._write_cape(email, sub, customers, value
 brk app/main.py '        if api_only and not service.known_account(identity.email):' '        if False:' "R2: api host wants a known account (member feeds or board)"
 brk app/adapters/events.py '        rows = self.rows + self.unconfirmed if include_tentative else self.rows' '        rows = self.rows + self.unconfirmed' "R2: provisional events only on ?include=tentative"
 brk app/adapters/billing.py '                self._invoices_forbidden_until = time.monotonic() + self._forbidden_ttl' '                pass' "R2: an invoices 403 is remembered"
+brk app/adapters/events.py '            if last_month is not None and last_month > first:' '            if False:' "R3: a month-only event keeps its end month"
 echo "== RESTORED"; run

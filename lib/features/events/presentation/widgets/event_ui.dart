@@ -37,9 +37,7 @@ String eventTime(MtEvent e) =>
 String? eventCardWhen(BuildContext context, MtEvent e) {
   final l10n = context.l10n;
   // Provisional dates: the month alone, or the day without a time.
-  if (e.monthOnly) {
-    return '${MtFormat.monthYear(context, e.startsAt)} · ${l10n.eventDateTbc}';
-  }
+  if (e.monthOnly) return '${eventMonths(context, e)} · ${l10n.eventDateTbc}';
   if (e.tentative) {
     final range = e.isMultiDay
         ? l10n.eventDateRange(
@@ -71,11 +69,23 @@ String eventCompactWhen(BuildContext context, MtEvent e) {
   ].join(' · ');
 }
 
+/// A month-only event's months: "ene 2027", or "ene 2027 – abr 2027" when
+/// the server sends a later end month (R3-functional 2).
+String eventMonths(BuildContext context, MtEvent e) {
+  final first = MtFormat.monthYear(context, e.startsAt);
+  final end = e.endsAt;
+  if (end == null ||
+      end.year * 12 + end.month <= e.startsAt.year * 12 + e.startsAt.month) {
+    return first;
+  }
+  return context.l10n.eventDateRange(first, MtFormat.monthYear(context, end));
+}
+
 /// The full "when" of the detail screen: "6 oct 2026 · 18:30", "6 oct 2026",
 /// or "26 nov 2026 – 3 dic 2026".
 String eventWhen(BuildContext context, MtEvent e) {
   final tbc = context.l10n.eventDateTbc;
-  if (e.monthOnly) return '${MtFormat.monthYear(context, e.startsAt)} · $tbc';
+  if (e.monthOnly) return '${eventMonths(context, e)} · $tbc';
   final day = MtFormat.date(context, e.startsAt);
   if (e.tentative) {
     final when = e.isMultiDay
@@ -88,12 +98,21 @@ String eventWhen(BuildContext context, MtEvent e) {
   return context.l10n.eventDateRange(day, MtFormat.date(context, e.endsAt!));
 }
 
+/// The zone of every event time the API sends: Madrid wall clock, no offset.
+const eventTimeZone = 'Europe/Madrid';
+
 /// Google Calendar "add event" address for [e] (opens in the browser).
-/// All-day events use dates only, with the end day exclusive.
+/// All-day events use dates only, with the end day exclusive. Timed events
+/// send the Madrid wall clock with `ctz`, never a UTC instant computed in the
+/// device's zone, which put the event an hour late outside Madrid
+/// (R3-functional 1).
 Uri googleCalendarUrl(MtEvent e) {
   String stamp(DateTime d) {
-    final u = d.toUtc();
-    return '${u.year}${_two(u.month)}${_two(u.day)}T${_two(u.hour)}${_two(u.minute)}00Z';
+    // A time that came with an offset is a real instant: send it as UTC.
+    final u = d.isUtc ? d : null;
+    final w = u ?? d;
+    final z = u == null ? '' : 'Z';
+    return '${w.year}${_two(w.month)}${_two(w.day)}T${_two(w.hour)}${_two(w.minute)}00$z';
   }
 
   String day(DateTime d) => '${d.year}${_two(d.month)}${_two(d.day)}';
@@ -111,6 +130,7 @@ Uri googleCalendarUrl(MtEvent e) {
     'action': 'TEMPLATE',
     'text': e.title,
     'dates': dates,
+    if (!e.allDay) 'ctz': eventTimeZone,
     if (e.summary != null) 'details': e.summary,
     if (e.location != null) 'location': e.location,
   });

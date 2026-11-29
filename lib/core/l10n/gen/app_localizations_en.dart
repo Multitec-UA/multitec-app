@@ -176,7 +176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInWelcomeDescription =>
-      'Your fee, your Claude seat, the agenda and the association services, on your phone.';
+      'Your fee, your Claude accounts, the agenda and the association services, on your phone.';
 
   @override
   String get domainRestrictionNotice =>
@@ -2803,10 +2803,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get svCalendarSub => 'Events and meetings';
 
   @override
-  String get svDriveTitle => 'Multitec Drive';
+  String get svDriveTitle => 'Your Drive';
 
   @override
-  String get svDriveSub => 'The association\'s documents';
+  String get svDriveSub => '1 TB with your @multitecua.com account';
 
   @override
   String get svChatTitle => 'Google Chat';
@@ -2936,4 +2936,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get clFullNoteMember =>
       'You are already in every Claude workspace, so none is left for another account.';
+
+  @override
+  String get hlBody =>
+      'Tell the board about a fault or an idea. Your mail app opens with the message ready.';
+
+  @override
+  String get hlMail => 'Write to the board';
+
+  @override
+  String get hlGuides => 'See the member guides';
+
+  @override
+  String get mcVisitorTitle => 'Minecraft is for members.';
+
+  @override
+  String get mcVisitorBody =>
+      'Become a member to play on the association\'s server.';
+
+  @override
+  String get mcNoAccessTitle => 'You have not allowed any connection yet.';
+
+  @override
+  String get mcNoAccessBody =>
+      'Do it on minecraft.multitecua.com so you can play.';
+
+  @override
+  String get mcNoAccessBodyApp => 'Allow your current IP to play from here.';
+
+  @override
+  String get yoCardNoName => 'Not a member yet';
 }

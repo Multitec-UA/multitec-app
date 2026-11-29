@@ -9,14 +9,18 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/services/domain/entities/service_status.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// Mockup 13: can I play. Status, addresses, my access, allowed IPs.
 class MinecraftScreen extends StatelessWidget {
-  const MinecraftScreen({this.clock = DateTime.now, super.key});
+  const MinecraftScreen({this.clock = DateTime.now, this.onJoin, super.key});
 
   final Clock clock;
+
+  /// "Únete a Multitec" for a visitor (R3-1).
+  final VoidCallback? onJoin;
 
   static const javaAddress = 'mc.multitecua.com:25565';
   static const bedrockAddress = 'mc.multitecua.com:19132';
@@ -28,6 +32,9 @@ class MinecraftScreen extends StatelessWidget {
     final cubit = context.read<MinecraftCubit>();
     // Without the allowlist API the addresses are managed on its own page.
     final canWrite = serverAllows(ServerFeature.minecraftAllow);
+    // A visitor has no access to manage (R3-1); unknown counts as a member.
+    final role = _role(context);
+    final visitor = role.member == false;
     return BlocBuilder<MinecraftCubit, MinecraftState>(
       builder: (context, s) {
         final now = clock();
@@ -47,30 +54,54 @@ class MinecraftScreen extends StatelessWidget {
               const MtSkeleton(height: 260, radius: 14),
           ];
         } else {
-          final daysLeft = server.accessUntil?.daysSince(now) ?? 0;
+          final until = server.accessUntil;
           kids = [
             _ServerCard(server: server),
             const SizedBox(height: 12),
-            _AccessCard(server: server, days: daysLeft, now: now),
-            const SizedBox(height: 16),
-            MtSectionHeader(
-              l10n.minecraftAllowed,
-              trailing: Text(
-                l10n.minecraftCount(server.myAllowedIps.length, server.maxIps),
-                style: TextStyle(color: c.textDim),
+            if (role.pending)
+              const MtSkeleton(height: 160, radius: 14)
+            else if (visitor)
+              _NoteCard(
+                title: l10n.mcVisitorTitle,
+                body: l10n.mcVisitorBody,
+                actionLabel: onJoin == null ? null : l10n.feeActJoin,
+                onAction: onJoin,
+              )
+            else if (until == null)
+              // No row in the access list: nothing is ending (R3-1).
+              _NoteCard(
+                title: l10n.mcNoAccessTitle,
+                body: canWrite ? l10n.mcNoAccessBodyApp : l10n.mcNoAccessBody,
+                pill: l10n.minecraftNotAllowed,
+              )
+            else
+              _AccessCard(server: server, days: until.daysSince(now), now: now),
+            if (!visitor &&
+                !role.pending &&
+                (until != null || server.myAllowedIps.isNotEmpty)) ...[
+              const SizedBox(height: 16),
+              MtSectionHeader(
+                l10n.minecraftAllowed,
+                trailing: Text(
+                  l10n.minecraftCount(
+                    server.myAllowedIps.length,
+                    server.maxIps,
+                  ),
+                  style: TextStyle(color: c.textDim),
+                ),
               ),
-            ),
-            for (final ip in server.myAllowedIps) ...[
-              _IpRow(
-                ip: ip,
-                onRemove: !canWrite || s.busy
-                    ? null
-                    : () => cubit.remove(ip.id),
-                removable: canWrite,
-              ),
-              Divider(height: 1, color: c.line),
+              for (final ip in server.myAllowedIps) ...[
+                _IpRow(
+                  ip: ip,
+                  onRemove: !canWrite || s.busy
+                      ? null
+                      : () => cubit.remove(ip.id),
+                  removable: canWrite,
+                ),
+                Divider(height: 1, color: c.line),
+              ],
             ],
-            if (canWrite && !server.currentIpAllowed) ...[
+            if (!visitor && canWrite && !server.currentIpAllowed) ...[
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -104,7 +135,7 @@ class MinecraftScreen extends StatelessWidget {
         return MtScreen(
           title: l10n.minecraftTitle,
           onRefresh: cubit.load,
-          bottom: server == null
+          bottom: server == null || visitor || role.pending
               ? null
               : Column(
                   mainAxisSize: MainAxisSize.min,
@@ -159,6 +190,104 @@ class MinecraftScreen extends StatelessWidget {
           children: kids,
         );
       },
+    );
+  }
+}
+
+/// The caller's role as this screen needs it: `member` is null when there is
+/// no profile source (tests), `pending` while the profile is still loading. A
+/// deep link to /minecraft may arrive before anything loaded the profile, so
+/// it asks for it after the first frame.
+({bool? member, bool pending}) _role(BuildContext context) {
+  try {
+    final subs = context.read<SubscriptionsCubit>();
+    if (subs.state.status.isInitial) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (subs.state.status.isInitial) subs.load();
+      });
+    }
+    final member = context.select<SubscriptionsCubit, bool?>(
+      (c) => c.state.profile?.role.isMember,
+    );
+    final loading = context.select<SubscriptionsCubit, bool>(
+      (c) => c.state.status.isInitial || c.state.status.isLoading,
+    );
+    return (member: member, pending: member == null && loading);
+  } on ProviderNotFoundException {
+    return (member: null, pending: false);
+  }
+}
+
+/// One sentence in place of the access ring, when there is no access to count.
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({
+    required this.title,
+    required this.body,
+    this.pill,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String body;
+  final String? pill;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.inkRaised,
+        borderRadius: context.mtShape.radiusXl,
+        border: Border.all(color: c.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.minecraftAccess.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: MtFontSize.sm,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2,
+                    color: c.accent,
+                  ),
+                ),
+              ),
+              if (pill != null) MtStatusPill(label: pill!),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: MtFontSize.md,
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: TextStyle(
+              fontSize: MtFontSize.base,
+              height: 1.4,
+              color: c.textDim,
+            ),
+          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: 16),
+            MtBtn(label: actionLabel!, expand: true, onPressed: onAction),
+          ],
+        ],
+      ),
     );
   }
 }

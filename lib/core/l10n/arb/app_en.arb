@@ -93,7 +93,7 @@
   "developerClearDbTitle": "Clear database",
   "developerClearDbSubtitle": "Delete local data",
   "signInWelcomeTitle": "Sign in to Multitec",
-  "signInWelcomeDescription": "Your fee, your Claude seat, the agenda and the association services, on your phone.",
+  "signInWelcomeDescription": "Your fee, your Claude accounts, the agenda and the association services, on your phone.",
   "domainRestrictionNotice": "Only with your @multitecua.com account. Personal Gmail accounts do not work.",
   "signInWithGoogle": "Continue with Google",
   "signInHelpContent": "Sign in with the association Google account, the one ending in @multitecua.com. You have it since you paid the fee.\n\nIf you do not remember it or it does not work, write to direccion@multitecua.com.",
@@ -1883,8 +1883,8 @@
   "svMailSub": "Your @multitecua.com account",
   "svCalendarTitle": "Calendar",
   "svCalendarSub": "Events and meetings",
-  "svDriveTitle": "Multitec Drive",
-  "svDriveSub": "The association's documents",
+  "svDriveTitle": "Your Drive",
+  "svDriveSub": "1 TB with your @multitecua.com account",
   "svChatTitle": "Google Chat",
   "svChatSub": "The association's chat",
   "svDirectoryTitle": "Member directory",
@@ -1945,5 +1945,14 @@
     }
   },
   "navNotices": "Notices",
-  "clFullNoteMember": "You are already in every Claude workspace, so none is left for another account."
+  "clFullNoteMember": "You are already in every Claude workspace, so none is left for another account.",
+  "hlBody": "Tell the board about a fault or an idea. Your mail app opens with the message ready.",
+  "hlMail": "Write to the board",
+  "hlGuides": "See the member guides",
+  "mcVisitorTitle": "Minecraft is for members.",
+  "mcVisitorBody": "Become a member to play on the association's server.",
+  "mcNoAccessTitle": "You have not allowed any connection yet.",
+  "mcNoAccessBody": "Do it on minecraft.multitecua.com so you can play.",
+  "mcNoAccessBodyApp": "Allow your current IP to play from here.",
+  "yoCardNoName": "Not a member yet"
 }

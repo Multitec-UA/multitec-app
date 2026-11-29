@@ -60,9 +60,9 @@ class DemoLinksRepository implements LinksRepository {
       ),
       link(
         'drive',
-        'Drive de Multitec',
+        'Tu Drive',
         QuickLinkCategory.tools,
-        sub: 'Documentación de la asociación',
+        sub: '1 TB con tu cuenta @multitecua.com',
       ),
       link(
         'calendar',

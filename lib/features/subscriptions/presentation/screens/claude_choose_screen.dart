@@ -19,9 +19,12 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/externa
 /// Every amount and day comes from the server's `first_charge` for the
 /// espacio the new account goes to; nothing is computed here.
 class ClaudeChooseScreen extends StatefulWidget {
-  const ClaudeChooseScreen({this.repository, super.key});
+  const ClaudeChooseScreen({this.repository, this.onJoin, super.key});
 
   final SubscriptionsRepository? repository;
+
+  /// "Únete a Multitec" when the account is not a member's (R3-2).
+  final VoidCallback? onJoin;
 
   @override
   State<ClaudeChooseScreen> createState() => _ClaudeChooseScreenState();
@@ -132,8 +135,17 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
               // Nobody "adds" a first account (R2-6).
               lead: adding ? l10n.clCannotAdd : l10n.clCannotChoose,
               text: claudeAddBlockedNote(context, c) ?? '',
-            )
-          else
+            ),
+          if (c.addBlocked == ClaudeAddBlocked.notMember &&
+              widget.onJoin != null) ...[
+            const SizedBox(height: 16),
+            MtBtn(
+              label: l10n.feeActJoin,
+              large: true,
+              expand: true,
+              onPressed: widget.onJoin,
+            ),
+          ] else
             for (final t in const [ClaudeTier.standard, ClaudeTier.premium])
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

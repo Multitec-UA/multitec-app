@@ -23,12 +23,16 @@ class ClaudeManageScreen extends StatefulWidget {
   const ClaudeManageScreen({
     required this.onAdd,
     required this.onChoose,
+    this.onJoin,
     this.repository,
     super.key,
   });
 
   final VoidCallback onAdd;
   final VoidCallback onChoose;
+
+  /// "Únete a Multitec" for a visitor (R3-2).
+  final VoidCallback? onJoin;
   final SubscriptionsRepository? repository;
 
   @override
@@ -154,6 +158,7 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
                 choose: widget.onChoose,
                 add: widget.onAdd,
                 portal: (_) {},
+                join: widget.onJoin,
               ),
               isMember: state.profile?.role.isMember ?? true,
             ),

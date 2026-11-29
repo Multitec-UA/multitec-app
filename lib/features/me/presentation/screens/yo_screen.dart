@@ -285,8 +285,11 @@ class MemberCard extends StatelessWidget {
                           color: MtPalette.rojo1,
                         ),
                       ),
+                      // A visitor's /me has no name (R3-3): never a blank line.
                       Text(
-                        profile.displayName,
+                        profile.displayName.trim().isEmpty
+                            ? l10n.yoCardNoName
+                            : profile.displayName,
                         style: const TextStyle(
                           fontSize: MtFontSize.md,
                           fontWeight: FontWeight.w700,

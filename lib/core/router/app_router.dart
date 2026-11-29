@@ -18,6 +18,7 @@ import 'package:multitec_app/features/events/presentation/screens/agenda_screen.
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
+import 'package:multitec_app/features/me/presentation/widgets/help_sheet.dart';
 import 'package:multitec_app/features/me/presentation/widgets/sign_out_flow.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
@@ -90,7 +91,8 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
   application: () => context.push(AppRoute.application.path),
 );
 
-/// Where the Claude band's buttons lead (S-6).
+/// Where the Claude band's buttons lead (S-6). No "Únete" here: Planes and
+/// Servicios show the fee next to the band; /seat and /seat/request add it.
 ClaudeNav _claudeNav(BuildContext context) => ClaudeNav(
   manage: () => context.push(AppRoute.seat.path),
   choose: () => context.push(AppRoute.seatRequest.path),
@@ -126,9 +128,6 @@ GoRoute _page(AppRoute route, Widget Function(BuildContext) build) => GoRoute(
 );
 
 final authService = locator<AuthService>();
-
-/// Members' guides, opened by "Ayuda" in Yo.
-final Uri helpUrl = Uri.parse('https://info.multitecua.com/');
 
 /// Short paths people type or bookmark, and where they go.
 const Map<String, String> _aliases = {
@@ -284,7 +283,7 @@ final goRouter = GoRouter(
                     application: () => context.push(AppRoute.application.path),
                     notifications: () =>
                         context.push(AppRoute.notifications.path),
-                    help: () => openExternal(context, helpUrl),
+                    help: () => showHelpSheet(context),
                     leave: () => context.push(AppRoute.feeCancel.path),
                     signOut: () => confirmSignOut(context),
                   ),
@@ -361,9 +360,14 @@ final goRouter = GoRouter(
       (context) => ClaudeManageScreen(
         onAdd: () => context.push(AppRoute.seatRequest.path),
         onChoose: () => context.push(AppRoute.seatRequest.path),
+        onJoin: () => context.push(AppRoute.join.path),
       ),
     ),
-    _page(AppRoute.seatRequest, (context) => const ClaudeChooseScreen()),
+    _page(
+      AppRoute.seatRequest,
+      (context) =>
+          ClaudeChooseScreen(onJoin: () => context.push(AppRoute.join.path)),
+    ),
     // The old single-seat cancel flow: each account now cancels on its own
     // card in the manage screen.
     GoRoute(
@@ -375,7 +379,10 @@ final goRouter = GoRouter(
       AppRoute.minecraft,
       (context) => BlocProvider(
         create: (_) => locator<MinecraftCubit>()..load(),
-        child: MinecraftScreen(clock: _clock),
+        child: MinecraftScreen(
+          clock: _clock,
+          onJoin: () => context.push(AppRoute.join.path),
+        ),
       ),
     ),
     _page(

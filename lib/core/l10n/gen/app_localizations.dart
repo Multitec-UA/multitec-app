@@ -407,7 +407,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInWelcomeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your fee, your Claude seat, the agenda and the association services, on your phone.'**
+  /// **'Your fee, your Claude accounts, the agenda and the association services, on your phone.'**
   String get signInWelcomeDescription;
 
   /// No description provided for @domainRestrictionNotice.
@@ -4673,13 +4673,13 @@ abstract class AppLocalizations {
   /// No description provided for @svDriveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Multitec Drive'**
+  /// **'Your Drive'**
   String get svDriveTitle;
 
   /// No description provided for @svDriveSub.
   ///
   /// In en, this message translates to:
-  /// **'The association\'s documents'**
+  /// **'1 TB with your @multitecua.com account'**
   String get svDriveSub;
 
   /// No description provided for @svChatTitle.
@@ -4921,6 +4921,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are already in every Claude workspace, so none is left for another account.'**
   String get clFullNoteMember;
+
+  /// No description provided for @hlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the board about a fault or an idea. Your mail app opens with the message ready.'**
+  String get hlBody;
+
+  /// No description provided for @hlMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the board'**
+  String get hlMail;
+
+  /// No description provided for @hlGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'See the member guides'**
+  String get hlGuides;
+
+  /// No description provided for @mcVisitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minecraft is for members.'**
+  String get mcVisitorTitle;
+
+  /// No description provided for @mcVisitorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member to play on the association\'s server.'**
+  String get mcVisitorBody;
+
+  /// No description provided for @mcNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not allowed any connection yet.'**
+  String get mcNoAccessTitle;
+
+  /// No description provided for @mcNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it on minecraft.multitecua.com so you can play.'**
+  String get mcNoAccessBody;
+
+  /// No description provided for @mcNoAccessBodyApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow your current IP to play from here.'**
+  String get mcNoAccessBodyApp;
+
+  /// No description provided for @yoCardNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a member yet'**
+  String get yoCardNoName;
 }
 
 class _AppLocalizationsDelegate
