@@ -9,6 +9,7 @@ import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
@@ -75,9 +76,12 @@ void main() {
       expect(seat.accessUntil, DateTime(2026, 12, 27));
     });
 
-    testWidgets('the cancelling card says 27 nov', (tester) async {
+    testWidgets('a cancelling Claude account ends the day before its charge', (
+      tester,
+    ) async {
       final kit = TestKit(DemoScenario.expiring);
       addTearDown(kit.dispose);
+      kit.repo.claudeDemo.kind = DemoClaude.oneEnds;
       await kit.subscriptions.load();
       await tester.pumpMt(
         Scaffold(
@@ -89,8 +93,9 @@ void main() {
         ),
         providers: [BlocProvider.value(value: kit.subscriptions)],
       );
-      expect(find.textContaining('27\u00A0dic'), findsOneWidget);
-      expect(find.textContaining('28\u00A0nov'), findsNothing);
+      // Multitecua-Teams charges on the 26th: the account ends on the 25th.
+      expect(find.textContaining('25\u00A0dic'), findsWidgets);
+      expect(find.textContaining('26\u00A0dic'), findsNothing);
     });
   });
 
@@ -203,10 +208,11 @@ void main() {
     expect(find.byType(QrImageView), findsOneWidget);
     final mark = tester.widget<MtQrMark>(find.byType(MtQrMark));
     expect(mark.data, 'https://multitecua.com/socio/verificar?n=1042');
+    await tester.scrollTo(find.textContaining('Aprobada el'));
     expect(find.textContaining('Aprobada el'), findsOneWidget);
   });
 
-  testWidgets('F7 the page is called Tus planes', (tester) async {
+  testWidgets('F7 the page is called Planes (v2)', (tester) async {
     final kit = TestKit(DemoScenario.active);
     addTearDown(kit.dispose);
     await kit.subscriptions.load();
@@ -220,7 +226,7 @@ void main() {
       ),
       providers: [BlocProvider.value(value: kit.subscriptions)],
     );
-    expect(find.text('TUS PLANES'), findsOneWidget);
+    expect(find.text('PLANES'), findsOneWidget);
     expect(find.text('TUS SUSCRIPCIONES'), findsNothing);
   });
 

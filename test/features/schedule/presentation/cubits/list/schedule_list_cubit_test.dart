@@ -122,7 +122,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
         verify: (_) {
@@ -205,7 +204,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: [tScheduleItem1],
-            hasMore: true,
           ),
           ScheduleListState(
             status: RequestStatus.loading,
@@ -250,7 +248,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: [tScheduleItem1],
-            hasMore: true,
           ),
           ScheduleListState(items: [tScheduleItem1]),
           ScheduleListState(
@@ -260,7 +257,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
       );
@@ -287,7 +283,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
         verify: (_) {
@@ -346,7 +341,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
           ScheduleListState(
             status: RequestStatus.success,
@@ -381,7 +375,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
           ScheduleListState(
             status: RequestStatus.success,
@@ -426,7 +419,6 @@ void main() {
           ScheduleListState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
       );

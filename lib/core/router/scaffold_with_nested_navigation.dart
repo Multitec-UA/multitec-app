@@ -6,6 +6,8 @@ import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/features/me/presentation/widgets/photo_sheet.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/shell/presentation/widgets/shell_top_bar.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
@@ -94,18 +96,63 @@ class _ScaffoldWithNestedNavigationState
               activeIcon: Icons.groups,
             ),
         ];
+        final profile = state.profile;
+        final unread = context.watch<NotificationsCubit>().state.unread;
+        final current = navigationShell.currentIndex.clamp(0, items.length - 1);
+        void openTab(int i) => navigationShell.goBranch(
+          i,
+          initialLocation: i == navigationShell.currentIndex,
+        );
+        // Desktop (>= 1024 px): the side rail with the brand, the tabs, the
+        // notices and the member at the bottom; no top bar, no bottom bar.
+        if (MediaQuery.sizeOf(context).width >= mtRailBreakpoint) {
+          final railItems = [
+            ...items,
+            MtNavItem(
+              label: l10n.navNotices,
+              icon: Icons.notifications_none,
+              activeIcon: Icons.notifications,
+              badge: unread > 0,
+            ),
+          ];
+          return Scaffold(
+            body: SafeArea(
+              child: Row(
+                children: [
+                  MtSideRail(
+                    items: railItems,
+                    current: current,
+                    onTap: (i) => i == items.length
+                        ? GoRouter.of(context).push(AppRoute.notifications.path)
+                        : openTab(i),
+                    member: profile == null
+                        ? null
+                        : _RailMember(
+                            name: profile.displayName,
+                            number: profile.memberNumber,
+                            photoUrl: profile.photoUrl,
+                            onTap: () => showPhotoSheet(context, profile),
+                          ),
+                  ),
+                  Expanded(child: navigationShell),
+                ],
+              ),
+            ),
+          );
+        }
         return Scaffold(
           body: SafeArea(
             bottom: false,
             child: Column(
               children: [
                 ShellTopBar(
-                  initial:
-                      state.profile?.firstName.characters.firstOrNull ?? '',
-                  unread: context.watch<NotificationsCubit>().state.unread,
+                  name: profile?.displayName ?? '',
+                  photoUrl: profile?.photoUrl,
+                  loading: profile == null && !state.isError,
+                  unread: unread,
                   onBell: () =>
                       GoRouter.of(context).push(AppRoute.notifications.path),
-                  onAvatar: () => navigationShell.goBranch(3),
+                  onAvatar: () => showPhotoSheet(context, profile),
                   // The demo switch is not even wired in a real build.
                   onAvatarLongPress: Environment.demoMode
                       ? () => showDemoScenarioSheet(context)
@@ -118,14 +165,64 @@ class _ScaffoldWithNestedNavigationState
           resizeToAvoidBottomInset: false,
           bottomNavigationBar: MtNavBar(
             items: items,
-            current: navigationShell.currentIndex.clamp(0, items.length - 1),
-            onTap: (i) => navigationShell.goBranch(
-              i,
-              initialLocation: i == navigationShell.currentIndex,
-            ),
+            current: current,
+            onTap: openTab,
           ),
         );
       },
+    );
+  }
+}
+
+/// The member at the bottom of the rail: avatar, name and number.
+class _RailMember extends StatelessWidget {
+  const _RailMember({
+    required this.name,
+    required this.number,
+    required this.photoUrl,
+    required this.onTap,
+  });
+
+  final String name;
+  final int? number;
+  final String? photoUrl;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        MtAvatar(
+          url: photoUrl,
+          semanticLabel: l10n.avatarLabel(name),
+          onTap: onTap,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: MtFontSize.sm,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                ),
+              ),
+              if (number != null)
+                Text(
+                  l10n.railMember(number.toString().padLeft(4, '0')),
+                  style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

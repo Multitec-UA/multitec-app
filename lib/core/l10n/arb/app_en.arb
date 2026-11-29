@@ -1281,5 +1281,657 @@
   "seatReqFirstNote": "Charged on the 28th. The first charge is only the part of the month until then. You see it on the payment page before you pay.",
   "seatReqPriceOnPage": "The payment page shows the price before you pay.",
   "feePaymentsUnavailable": "Your receipts cannot be shown here right now. They are in Stripe, under Change card.",
-  "seatStatusUnknown": "No data"
+  "seatStatusUnknown": "No data",
+  "plTitle": "Plans",
+  "plLede": "What you pay in Multitec, and when.",
+  "plUpcoming": "Upcoming charges",
+  "plFeeTitle": "Membership fee",
+  "plFeeRenewal": "Automatic renewal, {year}",
+  "@plFeeRenewal": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "plAgenda": "Agenda",
+  "plAll": "All",
+  "plSeeEvent": "See the event",
+  "plNoNotices": "No new notices",
+  "plNoNoticesSub": "What the board posts appears here.",
+  "plChargeThen": "{workspace}, then on day {day}",
+  "@plChargeThen": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plChargeDue": "Claude {tier}, pending",
+  "@plChargeDue": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "plChargeDueSub": "Failed. Stripe tries again in the next few days.",
+  "clKicker": "Claude for members",
+  "clSellTitle": "Claude and Claude Code at a member price",
+  "clTierStandard": "Claude Standard",
+  "clTierPremium": "Claude Premium",
+  "clTierWordStandard": "Standard",
+  "clTierWordPremium": "Premium",
+  "clUsage": "{times} times the use of Claude Pro",
+  "@clUsage": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "clUsageSession": "{times} times the use of Claude Pro per session",
+  "@clUsageSession": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "clPerMonth": "a month",
+  "clPerMonthShort": "{amount}/mo",
+  "@clPerMonthShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clChoose": "Choose my Claude account",
+  "clSellNote": "One charge a month, always on the same day. Cancel any time. {free} accounts left.",
+  "@clSellNote": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "clSellNoteNoCount": "One charge a month, always on the same day. Cancel any time.",
+  "clYourAccount": "Your Claude account",
+  "clYourAccounts": "Your Claude accounts",
+  "clRowSub": "{workspace} · charged on {date}",
+  "@clRowSub": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubEnds": "{workspace} · active until {date}",
+  "@clRowSubEnds": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubFailed": "{workspace} · failed on {date}",
+  "@clRowSubFailed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubRequested": "{workspace} · set up by hand within 24 h",
+  "@clRowSubRequested": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clStateActive": "Active",
+  "clStateRequested": "Requested",
+  "clStateFailed": "Payment failed",
+  "clStateEnds": "Ends {date}",
+  "@clStateEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clStateEndsOn": "Ends on {date}",
+  "@clStateEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clNoCharges": "no charges",
+  "clMonthTotal": "Total a month",
+  "clNextOne": "Next charge: {date}, {amount}.",
+  "@clNextOne": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clNextMany": "Next charges: {list}.",
+  "@clNextMany": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "clDateAmount": "{date}, {amount}",
+  "@clDateAmount": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clAnd": "and",
+  "clNoMore": "The {tier} is not charged again.",
+  "@clNoMore": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "clManage": "Manage",
+  "clAdd": "Add account",
+  "clFullNote": "You have an account in each Claude workspace, the most per member.",
+  "clFullEndsNote": "You have an account in each workspace. When the {tier} ends on {date}, you can add another.",
+  "@clFullEndsNote": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clProgrammeFullTitle": "No accounts are free right now",
+  "clProgrammeFullBody": "All {total} accounts of the programme are in use. You get a notice when one is free.",
+  "@clProgrammeFullBody": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clNotifyMe": "Notify me",
+  "clNoWorkspaceTitle": "An account cannot be added right now",
+  "clNoWorkspaceBody": "The workspace is not ready yet. Nothing was charged. Try again later.",
+  "clNotMemberNote": "Claude accounts are for members. Join first.",
+  "clSvcSub": "{tiers} · {amount} a month",
+  "@clSvcSub": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clActiveCount": "{count, plural, =1{1 active} other{{count} active}}",
+  "@clActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clFailedLead": "Payment failed",
+  "clFailedBody": "Your {name} account ({amount}) could not be charged on {date}. Change the card and Stripe tries again.",
+  "@clFailedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clChangeCard": "Change card",
+  "clScreenTitle": "Claude",
+  "clCountTitle": "{count, plural, =1{Your Claude account} other{{count} Claude accounts}}",
+  "@clCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumActive": "{count, plural, =1{1 active} other{{count} active}}",
+  "@clSumActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumRequested": "{count, plural, =1{1 requested} other{{count} requested}}",
+  "@clSumRequested": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumFailed": "{count, plural, =1{1 with a failed payment} other{{count} with a failed payment}}",
+  "@clSumFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumEnds": "1 ends on {date}",
+  "@clSumEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clSumEndsMany": "{count} ending",
+  "@clSumEndsMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clManageNoteMany": "One charge per account, each on the day of its workspace.",
+  "clManageNoteOne": "One charge a month, on the day of its workspace.",
+  "clAccountsSection": "Your accounts ({count})",
+  "@clAccountsSection": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clAccountSection": "Your account",
+  "clCardWorkspace": "Workspace {workspace}, charges on day {day}",
+  "@clCardWorkspace": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clCardWorkspaceNoDay": "Workspace {workspace}",
+  "@clCardWorkspaceNoDay": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clPrice": "Monthly price",
+  "clNextCharge": "Next charge",
+  "clCard": "Card",
+  "clLastDay": "Last day",
+  "clNone": "None",
+  "clAmountDue": "Still to pay",
+  "clSetup": "Set up",
+  "clSetupValue": "By hand, within 24 h",
+  "clInviteLead": "You get an invitation at your @multitecua.com address.",
+  "clInviteText": "When you join, choose «Keep both accounts».",
+  "clCardReceipts": "Card and receipts",
+  "clReceipts": "Receipts",
+  "clCancelThis": "Cancel this account",
+  "clResume": "Reactivate",
+  "clAddAnother": "Add another account",
+  "clAddAnotherSub": "Standard {standard} or Premium {premium} a month, with its own charge.",
+  "@clAddAnotherSub": {
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      },
+      "premium": {
+        "type": "String"
+      }
+    }
+  },
+  "clAddBlockedEnds": "You have one in each workspace. When the {tier} ends on {date}, you can add another.",
+  "@clAddBlockedEnds": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clAddBlockedFull": "You have one in each workspace, the most per member.",
+  "clInfoSeparateLead": "Each account is a separate subscription.",
+  "clInfoSeparateText": "You can change the card, see the receipts or cancel one without touching the other.",
+  "clInfoUpgradeLead": "To move from Standard to Premium:",
+  "clInfoUpgradeText": "cancel the Standard. When it ends, add a Premium. It is another account, without the chats of the old one.",
+  "clCancelConfirmTitle": "Cancel your {name}?",
+  "@clCancelConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelConfirmBody": "It is not charged again. You keep it until {date}. Your other accounts do not change.",
+  "@clCancelConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelConfirmBodyNoDate": "It is not charged again. Your other accounts do not change.",
+  "clKeep": "Keep it",
+  "clCancelledSnack": "Cancelled. You keep it until {date}.",
+  "@clCancelledSnack": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelledSnackNoDate": "Cancelled.",
+  "clResumedSnack": "Reactivated. It is charged as before.",
+  "clChooseTitle": "Choose your account",
+  "clChooseLede": "Both include Claude and Claude Code with your Multitec address. Only how much you can use it changes.",
+  "clAddTitle": "Add another account",
+  "clAddLede": "You already have one. The new one goes to the workspace {workspace}, which charges on day {day}, with its own charge.",
+  "@clAddLede": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clNewType": "Type of the new account",
+  "clCodeIncluded": "Claude Code included",
+  "clDailyUse": "For daily, moderate use",
+  "clListPrice": "{list} if you bought it yourself: you pay {pct} less",
+  "@clListPrice": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "clMoreUse": "More use",
+  "clPayToday": "You pay today",
+  "clFreeUntil": "Free until {date}",
+  "@clFreeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clUnavailable": "Coming soon",
+  "clWhatYouPay": "What you pay",
+  "clTodayRange": "Today, {from} to {to}",
+  "@clTodayRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clAfterEvery": "Then on day {day} each month (the day of your workspace, {workspace})",
+  "@clAfterEvery": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelRow": "Cancel",
+  "clCancelAnytime": "Any time",
+  "clSetupNote": "The account is set up by hand within 24 hours. {free} accounts left.",
+  "@clSetupNote": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "clPayAndRequest": "Pay {amount} and request {tier}",
+  "@clPayAndRequest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "clPayAndAdd": "Pay {amount} and add {tier}",
+  "@clPayAndAdd": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "clStripeNote": "Stripe opens for the secure payment.",
+  "clStripeNoteAdd": "Stripe opens. Your {tier} account does not change.",
+  "@clStripeNoteAdd": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "clYourTotal": "Your total a month",
+  "clNowTotal": "Now",
+  "clNowOnDay": "Now, on day {day}",
+  "@clNowOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clWithNew": "With the new account",
+  "clTodayOnlyNew": "Today you pay only the new one, {from} to {to}",
+  "@clTodayOnlyNew": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clAfterNew": "Then the new one on day {day}",
+  "@clAfterNew": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clBefore": "Before you add it",
+  "clB1Title": "Same address, separate accounts",
+  "clB1Sub": "You switch workspace from your account menu in Claude.",
+  "clB2Title": "When you join, choose «Keep both accounts»",
+  "clB2Sub": "The other option deletes your personal Claude account.",
+  "clB3Title": "Separate chats and projects",
+  "clB3Sub": "What you do in one account does not appear in the other.",
+  "clCheckoutOpened": "Finish the payment in Stripe and come back here.",
+  "clCannotAdd": "An account cannot be added now.",
+  "svTitle": "Services",
+  "svLede": "Everything you have as a member, in one place.",
+  "svSearch": "Search {count} services",
+  "@svSearch": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svAll": "All",
+  "svChipMultitec": "Multitec",
+  "svChipGoogle": "Google",
+  "svChipCommunity": "Community",
+  "svGroupSubs": "Your subscriptions",
+  "svGroupMultitec": "Multitec services",
+  "svGroupGoogle": "Google Workspace",
+  "svGroupCommunity": "Community",
+  "svGroupBoard": "Board",
+  "svFeeSub": "Active until {date}",
+  "@svFeeSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "svFeeSubNone": "Become a member",
+  "svNoResults": "No service matches",
+  "svMinecraftOnline": "Online, {count} players",
+  "@svMinecraftOnline": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svMinecraftOffline": "Offline now",
+  "svMinecraftSub": "The association's server",
+  "svBooksCount": "{count} books to read",
+  "@svBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svBooksSub": "Books to read",
+  "svInfoTitle": "Multitec info",
+  "svInfoSub": "Guides and documents for members",
+  "svPortalTitle": "Member portal",
+  "svPortalSub": "The classic member panel",
+  "svMailTitle": "Mail",
+  "svMailSub": "Your @multitecua.com account",
+  "svCalendarTitle": "Calendar",
+  "svCalendarSub": "Events and meetings",
+  "svDriveTitle": "Multitec Drive",
+  "svDriveSub": "The association's documents",
+  "svChatTitle": "Google Chat",
+  "svChatSub": "The association's chat",
+  "svDirectoryTitle": "Member directory",
+  "svDirectorySub": "Who is who in Multitec",
+  "svDiscordOnline": "{count} online · voice and channels",
+  "@svDiscordOnline": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svDiscordSub": "Voice and channels",
+  "svWebSub": "The public website and the agenda",
+  "svClaudeBoardTitle": "Claude: board view",
+  "svClaudeBoardSub": "Free accounts and requests",
+  "svCmsTitle": "Website editor",
+  "svCmsSub": "Content of multitecua.com",
+  "svLibraryTitle": "Library",
+  "yoMemberKicker": "Multitec member",
+  "yoChangePhoto": "Change photo",
+  "yoChangePhotoSub": "Opens your Google account",
+  "yoNumberLabel": "Member no.",
+  "yoNotifyChargesSub": "Before each charge and if a payment fails.",
+  "yoNotifyEventsSub": "When an event is added to the agenda.",
+  "yoNotifyClaudeSub": "New, cancelled and changed accounts.",
+  "yoAppearance": "Appearance",
+  "yoLanguage": "Language",
+  "yoAccountSection": "Your account",
+  "yoPayments": "My payments",
+  "yoPaymentsSub": "Fee and Claude, with their receipts",
+  "yoApplicationTitle": "My application",
+  "yoHelpTitle": "Help and ideas",
+  "yoHelpSub": "Report a problem or suggest an idea",
+  "yoSignOut": "Sign out",
+  "yoSignOutSub": "You leave the app on this device",
+  "yoLeaveNote2": "Takes you to Cancel fee. You keep the days already paid.",
+  "phNoPhotoTitle": "No profile photo",
+  "phPhotoTitle": "Your profile photo",
+  "phBody": "The app uses the photo of your @multitecua.com Google account. When you change it there, it shows here by itself.",
+  "phButton": "Change photo in Google",
+  "phNote": "Opens myaccount.google.com, outside the app.",
+  "phClose": "Close",
+  "avatarLabel": "Your profile: {name}",
+  "@avatarLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "railMember": "Member no. {number}",
+  "@railMember": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "navNotices": "Notices"
 }

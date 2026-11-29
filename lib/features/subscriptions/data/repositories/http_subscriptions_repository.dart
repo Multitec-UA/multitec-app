@@ -5,11 +5,13 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_seat_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
@@ -25,11 +27,16 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
     this._api,
     this._clock, {
     ServerFeatures? features,
-  }) : _features = features;
+    String? Function()? devicePhoto,
+  }) : _features = features,
+       _devicePhoto = devicePhoto;
 
   final NetworkService _api;
   final Clock _clock;
   final ServerFeatures? _features;
+
+  /// The phone's Google photo (Firebase `photoURL`); null on the web.
+  final String? Function()? _devicePhoto;
 
   /// `/v1/me`, which also says which actions the server can do.
   Future<Map<String, dynamic>> _me() async {
@@ -95,10 +102,15 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   }
 
   @override
-  Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(
-    () async => MeDto.fromJson(await _me()).toDomain(),
-    hint: 'HttpSubscriptionsRepository.getProfile',
-  );
+  Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(() async {
+    final me = MeDto.fromJson(await _me());
+    final device = _devicePhoto?.call();
+    return me.toDomain(
+      devicePhoto: device != null && device.startsWith('https://')
+          ? device
+          : null,
+    );
+  }, hint: 'HttpSubscriptionsRepository.getProfile');
 
   Future<({MeDto me, MembershipSubscription membership})> _membership() async {
     final me = MeDto.fromJson(await _me());
@@ -228,5 +240,61 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Result<Uri?, Failure>> resumeClaudeSeat() => guardAsync<Uri?>(
     () => _send('/v1/claude/seat/resume'),
     hint: 'HttpSubscriptionsRepository.resumeClaudeSeat',
+  );
+
+  // ---- Claude accounts (S-6) ----
+
+  /// Only ids that look like Stripe subscriptions go into a path.
+  static final _accountId = RegExp(r'^sub_[A-Za-z0-9]{1,64}$');
+
+  String _accountPath(String id, String action) {
+    if (!_accountId.hasMatch(id)) {
+      throw const FormatException('Bad account id');
+    }
+    return '/v1/claude/seats/$id/$action';
+  }
+
+  @override
+  Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts() => guardAsync(
+    () async => ClaudeAccountsDto.fromJson(await _get('/v1/claude/seats')),
+    hint: 'HttpSubscriptionsRepository.getClaudeAccounts',
+  );
+
+  @override
+  Future<Result<Uri, Failure>> addClaudeAccount(ClaudeTier tier) =>
+      guardAsync(() async {
+        final response = await _api.post<dynamic>(
+          '/v1/claude/seats',
+          data: {'tier': ClaudeAccountsDto.tierKey(tier)},
+          options: Options(
+            headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
+          ),
+        );
+        final url = _map(response)['checkout_url'];
+        final uri = url is String ? Uri.tryParse(url) : null;
+        if (uri == null || uri.scheme != 'https') {
+          throw const FormatException('Missing checkout_url');
+        }
+        return uri;
+      }, hint: 'HttpSubscriptionsRepository.addClaudeAccount');
+
+  @override
+  Future<Result<Uri?, Failure>> cancelClaudeAccount(String id) =>
+      guardAsync<Uri?>(
+        () => _send(_accountPath(id, 'cancel')),
+        hint: 'HttpSubscriptionsRepository.cancelClaudeAccount',
+      );
+
+  @override
+  Future<Result<Uri?, Failure>> resumeClaudeAccount(String id) =>
+      guardAsync<Uri?>(
+        () => _send(_accountPath(id, 'resume')),
+        hint: 'HttpSubscriptionsRepository.resumeClaudeAccount',
+      );
+
+  @override
+  Future<Result<Uri, Failure>> claudeAccountPortal(String id) => guardAsync(
+    () => _post(_accountPath(id, 'portal')),
+    hint: 'HttpSubscriptionsRepository.claudeAccountPortal',
   );
 }

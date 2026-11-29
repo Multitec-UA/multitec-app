@@ -2,6 +2,7 @@ import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
@@ -49,4 +50,24 @@ abstract class SubscriptionsRepository {
 
   /// `POST /v1/claude/waitlist`: tell the member when a place opens.
   Future<Result<Unit, Failure>> joinClaudeWaitlist();
+
+  // ---- Claude accounts, several per member (S-6) ----
+
+  /// `GET /v1/claude/seats`: every account, totals, upcoming charges and
+  /// what a new account would pay.
+  Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts();
+
+  /// `POST /v1/claude/seats {tier}`: claude-seats' checkout page for a first
+  /// or another account.
+  Future<Result<Uri, Failure>> addClaudeAccount(ClaudeTier tier);
+
+  /// Cancels ONE account at the end of its period. Same contract as
+  /// [cancel]: an address means "finish in Stripe".
+  Future<Result<Uri?, Failure>> cancelClaudeAccount(String id);
+
+  /// Keeps an account that was cancelling. Same contract as [cancel].
+  Future<Result<Uri?, Failure>> resumeClaudeAccount(String id);
+
+  /// Stripe billing portal (card and receipts) of that account's customer.
+  Future<Result<Uri, Failure>> claudeAccountPortal(String id);
 }

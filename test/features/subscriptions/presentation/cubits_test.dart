@@ -10,6 +10,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/membership_s
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
@@ -44,7 +45,7 @@ void main() {
       SubscriptionsCubit(
         getProfile: GetProfileUseCase(r),
         getMembership: GetMembershipUseCase(r),
-        getClaudeSeat: GetClaudeSeatUseCase(r),
+        getClaudeAccounts: GetClaudeAccountsUseCase(r),
         clock: () => now,
       );
 
@@ -69,7 +70,7 @@ void main() {
             .having((s) => s.isReady, 'isReady', isTrue)
             .having((s) => s.lastUpdated, 'lastUpdated', now)
             .having((s) => s.membership?.state, 'state', MembershipState.active)
-            .having((s) => s.seat?.state, 'seat', ClaudeSeatState.active)
+            .having((s) => s.claude?.count, 'claude accounts', 2)
             .having((s) => s.profile?.firstName, 'name', 'Lucía'),
       ],
     );
@@ -104,7 +105,7 @@ void main() {
       expect(states.first.isRefreshing, isTrue);
       expect(states.last.isStale, isTrue);
       expect(states.last.membership, good.membership);
-      expect(states.last.seat, good.seat);
+      expect(states.last.claude, good.claude);
       expect(states.last.lastUpdated, good.lastUpdated);
       expect(states.last.failure, isA<NetworkFailure>());
       await cubit.close();
@@ -116,7 +117,7 @@ void main() {
       await cubit.load();
       expect(cubit.state.status, RequestStatus.failure);
       expect(cubit.state.membership, isNotNull);
-      expect(cubit.state.seat, isNull);
+      expect(cubit.state.claude, isNull);
       expect(cubit.state.lastUpdated, isNull);
       await cubit.close();
     });

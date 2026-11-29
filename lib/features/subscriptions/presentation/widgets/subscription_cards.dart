@@ -142,10 +142,15 @@ class FeeSubscriptionCard extends StatelessWidget {
     required this.nav,
     this.manage = false,
     this.offline = false,
+    this.v2 = false,
     super.key,
   });
 
   final bool offline;
+
+  /// Planes v2: one line button "Gestionar cuota" while all is well; the
+  /// filled button is the Claude band's (one filled button per region).
+  final bool v2;
   final MembershipSubscription membership;
   final DateTime now;
   final PlanesNavigation nav;
@@ -187,11 +192,9 @@ class FeeSubscriptionCard extends StatelessWidget {
         headline = l10n.feeSentActive(date);
         detail = l10n.feeSentActiveSub(amount);
         primary = act(l10n.feeActManage, nav.manageFee);
-        secondary = act(
-          l10n.feeActPayments,
-          nav.payments,
-          ServerFeature.portal,
-        );
+        secondary = v2
+            ? null
+            : act(l10n.feeActPayments, nav.payments, ServerFeature.portal);
       case MembershipState.expiring:
         statusLabel = l10n.feeStatusExpiring(days);
         tone = MtTone.alarm;
@@ -268,6 +271,7 @@ class FeeSubscriptionCard extends StatelessWidget {
       footer: footer,
       primary: manage ? null : primary,
       secondary: manage ? null : secondary,
+      primaryIsOutlined: v2 && m.state == MembershipState.active,
     );
   }
 }

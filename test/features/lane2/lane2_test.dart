@@ -26,6 +26,7 @@ import 'package:multitec_app/features/services/presentation/screens/services_scr
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 
 import '../../helpers/pump_mt.dart';
 
@@ -139,7 +140,7 @@ void main() {
         Scaffold(
           body: ServicesScreen(
             clock: testClock,
-            onClaude: (_) {},
+            claudeNav: ClaudeNav.none(),
             onMinecraft: () {},
             showCloud: showCloud,
           ),
@@ -153,10 +154,10 @@ void main() {
 
     testWidgets('native cards and the directory', (tester) async {
       await pumpServices(tester, DemoScenario.active);
-      expect(find.text('Claude Team'), findsOneWidget);
+      expect(find.text('Claude'), findsOneWidget);
       expect(find.text('Minecraft'), findsOneWidget);
       expect(find.text('Biblioteca'), findsOneWidget);
-      expect(find.text('Tu plaza Standard'), findsOneWidget);
+      expect(find.text('2 ACTIVAS'), findsOneWidget);
       expect(find.textContaining('240 libros'), findsOneWidget);
     });
 
@@ -201,13 +202,15 @@ void main() {
       tester,
     ) async {
       await pumpServices(tester, DemoScenario.active);
-      await tester.enterText(find.byType(TextField), 'DOCUMENTACION');
+      await tester.enterText(find.byType(TextField), 'DIRECTORIO');
       await tester.pump();
-      expect(find.text('Documentación de Flutter'), findsOneWidget);
-      expect(find.text('Claude Team'), findsNothing);
+      expect(find.text('Directorio de socios'), findsOneWidget);
+      expect(find.text('Minecraft'), findsNothing);
+      // While searching, the subscriptions step aside.
+      expect(find.text('Claude'), findsNothing);
       await tester.enterText(find.byType(TextField), 'zzzz');
       await tester.pump();
-      expect(find.text('Ningún enlace coincide'), findsOneWidget);
+      expect(find.text('Ningún servicio coincide'), findsOneWidget);
     });
 
     testWidgets('the board links are hidden from a member', (tester) async {
@@ -218,22 +221,22 @@ void main() {
     });
 
     test('favourites are saved on the device and come back', () async {
-      await cubit.toggleFavourite('telegram');
+      await cubit.toggleFavourite('books');
       expect(
         storage.data[LocalStorageKeys.favouriteLinks],
-        contains('telegram'),
+        contains('books'),
       );
       final again = build();
       addTearDown(again.close);
       await again.load();
       expect(
         again.state.favourites.map((l) => l.id),
-        containsAll(['telegram']),
+        containsAll(['books']),
       );
-      await again.toggleFavourite('telegram');
+      await again.toggleFavourite('books');
       expect(
         storage.data[LocalStorageKeys.favouriteLinks],
-        isNot(contains('telegram')),
+        isNot(contains('books')),
       );
     });
   });
@@ -350,11 +353,11 @@ void main() {
 
     testWidgets('member card, my things and leave', (tester) async {
       await pumpYo(tester, DemoScenario.active);
-      expect(find.text('LUCÍA'), findsOneWidget);
-      expect(find.textContaining('N.º 1042'), findsOneWidget);
-      expect(find.text('CUOTA PAGADA'), findsOneWidget);
-      expect(find.text('Mi cuota y pagos'), findsOneWidget);
-      expect(find.text('2 sin leer'), findsOneWidget);
+      expect(find.text('Lucía Martín'), findsOneWidget);
+      expect(find.textContaining('1042'), findsOneWidget);
+      expect(find.text('Cambiar foto'), findsOneWidget);
+      await tester.scrollTo(find.text('Mis pagos'));
+      expect(find.text('Mis pagos'), findsOneWidget);
       await tester.scrollTo(find.text('Salir de Multitec'));
       expect(find.text('Salir de Multitec'), findsOneWidget);
     });
@@ -376,7 +379,7 @@ void main() {
     testWidgets('notification toggles are saved', (tester) async {
       final (_, _, storage) = await pumpYo(tester, DemoScenario.active);
       await tester.scrollTo(find.text('Avisos de Claude'));
-      await tester.tap(find.byType(MtToggle).last);
+      await tester.tap(find.byType(MtSwitch).last);
       await tester.pumpAndSettle();
       expect(storage.data[LocalStorageKeys.notifyClaude], '1');
     });
@@ -433,8 +436,8 @@ void main() {
       expect(find.text('de 150 plazas Claude en uso'), findsOneWidget);
       expect(find.text('Marcos'), findsOneWidget);
       expect(find.text('Revisar'), findsNWidgets(3));
-      await tester.scrollTo(find.text('Actas de la junta'));
-      expect(find.text('Actas de la junta'), findsOneWidget);
+      await tester.scrollTo(find.text('Claude: vista de junta'));
+      expect(find.text('Claude: vista de junta'), findsOneWidget);
     });
 
     testWidgets('approving removes the application', (tester) async {

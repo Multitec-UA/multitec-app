@@ -32,7 +32,8 @@ class MtNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final hexColor = isLight ? MtPalette.gris2 : MtPalette.gris4;
+    // Dark: Rojo 5 behind the active icon (Rojo 1 on it is 5.2:1).
+    final hexColor = isLight ? MtPalette.gris2 : MtPalette.rojo5;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.ink,
@@ -62,7 +63,7 @@ class MtNavBar extends StatelessWidget {
                             children: [
                               Container(
                                 width: 48,
-                                height: 36,
+                                height: 32,
                                 alignment: Alignment.center,
                                 decoration: ShapeDecoration(
                                   shape: const MtHexagon(),

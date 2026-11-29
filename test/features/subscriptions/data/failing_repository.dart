@@ -2,6 +2,7 @@ import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
@@ -101,4 +102,25 @@ class FailingRepository implements SubscriptionsRepository {
   @override
   Future<Result<Unit, Failure>> joinClaudeWaitlist() =>
       failing ? Future.value(const Error(_fail)) : _in.joinClaudeWaitlist();
+
+  @override
+  Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts() => failSeat
+      ? Future.value(const Error(_fail))
+      : _run(() => _in.getClaudeAccounts());
+
+  @override
+  Future<Result<Uri, Failure>> addClaudeAccount(ClaudeTier tier) =>
+      _run(() => _in.addClaudeAccount(tier));
+
+  @override
+  Future<Result<Uri?, Failure>> cancelClaudeAccount(String id) async =>
+      failing ? const Error(_fail) : _in.cancelClaudeAccount(id);
+
+  @override
+  Future<Result<Uri?, Failure>> resumeClaudeAccount(String id) async =>
+      failing ? const Error(_fail) : _in.resumeClaudeAccount(id);
+
+  @override
+  Future<Result<Uri, Failure>> claudeAccountPortal(String id) =>
+      _run(() => _in.claudeAccountPortal(id));
 }

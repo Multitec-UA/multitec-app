@@ -40,7 +40,7 @@ void main() {
 
       testWidgets('handles midnight correctly', (tester) async {
         final context = await pumpContext(tester);
-        final date = DateTime(2024, 3, 15, 0, 0);
+        final date = DateTime(2024, 3, 15);
 
         final result = date.toTime(context);
 

@@ -17,6 +17,8 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/planes_
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../../../helpers/pump_mt.dart';
@@ -37,10 +39,13 @@ void main() {
       ),
       providers: [_subs(kit)],
     );
-    expect(find.text('TUS PLANES'), findsOneWidget);
-    expect(find.text('HOLA, LUCÍA'), findsOneWidget);
+    expect(find.text('PLANES'), findsOneWidget);
     expect(find.byKey(const ValueKey('fee-card-active')), findsOneWidget);
-    expect(find.byKey(const ValueKey('seat-card-active')), findsOneWidget);
+    expect(find.byType(ClaudeBand), findsOneWidget);
+    // The demo member holds two accounts: one row each, in their espacios.
+    await tester.scrollTo(find.textContaining('Multitecua-Teams'));
+    expect(find.byType(MtSeatRow), findsNWidgets(2));
+    expect(find.textContaining('MultitecUA'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Actualizado ahora'), 200);
     expect(find.text('Actualizado ahora'), findsOneWidget);
   });

@@ -1,7 +1,7 @@
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/safe_cubit.dart';
-import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
@@ -10,17 +10,17 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
   SubscriptionsCubit({
     required GetProfileUseCase getProfile,
     required GetMembershipUseCase getMembership,
-    required GetClaudeSeatUseCase getClaudeSeat,
+    required GetClaudeAccountsUseCase getClaudeAccounts,
     required Clock clock,
   }) : _getProfile = getProfile,
        _getMembership = getMembership,
-       _getClaudeSeat = getClaudeSeat,
+       _getClaudeAccounts = getClaudeAccounts,
        _clock = clock,
        super(const SubscriptionsState());
 
   final GetProfileUseCase _getProfile;
   final GetMembershipUseCase _getMembership;
-  final GetClaudeSeatUseCase _getClaudeSeat;
+  final GetClaudeAccountsUseCase _getClaudeAccounts;
   final Clock _clock;
 
   /// Loads the three parts in parallel. Old data stays on screen while it
@@ -31,12 +31,12 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
     final results = await (
       _getProfile(),
       _getMembership(),
-      _getClaudeSeat(),
+      _getClaudeAccounts(),
     ).wait;
-    final (profile, membership, seat) = results;
+    final (profile, membership, claude) = results;
 
-    // `failure` is about the profile and the fee; the seat keeps its own.
-    var next = state.copyWith(failure: null, seatFailure: null);
+    // `failure` is about the profile and the fee; Claude keeps its own.
+    var next = state.copyWith(failure: null, claudeFailure: null);
     var coreOk = true;
     var seatOk = true;
     profile.when((v) => next = next.copyWith(profile: v), (f) {
@@ -47,9 +47,9 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
       coreOk = false;
       next = next.copyWith(failure: next.failure ?? f);
     });
-    seat.when((v) => next = next.copyWith(seat: v), (f) {
+    claude.when((v) => next = next.copyWith(claude: v), (f) {
       seatOk = false;
-      next = next.copyWith(seatFailure: f);
+      next = next.copyWith(claudeFailure: f);
     });
 
     final allOk = coreOk && seatOk;

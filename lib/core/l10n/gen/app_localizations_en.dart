@@ -2130,4 +2130,783 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seatStatusUnknown => 'No data';
+
+  @override
+  String get plTitle => 'Plans';
+
+  @override
+  String get plLede => 'What you pay in Multitec, and when.';
+
+  @override
+  String get plUpcoming => 'Upcoming charges';
+
+  @override
+  String get plFeeTitle => 'Membership fee';
+
+  @override
+  String plFeeRenewal(String year) {
+    return 'Automatic renewal, $year';
+  }
+
+  @override
+  String get plAgenda => 'Agenda';
+
+  @override
+  String get plAll => 'All';
+
+  @override
+  String get plSeeEvent => 'See the event';
+
+  @override
+  String get plNoNotices => 'No new notices';
+
+  @override
+  String get plNoNoticesSub => 'What the board posts appears here.';
+
+  @override
+  String plChargeThen(String workspace, String day) {
+    return '$workspace, then on day $day';
+  }
+
+  @override
+  String plChargeDue(String tier) {
+    return 'Claude $tier, pending';
+  }
+
+  @override
+  String get plChargeDueSub =>
+      'Failed. Stripe tries again in the next few days.';
+
+  @override
+  String get clKicker => 'Claude for members';
+
+  @override
+  String get clSellTitle => 'Claude and Claude Code at a member price';
+
+  @override
+  String get clTierStandard => 'Claude Standard';
+
+  @override
+  String get clTierPremium => 'Claude Premium';
+
+  @override
+  String get clTierWordStandard => 'Standard';
+
+  @override
+  String get clTierWordPremium => 'Premium';
+
+  @override
+  String clUsage(String times) {
+    return '$times times the use of Claude Pro';
+  }
+
+  @override
+  String clUsageSession(String times) {
+    return '$times times the use of Claude Pro per session';
+  }
+
+  @override
+  String get clPerMonth => 'a month';
+
+  @override
+  String clPerMonthShort(String amount) {
+    return '$amount/mo';
+  }
+
+  @override
+  String get clChoose => 'Choose my Claude account';
+
+  @override
+  String clSellNote(String free) {
+    return 'One charge a month, always on the same day. Cancel any time. $free accounts left.';
+  }
+
+  @override
+  String get clSellNoteNoCount =>
+      'One charge a month, always on the same day. Cancel any time.';
+
+  @override
+  String get clYourAccount => 'Your Claude account';
+
+  @override
+  String get clYourAccounts => 'Your Claude accounts';
+
+  @override
+  String clRowSub(String workspace, String date) {
+    return '$workspace · charged on $date';
+  }
+
+  @override
+  String clRowSubEnds(String workspace, String date) {
+    return '$workspace · active until $date';
+  }
+
+  @override
+  String clRowSubFailed(String workspace, String date) {
+    return '$workspace · failed on $date';
+  }
+
+  @override
+  String clRowSubRequested(String workspace) {
+    return '$workspace · set up by hand within 24 h';
+  }
+
+  @override
+  String get clStateActive => 'Active';
+
+  @override
+  String get clStateRequested => 'Requested';
+
+  @override
+  String get clStateFailed => 'Payment failed';
+
+  @override
+  String clStateEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String clStateEndsOn(String date) {
+    return 'Ends on $date';
+  }
+
+  @override
+  String get clNoCharges => 'no charges';
+
+  @override
+  String get clMonthTotal => 'Total a month';
+
+  @override
+  String clNextOne(String date, String amount) {
+    return 'Next charge: $date, $amount.';
+  }
+
+  @override
+  String clNextMany(String list) {
+    return 'Next charges: $list.';
+  }
+
+  @override
+  String clDateAmount(String date, String amount) {
+    return '$date, $amount';
+  }
+
+  @override
+  String get clAnd => 'and';
+
+  @override
+  String clNoMore(String tier) {
+    return 'The $tier is not charged again.';
+  }
+
+  @override
+  String get clManage => 'Manage';
+
+  @override
+  String get clAdd => 'Add account';
+
+  @override
+  String get clFullNote =>
+      'You have an account in each Claude workspace, the most per member.';
+
+  @override
+  String clFullEndsNote(String tier, String date) {
+    return 'You have an account in each workspace. When the $tier ends on $date, you can add another.';
+  }
+
+  @override
+  String get clProgrammeFullTitle => 'No accounts are free right now';
+
+  @override
+  String clProgrammeFullBody(String total) {
+    return 'All $total accounts of the programme are in use. You get a notice when one is free.';
+  }
+
+  @override
+  String get clNotifyMe => 'Notify me';
+
+  @override
+  String get clNoWorkspaceTitle => 'An account cannot be added right now';
+
+  @override
+  String get clNoWorkspaceBody =>
+      'The workspace is not ready yet. Nothing was charged. Try again later.';
+
+  @override
+  String get clNotMemberNote => 'Claude accounts are for members. Join first.';
+
+  @override
+  String clSvcSub(String tiers, String amount) {
+    return '$tiers · $amount a month';
+  }
+
+  @override
+  String clActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+      one: '1 active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clFailedLead => 'Payment failed';
+
+  @override
+  String clFailedBody(String name, String amount, String date) {
+    return 'Your $name account ($amount) could not be charged on $date. Change the card and Stripe tries again.';
+  }
+
+  @override
+  String get clChangeCard => 'Change card';
+
+  @override
+  String get clScreenTitle => 'Claude';
+
+  @override
+  String clCountTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Claude accounts',
+      one: 'Your Claude account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clSumActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+      one: '1 active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clSumRequested(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requested',
+      one: '1 requested',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clSumFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count with a failed payment',
+      one: '1 with a failed payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clSumEnds(String date) {
+    return '1 ends on $date';
+  }
+
+  @override
+  String clSumEndsMany(String count) {
+    return '$count ending';
+  }
+
+  @override
+  String get clManageNoteMany =>
+      'One charge per account, each on the day of its workspace.';
+
+  @override
+  String get clManageNoteOne =>
+      'One charge a month, on the day of its workspace.';
+
+  @override
+  String clAccountsSection(String count) {
+    return 'Your accounts ($count)';
+  }
+
+  @override
+  String get clAccountSection => 'Your account';
+
+  @override
+  String clCardWorkspace(String workspace, String day) {
+    return 'Workspace $workspace, charges on day $day';
+  }
+
+  @override
+  String clCardWorkspaceNoDay(String workspace) {
+    return 'Workspace $workspace';
+  }
+
+  @override
+  String get clPrice => 'Monthly price';
+
+  @override
+  String get clNextCharge => 'Next charge';
+
+  @override
+  String get clCard => 'Card';
+
+  @override
+  String get clLastDay => 'Last day';
+
+  @override
+  String get clNone => 'None';
+
+  @override
+  String get clAmountDue => 'Still to pay';
+
+  @override
+  String get clSetup => 'Set up';
+
+  @override
+  String get clSetupValue => 'By hand, within 24 h';
+
+  @override
+  String get clInviteLead =>
+      'You get an invitation at your @multitecua.com address.';
+
+  @override
+  String get clInviteText => 'When you join, choose «Keep both accounts».';
+
+  @override
+  String get clCardReceipts => 'Card and receipts';
+
+  @override
+  String get clReceipts => 'Receipts';
+
+  @override
+  String get clCancelThis => 'Cancel this account';
+
+  @override
+  String get clResume => 'Reactivate';
+
+  @override
+  String get clAddAnother => 'Add another account';
+
+  @override
+  String clAddAnotherSub(String standard, String premium) {
+    return 'Standard $standard or Premium $premium a month, with its own charge.';
+  }
+
+  @override
+  String clAddBlockedEnds(String tier, String date) {
+    return 'You have one in each workspace. When the $tier ends on $date, you can add another.';
+  }
+
+  @override
+  String get clAddBlockedFull =>
+      'You have one in each workspace, the most per member.';
+
+  @override
+  String get clInfoSeparateLead => 'Each account is a separate subscription.';
+
+  @override
+  String get clInfoSeparateText =>
+      'You can change the card, see the receipts or cancel one without touching the other.';
+
+  @override
+  String get clInfoUpgradeLead => 'To move from Standard to Premium:';
+
+  @override
+  String get clInfoUpgradeText =>
+      'cancel the Standard. When it ends, add a Premium. It is another account, without the chats of the old one.';
+
+  @override
+  String clCancelConfirmTitle(String name) {
+    return 'Cancel your $name?';
+  }
+
+  @override
+  String clCancelConfirmBody(String date) {
+    return 'It is not charged again. You keep it until $date. Your other accounts do not change.';
+  }
+
+  @override
+  String get clCancelConfirmBodyNoDate =>
+      'It is not charged again. Your other accounts do not change.';
+
+  @override
+  String get clKeep => 'Keep it';
+
+  @override
+  String clCancelledSnack(String date) {
+    return 'Cancelled. You keep it until $date.';
+  }
+
+  @override
+  String get clCancelledSnackNoDate => 'Cancelled.';
+
+  @override
+  String get clResumedSnack => 'Reactivated. It is charged as before.';
+
+  @override
+  String get clChooseTitle => 'Choose your account';
+
+  @override
+  String get clChooseLede =>
+      'Both include Claude and Claude Code with your Multitec address. Only how much you can use it changes.';
+
+  @override
+  String get clAddTitle => 'Add another account';
+
+  @override
+  String clAddLede(String workspace, String day) {
+    return 'You already have one. The new one goes to the workspace $workspace, which charges on day $day, with its own charge.';
+  }
+
+  @override
+  String get clNewType => 'Type of the new account';
+
+  @override
+  String get clCodeIncluded => 'Claude Code included';
+
+  @override
+  String get clDailyUse => 'For daily, moderate use';
+
+  @override
+  String clListPrice(String list, String pct) {
+    return '$list if you bought it yourself: you pay $pct less';
+  }
+
+  @override
+  String get clMoreUse => 'More use';
+
+  @override
+  String get clPayToday => 'You pay today';
+
+  @override
+  String clFreeUntil(String date) {
+    return 'Free until $date';
+  }
+
+  @override
+  String get clUnavailable => 'Coming soon';
+
+  @override
+  String get clWhatYouPay => 'What you pay';
+
+  @override
+  String clTodayRange(String from, String to) {
+    return 'Today, $from to $to';
+  }
+
+  @override
+  String clAfterEvery(String day, String workspace) {
+    return 'Then on day $day each month (the day of your workspace, $workspace)';
+  }
+
+  @override
+  String get clCancelRow => 'Cancel';
+
+  @override
+  String get clCancelAnytime => 'Any time';
+
+  @override
+  String clSetupNote(String free) {
+    return 'The account is set up by hand within 24 hours. $free accounts left.';
+  }
+
+  @override
+  String clPayAndRequest(String amount, String tier) {
+    return 'Pay $amount and request $tier';
+  }
+
+  @override
+  String clPayAndAdd(String amount, String tier) {
+    return 'Pay $amount and add $tier';
+  }
+
+  @override
+  String get clStripeNote => 'Stripe opens for the secure payment.';
+
+  @override
+  String clStripeNoteAdd(String tier) {
+    return 'Stripe opens. Your $tier account does not change.';
+  }
+
+  @override
+  String get clYourTotal => 'Your total a month';
+
+  @override
+  String get clNowTotal => 'Now';
+
+  @override
+  String clNowOnDay(String day) {
+    return 'Now, on day $day';
+  }
+
+  @override
+  String get clWithNew => 'With the new account';
+
+  @override
+  String clTodayOnlyNew(String from, String to) {
+    return 'Today you pay only the new one, $from to $to';
+  }
+
+  @override
+  String clAfterNew(String day) {
+    return 'Then the new one on day $day';
+  }
+
+  @override
+  String get clBefore => 'Before you add it';
+
+  @override
+  String get clB1Title => 'Same address, separate accounts';
+
+  @override
+  String get clB1Sub =>
+      'You switch workspace from your account menu in Claude.';
+
+  @override
+  String get clB2Title => 'When you join, choose «Keep both accounts»';
+
+  @override
+  String get clB2Sub =>
+      'The other option deletes your personal Claude account.';
+
+  @override
+  String get clB3Title => 'Separate chats and projects';
+
+  @override
+  String get clB3Sub =>
+      'What you do in one account does not appear in the other.';
+
+  @override
+  String get clCheckoutOpened =>
+      'Finish the payment in Stripe and come back here.';
+
+  @override
+  String get clCannotAdd => 'An account cannot be added now.';
+
+  @override
+  String get svTitle => 'Services';
+
+  @override
+  String get svLede => 'Everything you have as a member, in one place.';
+
+  @override
+  String svSearch(String count) {
+    return 'Search $count services';
+  }
+
+  @override
+  String get svAll => 'All';
+
+  @override
+  String get svChipMultitec => 'Multitec';
+
+  @override
+  String get svChipGoogle => 'Google';
+
+  @override
+  String get svChipCommunity => 'Community';
+
+  @override
+  String get svGroupSubs => 'Your subscriptions';
+
+  @override
+  String get svGroupMultitec => 'Multitec services';
+
+  @override
+  String get svGroupGoogle => 'Google Workspace';
+
+  @override
+  String get svGroupCommunity => 'Community';
+
+  @override
+  String get svGroupBoard => 'Board';
+
+  @override
+  String svFeeSub(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get svFeeSubNone => 'Become a member';
+
+  @override
+  String get svNoResults => 'No service matches';
+
+  @override
+  String svMinecraftOnline(String count) {
+    return 'Online, $count players';
+  }
+
+  @override
+  String get svMinecraftOffline => 'Offline now';
+
+  @override
+  String get svMinecraftSub => 'The association\'s server';
+
+  @override
+  String svBooksCount(String count) {
+    return '$count books to read';
+  }
+
+  @override
+  String get svBooksSub => 'Books to read';
+
+  @override
+  String get svInfoTitle => 'Multitec info';
+
+  @override
+  String get svInfoSub => 'Guides and documents for members';
+
+  @override
+  String get svPortalTitle => 'Member portal';
+
+  @override
+  String get svPortalSub => 'The classic member panel';
+
+  @override
+  String get svMailTitle => 'Mail';
+
+  @override
+  String get svMailSub => 'Your @multitecua.com account';
+
+  @override
+  String get svCalendarTitle => 'Calendar';
+
+  @override
+  String get svCalendarSub => 'Events and meetings';
+
+  @override
+  String get svDriveTitle => 'Multitec Drive';
+
+  @override
+  String get svDriveSub => 'The association\'s documents';
+
+  @override
+  String get svChatTitle => 'Google Chat';
+
+  @override
+  String get svChatSub => 'The association\'s chat';
+
+  @override
+  String get svDirectoryTitle => 'Member directory';
+
+  @override
+  String get svDirectorySub => 'Who is who in Multitec';
+
+  @override
+  String svDiscordOnline(String count) {
+    return '$count online · voice and channels';
+  }
+
+  @override
+  String get svDiscordSub => 'Voice and channels';
+
+  @override
+  String get svWebSub => 'The public website and the agenda';
+
+  @override
+  String get svClaudeBoardTitle => 'Claude: board view';
+
+  @override
+  String get svClaudeBoardSub => 'Free accounts and requests';
+
+  @override
+  String get svCmsTitle => 'Website editor';
+
+  @override
+  String get svCmsSub => 'Content of multitecua.com';
+
+  @override
+  String get svLibraryTitle => 'Library';
+
+  @override
+  String get yoMemberKicker => 'Multitec member';
+
+  @override
+  String get yoChangePhoto => 'Change photo';
+
+  @override
+  String get yoChangePhotoSub => 'Opens your Google account';
+
+  @override
+  String get yoNumberLabel => 'Member no.';
+
+  @override
+  String get yoNotifyChargesSub => 'Before each charge and if a payment fails.';
+
+  @override
+  String get yoNotifyEventsSub => 'When an event is added to the agenda.';
+
+  @override
+  String get yoNotifyClaudeSub => 'New, cancelled and changed accounts.';
+
+  @override
+  String get yoAppearance => 'Appearance';
+
+  @override
+  String get yoLanguage => 'Language';
+
+  @override
+  String get yoAccountSection => 'Your account';
+
+  @override
+  String get yoPayments => 'My payments';
+
+  @override
+  String get yoPaymentsSub => 'Fee and Claude, with their receipts';
+
+  @override
+  String get yoApplicationTitle => 'My application';
+
+  @override
+  String get yoHelpTitle => 'Help and ideas';
+
+  @override
+  String get yoHelpSub => 'Report a problem or suggest an idea';
+
+  @override
+  String get yoSignOut => 'Sign out';
+
+  @override
+  String get yoSignOutSub => 'You leave the app on this device';
+
+  @override
+  String get yoLeaveNote2 =>
+      'Takes you to Cancel fee. You keep the days already paid.';
+
+  @override
+  String get phNoPhotoTitle => 'No profile photo';
+
+  @override
+  String get phPhotoTitle => 'Your profile photo';
+
+  @override
+  String get phBody =>
+      'The app uses the photo of your @multitecua.com Google account. When you change it there, it shows here by itself.';
+
+  @override
+  String get phButton => 'Change photo in Google';
+
+  @override
+  String get phNote => 'Opens myaccount.google.com, outside the app.';
+
+  @override
+  String get phClose => 'Close';
+
+  @override
+  String avatarLabel(String name) {
+    return 'Your profile: $name';
+  }
+
+  @override
+  String railMember(String number) {
+    return 'Member no. $number';
+  }
+
+  @override
+  String get navNotices => 'Notices';
 }

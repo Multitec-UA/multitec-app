@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
-/// Logo, bell (with unread dot) and avatar, shared by the tabs. Long-press on
-/// the avatar opens the hidden demo switch.
+/// Logo, bell (with unread dot) and avatar, shared by the tabs. The avatar
+/// is the Google photo or a silhouette (S-10); tapping it offers "Cambiar
+/// foto". Long-press on it opens the hidden demo switch.
 class ShellTopBar extends StatelessWidget {
   const ShellTopBar({
-    required this.initial,
+    required this.name,
     required this.unread,
+    this.photoUrl,
+    this.loading = false,
     this.onBell,
     this.onAvatar,
     this.onAvatarLongPress,
     super.key,
   });
 
-  final String initial;
+  final String name;
+  final String? photoUrl;
+  final bool loading;
   final int unread;
   final VoidCallback? onBell;
   final VoidCallback? onAvatar;
@@ -80,30 +86,12 @@ class ShellTopBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Semantics(
-              button: true,
-              label: l10n.homeAccount,
-              child: GestureDetector(
-                onTap: onAvatar,
-                onLongPress: onAvatarLongPress,
-                child: Container(
-                  width: 48,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(
-                    shape: const MtHexagon(),
-                    color: c.accent,
-                  ),
-                  child: Text(
-                    initial.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: MtFontSize.base,
-                      fontWeight: FontWeight.w700,
-                      color: c.onAccent,
-                    ),
-                  ),
-                ),
-              ),
+            MtAvatar(
+              url: photoUrl,
+              loading: loading,
+              semanticLabel: l10n.avatarLabel(name),
+              onTap: onAvatar,
+              onLongPress: onAvatarLongPress,
             ),
           ],
         ),

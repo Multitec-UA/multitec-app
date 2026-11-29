@@ -35,6 +35,11 @@ abstract final class MtFormat {
   static String monthShort(BuildContext context, DateTime d) =>
       DateFormat.MMM(Localizations.localeOf(context).languageCode).format(d);
 
+  /// "sáb", "sat".
+  static String weekdayShort(BuildContext context, DateTime d) => DateFormat.E(
+    Localizations.localeOf(context).languageCode,
+  ).format(d).replaceAll('.', '');
+
   static String monthYear(BuildContext context, DateTime d) =>
       DateFormat.yMMM(Localizations.localeOf(context).languageCode).format(d);
 

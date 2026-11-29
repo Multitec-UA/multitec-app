@@ -11,31 +11,44 @@ import 'package:multitec_app/features/announcements/domain/repositories/announce
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
-/// First tab: how are my two subscriptions (mockup 01A).
+/// First tab (v2 mockups 01 to 06 and 13): the fee, the Claude band, the
+/// upcoming charges, the next event and the latest notice. Two columns from
+/// 1024 px.
 class PlanesScreen extends StatefulWidget {
   const PlanesScreen({
     required this.nav,
+    this.claudeNav,
     this.clock = DateTime.now,
     this.showNextUp = true,
     this.onEvent,
     this.onAnnouncement,
+    this.onAgenda,
+    this.onNotices,
     this.offline = false,
     super.key,
   });
 
   final PlanesNavigation nav;
+  final ClaudeNav? claudeNav;
   final Clock clock;
   final bool showNextUp;
   final void Function(String eventId)? onEvent;
   final void Function(Announcement announcement)? onAnnouncement;
+  final VoidCallback? onAgenda;
+  final VoidCallback? onNotices;
 
-  /// Old data on screen because the refresh failed: card buttons are off.
+  /// Old data on screen because the refresh failed: buttons are off.
   final bool offline;
 
   @override
@@ -54,51 +67,37 @@ class _PlanesScreenState extends State<PlanesScreen> {
   Widget build(BuildContext context) {
     final cubit = context.read<SubscriptionsCubit>();
     final l10n = context.l10n;
+    final width = MediaQuery.sizeOf(context).width;
+    final desktop = width >= mtRailBreakpoint;
+    final wide = width >= 1280;
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
           builder: (context, state) {
             final now = widget.clock();
-            final name = state.profile?.firstName ?? '';
-            return RefreshIndicator(
-              onRefresh: cubit.refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            final offline = state.isStale || widget.offline;
+            final claude = state.claude;
+            final claudeNav = widget.claudeNav ?? ClaudeNav.none();
+
+            final failed = claude?.pastDue;
+            final top = <Widget>[
+              _PageHead(title: l10n.plTitle, lede: l10n.plLede),
+              if (state.isStale) ...[
+                MtOfflineBanner(
+                  age: state.lastUpdated == null
+                      ? null
+                      : now.difference(state.lastUpdated!),
+                  onRetry: cubit.load,
+                ),
+                const SizedBox(height: 12),
+              ],
+            ];
+            if (!state.isReady) {
+              return ListView(
+                padding: _padding(width),
                 children: [
-                  MtPageTitle(
-                    l10n.homeTitle,
-                    kicker: name.isEmpty ? null : l10n.homeGreeting(name),
-                  ),
-                  if (state.isStale) ...[
-                    MtOfflineBanner(
-                      age: state.lastUpdated == null
-                          ? null
-                          : now.difference(state.lastUpdated!),
-                      onRetry: cubit.load,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 12),
-                      child: Text(
-                        l10n.offlineActionsNote,
-                        style: TextStyle(
-                          fontSize: MtFontSize.sm,
-                          color: context.mtColors.textDim,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (state.isReady)
-                    SubscriptionsOverview(
-                      membership: state.membership!,
-                      seat: state.seat,
-                      onRetrySeat: cubit.load,
-                      now: now,
-                      nav: widget.nav,
-                      isMember: state.profile?.role.isMember ?? true,
-                      offline: state.isStale || widget.offline,
-                    )
-                  else if (state.isError)
+                  ...top,
+                  if (state.isError)
                     MtEmptyState(
                       title: l10n.errorCardTitle,
                       body: l10n.errorCardBody,
@@ -108,12 +107,115 @@ class _PlanesScreenState extends State<PlanesScreen> {
                     )
                   else
                     const SubscriptionsSkeleton(),
-                  if (widget.showNextUp && state.isReady)
-                    _NextUp(
-                      onEvent: widget.onEvent,
-                      onAnnouncement: widget.onAnnouncement,
+                ],
+              );
+            }
+            final membership = state.membership!;
+            final isMember = state.profile?.role.isMember ?? true;
+            final subscriptions = <Widget>[
+              if (failed != null) ...[
+                ClaudeFailedAlarm(
+                  account: failed,
+                  onChangeCard: offline
+                      ? null
+                      : () => claudeNav.portal(failed.id),
+                ),
+                const SizedBox(height: 12),
+              ],
+              FeeSubscriptionCard(
+                membership: membership,
+                now: now,
+                nav: widget.nav,
+                offline: offline,
+                v2: true,
+              ),
+              const SizedBox(height: 12),
+              ClaudeBand(
+                claude: claude,
+                nav: claudeNav,
+                isMember: isMember,
+                offline: offline,
+                failed: state.claudeMissing,
+                onRetry: cubit.load,
+              ),
+            ];
+            final charges = _UpcomingCharges(
+              claude: claude,
+              membership: membership,
+              now: now,
+            );
+            final nextUp = widget.showNextUp
+                ? _NextUp(
+                    onEvent: widget.onEvent,
+                    onAnnouncement: widget.onAnnouncement,
+                    onAgenda: widget.onAgenda,
+                    onNotices: widget.onNotices,
+                  )
+                : const SizedBox.shrink();
+            final updated = UpdatedAt(lastUpdated: state.lastUpdated, now: now);
+
+            if (!desktop) {
+              return RefreshIndicator(
+                onRefresh: cubit.refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: _padding(width),
+                  children: [
+                    ...top,
+                    ...subscriptions,
+                    charges,
+                    nextUp,
+                    updated,
+                  ],
+                ),
+              );
+            }
+            // From 1024: subscriptions left (1.35), the rest right (1). Below
+            // 1280 the right column is too narrow for the charges (audit D2
+            // N3), so they go under the band.
+            final left = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [...subscriptions, if (!wide) charges],
+            );
+            final right = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [if (wide) charges, nextUp],
+            );
+            return RefreshIndicator(
+              onRefresh: cubit.refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: _padding(width),
+                children: [
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1040),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...top,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 135, child: left),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                flex: 100,
+                                child: Transform.translate(
+                                  // The right column's first section title
+                                  // lines up with the fee card's top.
+                                  offset: const Offset(0, -32),
+                                  child: right,
+                                ),
+                              ),
+                            ],
+                          ),
+                          updated,
+                        ],
+                      ),
                     ),
-                  UpdatedAt(lastUpdated: state.lastUpdated, now: now),
+                  ),
                 ],
               ),
             );
@@ -124,108 +226,402 @@ class _PlanesScreenState extends State<PlanesScreen> {
   }
 }
 
-/// Next event and latest notice, each under its own title so it says what it
-/// is at a glance. Nothing at all when there is neither.
+EdgeInsets _padding(double width) => width >= 1280
+    ? const EdgeInsets.fromLTRB(48, 24, 48, 48)
+    : width >= mtRailBreakpoint
+    ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
+    : const EdgeInsets.fromLTRB(16, 8, 16, 24);
+
+class _PageHead extends StatelessWidget {
+  const _PageHead({required this.title, required this.lede});
+
+  final String title;
+  final String lede;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title.toUpperCase(),
+              style: TextStyle(
+                fontSize: MtFontSize.lg,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+                letterSpacing: 0.5,
+                color: c.text,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            lede,
+            style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Próximos cobros": one row per Claude account and date (a failed charge
+/// first, in red) and the fee's renewal; sorted by date.
+class _UpcomingCharges extends StatelessWidget {
+  const _UpcomingCharges({
+    required this.claude,
+    required this.membership,
+    required this.now,
+  });
+
+  final ClaudeAccounts? claude;
+  final MembershipSubscription membership;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rows =
+        <
+          ({
+            DateTime date,
+            Widget Function({required bool last}) build,
+            bool due,
+          })
+        >[];
+    final c = claude;
+    if (c != null) {
+      for (final u in c.upcoming) {
+        final a = c.byId(u.accountId);
+        if (a == null) continue;
+        rows.add((
+          date: u.date,
+          due: u.due,
+          build: ({required last}) => MtChargeRow(
+            date: u.date,
+            due: u.due,
+            last: last,
+            title: u.due
+                ? l10n.plChargeDue(context.tierWord(a.tier))
+                : context.tierName(a.tier),
+            subtitle: u.due
+                ? l10n.plChargeDueSub
+                : a.workspace.chargeDay == null
+                ? a.workspace.name
+                : l10n.plChargeThen(
+                    a.workspace.name,
+                    '${a.workspace.chargeDay}',
+                  ),
+            amountCents: u.amountCents,
+          ),
+        ));
+      }
+    }
+    final until = membership.paidUntil;
+    if (membership.autoRenew &&
+        until != null &&
+        membership.state == MembershipState.active) {
+      rows.add((
+        date: until,
+        due: false,
+        build: ({required last}) => MtChargeRow(
+          date: until,
+          last: last,
+          title: l10n.plFeeTitle,
+          subtitle: l10n.plFeeRenewal('${until.year}'),
+          amountCents: membership.amountCents,
+        ),
+      ));
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    rows.sort((a, b) {
+      if (a.due != b.due) return a.due ? -1 : 1;
+      return a.date.compareTo(b.date);
+    });
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MtSectionTitle(l10n.plUpcoming),
+        MtBox(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++)
+                rows[i].build(last: i == rows.length - 1),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Próximo evento" (link Agenda) and "Último aviso" (link Todos), each with
+/// its own skeleton while loading and an inline empty row.
 class _NextUp extends StatefulWidget {
-  const _NextUp({this.onEvent, this.onAnnouncement});
+  const _NextUp({
+    this.onEvent,
+    this.onAnnouncement,
+    this.onAgenda,
+    this.onNotices,
+  });
 
   final void Function(String eventId)? onEvent;
   final void Function(Announcement announcement)? onAnnouncement;
+  final VoidCallback? onAgenda;
+  final VoidCallback? onNotices;
 
   @override
   State<_NextUp> createState() => _NextUpState();
 }
 
 class _NextUpState extends State<_NextUp> {
-  Future<List<Widget>>? _future;
+  Future<MtEvent?>? _event;
+  Future<Announcement?>? _notice;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _future ??= _load(context);
+  void initState() {
+    super.initState();
+    if (locator.isRegistered<EventsRepository>()) {
+      _event = _loadEvent();
+    }
+    if (locator.isRegistered<AnnouncementsRepository>()) {
+      _notice = _loadNotice();
+    }
+  }
+
+  Future<MtEvent?> _loadEvent() async {
+    final now = locator.isRegistered<Clock>()
+        ? locator<Clock>()()
+        : DateTime.now();
+    final r = await locator<EventsRepository>().getEvents();
+    return r.when((list) => upcomingEvents(list, now).firstOrNull, (_) => null);
+  }
+
+  Future<Announcement?> _loadNotice() async {
+    final r = await locator<AnnouncementsRepository>().getAnnouncements();
+    return r.when(
+      (list) => list.where((a) => !a.boardOnly).firstOrNull,
+      (_) => null,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!locator.isRegistered<EventsRepository>() ||
-        !locator.isRegistered<AnnouncementsRepository>()) {
-      return const SizedBox.shrink();
-    }
-    return FutureBuilder<List<Widget>>(
-      future: _future,
-      builder: (context, snap) =>
-          Column(children: snap.data ?? const <Widget>[]),
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_event != null)
+          FutureBuilder<MtEvent?>(
+            future: _event,
+            builder: (context, snap) {
+              final done = snap.connectionState == ConnectionState.done;
+              final e = snap.data;
+              if (done && e == null) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MtSectionTitle(
+                    l10n.homeNextEventTitle,
+                    linkLabel: widget.onAgenda == null ? null : l10n.plAgenda,
+                    onLink: widget.onAgenda,
+                  ),
+                  if (e == null)
+                    const _EventSkeleton()
+                  else
+                    _EventCompact(
+                      event: e,
+                      onTap: () => widget.onEvent?.call(e.id),
+                    ),
+                ],
+              );
+            },
+          ),
+        if (_notice != null)
+          FutureBuilder<Announcement?>(
+            future: _notice,
+            builder: (context, snap) {
+              final done = snap.connectionState == ConnectionState.done;
+              final a = snap.data;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MtSectionTitle(
+                    l10n.homeLatestNoticeTitle,
+                    linkLabel: widget.onNotices == null ? null : l10n.plAll,
+                    onLink: widget.onNotices,
+                  ),
+                  MtBox(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: !done
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: MtSkeleton(height: 36),
+                          )
+                        : a == null
+                        ? MtListRow(
+                            title: l10n.plNoNotices,
+                            subtitle: l10n.plNoNoticesSub,
+                            trail: MtRowTrail.none,
+                            last: true,
+                          )
+                        : MtListRow(
+                            leading: const MtHexIcon(Icons.notifications),
+                            title: a.title,
+                            subtitle: l10n.homeNoticeMeta(
+                              MtFormat.dayMonth(context, a.publishedAt),
+                            ),
+                            last: true,
+                            onTap: () => widget.onAnnouncement?.call(a),
+                          ),
+                  ),
+                ],
+              );
+            },
+          ),
+      ],
     );
   }
+}
 
-  Future<List<Widget>> _load(BuildContext context) async {
-    if (!locator.isRegistered<EventsRepository>() ||
-        !locator.isRegistered<AnnouncementsRepository>()) {
-      return const [];
-    }
+/// Compact event card: photo left (104 wide), when, title, place, link.
+class _EventCompact extends StatelessWidget {
+  const _EventCompact({required this.event, required this.onTap});
+
+  final MtEvent event;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.mtColors;
-    final events = await locator<EventsRepository>().getEvents();
-    final notes = await locator<AnnouncementsRepository>().getAnnouncements();
-    if (!context.mounted) return const [];
-    final now = locator.isRegistered<Clock>()
-        ? locator<Clock>()()
-        : DateTime.now();
-    final rows = <Widget>[];
-    events.when((list) {
-      final next = upcomingEvents(list, now);
-      if (next.isEmpty) return;
-      final e = next.first;
-      rows.addAll([
-        const SizedBox(height: 24),
-        MtSectionHeader(context.l10n.homeNextEventTitle),
-        MtActionTile(
-          title: e.title,
-          subtitle: [?eventCardWhen(context, e), ?e.location].join(' · '),
-          onTap: () => widget.onEvent?.call(e.id),
-          leading: SizedBox(
-            width: 44,
-            child: Column(
+    final e = event;
+    final day = MtFormat.dayMonth(context, e.startsAt);
+    final weekday = MtFormat.weekdayShort(context, e.startsAt);
+    final time = eventCardWhen(context, e);
+    final when = [
+      '$weekday $day',
+      if (time != null && time.isNotEmpty) time,
+    ].join(' · ');
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: context.mtShape.radiusXl,
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: c.inkRaised,
+            borderRadius: context.mtShape.radiusXl,
+            border: Border.all(color: c.line),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  MtFormat.monthShort(context, e.startsAt).toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    color: c.accent,
+                SizedBox(
+                  width: 104,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 112),
+                    child: ExcludeSemantics(
+                      child: Image(
+                        image: e.imageUrl != null
+                            ? NetworkImage(e.imageUrl.toString())
+                                  as ImageProvider
+                            : AssetImage(eventPhotoAsset(e.category)),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Image.asset(
+                          eventPhotoAsset(e.category),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                Text(
-                  '${e.startsAt.day}',
-                  style: TextStyle(
-                    fontSize: MtFontSize.lg,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
-                    color: c.text,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          when.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: MtFontSize.sm,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                            color: c.accent,
+                          ),
+                        ),
+                        Text(
+                          e.title,
+                          style: TextStyle(
+                            fontSize: MtFontSize.base,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                            color: c.text,
+                          ),
+                        ),
+                        if (e.location != null)
+                          Text(
+                            e.location!,
+                            style: TextStyle(
+                              fontSize: MtFontSize.sm,
+                              color: c.textDim,
+                            ),
+                          ),
+                        const SizedBox(height: 2),
+                        Text(
+                          context.l10n.plSeeEvent,
+                          style: TextStyle(
+                            fontSize: MtFontSize.sm,
+                            fontWeight: FontWeight.w700,
+                            color: c.accent,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ]);
-    }, (_) {});
-    notes.when((list) {
-      final visible = list.where((a) => !a.boardOnly).toList();
-      if (visible.isEmpty) return;
-      final a = visible.first;
-      rows.addAll([
-        const SizedBox(height: 24),
-        MtSectionHeader(context.l10n.homeLatestNoticeTitle),
-        MtActionTile(
-          title: a.title,
-          subtitle: context.l10n.homeNoticeMeta(
-            MtFormat.dayMonth(context, a.publishedAt),
-          ),
-          icon: Icons.notifications,
-          onTap: () => widget.onAnnouncement?.call(a),
-        ),
-      ]);
-    }, (_) {});
-    return rows;
+      ),
+    );
   }
+}
+
+class _EventSkeleton extends StatelessWidget {
+  const _EventSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const MtBox(
+    padding: EdgeInsets.zero,
+    child: Row(
+      children: [
+        SizedBox(width: 104, height: 112, child: MtSkeleton(height: 112)),
+        SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MtSkeleton(width: 90, height: 12),
+              SizedBox(height: 8),
+              MtSkeleton(width: 160, height: 12),
+              SizedBox(height: 8),
+              MtSkeleton(width: 120, height: 12),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

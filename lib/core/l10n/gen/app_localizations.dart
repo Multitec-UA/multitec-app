@@ -3643,6 +3643,1248 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data'**
   String get seatStatusUnknown;
+
+  /// No description provided for @plTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plTitle;
+
+  /// No description provided for @plLede.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay in Multitec, and when.'**
+  String get plLede;
+
+  /// No description provided for @plUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming charges'**
+  String get plUpcoming;
+
+  /// No description provided for @plFeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership fee'**
+  String get plFeeTitle;
+
+  /// No description provided for @plFeeRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic renewal, {year}'**
+  String plFeeRenewal(String year);
+
+  /// No description provided for @plAgenda.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get plAgenda;
+
+  /// No description provided for @plAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get plAll;
+
+  /// No description provided for @plSeeEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'See the event'**
+  String get plSeeEvent;
+
+  /// No description provided for @plNoNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'No new notices'**
+  String get plNoNotices;
+
+  /// No description provided for @plNoNoticesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What the board posts appears here.'**
+  String get plNoNoticesSub;
+
+  /// No description provided for @plChargeThen.
+  ///
+  /// In en, this message translates to:
+  /// **'{workspace}, then on day {day}'**
+  String plChargeThen(String workspace, String day);
+
+  /// No description provided for @plChargeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude {tier}, pending'**
+  String plChargeDue(String tier);
+
+  /// No description provided for @plChargeDueSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed. Stripe tries again in the next few days.'**
+  String get plChargeDueSub;
+
+  /// No description provided for @clKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude for members'**
+  String get clKicker;
+
+  /// No description provided for @clSellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude and Claude Code at a member price'**
+  String get clSellTitle;
+
+  /// No description provided for @clTierStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Standard'**
+  String get clTierStandard;
+
+  /// No description provided for @clTierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Premium'**
+  String get clTierPremium;
+
+  /// No description provided for @clTierWordStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get clTierWordStandard;
+
+  /// No description provided for @clTierWordPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get clTierWordPremium;
+
+  /// No description provided for @clUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{times} times the use of Claude Pro'**
+  String clUsage(String times);
+
+  /// No description provided for @clUsageSession.
+  ///
+  /// In en, this message translates to:
+  /// **'{times} times the use of Claude Pro per session'**
+  String clUsageSession(String times);
+
+  /// No description provided for @clPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'a month'**
+  String get clPerMonth;
+
+  /// No description provided for @clPerMonthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}/mo'**
+  String clPerMonthShort(String amount);
+
+  /// No description provided for @clChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose my Claude account'**
+  String get clChoose;
+
+  /// No description provided for @clSellNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One charge a month, always on the same day. Cancel any time. {free} accounts left.'**
+  String clSellNote(String free);
+
+  /// No description provided for @clSellNoteNoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'One charge a month, always on the same day. Cancel any time.'**
+  String get clSellNoteNoCount;
+
+  /// No description provided for @clYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude account'**
+  String get clYourAccount;
+
+  /// No description provided for @clYourAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Claude accounts'**
+  String get clYourAccounts;
+
+  /// No description provided for @clRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{workspace} · charged on {date}'**
+  String clRowSub(String workspace, String date);
+
+  /// No description provided for @clRowSubEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{workspace} · active until {date}'**
+  String clRowSubEnds(String workspace, String date);
+
+  /// No description provided for @clRowSubFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{workspace} · failed on {date}'**
+  String clRowSubFailed(String workspace, String date);
+
+  /// No description provided for @clRowSubRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'{workspace} · set up by hand within 24 h'**
+  String clRowSubRequested(String workspace);
+
+  /// No description provided for @clStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get clStateActive;
+
+  /// No description provided for @clStateRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get clStateRequested;
+
+  /// No description provided for @clStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get clStateFailed;
+
+  /// No description provided for @clStateEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String clStateEnds(String date);
+
+  /// No description provided for @clStateEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}'**
+  String clStateEndsOn(String date);
+
+  /// No description provided for @clNoCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'no charges'**
+  String get clNoCharges;
+
+  /// No description provided for @clMonthTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total a month'**
+  String get clMonthTotal;
+
+  /// No description provided for @clNextOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge: {date}, {amount}.'**
+  String clNextOne(String date, String amount);
+
+  /// No description provided for @clNextMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charges: {list}.'**
+  String clNextMany(String list);
+
+  /// No description provided for @clDateAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {amount}'**
+  String clDateAmount(String date, String amount);
+
+  /// No description provided for @clAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get clAnd;
+
+  /// No description provided for @clNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The {tier} is not charged again.'**
+  String clNoMore(String tier);
+
+  /// No description provided for @clManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get clManage;
+
+  /// No description provided for @clAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get clAdd;
+
+  /// No description provided for @clFullNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an account in each Claude workspace, the most per member.'**
+  String get clFullNote;
+
+  /// No description provided for @clFullEndsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an account in each workspace. When the {tier} ends on {date}, you can add another.'**
+  String clFullEndsNote(String tier, String date);
+
+  /// No description provided for @clProgrammeFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts are free right now'**
+  String get clProgrammeFullTitle;
+
+  /// No description provided for @clProgrammeFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} accounts of the programme are in use. You get a notice when one is free.'**
+  String clProgrammeFullBody(String total);
+
+  /// No description provided for @clNotifyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me'**
+  String get clNotifyMe;
+
+  /// No description provided for @clNoWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An account cannot be added right now'**
+  String get clNoWorkspaceTitle;
+
+  /// No description provided for @clNoWorkspaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace is not ready yet. Nothing was charged. Try again later.'**
+  String get clNoWorkspaceBody;
+
+  /// No description provided for @clNotMemberNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude accounts are for members. Join first.'**
+  String get clNotMemberNote;
+
+  /// No description provided for @clSvcSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{tiers} · {amount} a month'**
+  String clSvcSub(String tiers, String amount);
+
+  /// No description provided for @clActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active} other{{count} active}}'**
+  String clActiveCount(int count);
+
+  /// No description provided for @clFailedLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get clFailedLead;
+
+  /// No description provided for @clFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {name} account ({amount}) could not be charged on {date}. Change the card and Stripe tries again.'**
+  String clFailedBody(String name, String amount, String date);
+
+  /// No description provided for @clChangeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Change card'**
+  String get clChangeCard;
+
+  /// No description provided for @clScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude'**
+  String get clScreenTitle;
+
+  /// No description provided for @clCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Your Claude account} other{{count} Claude accounts}}'**
+  String clCountTitle(int count);
+
+  /// No description provided for @clSumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active} other{{count} active}}'**
+  String clSumActive(int count);
+
+  /// No description provided for @clSumRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 requested} other{{count} requested}}'**
+  String clSumRequested(int count);
+
+  /// No description provided for @clSumFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 with a failed payment} other{{count} with a failed payment}}'**
+  String clSumFailed(int count);
+
+  /// No description provided for @clSumEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'1 ends on {date}'**
+  String clSumEnds(String date);
+
+  /// No description provided for @clSumEndsMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ending'**
+  String clSumEndsMany(String count);
+
+  /// No description provided for @clManageNoteMany.
+  ///
+  /// In en, this message translates to:
+  /// **'One charge per account, each on the day of its workspace.'**
+  String get clManageNoteMany;
+
+  /// No description provided for @clManageNoteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One charge a month, on the day of its workspace.'**
+  String get clManageNoteOne;
+
+  /// No description provided for @clAccountsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your accounts ({count})'**
+  String clAccountsSection(String count);
+
+  /// No description provided for @clAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get clAccountSection;
+
+  /// No description provided for @clCardWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace {workspace}, charges on day {day}'**
+  String clCardWorkspace(String workspace, String day);
+
+  /// No description provided for @clCardWorkspaceNoDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace {workspace}'**
+  String clCardWorkspaceNoDay(String workspace);
+
+  /// No description provided for @clPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly price'**
+  String get clPrice;
+
+  /// No description provided for @clNextCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge'**
+  String get clNextCharge;
+
+  /// No description provided for @clCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get clCard;
+
+  /// No description provided for @clLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get clLastDay;
+
+  /// No description provided for @clNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get clNone;
+
+  /// No description provided for @clAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay'**
+  String get clAmountDue;
+
+  /// No description provided for @clSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get clSetup;
+
+  /// No description provided for @clSetupValue.
+  ///
+  /// In en, this message translates to:
+  /// **'By hand, within 24 h'**
+  String get clSetupValue;
+
+  /// No description provided for @clInviteLead.
+  ///
+  /// In en, this message translates to:
+  /// **'You get an invitation at your @multitecua.com address.'**
+  String get clInviteLead;
+
+  /// No description provided for @clInviteText.
+  ///
+  /// In en, this message translates to:
+  /// **'When you join, choose «Keep both accounts».'**
+  String get clInviteText;
+
+  /// No description provided for @clCardReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Card and receipts'**
+  String get clCardReceipts;
+
+  /// No description provided for @clReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get clReceipts;
+
+  /// No description provided for @clCancelThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this account'**
+  String get clCancelThis;
+
+  /// No description provided for @clResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get clResume;
+
+  /// No description provided for @clAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another account'**
+  String get clAddAnother;
+
+  /// No description provided for @clAddAnotherSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard {standard} or Premium {premium} a month, with its own charge.'**
+  String clAddAnotherSub(String standard, String premium);
+
+  /// No description provided for @clAddBlockedEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'You have one in each workspace. When the {tier} ends on {date}, you can add another.'**
+  String clAddBlockedEnds(String tier, String date);
+
+  /// No description provided for @clAddBlockedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You have one in each workspace, the most per member.'**
+  String get clAddBlockedFull;
+
+  /// No description provided for @clInfoSeparateLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Each account is a separate subscription.'**
+  String get clInfoSeparateLead;
+
+  /// No description provided for @clInfoSeparateText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change the card, see the receipts or cancel one without touching the other.'**
+  String get clInfoSeparateText;
+
+  /// No description provided for @clInfoUpgradeLead.
+  ///
+  /// In en, this message translates to:
+  /// **'To move from Standard to Premium:'**
+  String get clInfoUpgradeLead;
+
+  /// No description provided for @clInfoUpgradeText.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel the Standard. When it ends, add a Premium. It is another account, without the chats of the old one.'**
+  String get clInfoUpgradeText;
+
+  /// No description provided for @clCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your {name}?'**
+  String clCancelConfirmTitle(String name);
+
+  /// No description provided for @clCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not charged again. You keep it until {date}. Your other accounts do not change.'**
+  String clCancelConfirmBody(String date);
+
+  /// No description provided for @clCancelConfirmBodyNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not charged again. Your other accounts do not change.'**
+  String get clCancelConfirmBodyNoDate;
+
+  /// No description provided for @clKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get clKeep;
+
+  /// No description provided for @clCancelledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. You keep it until {date}.'**
+  String clCancelledSnack(String date);
+
+  /// No description provided for @clCancelledSnackNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled.'**
+  String get clCancelledSnackNoDate;
+
+  /// No description provided for @clResumedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivated. It is charged as before.'**
+  String get clResumedSnack;
+
+  /// No description provided for @clChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your account'**
+  String get clChooseTitle;
+
+  /// No description provided for @clChooseLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Both include Claude and Claude Code with your Multitec address. Only how much you can use it changes.'**
+  String get clChooseLede;
+
+  /// No description provided for @clAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another account'**
+  String get clAddTitle;
+
+  /// No description provided for @clAddLede.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have one. The new one goes to the workspace {workspace}, which charges on day {day}, with its own charge.'**
+  String clAddLede(String workspace, String day);
+
+  /// No description provided for @clNewType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of the new account'**
+  String get clNewType;
+
+  /// No description provided for @clCodeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Code included'**
+  String get clCodeIncluded;
+
+  /// No description provided for @clDailyUse.
+  ///
+  /// In en, this message translates to:
+  /// **'For daily, moderate use'**
+  String get clDailyUse;
+
+  /// No description provided for @clListPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{list} if you bought it yourself: you pay {pct} less'**
+  String clListPrice(String list, String pct);
+
+  /// No description provided for @clMoreUse.
+  ///
+  /// In en, this message translates to:
+  /// **'More use'**
+  String get clMoreUse;
+
+  /// No description provided for @clPayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay today'**
+  String get clPayToday;
+
+  /// No description provided for @clFreeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}'**
+  String clFreeUntil(String date);
+
+  /// No description provided for @clUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get clUnavailable;
+
+  /// No description provided for @clWhatYouPay.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay'**
+  String get clWhatYouPay;
+
+  /// No description provided for @clTodayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {from} to {to}'**
+  String clTodayRange(String from, String to);
+
+  /// No description provided for @clAfterEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Then on day {day} each month (the day of your workspace, {workspace})'**
+  String clAfterEvery(String day, String workspace);
+
+  /// No description provided for @clCancelRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get clCancelRow;
+
+  /// No description provided for @clCancelAnytime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get clCancelAnytime;
+
+  /// No description provided for @clSetupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is set up by hand within 24 hours. {free} accounts left.'**
+  String clSetupNote(String free);
+
+  /// No description provided for @clPayAndRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and request {tier}'**
+  String clPayAndRequest(String amount, String tier);
+
+  /// No description provided for @clPayAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and add {tier}'**
+  String clPayAndAdd(String amount, String tier);
+
+  /// No description provided for @clStripeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stripe opens for the secure payment.'**
+  String get clStripeNote;
+
+  /// No description provided for @clStripeNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Stripe opens. Your {tier} account does not change.'**
+  String clStripeNoteAdd(String tier);
+
+  /// No description provided for @clYourTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your total a month'**
+  String get clYourTotal;
+
+  /// No description provided for @clNowTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get clNowTotal;
+
+  /// No description provided for @clNowOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Now, on day {day}'**
+  String clNowOnDay(String day);
+
+  /// No description provided for @clWithNew.
+  ///
+  /// In en, this message translates to:
+  /// **'With the new account'**
+  String get clWithNew;
+
+  /// No description provided for @clTodayOnlyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you pay only the new one, {from} to {to}'**
+  String clTodayOnlyNew(String from, String to);
+
+  /// No description provided for @clAfterNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the new one on day {day}'**
+  String clAfterNew(String day);
+
+  /// No description provided for @clBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you add it'**
+  String get clBefore;
+
+  /// No description provided for @clB1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Same address, separate accounts'**
+  String get clB1Title;
+
+  /// No description provided for @clB1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'You switch workspace from your account menu in Claude.'**
+  String get clB1Sub;
+
+  /// No description provided for @clB2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'When you join, choose «Keep both accounts»'**
+  String get clB2Title;
+
+  /// No description provided for @clB2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'The other option deletes your personal Claude account.'**
+  String get clB2Sub;
+
+  /// No description provided for @clB3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate chats and projects'**
+  String get clB3Title;
+
+  /// No description provided for @clB3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'What you do in one account does not appear in the other.'**
+  String get clB3Sub;
+
+  /// No description provided for @clCheckoutOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the payment in Stripe and come back here.'**
+  String get clCheckoutOpened;
+
+  /// No description provided for @clCannotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'An account cannot be added now.'**
+  String get clCannotAdd;
+
+  /// No description provided for @svTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get svTitle;
+
+  /// No description provided for @svLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you have as a member, in one place.'**
+  String get svLede;
+
+  /// No description provided for @svSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {count} services'**
+  String svSearch(String count);
+
+  /// No description provided for @svAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get svAll;
+
+  /// No description provided for @svChipMultitec.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec'**
+  String get svChipMultitec;
+
+  /// No description provided for @svChipGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get svChipGoogle;
+
+  /// No description provided for @svChipCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get svChipCommunity;
+
+  /// No description provided for @svGroupSubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscriptions'**
+  String get svGroupSubs;
+
+  /// No description provided for @svGroupMultitec.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec services'**
+  String get svGroupMultitec;
+
+  /// No description provided for @svGroupGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Workspace'**
+  String get svGroupGoogle;
+
+  /// No description provided for @svGroupCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get svGroupCommunity;
+
+  /// No description provided for @svGroupBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get svGroupBoard;
+
+  /// No description provided for @svFeeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String svFeeSub(String date);
+
+  /// No description provided for @svFeeSubNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a member'**
+  String get svFeeSubNone;
+
+  /// No description provided for @svNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No service matches'**
+  String get svNoResults;
+
+  /// No description provided for @svMinecraftOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online, {count} players'**
+  String svMinecraftOnline(String count);
+
+  /// No description provided for @svMinecraftOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline now'**
+  String get svMinecraftOffline;
+
+  /// No description provided for @svMinecraftSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The association\'s server'**
+  String get svMinecraftSub;
+
+  /// No description provided for @svBooksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} books to read'**
+  String svBooksCount(String count);
+
+  /// No description provided for @svBooksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Books to read'**
+  String get svBooksSub;
+
+  /// No description provided for @svInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec info'**
+  String get svInfoTitle;
+
+  /// No description provided for @svInfoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides and documents for members'**
+  String get svInfoSub;
+
+  /// No description provided for @svPortalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Member portal'**
+  String get svPortalTitle;
+
+  /// No description provided for @svPortalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The classic member panel'**
+  String get svPortalSub;
+
+  /// No description provided for @svMailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail'**
+  String get svMailTitle;
+
+  /// No description provided for @svMailSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your @multitecua.com account'**
+  String get svMailSub;
+
+  /// No description provided for @svCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get svCalendarTitle;
+
+  /// No description provided for @svCalendarSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Events and meetings'**
+  String get svCalendarSub;
+
+  /// No description provided for @svDriveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec Drive'**
+  String get svDriveTitle;
+
+  /// No description provided for @svDriveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The association\'s documents'**
+  String get svDriveSub;
+
+  /// No description provided for @svChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Chat'**
+  String get svChatTitle;
+
+  /// No description provided for @svChatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The association\'s chat'**
+  String get svChatSub;
+
+  /// No description provided for @svDirectoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Member directory'**
+  String get svDirectoryTitle;
+
+  /// No description provided for @svDirectorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is who in Multitec'**
+  String get svDirectorySub;
+
+  /// No description provided for @svDiscordOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} online · voice and channels'**
+  String svDiscordOnline(String count);
+
+  /// No description provided for @svDiscordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and channels'**
+  String get svDiscordSub;
+
+  /// No description provided for @svWebSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The public website and the agenda'**
+  String get svWebSub;
+
+  /// No description provided for @svClaudeBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude: board view'**
+  String get svClaudeBoardTitle;
+
+  /// No description provided for @svClaudeBoardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Free accounts and requests'**
+  String get svClaudeBoardSub;
+
+  /// No description provided for @svCmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Website editor'**
+  String get svCmsTitle;
+
+  /// No description provided for @svCmsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Content of multitecua.com'**
+  String get svCmsSub;
+
+  /// No description provided for @svLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get svLibraryTitle;
+
+  /// No description provided for @yoMemberKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Multitec member'**
+  String get yoMemberKicker;
+
+  /// No description provided for @yoChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get yoChangePhoto;
+
+  /// No description provided for @yoChangePhotoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your Google account'**
+  String get yoChangePhotoSub;
+
+  /// No description provided for @yoNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Member no.'**
+  String get yoNumberLabel;
+
+  /// No description provided for @yoNotifyChargesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Before each charge and if a payment fails.'**
+  String get yoNotifyChargesSub;
+
+  /// No description provided for @yoNotifyEventsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When an event is added to the agenda.'**
+  String get yoNotifyEventsSub;
+
+  /// No description provided for @yoNotifyClaudeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'New, cancelled and changed accounts.'**
+  String get yoNotifyClaudeSub;
+
+  /// No description provided for @yoAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get yoAppearance;
+
+  /// No description provided for @yoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get yoLanguage;
+
+  /// No description provided for @yoAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get yoAccountSection;
+
+  /// No description provided for @yoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'My payments'**
+  String get yoPayments;
+
+  /// No description provided for @yoPaymentsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee and Claude, with their receipts'**
+  String get yoPaymentsSub;
+
+  /// No description provided for @yoApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My application'**
+  String get yoApplicationTitle;
+
+  /// No description provided for @yoHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and ideas'**
+  String get yoHelpTitle;
+
+  /// No description provided for @yoHelpSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem or suggest an idea'**
+  String get yoHelpSub;
+
+  /// No description provided for @yoSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get yoSignOut;
+
+  /// No description provided for @yoSignOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You leave the app on this device'**
+  String get yoSignOutSub;
+
+  /// No description provided for @yoLeaveNote2.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes you to Cancel fee. You keep the days already paid.'**
+  String get yoLeaveNote2;
+
+  /// No description provided for @phNoPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile photo'**
+  String get phNoPhotoTitle;
+
+  /// No description provided for @phPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile photo'**
+  String get phPhotoTitle;
+
+  /// No description provided for @phBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app uses the photo of your @multitecua.com Google account. When you change it there, it shows here by itself.'**
+  String get phBody;
+
+  /// No description provided for @phButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo in Google'**
+  String get phButton;
+
+  /// No description provided for @phNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens myaccount.google.com, outside the app.'**
+  String get phNote;
+
+  /// No description provided for @phClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get phClose;
+
+  /// No description provided for @avatarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile: {name}'**
+  String avatarLabel(String name);
+
+  /// No description provided for @railMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member no. {number}'**
+  String railMember(String number);
+
+  /// No description provided for @navNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get navNotices;
 }
 
 class _AppLocalizationsDelegate

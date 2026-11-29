@@ -53,12 +53,12 @@ void main() {
         () => mockRepository.getScheduleItemsByType(any(), any()),
       ).thenAnswer((_) async => Success(tPaginatedResult));
 
-      await usecase(type: type, cursor: cursor, limit: limit);
+      await usecase(type: type, cursor: cursor);
 
       verify(
         () => mockRepository.getScheduleItemsByType(
           type,
-          const PaginationParams(cursor: cursor, limit: limit),
+          const PaginationParams(cursor: cursor),
         ),
       ).called(1);
     });

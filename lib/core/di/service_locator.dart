@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
 import 'package:multitec_app/core/config/server_features.dart';
@@ -68,6 +69,7 @@ import 'package:multitec_app/features/subscriptions/data/repositories/http_subsc
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
@@ -262,6 +264,11 @@ Future<void> serviceLocatorSetUp() async {
         locator<MtApiClient>(),
         locator<Clock>(),
         features: locator<ServerFeatures>(),
+        // The phone shows its own Google photo (Firebase `photoURL`); the web
+        // build uses the server's same-origin copy (S-10).
+        devicePhoto: kIsWeb || Environment.webIap
+            ? null
+            : () => FirebaseAuth.instance.currentUser?.photoURL,
       ),
     );
   } else {
@@ -277,6 +284,9 @@ Future<void> serviceLocatorSetUp() async {
   );
   locator.registerFactory(
     () => GetMembershipUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => GetClaudeAccountsUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
     () => GetClaudeSeatUseCase(locator<SubscriptionsRepository>()),
@@ -318,7 +328,7 @@ Future<void> serviceLocatorSetUp() async {
     () => SubscriptionsCubit(
       getProfile: locator<GetProfileUseCase>(),
       getMembership: locator<GetMembershipUseCase>(),
-      getClaudeSeat: locator<GetClaudeSeatUseCase>(),
+      getClaudeAccounts: locator<GetClaudeAccountsUseCase>(),
       clock: locator<Clock>(),
     ),
   );

@@ -119,7 +119,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
         verify: (_) {
@@ -202,7 +201,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: [tScheduleItem1],
-            hasMore: true,
           ),
           JoinedSchedulesState(
             status: RequestStatus.loading,
@@ -247,7 +245,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: [tScheduleItem1],
-            hasMore: true,
           ),
           JoinedSchedulesState(items: [tScheduleItem1]),
           JoinedSchedulesState(
@@ -257,7 +254,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
       );
@@ -284,7 +280,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
         ],
         verify: (_) {
@@ -355,7 +350,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
           JoinedSchedulesState(
             status: RequestStatus.success,
@@ -387,7 +381,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
           JoinedSchedulesState(
             status: RequestStatus.success,
@@ -422,7 +415,6 @@ void main() {
           JoinedSchedulesState(
             status: RequestStatus.success,
             items: tScheduleItems,
-            hasMore: true,
           ),
           JoinedSchedulesState(
             status: RequestStatus.success,

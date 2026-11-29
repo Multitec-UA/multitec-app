@@ -13,6 +13,7 @@ import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
@@ -82,7 +83,7 @@ class TestKit {
     subscriptions = SubscriptionsCubit(
       getProfile: GetProfileUseCase(repo),
       getMembership: GetMembershipUseCase(repo),
-      getClaudeSeat: GetClaudeSeatUseCase(repo),
+      getClaudeAccounts: GetClaudeAccountsUseCase(repo),
       clock: testClock,
     );
   }

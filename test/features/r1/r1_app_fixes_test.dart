@@ -27,6 +27,7 @@ import 'package:multitec_app/features/subscriptions/data/repositories/http_subsc
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_seat_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
@@ -43,6 +44,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_
 import 'package:multitec_app/features/subscriptions/presentation/screens/fee_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../helpers/pump_mt.dart';
@@ -352,13 +354,13 @@ void main() {
       final subs = SubscriptionsCubit(
         getProfile: GetProfileUseCase(repo),
         getMembership: GetMembershipUseCase(repo),
-        getClaudeSeat: GetClaudeSeatUseCase(repo),
+        getClaudeAccounts: GetClaudeAccountsUseCase(repo),
         clock: testClock,
       );
       addTearDown(subs.close);
       await subs.load();
       expect(subs.state.hasData, isTrue);
-      expect(subs.state.seatMissing, isTrue);
+      expect(subs.state.claudeMissing, isTrue);
       expect(subs.state.isStale, isFalse);
       await tester.pumpMt(
         PlanesScreen(
@@ -369,7 +371,7 @@ void main() {
         providers: [BlocProvider<SubscriptionsCubit>.value(value: subs)],
       );
       expect(find.byType(FeeSubscriptionCard), findsOneWidget);
-      expect(find.byType(SeatErrorCard), findsOneWidget);
+      expect(tester.widget<ClaudeBand>(find.byType(ClaudeBand)).failed, isTrue);
       expect(find.text('Sin plaza'), findsNothing);
     });
 

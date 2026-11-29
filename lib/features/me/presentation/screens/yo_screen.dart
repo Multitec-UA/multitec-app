@@ -6,7 +6,7 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
-import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/me/presentation/widgets/photo_sheet.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
@@ -44,7 +44,9 @@ class YoNavigation {
   final VoidCallback signOut;
 }
 
-/// Mockup 14: who am I in Multitec. Member card, my things, settings, leave.
+/// Yo (v2 mockups 11 and 11b): member card with the Google photo and
+/// "Cambiar foto", notices as setting rows with the new switches, appearance
+/// and language, the account rows and "Salir de Multitec".
 class YoScreen extends StatelessWidget {
   const YoScreen({required this.nav, this.clock = DateTime.now, super.key});
 
@@ -56,199 +58,177 @@ class YoScreen extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.mtColors;
     final subs = context.watch<SubscriptionsCubit>().state;
-    final unread = context.watch<NotificationsCubit>().state.unread;
     final prefs = context.watch<NotificationPrefsCubit>();
     final theme = context.watch<ThemeCubit>().state;
     final locale = context.watch<LocaleCubit>().state;
     final profile = subs.profile;
     final m = subs.membership;
     final isMember = profile?.role.isMember ?? false;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        if (profile != null && m != null)
-          MemberCard(profile: profile, membership: m)
-        // `/me` failed: say so where the card goes, instead of nothing.
-        else if (subs.isError)
-          MtEmptyState(
-            title: l10n.errorCardTitle,
-            body: l10n.errorCardBody,
-            icon: Icons.cloud_off_rounded,
-            actionLabel: l10n.retry,
-            onAction: context.read<SubscriptionsCubit>().load,
-          )
-        else if (subs.isLoading || subs.status.isInitial)
-          const MtSkeleton(height: 180, radius: 14),
-        const SizedBox(height: 8),
-        if (isMember)
-          MtActionTile(
-            icon: Icons.credit_card,
-            title: l10n.yoFee,
-            subtitle: m?.paidUntil == null
-                ? null
-                : l10n.yoFeeSub(MtFormat.date(context, m!.paidUntil!)),
-            onTap: nav.fee,
-          ),
-        if (m?.application != null)
-          MtActionTile(
-            icon: Icons.groups_outlined,
-            title: l10n.applicationTitle,
-            subtitle: switch (m!.application!) {
-              ApplicationOutcome.pending => l10n.yoApplicationPending,
-              ApplicationOutcome.approved =>
-                m.startedAt == null
-                    ? l10n.yoApplicationApproved
-                    : l10n.yoApplicationApprovedOn(
-                        MtFormat.date(context, m.startedAt!),
-                      ),
-              ApplicationOutcome.rejected => l10n.yoApplicationRejected,
-              ApplicationOutcome.refunded => l10n.yoApplicationRefunded,
-            },
-            onTap: nav.application,
-          ),
-        MtActionTile(
-          icon: Icons.notifications,
-          title: l10n.yoNotices,
-          subtitle: unread == 0
-              ? l10n.yoNoticesNone
-              : l10n.yoNoticesUnread(unread),
-          onTap: nav.notifications,
+    final width = MediaQuery.sizeOf(context).width;
+    final rows = <(IconData, String, String?, MtRowTrail, VoidCallback)>[
+      (
+        Icons.photo_camera,
+        l10n.yoChangePhoto,
+        l10n.yoChangePhotoSub,
+        MtRowTrail.external,
+        () => showPhotoSheet(context, profile),
+      ),
+      if (isMember)
+        (
+          Icons.receipt_long,
+          l10n.yoPayments,
+          l10n.yoPaymentsSub,
+          MtRowTrail.inApp,
+          nav.fee,
         ),
-        const SizedBox(height: 16),
-        MtSectionHeader(l10n.yoSettings),
-        _SettingRow(
-          label: l10n.yoTheme,
-          child: MtSegmented<ThemeMode>(
-            options: [
-              (ThemeMode.light, l10n.yoThemeLight),
-              (ThemeMode.system, l10n.yoThemeSystem),
-              (ThemeMode.dark, l10n.yoThemeDark),
+      if (m?.application != null)
+        (
+          Icons.description,
+          l10n.yoApplicationTitle,
+          switch (m!.application!) {
+            ApplicationOutcome.pending => l10n.yoApplicationPending,
+            ApplicationOutcome.approved =>
+              m.startedAt == null
+                  ? l10n.yoApplicationApproved
+                  : l10n.yoApplicationApprovedOn(
+                      MtFormat.date(context, m.startedAt!),
+                    ),
+            ApplicationOutcome.rejected => l10n.yoApplicationRejected,
+            ApplicationOutcome.refunded => l10n.yoApplicationRefunded,
+          },
+          MtRowTrail.inApp,
+          nav.application,
+        ),
+      (
+        Icons.help,
+        l10n.yoHelpTitle,
+        l10n.yoHelpSub,
+        MtRowTrail.inApp,
+        nav.help,
+      ),
+      (
+        Icons.logout,
+        l10n.yoSignOut,
+        l10n.yoSignOutSub,
+        MtRowTrail.inApp,
+        nav.signOut,
+      ),
+    ];
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: width >= mtRailBreakpoint ? 680 : double.infinity,
+        ),
+        child: ListView(
+          padding: width >= mtRailBreakpoint
+              ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
+              : const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            if (profile != null && m != null)
+              MemberCard(profile: profile, membership: m)
+            // `/me` failed: say so where the card goes, instead of nothing.
+            else if (subs.isError)
+              MtEmptyState(
+                title: l10n.errorCardTitle,
+                body: l10n.errorCardBody,
+                icon: Icons.cloud_off_rounded,
+                actionLabel: l10n.retry,
+                onAction: context.read<SubscriptionsCubit>().load,
+              )
+            else if (subs.isLoading || subs.status.isInitial)
+              const MtSkeleton(height: 180, radius: 14),
+            MtSectionTitle(l10n.yoNotices),
+            MtBox(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  MtSettingRow(
+                    title: l10n.yoNotifyCharges,
+                    description: l10n.yoNotifyChargesSub,
+                    value: prefs.state.charges,
+                    onChanged: (v) => prefs.set(charges: v),
+                  ),
+                  MtSettingRow(
+                    title: l10n.yoNotifyEvents,
+                    description: l10n.yoNotifyEventsSub,
+                    value: prefs.state.events,
+                    onChanged: (v) => prefs.set(events: v),
+                  ),
+                  MtSettingRow(
+                    title: l10n.yoNotifyClaude,
+                    description: l10n.yoNotifyClaudeSub,
+                    value: prefs.state.claude,
+                    onChanged: (v) => prefs.set(claude: v),
+                    last: true,
+                  ),
+                ],
+              ),
+            ),
+            MtSectionTitle(l10n.yoAppearance),
+            MtSegmented<ThemeMode>(
+              options: [
+                (ThemeMode.system, l10n.yoThemeSystem, Icons.palette),
+                (ThemeMode.light, l10n.yoThemeLight, Icons.light_mode),
+                (ThemeMode.dark, l10n.yoThemeDark, Icons.dark_mode),
+              ],
+              selected: theme,
+              onSelected: context.read<ThemeCubit>().setThemeMode,
+            ),
+            MtSectionTitle(l10n.yoLanguage),
+            MtSegmented<String>(
+              options: const [('es', 'Español', null), ('en', 'English', null)],
+              selected: locale?.languageCode ?? 'es',
+              onSelected: (v) =>
+                  context.read<LocaleCubit>().setLocale(Locale(v)),
+            ),
+            MtSectionTitle(l10n.yoAccountSection),
+            MtBox(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++)
+                    MtListRow(
+                      leading: MtHexIcon(rows[i].$1),
+                      title: rows[i].$2,
+                      subtitle: rows[i].$3,
+                      trail: rows[i].$4,
+                      onTap: rows[i].$5,
+                      last: i == rows.length - 1,
+                    ),
+                ],
+              ),
+            ),
+            if (isMember) ...[
+              const SizedBox(height: 24),
+              MtBtn(
+                label: l10n.yoLeave,
+                kind: MtBtnKind.danger,
+                onPressed: nav.leave,
+                expand: true,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.yoLeaveNote2,
+                  style: TextStyle(
+                    fontSize: MtFontSize.sm,
+                    height: 1.4,
+                    color: c.textDim,
+                  ),
+                ),
+              ),
             ],
-            selected: theme,
-            onSelected: context.read<ThemeCubit>().setThemeMode,
-          ),
+          ],
         ),
-        Divider(height: 1, color: c.line),
-        _SettingRow(
-          label: l10n.languageTitle,
-          child: MtSegmented<String>(
-            options: const [('es', 'Español'), ('en', 'English')],
-            selected: locale?.languageCode ?? 'es',
-            onSelected: (v) => context.read<LocaleCubit>().setLocale(Locale(v)),
-          ),
-        ),
-        Divider(height: 1, color: c.line),
-        _ToggleRow(
-          label: l10n.yoNotifyCharges,
-          value: prefs.state.charges,
-          onChanged: (v) => prefs.set(charges: v),
-        ),
-        Divider(height: 1, color: c.line),
-        _ToggleRow(
-          label: l10n.yoNotifyEvents,
-          value: prefs.state.events,
-          onChanged: (v) => prefs.set(events: v),
-        ),
-        Divider(height: 1, color: c.line),
-        _ToggleRow(
-          label: l10n.yoNotifyClaude,
-          value: prefs.state.claude,
-          onChanged: (v) => prefs.set(claude: v),
-        ),
-        const SizedBox(height: 16),
-        MtActionTile(
-          icon: Icons.info_outline,
-          title: l10n.yoHelp,
-          onTap: nav.help,
-        ),
-        MtActionTile(
-          icon: Icons.logout,
-          title: l10n.signOut,
-          onTap: nav.signOut,
-        ),
-        if (isMember) ...[
-          const SizedBox(height: 16),
-          OutlinedButton(onPressed: nav.leave, child: Text(l10n.yoLeave)),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l10n.yoLeaveNote,
-              style: TextStyle(
-                fontSize: MtFontSize.base,
-                height: 1.4,
-                color: c.textDim,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: MtFontSize.md,
-                fontWeight: FontWeight.w700,
-                color: c.text,
-              ),
-            ),
-          ),
-          child,
-        ],
       ),
     );
   }
 }
 
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: MtFontSize.md,
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
-        ),
-        MtToggle(value: value, onChanged: onChanged, label: label),
-      ],
-    );
-  }
-}
-
-/// Dark member card with a decorative red hexagon and the QR mark.
+/// The member card (`MtMemberCard`): light Gris 5, dark Rojo 5 with a Rojo 1
+/// edge; the Google photo (or the silhouette) with "Cambiar foto", then the
+/// member number and date in Martian Mono and the QR on white.
 class MemberCard extends StatelessWidget {
   const MemberCard({
     required this.profile,
@@ -264,126 +244,153 @@ class MemberCard extends StatelessWidget {
     final l10n = context.l10n;
     final isMember = profile.role.isMember;
     final until = membership.paidUntil;
-    final ok = membership.state.grantsAccess;
-    const dim = MtPalette.gris;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    // In dark mode the card is the page's colour: the 1 px line the other
-    // cards have gives it an edge.
+    const dim = MtPalette.gris;
+    final mono = mtMono(MtPalette.gris1, MtFontSize.base);
     return Container(
-      foregroundDecoration: dark
-          ? BoxDecoration(
-              borderRadius: context.mtShape.radiusXl,
-              border: Border.all(color: context.mtColors.line),
-            )
-          : null,
-      child: ClipRRect(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: dark ? MtPalette.rojo5 : MtPalette.gris5,
         borderRadius: context.mtShape.radiusXl,
-        child: Container(
-          color: MtPalette.gris5,
-          constraints: const BoxConstraints(minHeight: 232),
-          padding: const EdgeInsets.all(20),
-          child: Stack(
+        border: Border.all(color: dark ? MtPalette.rojo1 : MtPalette.gris4),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Positioned(
-                right: -60,
-                top: -40,
-                child: Container(
-                  width: 190,
-                  height: 170,
-                  decoration: ShapeDecoration(
-                    shape: const MtHexagon(),
-                    color: MtPalette.rojo.withValues(alpha: 0.85),
-                  ),
-                ),
+              MtAvatar(
+                url: profile.photoUrl,
+                size: MtAvatarSize.large,
+                onBand: true,
+                semanticLabel: l10n.avatarLabel(profile.displayName),
+                onTap: () => showPhotoSheet(context, profile),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The kicker and the name keep clear of the hexagon, even on
-                  // a 360 px phone.
-                  Padding(
-                    padding: const EdgeInsets.only(right: _hexClearance),
-                    child: Text(
-                      (isMember ? l10n.yoCardMember : l10n.yoCardVisitor)
-                          .toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: MtFontSize.sm,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2.4,
-                        color: MtPalette.rojo1,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Padding(
-                    padding: const EdgeInsets.only(right: _hexClearance),
-                    child: Text(
-                      profile.firstName.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: MtFontSize.xl,
-                        fontWeight: FontWeight.w700,
-                        color: MtPalette.gris1,
-                      ),
-                    ),
-                  ),
-                  if (profile.memberNumber != null)
-                    Text(
-                      l10n.yoCardNumber(
-                        profile.memberNumber.toString().padLeft(4, '0'),
-                      ),
-                      style: const TextStyle(color: dim),
-                    ),
-                  const SizedBox(height: 24),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+              const SizedBox(width: 12),
+              Expanded(
+                child: InkWell(
+                  onTap: () => showPhotoSheet(context, profile),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      Text(
+                        (isMember ? l10n.yoMemberKicker : l10n.yoCardVisitor)
+                            .toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: MtFontSize.sm,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.8,
+                          color: MtPalette.rojo1,
+                        ),
+                      ),
+                      Text(
+                        profile.displayName,
+                        style: const TextStyle(
+                          fontSize: MtFontSize.md,
+                          fontWeight: FontWeight.w700,
+                          color: MtPalette.gris1,
+                        ),
+                      ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 28),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (until != null) ...[
-                              Text(
-                                l10n.yoCardValidUntil,
-                                style: const TextStyle(color: dim),
+                            const Icon(
+                              Icons.photo_camera,
+                              size: 16,
+                              color: MtPalette.rojo1,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.yoChangePhoto,
+                              style: const TextStyle(
+                                fontSize: MtFontSize.sm,
+                                fontWeight: FontWeight.w700,
+                                color: MtPalette.rojo1,
                               ),
-                              Text(
-                                MtFormat.date(context, until),
-                                style: const TextStyle(
-                                  fontSize: MtFontSize.md,
-                                  fontWeight: FontWeight.w700,
-                                  color: MtPalette.gris1,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              MtStatusPill(
-                                label: ok
-                                    ? l10n.yoCardPaid
-                                    : l10n.feeStatusExpired,
-                                tone: ok ? MtTone.neutral : MtTone.alarm,
-                                textColor: ok
-                                    ? MtPalette.gris1
-                                    : MtPalette.rojo1,
-                              ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
-                      if (isMember)
-                        MtQrMark(
-                          data:
-                              'https://multitecua.com/socio/verificar?n=${profile.memberNumber ?? 0}',
-                        ),
                     ],
                   ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Container(height: 1, color: dark ? MtPalette.rojo4 : MtPalette.gris4),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (profile.memberNumber != null)
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${l10n.yoNumberLabel} '),
+                            TextSpan(
+                              text: profile.memberNumber.toString().padLeft(
+                                4,
+                                '0',
+                              ),
+                              style: mono,
+                            ),
+                          ],
+                        ),
+                        style: const TextStyle(
+                          fontSize: MtFontSize.sm,
+                          color: dim,
+                        ),
+                      ),
+                    if (until != null) ...[
+                      const SizedBox(height: 8),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${l10n.yoCardValidUntil} '),
+                            TextSpan(
+                              text: MtFormat.date(context, until),
+                              style: mono,
+                            ),
+                          ],
+                        ),
+                        style: const TextStyle(
+                          fontSize: MtFontSize.sm,
+                          color: dim,
+                        ),
+                      ),
+                    ],
+                    if (!membership.state.grantsAccess) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.feeStatusExpired.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: MtFontSize.sm,
+                          fontWeight: FontWeight.w700,
+                          color: MtPalette.rojo1,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (isMember)
+                MtQrMark(
+                  size: 84,
+                  data:
+                      'https://multitecua.com/socio/verificar?n=${profile.memberNumber ?? 0}',
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
-
-  /// Room the hexagon takes on the right of the card's top lines.
-  static const double _hexClearance = 112;
 }

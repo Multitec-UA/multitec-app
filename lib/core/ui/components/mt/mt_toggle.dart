@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/components/mt/mt_switch.dart';
 
-/// On/off switch with a square thumb, 44 px tap target.
+/// Old name of the switch; it draws the v2 [MtSwitch] (S-4).
 class MtToggle extends StatelessWidget {
   const MtToggle({
     required this.value,
@@ -15,41 +15,6 @@ class MtToggle extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    return Semantics(
-      toggled: value,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: () => onChanged(!value),
-        child: SizedBox(
-          width: 64,
-          height: 48,
-          child: Center(
-            child: AnimatedContainer(
-              duration: MtMotion.of(context),
-              curve: MtMotion.ease,
-              width: 52,
-              height: 30,
-              padding: const EdgeInsets.all(3),
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: value ? c.accent : c.line,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: value ? c.onAccent : c.textDim,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      MtSwitch(value: value, onChanged: onChanged, label: label);
 }

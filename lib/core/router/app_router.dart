@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
+import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
@@ -22,21 +23,21 @@ import 'package:multitec_app/features/notifications/presentation/screens/notific
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/application_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/claude_choose_screen.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/claude_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/fee_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/join_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/payments_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_cancel_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_manage_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 enum AppRoute {
@@ -91,6 +92,28 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
   waitlist: () => joinWaitlist(context),
   seatPayments: () => openSeatPortal(context),
 );
+
+/// Where the Claude band's buttons lead (S-6).
+ClaudeNav _claudeNav(BuildContext context) => ClaudeNav(
+  manage: () => context.push(AppRoute.seat.path),
+  choose: () => context.push(AppRoute.seatRequest.path),
+  add: () => context.push(AppRoute.seatRequest.path),
+  portal: (id) => openClaudePortal(context, id),
+  waitlist: () => joinWaitlist(context),
+);
+
+/// Card and receipts of one Claude account: its own Stripe portal.
+Future<void> openClaudePortal(BuildContext context, String id) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final r = await locator<SubscriptionsRepository>().claudeAccountPortal(id);
+  if (!context.mounted) return;
+  r.when(
+    (uri) => openExternal(context, uri),
+    (f) => messenger.showSnackBar(
+      SnackBar(content: Text(f.toLocalizedMessage(context))),
+    ),
+  );
+}
 
 Clock get _clock => locator<Clock>();
 
@@ -242,12 +265,9 @@ final goRouter = GoRouter(
               pageBuilder: (context, state) => NoTransitionPage(
                 child: ServicesScreen(
                   clock: _clock,
+                  claudeNav: _claudeNav(context),
+                  onFee: () => context.push(AppRoute.fee.path),
                   onMinecraft: () => context.push(AppRoute.minecraft.path),
-                  onClaude: (seat) => context.push(
-                    seat == null || seat.state.canRequest
-                        ? AppRoute.seatRequest.path
-                        : AppRoute.seat.path,
-                  ),
                 ),
               ),
             ),
@@ -327,38 +347,18 @@ final goRouter = GoRouter(
     _page(AppRoute.application, (context) => const ApplicationScreen()),
     _page(
       AppRoute.seat,
-      (context) => BlocProvider(
-        create: (_) => locator<ClaudeSeatCubit>()..load(),
-        child: SeatManageScreen(
-          clock: _clock,
-          onCancel: () => context.push(AppRoute.seatCancel.path),
-          onRequest: () => context.push(AppRoute.seatRequest.path),
-        ),
+      (context) => ClaudeManageScreen(
+        onAdd: () => context.push(AppRoute.seatRequest.path),
+        onChoose: () => context.push(AppRoute.seatRequest.path),
       ),
     ),
-    _page(
-      AppRoute.seatRequest,
-      (context) => BlocProvider(
-        create: (_) => locator<ClaudeSeatCubit>()..load(),
-        child: SeatRequestScreen(clock: _clock),
-      ),
-    ),
+    _page(AppRoute.seatRequest, (context) => const ClaudeChooseScreen()),
+    // The old single-seat cancel flow: each account now cancels on its own
+    // card in the manage screen.
     GoRoute(
       name: AppRoute.seatCancel.name,
       path: AppRoute.seatCancel.path,
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) {
-        final step = Environment.demoMode ? _demoStep(state) : null;
-        return BlocProvider(
-          create: (_) => locator<ClaudeSeatCubit>()..load(),
-          child: SeatCancelScreen(
-            clock: _clock,
-            onDone: () => context.go(AppRoute.planes.path),
-            initialStep: step == '2' || step == 'done' ? 1 : 0,
-            autoConfirm: step == 'done',
-          ),
-        );
-      },
+      redirect: (_, _) => AppRoute.seat.path,
     ),
     _page(
       AppRoute.minecraft,

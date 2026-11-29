@@ -1,10 +1,12 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
@@ -37,7 +39,25 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   ClaudeSeatState? _seatOverride;
   ClaudeTier? _seatTierOverride;
 
+  /// The Claude accounts shown (S-6): `?claude=<DemoClaude>` in the demo web
+  /// build, else derived from the scenario.
+  late final DemoClaudeAccounts _claude = DemoClaudeAccounts(_claudeKind());
+
+  /// Tests and the demo pick the Claude state here.
+  DemoClaudeAccounts get claudeDemo => _claude;
+
+  DemoClaude _claudeKind() =>
+      DemoClaude.fromName(Uri.base.queryParameters['claude']) ??
+      switch (_s) {
+        DemoScenario.seatPaymentFailed => DemoClaude.failed,
+        DemoScenario.programmeFull => DemoClaude.full,
+        _ when _visitor => DemoClaude.none,
+        DemoScenario.pendingApproval => DemoClaude.none,
+        _ => DemoClaude.two,
+      };
+
   void _reset() {
+    _claude.kind = _claudeKind();
     _membershipCancelled = false;
     _seatOverride = null;
     _seatTierOverride = null;
@@ -84,6 +104,12 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         },
         emailDomain: _visitor ? 'gmail.com' : 'multitecua.com',
         memberNumber: _visitor ? null : 1042,
+        fullName: 'Lucía Martín',
+        // `?photo=0` shows the silhouette.
+        photoUrl: Uri.base.queryParameters['photo'] == '0'
+            ? null
+            : 'asset:assets/pngs/avatar_demo.png',
+        changePhotoUrl: 'https://myaccount.google.com/personal-info',
       ),
     );
   }
@@ -307,4 +333,32 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
     _seatOverride = ClaudeSeatState.cancelling;
     return const Success(null);
   }
+
+  // ---- Claude accounts (S-6) ----
+
+  @override
+  Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts() async {
+    if (_down) return _offline();
+    return Success(_claude.build(_clock()));
+  }
+
+  @override
+  Future<Result<Uri, Failure>> addClaudeAccount(ClaudeTier tier) async =>
+      Success(Uri.parse('https://claude.multitecua.com/?lang=es'));
+
+  @override
+  Future<Result<Uri?, Failure>> cancelClaudeAccount(String id) async {
+    _claude.setCancelled(id, value: true);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<Uri?, Failure>> resumeClaudeAccount(String id) async {
+    _claude.setCancelled(id, value: false);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<Uri, Failure>> claudeAccountPortal(String id) async =>
+      Success(_demoPage);
 }
