@@ -106,33 +106,15 @@ class _ScaffoldWithNestedNavigationState
         // Desktop (>= 1024 px): the side rail with the brand, the tabs, the
         // notices and the member at the bottom; no top bar, no bottom bar.
         if (MediaQuery.sizeOf(context).width >= mtRailBreakpoint) {
-          final railItems = [
-            ...items,
-            MtNavItem(
-              label: l10n.navNotices,
-              icon: Icons.notifications_none,
-              activeIcon: Icons.notifications,
-              badge: unread > 0,
-            ),
-          ];
           return Scaffold(
             body: SafeArea(
               child: Row(
                 children: [
-                  MtSideRail(
-                    items: railItems,
+                  ShellRail(
                     current: current,
-                    onTap: (i) => i == items.length
-                        ? GoRouter.of(context).push(AppRoute.notifications.path)
-                        : openTab(i),
-                    member: profile == null
-                        ? null
-                        : _RailMember(
-                            name: profile.displayName,
-                            number: profile.memberNumber,
-                            photoUrl: profile.photoUrl,
-                            onTap: () => showPhotoSheet(context, profile),
-                          ),
+                    onTab: openTab,
+                    onNotices: () =>
+                        GoRouter.of(context).push(AppRoute.notifications.path),
                   ),
                   Expanded(child: navigationShell),
                 ],
@@ -170,6 +152,142 @@ class _ScaffoldWithNestedNavigationState
           ),
         );
       },
+    );
+  }
+}
+
+/// The tab a rail item stands for (the board tab only for the junta).
+enum RailTab { planes, agenda, services, me, board, notices }
+
+/// Path of the first page of each tab.
+String railTabPath(RailTab t) => switch (t) {
+  RailTab.planes => AppRoute.planes.path,
+  RailTab.agenda => AppRoute.agenda.path,
+  RailTab.services => AppRoute.services.path,
+  RailTab.me => AppRoute.me.path,
+  RailTab.board => AppRoute.board.path,
+  RailTab.notices => AppRoute.notifications.path,
+};
+
+/// Label of a tab, for the breadcrumb of a detail page.
+String railTabLabel(BuildContext context, RailTab t) {
+  final l10n = context.l10n;
+  return switch (t) {
+    RailTab.planes => l10n.navPlanes,
+    RailTab.agenda => l10n.navAgenda,
+    RailTab.services => l10n.navServices,
+    RailTab.me => l10n.navMe,
+    RailTab.board => l10n.navBoard,
+    RailTab.notices => l10n.navNotices,
+  };
+}
+
+/// The desktop rail of the app: the tabs (plus Junta for the board), "Avisos"
+/// and the member. The same widget sits beside the tabs and beside every
+/// detail page, so the navigation never goes away on a computer (DK1-3).
+class ShellRail extends StatefulWidget {
+  const ShellRail({
+    required this.current,
+    required this.onTab,
+    required this.onNotices,
+    super.key,
+  });
+
+  /// Index in the rail: the tabs in order, then "Avisos" last. Use
+  /// [ShellRail.indexOf] for a [RailTab].
+  final int current;
+  final ValueChanged<int> onTab;
+  final VoidCallback onNotices;
+
+  @override
+  State<ShellRail> createState() => _ShellRailState();
+
+  /// Rail index of [tab] for a member who is ([board]) or is not on the board.
+  static int indexOf(RailTab tab, {required bool board}) => switch (tab) {
+    RailTab.planes => 0,
+    RailTab.agenda => 1,
+    RailTab.services => 2,
+    RailTab.me => 3,
+    RailTab.board => board ? 4 : 0,
+    RailTab.notices => board ? 5 : 4,
+  };
+
+  /// The tab at rail index [i] (inverse of [indexOf]).
+  static RailTab tabAt(int i, {required bool board}) {
+    const tabs = [RailTab.planes, RailTab.agenda, RailTab.services, RailTab.me];
+    if (i < tabs.length) return tabs[i];
+    if (board && i == 4) return RailTab.board;
+    return RailTab.notices;
+  }
+}
+
+class _ShellRailState extends State<ShellRail> {
+  @override
+  void initState() {
+    super.initState();
+    // A detail page opened from its address never built the shell: the
+    // rail still needs the member (board tab, name) and the unread count.
+    final subs = context.read<SubscriptionsCubit>();
+    if (subs.state.status.isInitial) subs.load();
+    final notices = context.read<NotificationsCubit>();
+    if (notices.state.status.isInitial) notices.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = context.watch<SubscriptionsCubit>().state;
+    final isBoard = state.profile?.role.isBoard ?? false;
+    final profile = state.profile;
+    final unread = context.watch<NotificationsCubit>().state.unread;
+    final tabs = [
+      MtNavItem(
+        label: l10n.navPlanes,
+        icon: Icons.hexagon_outlined,
+        activeIcon: Icons.hexagon,
+      ),
+      MtNavItem(
+        label: l10n.navAgenda,
+        icon: Icons.calendar_today_outlined,
+        activeIcon: Icons.calendar_today,
+      ),
+      MtNavItem(
+        label: l10n.navServices,
+        icon: Icons.grid_view_outlined,
+        activeIcon: Icons.grid_view_rounded,
+      ),
+      MtNavItem(
+        label: l10n.navMe,
+        icon: Icons.person_outline,
+        activeIcon: Icons.person,
+      ),
+      if (isBoard)
+        MtNavItem(
+          label: l10n.navBoard,
+          icon: Icons.groups_outlined,
+          activeIcon: Icons.groups,
+        ),
+    ];
+    return MtSideRail(
+      items: [
+        ...tabs,
+        MtNavItem(
+          label: l10n.navNotices,
+          icon: Icons.notifications_none,
+          activeIcon: Icons.notifications,
+          badge: unread > 0,
+        ),
+      ],
+      current: widget.current.clamp(0, tabs.length),
+      onTap: (i) => i == tabs.length ? widget.onNotices() : widget.onTab(i),
+      member: profile == null
+          ? null
+          : _RailMember(
+              name: profile.displayName,
+              number: profile.memberNumber,
+              photoUrl: profile.photoUrl,
+              onTap: () => showPhotoSheet(context, profile),
+            ),
     );
   }
 }

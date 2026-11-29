@@ -4975,6 +4975,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a member yet'**
   String get yoCardNoName;
+
+  /// No description provided for @plYourPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plans'**
+  String get plYourPlans;
+
+  /// No description provided for @agendaLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Events, workshops and meetups of Multitec.'**
+  String get agendaLede;
+
+  /// No description provided for @yoLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card, your notices and your account.'**
+  String get yoLede;
+
+  /// No description provided for @yoThemeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'System follows your computer\'s mode.'**
+  String get yoThemeSub;
+
+  /// No description provided for @yoLanguageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s, not the browser\'s.'**
+  String get yoLanguageSub;
+
+  /// No description provided for @agendaUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get agendaUpcoming;
+
+  /// No description provided for @agendaPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Already happened'**
+  String get agendaPast;
+
+  /// No description provided for @eventWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get eventWhen;
+
+  /// No description provided for @eventWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get eventWhere;
+
+  /// No description provided for @eventPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get eventPrice;
+
+  /// No description provided for @eventAttending.
+  ///
+  /// In en, this message translates to:
+  /// **'Going'**
+  String get eventAttending;
+
+  /// No description provided for @juntaNoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-ups to approve. When one comes in, you review it here.'**
+  String get juntaNoPending;
 }
 
 class _AppLocalizationsDelegate

@@ -1954,5 +1954,17 @@
   "mcNoAccessTitle": "You have not allowed any connection yet.",
   "mcNoAccessBody": "Do it on minecraft.multitecua.com so you can play.",
   "mcNoAccessBodyApp": "Allow your current IP to play from here.",
-  "yoCardNoName": "Not a member yet"
+  "yoCardNoName": "Not a member yet",
+  "plYourPlans": "Your plans",
+  "agendaLede": "Events, workshops and meetups of Multitec.",
+  "yoLede": "Your card, your notices and your account.",
+  "yoThemeSub": "System follows your computer's mode.",
+  "yoLanguageSub": "The app's, not the browser's.",
+  "agendaUpcoming": "Upcoming",
+  "agendaPast": "Already happened",
+  "eventWhen": "When",
+  "eventWhere": "Where",
+  "eventPrice": "Price",
+  "eventAttending": "Going",
+  "juntaNoPending": "No sign-ups to approve. When one comes in, you review it here."
 }

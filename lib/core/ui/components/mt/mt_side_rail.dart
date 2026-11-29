@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_nav_bar.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
 
 /// Width from which the app uses the side rail instead of the bottom bar.
 const double mtRailBreakpoint = 1024;
@@ -65,55 +66,10 @@ class MtSideRail extends StatelessWidget {
           for (var i = 0; i < items.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Semantics(
-                button: true,
+              child: _RailItem(
+                item: items[i],
                 selected: i == current,
-                label: items[i].label,
-                excludeSemantics: true,
-                child: InkWell(
-                  onTap: () => onTap(i),
-                  borderRadius: context.mtShape.radius,
-                  child: Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: i == current ? c.inkRaised : null,
-                      borderRadius: context.mtShape.radius,
-                      border: i == current ? Border.all(color: c.line) : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          i == current ? items[i].activeIcon : items[i].icon,
-                          size: 22,
-                          color: i == current ? c.accent : c.textDim,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            items[i].label,
-                            style: TextStyle(
-                              fontSize: MtFontSize.base,
-                              fontWeight: i == current
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: i == current ? c.text : c.textDim,
-                            ),
-                          ),
-                        ),
-                        if (items[i].badge)
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: ShapeDecoration(
-                              shape: const MtHexagon(),
-                              color: c.accent,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+                onTap: () => onTap(i),
               ),
             ),
           const Spacer(),
@@ -126,6 +82,96 @@ class MtSideRail extends StatelessWidget {
               child: member,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// One rail item: 48 tall; hover = light Gris 1 / dark Gris 4 at 40 %; the
+/// 2 px focus ring for the keyboard (DESKTOP.md §9).
+class _RailItem extends StatefulWidget {
+  const _RailItem({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final MtNavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_RailItem> createState() => _RailItemState();
+}
+
+class _RailItemState extends State<_RailItem> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mtColors;
+    final item = widget.item;
+    final on = widget.selected;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final hoverFill = dark
+        ? MtPalette.gris4.withValues(alpha: 0.4)
+        : MtPalette.gris2.withValues(alpha: 0.6);
+    return MtFocusRing(
+      radius: context.mtShape.radius,
+      child: Semantics(
+        button: true,
+        selected: on,
+        label: item.label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHover: (h) => setState(() => _hover = h),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          borderRadius: context.mtShape.radius,
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: on
+                  ? c.inkRaised
+                  : _hover
+                  ? hoverFill
+                  : null,
+              borderRadius: context.mtShape.radius,
+              border: on ? Border.all(color: c.line) : null,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  on ? item.activeIcon : item.icon,
+                  size: 22,
+                  color: on ? c.accent : c.textDim,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.label,
+                    style: TextStyle(
+                      fontSize: MtFontSize.base,
+                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                      color: on || _hover ? c.text : c.textDim,
+                    ),
+                  ),
+                ),
+                if (item.badge)
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: ShapeDecoration(
+                      shape: const MtHexagon(),
+                      color: c.accent,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

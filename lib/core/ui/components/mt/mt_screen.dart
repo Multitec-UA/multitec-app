@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
+import 'package:multitec_app/core/ui/layout/mt_desktop_page.dart';
 
 /// Scaffold of every detail screen: back arrow, uppercase title, scrolling
 /// content and an optional pinned action bar.
+///
+/// Desktop (>= 1024 px, DESKTOP.md §3 and §7): no app bar; a page head with
+/// a breadcrumb, the reading column (744) centred right of the rail like the
+/// tabs, and the actions at the end of the content, right-aligned, instead
+/// of a bar pinned to the bottom of the window (DK1-3, DK1-7).
 class MtScreen extends StatelessWidget {
   const MtScreen({
     required this.title,
@@ -11,6 +19,9 @@ class MtScreen extends StatelessWidget {
     this.bottom,
     this.onRefresh,
     this.actions,
+    this.width = MtPageWidth.reading,
+    this.kicker,
+    this.lede,
     super.key,
   });
 
@@ -22,8 +33,16 @@ class MtScreen extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final List<Widget>? actions;
 
+  /// Desktop column: reading (744) or the full 1128 (Claude choose).
+  final MtPageWidth width;
+
+  /// Desktop head only: a red kicker over the title and a lede under it.
+  final String? kicker;
+  final String? lede;
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktop) return _desktop(context);
     final c = context.mtColors;
     Widget list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -32,16 +51,6 @@ class MtScreen extends StatelessWidget {
     );
     if (onRefresh != null) {
       list = RefreshIndicator(onRefresh: onRefresh!, child: list);
-    }
-    // Desktop: a readable column, not a 1280 px wide form.
-    if (MediaQuery.sizeOf(context).width >= 1024) {
-      list = Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: list,
-        ),
-      );
     }
     return Scaffold(
       appBar: AppBar(
@@ -83,6 +92,91 @@ class MtScreen extends StatelessWidget {
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _desktop(BuildContext context) {
+    final place = MtDetailPlace.maybeOf(context);
+    final b = bottom;
+    return Scaffold(
+      body: MtDesktopPage(
+        width: width,
+        head: MtPageHead(
+          title: title,
+          kicker: kicker,
+          lede: lede,
+          crumbs: place?.crumbs(context, title),
+          onBack: () => place == null
+              ? Navigator.of(context).maybePop()
+              : place.back(context),
+          actions: actions == null || actions!.isEmpty
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: actions!),
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...children,
+            if (b != null)
+              b is MtBottomButtons
+                  ? b
+                  : MtActionRow(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: MtLayout.buttonMax,
+                          ),
+                          child: b,
+                        ),
+                      ),
+                    ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The buttons under a form. Phone: stacked, full width, primary first, the
+/// note under them (as the pinned bar always was). Desktop: an action row at
+/// the end of the content, the note on the left and the buttons on the
+/// right with the primary last, each at its own width (DESKTOP.md §6).
+class MtBottomButtons extends StatelessWidget {
+  const MtBottomButtons({required this.buttons, this.note, super.key});
+
+  /// Primary first.
+  final List<Widget> buttons;
+  final Widget? note;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.isDesktop) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: buttons[i]),
+          ],
+          if (note != null) ...[const SizedBox(height: 8), note!],
+        ],
+      );
+    }
+    return MtActionRow(
+      note: note,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final b in buttons.reversed)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: MtLayout.buttonMax),
+              child: b,
+            ),
+        ],
+      ),
     );
   }
 }

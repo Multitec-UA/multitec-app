@@ -2966,4 +2966,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yoCardNoName => 'Not a member yet';
+
+  @override
+  String get plYourPlans => 'Your plans';
+
+  @override
+  String get agendaLede => 'Events, workshops and meetups of Multitec.';
+
+  @override
+  String get yoLede => 'Your card, your notices and your account.';
+
+  @override
+  String get yoThemeSub => 'System follows your computer\'s mode.';
+
+  @override
+  String get yoLanguageSub => 'The app\'s, not the browser\'s.';
+
+  @override
+  String get agendaUpcoming => 'Upcoming';
+
+  @override
+  String get agendaPast => 'Already happened';
+
+  @override
+  String get eventWhen => 'When';
+
+  @override
+  String get eventWhere => 'Where';
+
+  @override
+  String get eventPrice => 'Price';
+
+  @override
+  String get eventAttending => 'Going';
+
+  @override
+  String get juntaNoPending =>
+      'No sign-ups to approve. When one comes in, you review it here.';
 }

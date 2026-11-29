@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
+import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
+
+/// Row hover fill (DESKTOP.md §9): Gris 1 on a white card, Gris 4 at 40 %
+/// on a dark one.
+Color mtHoverFill(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? MtPalette.gris4.withValues(alpha: 0.4)
+    : MtPalette.gris1;
 
 /// Status as a word (13 / 700, uppercase, +0.06em) after a 10 px hexagon.
 enum MtStatusKind {
@@ -112,19 +121,26 @@ class MtSectionTitle extends StatelessWidget {
             ),
           ),
           if (linkLabel != null)
-            InkWell(
-              onTap: onLink,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  widthFactor: 1,
-                  child: Text(
-                    linkLabel!,
-                    style: TextStyle(
-                      fontSize: MtFontSize.sm,
-                      fontWeight: FontWeight.w500,
-                      color: c.accent,
+            MtFocusRing(
+              radius: context.mtShape.radiusSm,
+              child: InkWell(
+                onTap: onLink,
+                hoverColor: mtHoverFill(context),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 44,
+                    minWidth: 44,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    widthFactor: 1,
+                    child: Text(
+                      linkLabel!,
+                      style: TextStyle(
+                        fontSize: MtFontSize.sm,
+                        fontWeight: FontWeight.w500,
+                        color: c.accent,
+                      ),
                     ),
                   ),
                 ),
@@ -157,6 +173,10 @@ class MtBox extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: padding,
+      // Row hover fills (desktop) reach the card edge and stop at its
+      // corners. No clip on a phone: it has no hover, and its cards stay
+      // pixel for pixel as they were.
+      clipBehavior: context.isDesktop ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
         color: c.inkRaised,
         borderRadius: context.mtShape.radiusXl,
@@ -215,7 +235,11 @@ enum MtRowTrail { none, inApp, external }
 /// List row: min height 60, hexagon icon, title 16 / 700, sub 13 dim; an arrow
 /// for a screen in the app, open-in-new for a page outside it. No divider
 /// after the last row of a group ([last]).
-class MtListRow extends StatelessWidget {
+///
+/// Hover (desktop): the row fills edge to edge of its card (the fill reaches
+/// over the card's 16 px padding, the card clips it). Keyboard focus: the
+/// 2 px ring (DESKTOP.md §9, DK1-15).
+class MtListRow extends StatefulWidget {
   const MtListRow({
     required this.title,
     this.subtitle,
@@ -225,12 +249,17 @@ class MtListRow extends StatelessWidget {
     this.onTap,
     this.last = false,
     this.subtitleLive = false,
+    this.oneLine = false,
     super.key,
   });
 
   final String title;
   final String? subtitle;
   final Widget? leading;
+
+  /// Desktop grids (DK1-12): title and subtitle on one line each, the full
+  /// subtitle in a tooltip.
+  final bool oneLine;
 
   /// A status word before the trailing icon.
   final Widget? status;
@@ -242,81 +271,138 @@ class MtListRow extends StatelessWidget {
   final bool subtitleLive;
 
   @override
+  State<MtListRow> createState() => _MtListRowState();
+}
+
+class _MtListRowState extends State<MtListRow> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
-    return Semantics(
-      button: onTap != null,
-      link: trail == MtRowTrail.external,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            border: last ? null : Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 12)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: MtFontSize.base,
-                        fontWeight: FontWeight.w700,
-                        height: 1.25,
-                        color: c.text,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Row(
-                        children: [
-                          if (subtitleLive) ...[
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: ShapeDecoration(
-                                shape: const MtHexagon(),
-                                color: c.textDim,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Expanded(
-                            child: Text(
-                              subtitle!,
-                              style: TextStyle(
-                                fontSize: MtFontSize.sm,
-                                height: 1.35,
-                                color: c.textDim,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+    final title = widget.title;
+    final subtitle = widget.subtitle;
+    final leading = widget.leading;
+    final status = widget.status;
+    final trail = widget.trail;
+    final onTap = widget.onTap;
+    final last = widget.last;
+    final subtitleLive = widget.subtitleLive;
+    return MtFocusRing(
+      radius: context.mtShape.radiusLg,
+      child: Semantics(
+        button: onTap != null,
+        link: trail == MtRowTrail.external,
+        child: InkWell(
+          onTap: onTap,
+          onHover: onTap == null ? null : (h) => setState(() => _hover = h),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          child: CustomPaint(
+            painter: _hover ? _BleedFill(mtHoverFill(context)) : null,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                border: last ? null : Border(bottom: BorderSide(color: c.line)),
               ),
-              if (status != null) ...[const SizedBox(width: 8), status!],
-              if (trail != MtRowTrail.none) ...[
-                const SizedBox(width: 8),
-                Icon(
-                  trail == MtRowTrail.external
-                      ? Icons.open_in_new
-                      : Icons.arrow_forward,
-                  size: 20,
-                  color: c.textDim,
-                ),
-              ],
-            ],
+              child: Row(
+                children: [
+                  if (leading != null) ...[leading, const SizedBox(width: 12)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: widget.oneLine ? 1 : null,
+                          overflow: widget.oneLine
+                              ? TextOverflow.ellipsis
+                              : null,
+                          style: TextStyle(
+                            fontSize: MtFontSize.base,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                            color: c.text,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Row(
+                            children: [
+                              if (subtitleLive) ...[
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: ShapeDecoration(
+                                    shape: const MtHexagon(),
+                                    color: c.textDim,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Expanded(
+                                child: _maybeTip(
+                                  widget.oneLine,
+                                  subtitle,
+                                  Text(
+                                    subtitle,
+                                    maxLines: widget.oneLine ? 1 : null,
+                                    overflow: widget.oneLine
+                                        ? TextOverflow.ellipsis
+                                        : null,
+                                    style: TextStyle(
+                                      fontSize: MtFontSize.sm,
+                                      height: 1.35,
+                                      color: c.textDim,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (status != null) ...[const SizedBox(width: 8), status],
+                  if (trail != MtRowTrail.none) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      trail == MtRowTrail.external
+                          ? Icons.open_in_new
+                          : Icons.arrow_forward,
+                      size: 20,
+                      color: c.textDim,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+Widget _maybeTip(bool on, String text, Widget child) =>
+    on ? Tooltip(message: text, child: child) : child;
+
+/// The hover fill of a row, 16 px wider on each side than the row (the
+/// padding of the card it sits in).
+class _BleedFill extends CustomPainter {
+  _BleedFill(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Rect.fromLTRB(-16, 0, size.width + 16, size.height),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BleedFill old) => old.color != color;
 }
 
 /// A titled group of rows: header 13 / 700 uppercase with a count on the
@@ -471,6 +557,31 @@ class MtInfo extends StatelessWidget {
   }
 }
 
+/// Hover state and focus ring for one option of a chip row or a segmented
+/// control (DESKTOP.md §9: hover = border `stateOff`; focus = 2 px ring).
+class _Hoverable extends StatefulWidget {
+  const _Hoverable({required this.radius, required this.builder});
+
+  final BorderRadius radius;
+  // ignore: avoid_positional_boolean_parameters
+  final Widget Function(bool hovered, ValueChanged<bool> onHover) builder;
+
+  @override
+  State<_Hoverable> createState() => _HoverableState();
+}
+
+class _HoverableState extends State<_Hoverable> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) => MtFocusRing(
+    radius: widget.radius,
+    child: widget.builder(_hover, (h) {
+      if (h != _hover) setState(() => _hover = h);
+    }),
+  );
+}
+
 /// Segmented control: container border 1 `line`, radius 5, padding 3, gap 3;
 /// options 38 tall (44 with the container), selected fill `accent`.
 class MtSegmented<T> extends StatelessWidget {
@@ -500,59 +611,64 @@ class MtSegmented<T> extends StatelessWidget {
           for (var i = 0; i < options.length; i++) ...[
             if (i > 0) const SizedBox(width: 3),
             Expanded(
-              child: Semantics(
-                button: true,
-                selected: options[i].$1 == selected,
-                label: options[i].$2,
-                excludeSemantics: true,
-                // The 38 px fill sits inside a 44 px tap area that reaches
-                // over the container's padding (R2-8).
-                child: InkWell(
-                  onTap: () => onSelected(options[i].$1),
-                  borderRadius: context.mtShape.radiusSm,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Container(
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: options[i].$1 == selected ? c.accent : null,
-                        borderRadius: context.mtShape.radiusSm,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (options[i].$3 != null) ...[
-                            Icon(
-                              options[i].$3,
-                              size: 16,
-                              color: options[i].$1 == selected
-                                  ? c.onAccent
-                                  : c.textDim,
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Flexible(
-                            child: Text(
-                              options[i].$2,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: MtFontSize.sm,
-                                fontWeight: options[i].$1 == selected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: options[i].$1 == selected
-                                    ? c.onAccent
-                                    : c.textDim,
-                              ),
-                            ),
+              child: _Hoverable(
+                radius: context.mtShape.radiusSm,
+                builder: (hovered, onHover) {
+                  final on = options[i].$1 == selected;
+                  final fg = on ? c.onAccent : c.textDim;
+                  return Semantics(
+                    button: true,
+                    selected: on,
+                    label: options[i].$2,
+                    excludeSemantics: true,
+                    // The 38 px fill sits inside a 44 px tap area that
+                    // reaches over the container's padding (R2-8).
+                    child: InkWell(
+                      onTap: () => onSelected(options[i].$1),
+                      onHover: onHover,
+                      hoverColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      borderRadius: context.mtShape.radiusSm,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Container(
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: on ? c.accent : null,
+                            borderRadius: context.mtShape.radiusSm,
+                            border: hovered && !on
+                                ? Border.all(color: c.stateOff)
+                                : null,
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (options[i].$3 != null) ...[
+                                Icon(options[i].$3, size: 16, color: fg),
+                                const SizedBox(width: 6),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  options[i].$2,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: MtFontSize.sm,
+                                    fontWeight: on
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: fg,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -563,18 +679,22 @@ class MtSegmented<T> extends StatelessWidget {
 }
 
 /// Filter chips: blocky 36 px (44 tap), radius 5, border 1 `line`; selected =
-/// text-colour fill. Never pills, no counts on the phone.
+/// text-colour fill. Never pills; [counts] only on a desktop (Servicios).
 class MtChips<T> extends StatelessWidget {
   const MtChips({
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.counts,
     super.key,
   });
 
   final List<(T, String)> options;
   final T selected;
   final ValueChanged<T> onSelected;
+
+  /// A number after each label ("Google 5").
+  final Map<T, int>? counts;
 
   @override
   Widget build(BuildContext context) {
@@ -583,47 +703,73 @@ class MtChips<T> extends StatelessWidget {
       spacing: 8,
       children: [
         for (final (value, label) in options)
-          Semantics(
-            button: true,
-            selected: value == selected,
-            label: label,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: () => onSelected(value),
-              child: SizedBox(
-                height: 44,
-                child: Center(
-                  widthFactor: 1,
-                  // No `alignment` on this box: with one it grows to the
-                  // full width the Wrap offers, and the four chips become
-                  // four bars (R2-2). The label centres itself instead.
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: value == selected ? c.text : c.inkRaised,
-                      borderRadius: context.mtShape.radius,
-                      border: Border.all(
-                        color: value == selected ? c.text : c.line,
-                      ),
-                    ),
+          _Hoverable(
+            radius: context.mtShape.radius,
+            builder: (hovered, onHover) {
+              final on = value == selected;
+              final n = counts?[value];
+              return Semantics(
+                button: true,
+                selected: on,
+                label: n == null ? label : '$label $n',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => onSelected(value),
+                  onHover: onHover,
+                  hoverColor: Colors.transparent,
+                  focusColor: Colors.transparent,
+                  child: SizedBox(
+                    height: 44,
                     child: Center(
                       widthFactor: 1,
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: MtFontSize.sm,
-                          fontWeight: value == selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: value == selected ? c.ink : c.text,
+                      // No `alignment` on this box: with one it grows to the
+                      // full width the Wrap offers, and the four chips become
+                      // four bars (R2-2). The label centres itself instead.
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: on ? c.text : c.inkRaised,
+                          borderRadius: context.mtShape.radius,
+                          border: Border.all(
+                            color: on
+                                ? c.text
+                                : hovered
+                                ? c.stateOff
+                                : c.line,
+                          ),
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text.rich(
+                            TextSpan(
+                              text: label,
+                              children: [
+                                if (n != null)
+                                  TextSpan(
+                                    text: '  $n',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      color: on ? c.ink : c.textDim,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            style: TextStyle(
+                              fontSize: MtFontSize.sm,
+                              fontWeight: on
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: on ? c.ink : c.text,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
       ],
     );

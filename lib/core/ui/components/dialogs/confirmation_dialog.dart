@@ -4,6 +4,7 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/buttons/mt_button.dart';
 import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
 import 'package:multitec_app/core/ui/design/theme/app_colors_extension.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 
 Future<void> showConfirmationDialog({
   required BuildContext context,
@@ -14,6 +15,24 @@ Future<void> showConfirmationDialog({
   String? confirmText,
   String? cancelText,
 }) async {
+  // Desktop: the v2 dialog, max 480, MtBtn actions right-aligned with the
+  // primary last (DESKTOP.md §8).
+  if (context.isDesktop) {
+    final ok = await showMtConfirm(
+      context,
+      title: title ?? '',
+      body: content,
+      confirm: confirmText ?? context.l10n.confirm,
+      cancel: cancelText ?? context.l10n.cancel,
+      destructive: true,
+    );
+    if (ok ?? false) {
+      onConfirm?.call();
+    } else {
+      onCancel?.call();
+    }
+    return;
+  }
   await showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(

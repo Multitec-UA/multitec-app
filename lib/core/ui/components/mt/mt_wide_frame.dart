@@ -24,7 +24,8 @@ class MtWideFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     // From 1024 px the app has its desktop layout (side rail, columns).
-    if (mq.size.width <= breakpoint || mq.size.width >= desktop) return child;
+    if (mq.size.width >= desktop) return _DesktopTheme(child: child);
+    if (mq.size.width <= breakpoint) return child;
     final c = context.mtColors;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return ColoredBox(
@@ -42,6 +43,29 @@ class MtWideFrame extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Desktop-only theme tweaks: snack bars 480 wide, centred on the content
+/// area right of the 248 px rail (DESKTOP.md §8).
+class _DesktopTheme extends StatelessWidget {
+  const _DesktopTheme({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final w = MediaQuery.sizeOf(context).width;
+    final side = ((w - 248 - 480) / 2).clamp(16.0, double.infinity);
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          insetPadding: EdgeInsets.fromLTRB(248 + side, 0, side, 24),
+        ),
+      ),
+      child: child,
     );
   }
 }

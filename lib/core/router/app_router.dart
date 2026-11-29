@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
+import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
@@ -120,12 +122,43 @@ Clock get _clock => locator<Clock>();
 /// point (screenshots, reviews).
 String? _demoStep(GoRouterState state) => state.uri.queryParameters['step'];
 
-GoRoute _page(AppRoute route, Widget Function(BuildContext) build) => GoRoute(
+/// A detail page over the tabs. On a phone it covers the screen as always;
+/// on a desktop the rail stays beside it with [tab] lit (DK1-3).
+GoRoute _page(
+  AppRoute route,
+  Widget Function(BuildContext) build, {
+  RailTab tab = RailTab.planes,
+  List<(String Function(BuildContext), String)> between = const [],
+}) => GoRoute(
   name: route.name,
   path: route.path,
   parentNavigatorKey: _rootNavigatorKey,
-  builder: (context, state) => build(context),
+  pageBuilder: (context, state) => _detail(
+    state,
+    tab: tab,
+    between: between,
+    child: Builder(builder: build),
+  ),
 );
+
+/// The page of a detail route: [MtDetailPage] (go_router's own
+/// `MaterialPage` on a phone) holding the [DesktopDetailFrame].
+Page<void> _detail(
+  GoRouterState state, {
+  required RailTab tab,
+  required Widget child,
+  List<(String Function(BuildContext), String)> between = const [],
+}) => MtDetailPage<void>(
+  key: state.pageKey,
+  name: state.name ?? state.path,
+  restorationId: state.pageKey.value,
+  child: DesktopDetailFrame(tab: tab, between: between, child: child),
+);
+
+/// "Mi cuota" as the step between Planes and the fee's own pages.
+final List<(String Function(BuildContext), String)> _underFee = [
+  ((c) => c.l10n.feeManageTitle, AppRoute.fee.path),
+];
 
 final authService = locator<AuthService>();
 
@@ -247,6 +280,9 @@ final goRouter = GoRouter(
                   clock: _clock,
                   onOpenEvent: (id) =>
                       context.push('${AppRoute.event.path}/$id'),
+                  // Desktop: the event in the detail pane is in the address.
+                  selectedId: state.uri.queryParameters['e'],
+                  onSelect: (id) => context.go('${AppRoute.agenda.path}?e=$id'),
                 ),
               ),
             ),
@@ -321,20 +357,30 @@ final goRouter = GoRouter(
         create: (_) => locator<RenewalCubit>()..loadQuote(),
         child: RenewScreen(clock: _clock),
       ),
+      between: _underFee,
     ),
-    _page(AppRoute.feePayments, (context) => const PaymentsScreen()),
+    _page(
+      AppRoute.feePayments,
+      (context) => const PaymentsScreen(),
+      between: _underFee,
+    ),
     GoRoute(
       name: AppRoute.feeCancel.name,
       path: AppRoute.feeCancel.path,
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final step = Environment.demoMode ? _demoStep(state) : null;
-        return BlocProvider(
-          create: (_) => locator<CancellationCubit>()..loadPreview(),
-          child: CancelFeeScreen(
-            onDone: () => context.go(AppRoute.planes.path),
-            initialStep: step == '2' || step == 'done' ? 1 : 0,
-            autoConfirm: step == 'done',
+        return _detail(
+          state,
+          tab: RailTab.planes,
+          between: _underFee,
+          child: BlocProvider(
+            create: (_) => locator<CancellationCubit>()..loadPreview(),
+            child: CancelFeeScreen(
+              onDone: () => context.go(AppRoute.planes.path),
+              initialStep: step == '2' || step == 'done' ? 1 : 0,
+              autoConfirm: step == 'done',
+            ),
           ),
         );
       },
@@ -367,6 +413,7 @@ final goRouter = GoRouter(
       AppRoute.seatRequest,
       (context) =>
           ClaudeChooseScreen(onJoin: () => context.push(AppRoute.join.path)),
+      between: [((c) => 'Claude', AppRoute.seat.path)],
     ),
     // The old single-seat cancel flow: each account now cancels on its own
     // card in the manage screen.
@@ -384,27 +431,36 @@ final goRouter = GoRouter(
           onJoin: () => context.push(AppRoute.join.path),
         ),
       ),
+      tab: RailTab.services,
     ),
     _page(
       AppRoute.notifications,
       (context) => NotificationsScreen(clock: _clock),
+      tab: RailTab.notices,
     ),
     GoRoute(
       name: AppRoute.event.name,
       path: '${AppRoute.event.path}/:id',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) =>
-          EventDetailScreen(eventId: state.pathParameters['id']!),
+      pageBuilder: (context, state) => _detail(
+        state,
+        tab: RailTab.agenda,
+        child: EventDetailScreen(eventId: state.pathParameters['id']!),
+      ),
     ),
     GoRoute(
       name: AppRoute.notice.name,
       path: AppRoute.notice.path,
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final a = state.extra as Announcement?;
-        return a == null
-            ? const NotFoundScreen()
-            : AnnouncementDetailScreen(announcement: a);
+        return _detail(
+          state,
+          tab: RailTab.notices,
+          child: a == null
+              ? const NotFoundScreen()
+              : AnnouncementDetailScreen(announcement: a),
+        );
       },
     ),
     // The first app's screens: their paths redirect to the v2 tabs.

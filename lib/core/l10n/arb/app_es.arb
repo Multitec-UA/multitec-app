@@ -1388,5 +1388,17 @@
   "mcNoAccessTitle": "Todavía no has autorizado ninguna conexión.",
   "mcNoAccessBody": "Hazlo en minecraft.multitecua.com para poder jugar.",
   "mcNoAccessBodyApp": "Permite tu IP actual para jugar desde aquí.",
-  "yoCardNoName": "Aún no eres socio"
+  "yoCardNoName": "Aún no eres socio",
+  "plYourPlans": "Tus planes",
+  "agendaLede": "Eventos, talleres y quedadas de Multitec.",
+  "yoLede": "Tu carné, tus avisos y tu cuenta.",
+  "yoThemeSub": "Sistema sigue el modo de tu ordenador.",
+  "yoLanguageSub": "El de la app, no el del navegador.",
+  "agendaUpcoming": "Próximos",
+  "agendaPast": "Ya pasaron",
+  "eventWhen": "Cuándo",
+  "eventWhere": "Dónde",
+  "eventPrice": "Precio",
+  "eventAttending": "Apuntados",
+  "juntaNoPending": "No hay altas pendientes. Cuando llegue una, la revisas aquí."
 }

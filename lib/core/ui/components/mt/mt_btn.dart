@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
+import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
 
 /// Button variants of the v2 component sheet (DESIGN-V2 "Component inventory").
 enum MtBtnKind {
@@ -22,7 +24,10 @@ enum MtBtnKind {
 /// Blocky button: min height 44 (large 52), radius 5, border 2, Ubuntu 500 16
 /// (large 700), icon 18 with a gap of 8. Disabled: transparent, border `line`,
 /// text `stateOff`.
-class MtBtn extends StatelessWidget {
+///
+/// Desktop (>= 1024 px, DESKTOP.md §6 and §9): never full width ([expand] is
+/// ignored: min 160, max 360), a hover state per kind and a 2 px focus ring.
+class MtBtn extends StatefulWidget {
   const MtBtn({
     required this.label,
     required this.onPressed,
@@ -32,6 +37,8 @@ class MtBtn extends StatelessWidget {
     this.trailingIcon,
     this.expand = false,
     this.semanticsHint,
+    this.autofocus = false,
+    this.fillOnDesktop = false,
     super.key,
   });
 
@@ -47,10 +54,31 @@ class MtBtn extends StatelessWidget {
   /// Full width.
   final bool expand;
   final String? semanticsHint;
+  final bool autofocus;
+
+  /// The one exception to "no full-width button on a desktop": the pay
+  /// button that is the only action of the checkout summary card.
+  final bool fillOnDesktop;
+
+  @override
+  State<MtBtn> createState() => _MtBtnState();
+}
+
+class _MtBtnState extends State<MtBtn> {
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
+    final kind = widget.kind;
+    final large = widget.large;
+    final icon = widget.icon;
+    final trailingIcon = widget.trailingIcon;
+    final label = widget.label;
+    final onPressed = widget.onPressed;
+    final desktop = context.isDesktop;
+    // DK1-7: no button stretches across a desktop column.
+    final expand = widget.expand && (!desktop || widget.fillOnDesktop);
     final enabled = onPressed != null;
     late Color fill;
     late Color border;
@@ -76,6 +104,21 @@ class MtBtn extends StatelessWidget {
         fill = Colors.transparent;
         border = c.warnText;
         fg = c.warnText;
+    }
+    if (enabled && _hover) {
+      switch (kind) {
+        case MtBtnKind.filled:
+          fill = c.accentHover;
+          border = c.accentHover;
+        case MtBtnKind.line:
+          fill = c.inkSunken;
+          border = c.stateOff;
+        case MtBtnKind.outline:
+        case MtBtnKind.ghost:
+          fill = c.accent.withValues(alpha: 0.08);
+        case MtBtnKind.danger:
+          fill = c.warnText.withValues(alpha: 0.08);
+      }
     }
     if (!enabled) {
       fill = Colors.transparent;
@@ -113,34 +156,62 @@ class MtBtn extends StatelessWidget {
       ],
     );
     final radius = context.mtShape.radius;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      hint: semanticsHint,
-      child: Material(
-        color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: border, width: 2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: large ? 52 : 44,
-              minWidth: expand ? double.infinity : 0,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: kind == MtBtnKind.ghost ? 12 : 20,
-                vertical: 8,
+    final button = MtFocusRing(
+      radius: radius,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        hint: widget.semanticsHint,
+        child: Material(
+          color: fill,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: border, width: 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            autofocus: widget.autofocus,
+            onHover: (h) => setState(() => _hover = h),
+            hoverColor: Colors.transparent,
+            focusColor: Colors.transparent,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: large ? 52 : 44,
+                minWidth: expand
+                    ? double.infinity
+                    : desktop && kind != MtBtnKind.ghost
+                    ? MtLayout.buttonMin
+                    : 0,
+                maxWidth: desktop && !expand
+                    ? MtLayout.buttonMax
+                    : double.infinity,
               ),
-              child: Center(widthFactor: expand ? null : 1, child: content),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: kind == MtBtnKind.ghost
+                      ? 12
+                      : desktop
+                      ? 24
+                      : 20,
+                  vertical: 8,
+                ),
+                child: Center(widthFactor: expand ? null : 1, child: content),
+              ),
             ),
           ),
         ),
       ),
+    );
+    // A parent that stretches its children (a Column with `stretch`) must
+    // not stretch the button on a desktop: it keeps its own width, at the
+    // start of the line.
+    if (!desktop || expand) return button;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: button,
     );
   }
 }
