@@ -3,6 +3,7 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
@@ -259,7 +260,12 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<Uri, Failure>> addClaudeAccount(ClaudeTier tier) async =>
-      Success(Uri.parse('https://claude.multitecua.com/?lang=es'));
+      Success(
+        Uri.parse(
+          'https://claude.multitecua.com/?lang=es'
+          '&tier=${ClaudeAccountsDto.tierKey(tier)}',
+        ),
+      );
 
   @override
   Future<Result<Uri?, Failure>> cancelClaudeAccount(String id) async {

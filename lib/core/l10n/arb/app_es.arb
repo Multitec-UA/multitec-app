@@ -1090,6 +1090,7 @@
   "minecraftManageOnWeb": "Gestionar mis conexiones",
   "minecraftManageOnWebHint": "Autorizar o quitar una conexión se hace en minecraft.multitecua.com.",
   "errorResumeInstead": "Tu cuota sigue en marcha. Reactívala desde Gestionar cuota, sin pagar de nuevo.",
+  "errorNotMember": "Tu cuenta todavía no figura como socia de Multitec. Si acabas de hacerte socio, prueba de nuevo más tarde.",
   "errorNotAvailable": "Esta acción todavía no está disponible aquí.",
   "eventDateRange": "{from} – {to}",
   "@eventDateRange": {

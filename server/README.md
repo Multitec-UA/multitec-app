@@ -41,6 +41,10 @@ email/password users for icaroRS: they never count).
   photos and `/salud` are not affected). When the feeds cannot be read the
   token alone decides (the caller still sees only their own address's data).
   A brand-new member is let in once the house's next feed run lists them.
+  The phone app (M-18) shows such an account the visitor screens: `/me` stands
+  for a visitor with no features, no application, no Claude accounts
+  (`add_blocked: not_member`); any other path's error card says the account is
+  not on the member list yet instead of "Prohibido".
 
 ## Identity on app.multitecua.com (`MT_AUTH_MODE=iap`)
 
@@ -151,7 +155,7 @@ The app (lane F2) reads every new field as optional.
 | Endpoint | Answer |
 |---|---|
 | `GET /claude/seats` | Every seat subscription of the caller's own Stripe customers, the espacio of each, what a new account would cost, and whether one can be added. Field names are in `docs/redesign/mockups-v2/DESIGN-V2.md`. |
-| `POST /claude/seats` `{tier}` | `{"checkout_url": "https://claude.multitecua.com/?lang=es&tier=<tier>"}` (the tier rides along so claude-seats can preselect it; today its page ignores the parameter and the member picks the type there again). Tier must be `standard` or `premium` (400 `bad_request`). 403 `not_member`; 409 `all_workspaces_taken`, `programme_full`, `no_workspace`. claude-seats owns the Checkout and picks the espacio with the same rule. Feature `seat_request`. |
+| `POST /claude/seats` `{tier}` | `{"checkout_url": "https://claude.multitecua.com/?lang=es&tier=<tier>"}` (the tier rides along and claude-seats preselects that card, claude-seats 1766f0e; the app adds `tier` itself if an older server leaves it out). Tier must be `standard` or `premium` (400 `bad_request`). 403 `not_member`; 409 `all_workspaces_taken`, `programme_full`, `no_workspace`. claude-seats owns the Checkout and picks the espacio with the same rule. Feature `seat_request`. |
 | `POST /claude/seats/{id}/cancel` | `{action, access_until}`. Cancels at period end, the other accounts are untouched. Feature `seat_cancel`. |
 | `POST /claude/seats/{id}/resume` | `{action, state}`. 409 `already_ended` once `access_until` has come. Feature `seat_resume`. |
 | `POST /claude/seats/{id}/portal` | `{url}` of Stripe's billing portal for that subscription's customer. Feature `seat_portal`. |

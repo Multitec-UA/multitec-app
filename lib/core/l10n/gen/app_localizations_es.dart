@@ -2014,6 +2014,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuota sigue en marcha. Reactívala desde Gestionar cuota, sin pagar de nuevo.';
 
   @override
+  String get errorNotMember =>
+      'Tu cuenta todavía no figura como socia de Multitec. Si acabas de hacerte socio, prueba de nuevo más tarde.';
+
+  @override
   String get errorNotAvailable =>
       'Esta acción todavía no está disponible aquí.';
 

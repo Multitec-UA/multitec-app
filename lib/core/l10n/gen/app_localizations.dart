@@ -3452,6 +3452,12 @@ abstract class AppLocalizations {
   /// **'Your fee is still running. Turn it back on from Manage fee, without paying again.'**
   String get errorResumeInstead;
 
+  /// The phone API answered 403 not_member: the account is in no member feed
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not on Multitec\'s member list yet. If you just joined, try again later.'**
+  String get errorNotMember;
+
   /// No description provided for @errorNotAvailable.
   ///
   /// In en, this message translates to:

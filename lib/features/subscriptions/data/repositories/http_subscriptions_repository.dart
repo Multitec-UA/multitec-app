@@ -37,10 +37,50 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   final String? Function()? _devicePhoto;
 
   /// `/v1/me`, which also says which actions the server can do.
+  ///
+  /// On api.multitecua.com (the phone) an account that is in no member feed
+  /// and not on the board list gets `403 {"code": "not_member"}` on every
+  /// personal path (server README, audit R2 security 3). For the app that
+  /// person is a visitor, as on the web: the visitor screens, not an error.
   Future<Map<String, dynamic>> _me() async {
-    final json = await _get('/v1/me');
-    _features?.updateFromJson(json['features']);
-    return json;
+    try {
+      final json = await _get('/v1/me');
+      _features?.updateFromJson(json['features']);
+      return json;
+    } on DioException catch (e) {
+      if (!isNotMember(e)) rethrow;
+      return notMemberMe;
+    }
+  }
+
+  /// What `/v1/me` stands for when the server answers `not_member`. No
+  /// `features`: the server does nothing more for this account, so every
+  /// action button stays hidden.
+  static const notMemberMe = <String, dynamic>{
+    'role': 'visitor',
+    'state': 'visitor',
+    'email_domain': 'multitecua.com',
+  };
+
+  /// True for the api host's `403 {"code": "not_member"}`.
+  static bool isNotMember(Object error) {
+    if (error is! DioException) return false;
+    final r = error.response;
+    final body = r?.data;
+    return r?.statusCode == 403 && body is Map && body['code'] == 'not_member';
+  }
+
+  /// [request], or [fallback] when the server says `not_member`.
+  static Future<T> _orIfNotMember<T>(
+    Future<T> Function() request,
+    T fallback,
+  ) async {
+    try {
+      return await request();
+    } on DioException catch (e) {
+      if (!isNotMember(e)) rethrow;
+      return fallback;
+    }
   }
 
   Map<String, dynamic> _map(Response<dynamic> response) {
@@ -118,7 +158,11 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
     final me = MeDto.fromJson(await _me());
     final membershipJson = me.role.isMember
         ? await _get('/v1/membership')
-        : await _get('/v1/membership/application');
+        // A `not_member` account has no application either.
+        : await _orIfNotMember(
+            () => _get('/v1/membership/application'),
+            const <String, dynamic>{'state': null},
+          );
     final dto = me.role.isMember
         ? MembershipDto.fromJson(membershipJson)
         : MembershipDto(application: membershipJson['state'] as String?);
@@ -225,7 +269,18 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts() => guardAsync(
-    () async => ClaudeAccountsDto.fromJson(await _get('/v1/claude/seats')),
+    // `not_member`: no accounts, and the band says why none can be added,
+    // the same answer the web gives a visitor.
+    () async => ClaudeAccountsDto.fromJson(
+      await _orIfNotMember(
+        () => _get('/v1/claude/seats'),
+        const <String, dynamic>{
+          'seats': <Object>[],
+          'can_add': false,
+          'add_blocked': 'not_member',
+        },
+      ),
+    ),
     hint: 'HttpSubscriptionsRepository.getClaudeAccounts',
   );
 
@@ -244,8 +299,26 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
         if (uri == null || uri.scheme != 'https') {
           throw const FormatException('Missing checkout_url');
         }
-        return uri;
+        return withSeatsTier(uri, tier);
       }, hint: 'HttpSubscriptionsRepository.addClaudeAccount');
+
+  /// The claude-seats page preselects the tier from `?tier=` (M-19). The
+  /// server already adds it; an older server did not, so the app makes
+  /// sure the member lands on the tier they chose. Other pages (a Stripe
+  /// address, say) are left as they are.
+  static Uri withSeatsTier(Uri uri, ClaudeTier tier) {
+    if (uri.host != seatsHost || uri.queryParameters.containsKey('tier')) {
+      return uri;
+    }
+    return uri.replace(
+      queryParameters: {
+        ...uri.queryParameters,
+        'tier': ClaudeAccountsDto.tierKey(tier),
+      },
+    );
+  }
+
+  static const seatsHost = 'claude.multitecua.com';
 
   @override
   Future<Result<Uri?, Failure>> cancelClaudeAccount(String id) =>

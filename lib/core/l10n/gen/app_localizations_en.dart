@@ -2012,6 +2012,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your fee is still running. Turn it back on from Manage fee, without paying again.';
 
   @override
+  String get errorNotMember =>
+      'Your account is not on Multitec\'s member list yet. If you just joined, try again later.';
+
+  @override
   String get errorNotAvailable => 'This action is not available here yet.';
 
   @override

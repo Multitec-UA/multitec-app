@@ -18,6 +18,9 @@ extension FailureLocalizationX on Failure {
           when httpCode.endsWith(':resume_instead') =>
         l10n.errorResumeInstead,
       GenericFailure(code: final String httpCode)
+          when httpCode == 'http_403:not_member' =>
+        l10n.errorNotMember,
+      GenericFailure(code: final String httpCode)
           when httpCode.endsWith(':not_available') =>
         l10n.errorNotAvailable,
       GenericFailure(code: final String httpCode)

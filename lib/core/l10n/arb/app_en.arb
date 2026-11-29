@@ -1205,6 +1205,10 @@
   "minecraftManageOnWeb": "Manage my connections",
   "minecraftManageOnWebHint": "Allowing or removing a connection is done on minecraft.multitecua.com.",
   "errorResumeInstead": "Your fee is still running. Turn it back on from Manage fee, without paying again.",
+  "errorNotMember": "Your account is not on Multitec's member list yet. If you just joined, try again later.",
+  "@errorNotMember": {
+    "description": "The phone API answered 403 not_member: the account is in no member feed"
+  },
   "errorNotAvailable": "This action is not available here yet.",
   "eventDateRange": "{from} – {to}",
   "@eventDateRange": {
