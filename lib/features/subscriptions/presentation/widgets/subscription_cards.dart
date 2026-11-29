@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -137,28 +138,35 @@ class FeeSubscriptionCard extends StatelessWidget {
     MtCardAction? primary;
     MtCardAction? secondary;
 
-    MtCardAction act(String label, VoidCallback f) =>
-        MtCardAction(label: label, onPressed: offline ? null : f);
+    // An action the server cannot do yet has no button at all.
+    MtCardAction? act(String label, VoidCallback f, [ServerFeature? needs]) =>
+        needs != null && !serverAllows(needs)
+        ? null
+        : MtCardAction(label: label, onPressed: offline ? null : f);
 
     switch (m.state) {
       case MembershipState.active:
         headline = l10n.feeSentActive(date);
         detail = l10n.feeSentActiveSub(amount);
         primary = act(l10n.feeActManage, nav.manageFee);
-        secondary = act(l10n.feeActPayments, nav.payments);
+        secondary = act(
+          l10n.feeActPayments,
+          nav.payments,
+          ServerFeature.portal,
+        );
       case MembershipState.expiring:
         statusLabel = l10n.feeStatusExpiring(days);
         tone = MtTone.alarm;
         headline = l10n.feeSentExpiring(date);
         detail = l10n.feeSentExpiringSub;
-        primary = act(l10n.feeActRenew, nav.renew);
+        primary = act(l10n.feeActRenew, nav.renew, ServerFeature.renew);
         secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.expired:
         statusLabel = l10n.feeStatusExpired;
         tone = MtTone.alarm;
         headline = l10n.feeSentExpired(date);
         detail = l10n.feeSentExpiredSub;
-        primary = act(l10n.feeActRejoin, nav.renew);
+        primary = act(l10n.feeActRejoin, nav.renew, ServerFeature.renew);
       case MembershipState.paymentFailed:
         statusLabel = l10n.feeStatusFailed;
         tone = MtTone.alarm;
@@ -171,7 +179,11 @@ class FeeSubscriptionCard extends StatelessWidget {
         detail = m.graceUntil == null
             ? l10n.feeFailedHint
             : l10n.feeFailedUntil(MtFormat.date(context, m.graceUntil!));
-        primary = act(l10n.feeActUpdateCard, nav.payments);
+        primary = act(
+          l10n.feeActUpdateCard,
+          nav.payments,
+          ServerFeature.portal,
+        );
         secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.pendingApproval:
         statusLabel = l10n.feeStatusPending;
@@ -181,7 +193,7 @@ class FeeSubscriptionCard extends StatelessWidget {
       case MembershipState.noAutoRenew:
         headline = l10n.feeSentNoAuto(date);
         detail = l10n.feeSentNoAutoSub;
-        primary = act(l10n.feeActReactivate, nav.renew);
+        primary = act(l10n.feeActReactivate, nav.renew, ServerFeature.renew);
         secondary = act(l10n.feeActManage, nav.manageFee);
       case MembershipState.notMember:
         statusLabel = l10n.feeStatusNone;
@@ -191,7 +203,7 @@ class FeeSubscriptionCard extends StatelessWidget {
           dashed: true,
         );
         headline = l10n.feeSentNone;
-        primary = act(l10n.feeActJoin, nav.join);
+        primary = act(l10n.feeActJoin, nav.join, ServerFeature.join);
     }
 
     Widget? footer;
@@ -265,8 +277,10 @@ class SeatSubscriptionCard extends StatelessWidget {
     MtCardAction? primary;
     MtCardAction? secondary;
 
-    MtCardAction act(String label, VoidCallback? f) =>
-        MtCardAction(label: label, onPressed: offline ? null : f);
+    MtCardAction? act(String label, VoidCallback? f, [ServerFeature? needs]) =>
+        needs != null && !serverAllows(needs)
+        ? null
+        : MtCardAction(label: label, onPressed: offline ? null : f);
 
     switch (seat.state) {
       case ClaudeSeatState.none:
@@ -275,7 +289,11 @@ class SeatSubscriptionCard extends StatelessWidget {
         if (cap.isFull) {
           statusLabel = l10n.seatStatusFull;
           headline = l10n.seatSentFull;
-          primary = act(l10n.seatActNotify, nav.waitlist);
+          primary = act(
+            l10n.seatActNotify,
+            nav.waitlist,
+            ServerFeature.waitlist,
+          );
         } else {
           statusLabel = cancelled
               ? l10n.seatStatusCancelled
@@ -283,8 +301,12 @@ class SeatSubscriptionCard extends StatelessWidget {
           headline = cancelled ? l10n.seatSentCancelled : l10n.seatSentNone;
           detail = capacityText;
           primary = isMember
-              ? act(l10n.seatActRequest, nav.requestSeat)
-              : act(l10n.seatActJoinFirst, nav.join);
+              ? act(
+                  l10n.seatActRequest,
+                  nav.requestSeat,
+                  ServerFeature.seatRequest,
+                )
+              : act(l10n.seatActJoinFirst, nav.join, ServerFeature.join);
           if (!isMember) headline = l10n.seatSentVisitor;
         }
       case ClaudeSeatState.paymentFailed:
@@ -294,7 +316,11 @@ class SeatSubscriptionCard extends StatelessWidget {
         detail = seat.graceUntil == null
             ? l10n.seatFailedHint
             : l10n.seatFailedUntil(MtFormat.date(context, seat.graceUntil!));
-        primary = act(l10n.feeActUpdateCard, nav.payments);
+        primary = act(
+          l10n.feeActUpdateCard,
+          nav.payments,
+          ServerFeature.portal,
+        );
         secondary = act(l10n.seatActManage, nav.manageSeat);
       case ClaudeSeatState.requested:
         statusLabel = l10n.seatStatusRequested;
@@ -319,7 +345,11 @@ class SeatSubscriptionCard extends StatelessWidget {
             : l10n.seatSentActive(price, MtFormat.dayMonth(context, charge));
         detail = withTier(capacityText);
         primary = act(l10n.seatActManage, nav.manageSeat);
-        secondary = act(l10n.seatActPayments, nav.payments);
+        secondary = act(
+          l10n.seatActPayments,
+          nav.payments,
+          ServerFeature.portal,
+        );
       case ClaudeSeatState.cancelling:
         statusLabel = l10n.seatStatusCancelling;
         final until =

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -43,8 +44,10 @@ class FeeManageScreen extends StatelessWidget {
             const SizedBox(height: 32),
             MtEmptyState(
               title: l10n.feeSentNone,
-              actionLabel: l10n.feeActJoin,
-              onAction: onJoin,
+              actionLabel: serverAllows(ServerFeature.join)
+                  ? l10n.feeActJoin
+                  : null,
+              onAction: serverAllows(ServerFeature.join) ? onJoin : null,
             ),
           ];
         }
@@ -57,7 +60,7 @@ class FeeManageScreen extends StatelessWidget {
             manage: true,
           ),
           const SizedBox(height: 16),
-          if (m.state.canRenew) ...[
+          if (m.state.canRenew && serverAllows(ServerFeature.renew)) ...[
             FilledButton(
               onPressed: onRenew,
               child: Text(
@@ -68,7 +71,7 @@ class FeeManageScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
-          if (m.autoRenew) ...[
+          if (m.autoRenew && serverAllows(ServerFeature.cancel)) ...[
             OutlinedButton(onPressed: onCancel, child: Text(l10n.feeCancelBtn)),
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 16),
@@ -84,13 +87,14 @@ class FeeManageScreen extends StatelessWidget {
           ],
           MtSectionHeader(l10n.feeCardSection),
           const SizedBox(height: 4),
-          MtActionTile(
-            icon: Icons.credit_card,
-            title: l10n.feeCardChange,
-            subtitle: l10n.commonOpensStripe,
-            external: true,
-            onTap: () => open(context),
-          ),
+          if (serverAllows(ServerFeature.portal))
+            MtActionTile(
+              icon: Icons.credit_card,
+              title: l10n.feeCardChange,
+              subtitle: l10n.commonOpensStripe,
+              external: true,
+              onTap: () => open(context),
+            ),
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(

@@ -3409,6 +3409,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection. Data from a moment ago.'**
   String get offlineBannerFresh;
+
+  /// No description provided for @renewIntroExpiringPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal.'**
+  String renewIntroExpiringPlain(int days);
+
+  /// No description provided for @renewNewYearHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new fee'**
+  String get renewNewYearHeader;
+
+  /// No description provided for @renewStartsOnPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'The new fee starts on the day you pay.'**
+  String get renewStartsOnPayment;
+
+  /// No description provided for @eventMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'See the event'**
+  String get eventMoreInfo;
+
+  /// No description provided for @minecraftManageOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage my connections'**
+  String get minecraftManageOnWeb;
+
+  /// No description provided for @minecraftManageOnWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowing or removing a connection is done on minecraft.multitecua.com.'**
+  String get minecraftManageOnWebHint;
+
+  /// No description provided for @errorResumeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fee is still running. Turn it back on from Manage fee, without paying again.'**
+  String get errorResumeInstead;
+
+  /// No description provided for @errorNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not available here yet.'**
+  String get errorNotAvailable;
 }
 
 class _AppLocalizationsDelegate

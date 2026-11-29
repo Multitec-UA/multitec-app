@@ -15,6 +15,12 @@ extension FailureLocalizationX on Failure {
       GenericFailure(code: 'firebase_auth_error_') =>
         l10n.errorAuthenticationGeneric,
       GenericFailure(code: final String httpCode)
+          when httpCode.endsWith(':resume_instead') =>
+        l10n.errorResumeInstead,
+      GenericFailure(code: final String httpCode)
+          when httpCode.endsWith(':not_available') =>
+        l10n.errorNotAvailable,
+      GenericFailure(code: final String httpCode)
           when httpCode.startsWith('http_') =>
         _httpCodeMessage(l10n, httpCode),
       GenericFailure _ => l10n.genericError,
@@ -38,7 +44,7 @@ extension NullableFailureLocalizationX on Failure? {
 }
 
 String _httpCodeMessage(AppLocalizations l10n, String httpCode) {
-  final statusStr = httpCode.replaceFirst('http_', '');
+  final statusStr = httpCode.replaceFirst('http_', '').split(':').first;
   final status = int.tryParse(statusStr) ?? -1;
 
   return switch (status) {

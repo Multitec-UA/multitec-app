@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 
@@ -37,12 +38,16 @@ class EventRsvpButton extends StatelessWidget {
         onPressed: () => onExternal(url),
         icon: const Icon(Icons.open_in_new_rounded, size: 18),
         label: Text(
-          l10n.eventSignupEventbrite,
+          url.toString().contains('eventbrite')
+              ? l10n.eventSignupEventbrite
+              : l10n.eventMoreInfo,
           textAlign: TextAlign.center,
           maxLines: 2,
         ),
       );
     }
+    // No sign-up page and no sign-up in the app yet: no button.
+    if (!serverAllows(ServerFeature.rsvp)) return const SizedBox.shrink();
     if (event.attending) {
       return OutlinedButton.icon(
         style: style,

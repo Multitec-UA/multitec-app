@@ -1981,4 +1981,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get offlineBannerFresh => 'Sin conexión. Datos de hace un momento.';
+
+  @override
+  String renewIntroExpiringPlain(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '1 día',
+      zero: 'menos de un día',
+    );
+    return 'Tu cuota caduca en $_temp0 y no tiene renovación automática.';
+  }
+
+  @override
+  String get renewNewYearHeader => 'Tu nueva cuota';
+
+  @override
+  String get renewStartsOnPayment => 'La nueva cuota empieza el día que pagas.';
+
+  @override
+  String get eventMoreInfo => 'Ver el evento';
+
+  @override
+  String get minecraftManageOnWeb => 'Gestionar mis conexiones';
+
+  @override
+  String get minecraftManageOnWebHint =>
+      'Autorizar o quitar una conexión se hace en minecraft.multitecua.com.';
+
+  @override
+  String get errorResumeInstead =>
+      'Tu cuota sigue en marcha. Reactívala desde Gestionar cuota, sin pagar de nuevo.';
+
+  @override
+  String get errorNotAvailable =>
+      'Esta acción todavía no está disponible aquí.';
 }

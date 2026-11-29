@@ -1082,5 +1082,13 @@
   "eventGoingShort": "Apuntado",
   "seatTimelineTitle": "Tu plaza paso a paso",
   "cancelHeadingKeeps": "Cuando termine tu año",
-  "offlineBannerFresh": "Sin conexión. Datos de hace un momento."
+  "offlineBannerFresh": "Sin conexión. Datos de hace un momento.",
+  "renewIntroExpiringPlain": "Tu cuota caduca en {days, plural, =0{menos de un día} =1{1 día} other{{days} días}} y no tiene renovación automática.",
+  "renewNewYearHeader": "Tu nueva cuota",
+  "renewStartsOnPayment": "La nueva cuota empieza el día que pagas.",
+  "eventMoreInfo": "Ver el evento",
+  "minecraftManageOnWeb": "Gestionar mis conexiones",
+  "minecraftManageOnWebHint": "Autorizar o quitar una conexión se hace en minecraft.multitecua.com.",
+  "errorResumeInstead": "Tu cuota sigue en marcha. Reactívala desde Gestionar cuota, sin pagar de nuevo.",
+  "errorNotAvailable": "Esta acción todavía no está disponible aquí."
 }

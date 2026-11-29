@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
 import 'package:multitec_app/core/network/network_service.dart';
@@ -20,10 +21,22 @@ import 'package:multitec_app/features/subscriptions/domain/repositories/subscrip
 /// Nothing here creates data on GET; mutations are POST with an idempotency
 /// key.
 class HttpSubscriptionsRepository implements SubscriptionsRepository {
-  HttpSubscriptionsRepository(this._api, this._clock);
+  HttpSubscriptionsRepository(
+    this._api,
+    this._clock, {
+    ServerFeatures? features,
+  }) : _features = features;
 
   final NetworkService _api;
   final Clock _clock;
+  final ServerFeatures? _features;
+
+  /// `/v1/me`, which also says which actions the server can do.
+  Future<Map<String, dynamic>> _me() async {
+    final json = await _get('/v1/me');
+    _features?.updateFromJson(json['features']);
+    return json;
+  }
 
   Map<String, dynamic> _map(Response<dynamic> response) {
     final data = response.data;
@@ -68,12 +81,12 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(
-    () async => MeDto.fromJson(await _get('/v1/me')).toDomain(),
+    () async => MeDto.fromJson(await _me()).toDomain(),
     hint: 'HttpSubscriptionsRepository.getProfile',
   );
 
   Future<({MeDto me, MembershipSubscription membership})> _membership() async {
-    final me = MeDto.fromJson(await _get('/v1/me'));
+    final me = MeDto.fromJson(await _me());
     final membershipJson = me.role.isMember
         ? await _get('/v1/membership')
         : await _get('/v1/membership/application');
@@ -123,7 +136,7 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Result<CancellationPreview, Failure>> previewCancellation() =>
       guardAsync(() async {
         final json = await _get('/v1/membership/cancel-info');
-        final me = MeDto.fromJson(await _get('/v1/me'));
+        final me = MeDto.fromJson(await _me());
         List<MembershipBenefit> benefits(String key) =>
             (json[key] as List<dynamic>? ?? const [])
                 .map(

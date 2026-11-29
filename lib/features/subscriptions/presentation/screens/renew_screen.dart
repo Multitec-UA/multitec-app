@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -37,6 +38,9 @@ class RenewScreen extends StatelessWidget {
         children: (context, state) {
           final m = state.membership!;
           if (!m.state.canRenew) return _auto(context, m);
+          // Only the member's renewal link keeps the paid days; without it
+          // the screen promises nothing about them.
+          final keepsDays = serverAllows(ServerFeature.renewKeepsDays);
           return [
             const SizedBox(height: 8),
             MtHexStepper(
@@ -47,7 +51,9 @@ class RenewScreen extends StatelessWidget {
               l10n.renewHeading,
               subtitle: m.state == MembershipState.expired
                   ? l10n.renewIntroExpired
-                  : l10n.renewIntroExpiring(m.daysLeft(clock()) ?? 0),
+                  : keepsDays
+                  ? l10n.renewIntroExpiring(m.daysLeft(clock()) ?? 0)
+                  : l10n.renewIntroExpiringPlain(m.daysLeft(clock()) ?? 0),
             ),
             BlocBuilder<RenewalCubit, RenewalState>(
               builder: (context, r) {
@@ -67,7 +73,13 @@ class RenewScreen extends StatelessWidget {
                   q.amountCents,
                   q.currency,
                 );
-                final newDate = MtFormat.date(context, q.newPaidUntil);
+                final now = clock();
+                final newDate = MtFormat.date(
+                  context,
+                  keepsDays
+                      ? q.newPaidUntil
+                      : DateTime(now.year + 1, now.month, now.day),
+                );
                 return Column(
                   children: [
                     _QuoteCard(
@@ -83,14 +95,21 @@ class RenewScreen extends StatelessWidget {
                           ),
                         (l10n.renewRowPay, amount),
                       ],
-                      noLossHeader: l10n.renewNoLossHeader,
+                      noLossHeader: keepsDays
+                          ? l10n.renewNoLossHeader
+                          : l10n.renewNewYearHeader,
                       newDateLabel: l10n.renewNewDateLabel,
                       newDate: newDate,
-                      explanation: q.currentPaidUntil != null && q.daysKept > 0
+                      explanation:
+                          keepsDays &&
+                              q.currentPaidUntil != null &&
+                              q.daysKept > 0
                           ? l10n.renewRunning(
                               MtFormat.date(context, q.currentPaidUntil!),
                             )
-                          : l10n.renewEnded,
+                          : m.state == MembershipState.expired
+                          ? l10n.renewEnded
+                          : l10n.renewStartsOnPayment,
                     ),
                     const SizedBox(height: 16),
                     Container(

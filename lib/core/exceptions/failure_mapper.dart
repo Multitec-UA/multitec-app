@@ -73,8 +73,14 @@ class FailureMapper {
 
       case DioExceptionType.badResponse:
         final status = e.response?.statusCode ?? 0;
+        // The member API answers `{"code": "..."}`; it rides after the status
+        // (`http_409:resume_instead`) so the error card shows both.
+        final body = e.response?.data;
+        final server = body is Map && body['code'] is String
+            ? ':${body['code']}'
+            : '';
         return GenericFailure(
-          code: 'http_$status',
+          code: 'http_$status$server',
           debugMessage: 'HTTP error with status $status',
         );
 

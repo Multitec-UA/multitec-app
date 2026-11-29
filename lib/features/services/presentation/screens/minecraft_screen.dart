@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -8,6 +9,7 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/services/domain/entities/service_status.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// Mockup 13: can I play. Status, addresses, my access, allowed IPs.
@@ -24,6 +26,8 @@ class MinecraftScreen extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.mtColors;
     final cubit = context.read<MinecraftCubit>();
+    // Without the allowlist API the addresses are managed on its own page.
+    final canWrite = serverAllows(ServerFeature.minecraftAllow);
     return BlocBuilder<MinecraftCubit, MinecraftState>(
       builder: (context, s) {
         final now = clock();
@@ -59,11 +63,14 @@ class MinecraftScreen extends StatelessWidget {
             for (final ip in server.myAllowedIps) ...[
               _IpRow(
                 ip: ip,
-                onRemove: s.busy ? null : () => cubit.remove(ip.id),
+                onRemove: !canWrite || s.busy
+                    ? null
+                    : () => cubit.remove(ip.id),
+                removable: canWrite,
               ),
               Divider(height: 1, color: c.line),
             ],
-            if (!server.currentIpAllowed) ...[
+            if (canWrite && !server.currentIpAllowed) ...[
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -101,26 +108,53 @@ class MinecraftScreen extends StatelessWidget {
               ? null
               : Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: s.busy || server.currentIpAllowed || full
-                            ? null
-                            : cubit.allowMyIp,
-                        child: Text(l10n.minecraftAllowMine),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      full ? l10n.minecraftLimit : l10n.minecraftAllowNote,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: MtFontSize.base,
-                        color: c.textDim,
-                      ),
-                    ),
-                  ],
+                  children: !canWrite
+                      ? [
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () =>
+                                  openExternal(context, _minecraftPage),
+                              icon: const Icon(
+                                Icons.open_in_new_rounded,
+                                size: 20,
+                              ),
+                              label: Text(l10n.minecraftManageOnWeb),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.minecraftManageOnWebHint,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: MtFontSize.base,
+                              color: c.textDim,
+                            ),
+                          ),
+                        ]
+                      : [
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed:
+                                  s.busy || server.currentIpAllowed || full
+                                  ? null
+                                  : cubit.allowMyIp,
+                              child: Text(l10n.minecraftAllowMine),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            full
+                                ? l10n.minecraftLimit
+                                : l10n.minecraftAllowNote,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: MtFontSize.base,
+                              color: c.textDim,
+                            ),
+                          ),
+                        ],
                 ),
           children: kids,
         );
@@ -364,10 +398,17 @@ class _AccessCard extends StatelessWidget {
 }
 
 class _IpRow extends StatelessWidget {
-  const _IpRow({required this.ip, required this.onRemove});
+  const _IpRow({
+    required this.ip,
+    required this.onRemove,
+    this.removable = true,
+  });
 
   final AllowedIp ip;
   final VoidCallback? onRemove;
+
+  /// False when addresses are managed on minecraft.multitecua.com.
+  final bool removable;
 
   @override
   Widget build(BuildContext context) {
@@ -400,25 +441,31 @@ class _IpRow extends StatelessWidget {
                     color: c.text,
                   ),
                 ),
-                Text(
-                  ip.maskedIp,
-                  style: TextStyle(fontFamily: 'monospace', color: c.textDim),
-                ),
-                Text(
-                  l10n.minecraftAdded(MtFormat.dayMonth(context, ip.addedAt)),
-                  style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
-                ),
+                if (ip.maskedIp.isNotEmpty)
+                  Text(
+                    ip.maskedIp,
+                    style: TextStyle(fontFamily: 'monospace', color: c.textDim),
+                  ),
+                // The server copy has no date for an address (year 1970).
+                if (ip.addedAt.year > 2000)
+                  Text(
+                    l10n.minecraftAdded(MtFormat.dayMonth(context, ip.addedAt)),
+                    style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+                  ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: l10n.minecraftRemove,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: onRemove,
-            icon: const Icon(Icons.close_rounded),
-          ),
+          if (removable)
+            IconButton(
+              tooltip: l10n.minecraftRemove,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onRemove,
+              icon: const Icon(Icons.close_rounded),
+            ),
         ],
       ),
     );
   }
 }
+
+final Uri _minecraftPage = Uri.parse('https://minecraft.multitecua.com/');

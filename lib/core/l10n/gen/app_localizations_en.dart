@@ -1977,4 +1977,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBannerFresh => 'No connection. Data from a moment ago.';
+
+  @override
+  String renewIntroExpiringPlain(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'less than a day',
+    );
+    return 'Your fee expires in $_temp0 and has no automatic renewal.';
+  }
+
+  @override
+  String get renewNewYearHeader => 'Your new fee';
+
+  @override
+  String get renewStartsOnPayment => 'The new fee starts on the day you pay.';
+
+  @override
+  String get eventMoreInfo => 'See the event';
+
+  @override
+  String get minecraftManageOnWeb => 'Manage my connections';
+
+  @override
+  String get minecraftManageOnWebHint =>
+      'Allowing or removing a connection is done on minecraft.multitecua.com.';
+
+  @override
+  String get errorResumeInstead =>
+      'Your fee is still running. Turn it back on from Manage fee, without paying again.';
+
+  @override
+  String get errorNotAvailable => 'This action is not available here yet.';
 }

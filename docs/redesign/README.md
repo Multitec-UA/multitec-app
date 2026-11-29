@@ -30,7 +30,14 @@ URL parameters in the web build: `?scenario=` (`active`, `expiring`, `expired`, 
 `junta`) and `?theme=dark`. Long-press the avatar to switch scenario inside the app.
 
 With `--dart-define=MT_API_BASE_URL=https://...` the app uses the HTTP repositories against
-`mt-app-api` (not built yet, see phase B).
+that member API.
+
+**Production web** (`app.multitecua.com`, Cloud Run `mt-app` behind IAP): the root `Dockerfile`
+builds `lib/main_web.dart` with `--dart-define=MT_WEB_IAP=true` (same-origin `/api`, no Firebase,
+no sign-in screen, sign out through `/_gcp_iap/clear_login_cookie`) and serves it with the
+Python member API in `server/` (see `server/README.md`: sources, identity, flags). Actions the
+server cannot do yet arrive as `features: {name: false}` in `/api/v1/me` and the app hides their
+buttons. Deploy = push to `main`.
 
 Codegen on Flutter 3.44 needs `flutter pub upgrade source_gen freezed json_serializable
 build_runner` before `dart run build_runner build --delete-conflicting-outputs`; revert

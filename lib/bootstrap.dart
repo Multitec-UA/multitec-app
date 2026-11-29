@@ -57,7 +57,8 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      if (!Environment.demoMode) {
+      // Behind IAP on the web the member is already signed in: no Firebase.
+      if (!Environment.demoMode && !Environment.webIap) {
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
         );

@@ -1190,5 +1190,20 @@
   "eventGoingShort": "Signed up",
   "seatTimelineTitle": "Your seat step by step",
   "cancelHeadingKeeps": "When your year ends",
-  "offlineBannerFresh": "No connection. Data from a moment ago."
+  "offlineBannerFresh": "No connection. Data from a moment ago.",
+  "renewIntroExpiringPlain": "Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal.",
+  "@renewIntroExpiringPlain": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewNewYearHeader": "Your new fee",
+  "renewStartsOnPayment": "The new fee starts on the day you pay.",
+  "eventMoreInfo": "See the event",
+  "minecraftManageOnWeb": "Manage my connections",
+  "minecraftManageOnWebHint": "Allowing or removing a connection is done on minecraft.multitecua.com.",
+  "errorResumeInstead": "Your fee is still running. Turn it back on from Manage fee, without paying again.",
+  "errorNotAvailable": "This action is not available here yet."
 }

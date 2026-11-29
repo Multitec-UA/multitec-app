@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
@@ -14,8 +15,10 @@ import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
+import 'package:multitec_app/features/announcements/data/repositories/http_announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
+import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/mock_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
@@ -23,15 +26,19 @@ import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
+import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
+import 'package:multitec_app/features/junta/data/repositories/http_junta_repository.dart';
 import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
+import 'package:multitec_app/features/links/data/repositories/http_links_repository.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:multitec_app/features/notifications/data/repositories/http_notifications_repository.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/schedule/data/datasources/schedule_local_datasource.dart';
@@ -46,6 +53,7 @@ import 'package:multitec_app/features/schedule/domain/usecases/is_joined_usecase
 import 'package:multitec_app/features/schedule/domain/usecases/toggle_join_schedule_item_usecase.dart';
 import 'package:multitec_app/features/schedule/presentation/cubits/joined/joined_schedules_cubit.dart';
 import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
+import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
@@ -141,7 +149,9 @@ Future<void> serviceLocatorSetUp() async {
   /// Auth Feature ///
   // Datasources
   locator.registerLazySingleton<FirebaseAuthDataSource>(
-    () => useMocks || Environment.demoMode
+    () => Environment.webIap
+        ? IapAuthDataSource()
+        : useMocks || Environment.demoMode
         ? MockAuthDataSource()
         : FirebaseAuthDataSource(),
   );
@@ -239,11 +249,19 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerLazySingleton<DemoScenarioStore>(
     () => DemoScenarioStore(storage: locator<LocalStorageService>()),
   );
+  // What the server can do for real; the demo can do everything.
+  locator.registerLazySingleton<ServerFeatures>(
+    () => Environment.hasMtApi ? ServerFeatures.none() : ServerFeatures.all(),
+  );
+  locator.registerLazySingleton<MtApiClient>(
+    () => MtApiClient(authService: locator<AuthService>()),
+  );
   if (Environment.hasMtApi) {
     locator.registerLazySingleton<SubscriptionsRepository>(
       () => HttpSubscriptionsRepository(
-        MtApiClient(authService: locator<AuthService>()),
+        locator<MtApiClient>(),
         locator<Clock>(),
+        features: locator<ServerFeatures>(),
       ),
     );
   } else {
@@ -326,25 +344,50 @@ Future<void> serviceLocatorSetUp() async {
     ),
   );
 
-  /// Events, announcements, links, services and board (demo data) ///
-  locator.registerLazySingleton<EventsRepository>(
-    () => DemoEventsRepository(locator<Clock>()),
-  );
-  locator.registerLazySingleton<AnnouncementsRepository>(
-    () => DemoAnnouncementsRepository(locator<Clock>()),
-  );
-  locator.registerLazySingleton<LinksRepository>(DemoLinksRepository.new);
-  locator.registerLazySingleton<ServicesRepository>(
-    () => DemoServicesRepository(locator<Clock>()),
-  );
-  locator.registerLazySingleton<NotificationsRepository>(
-    () => DemoNotificationsRepository(
-      locator<Clock>(),
-      locator<EventsRepository>(),
-      locator<AnnouncementsRepository>(),
-    ),
-  );
-  locator.registerLazySingleton<JuntaRepository>(DemoJuntaRepository.new);
+  /// Events, announcements, links, services and board ///
+  // The member API when there is one; demo data otherwise. The production
+  // build never registers a demo repository.
+  if (Environment.hasMtApi) {
+    locator
+      ..registerLazySingleton<EventsRepository>(
+        () => HttpEventsRepository(locator<MtApiClient>()),
+      )
+      ..registerLazySingleton<AnnouncementsRepository>(
+        () => HttpAnnouncementsRepository(locator<MtApiClient>()),
+      )
+      ..registerLazySingleton<LinksRepository>(
+        () => HttpLinksRepository(locator<MtApiClient>()),
+      )
+      ..registerLazySingleton<ServicesRepository>(
+        () => HttpServicesRepository(locator<MtApiClient>()),
+      )
+      ..registerLazySingleton<NotificationsRepository>(
+        () => HttpNotificationsRepository(locator<MtApiClient>()),
+      )
+      ..registerLazySingleton<JuntaRepository>(
+        () => HttpJuntaRepository(locator<MtApiClient>()),
+      );
+  } else {
+    locator
+      ..registerLazySingleton<EventsRepository>(
+        () => DemoEventsRepository(locator<Clock>()),
+      )
+      ..registerLazySingleton<AnnouncementsRepository>(
+        () => DemoAnnouncementsRepository(locator<Clock>()),
+      )
+      ..registerLazySingleton<LinksRepository>(DemoLinksRepository.new)
+      ..registerLazySingleton<ServicesRepository>(
+        () => DemoServicesRepository(locator<Clock>()),
+      )
+      ..registerLazySingleton<NotificationsRepository>(
+        () => DemoNotificationsRepository(
+          locator<Clock>(),
+          locator<EventsRepository>(),
+          locator<AnnouncementsRepository>(),
+        ),
+      )
+      ..registerLazySingleton<JuntaRepository>(DemoJuntaRepository.new);
+  }
 
   /// Tabs and detail screens ///
   locator.registerFactory(

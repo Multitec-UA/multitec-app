@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -56,7 +57,9 @@ class SeatManageScreen extends StatelessWidget {
               manage: true,
             ),
             const SizedBox(height: 16),
-            if (seat.state.canRequest && !seat.capacity.isFull)
+            if (seat.state.canRequest &&
+                !seat.capacity.isFull &&
+                serverAllows(ServerFeature.seatRequest))
               FilledButton(
                 onPressed: onRequest,
                 child: Text(l10n.seatActRequest),
@@ -71,7 +74,8 @@ class SeatManageScreen extends StatelessWidget {
               manage: true,
             ),
             const SizedBox(height: 16),
-            if (seat.state == ClaudeSeatState.cancelling) ...[
+            if (seat.state == ClaudeSeatState.cancelling &&
+                serverAllows(ServerFeature.seatResume)) ...[
               FilledButton(
                 onPressed: s.action == SeatAction.resuming
                     ? null
@@ -80,7 +84,8 @@ class SeatManageScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
             ],
-            if (seat.state == ClaudeSeatState.active) ...[
+            if (seat.state == ClaudeSeatState.active &&
+                serverAllows(ServerFeature.seatCancel)) ...[
               OutlinedButton(
                 onPressed: onCancel,
                 child: Text(l10n.seatCancelBtn),
@@ -189,13 +194,14 @@ class SeatManageScreen extends StatelessWidget {
             const SizedBox(height: 8),
             MtSectionHeader(l10n.seatManagePortalSection),
             const SizedBox(height: 4),
-            MtActionTile(
-              icon: Icons.credit_card,
-              title: l10n.seatManagePortalBtn,
-              subtitle: l10n.commonOpensStripe,
-              external: true,
-              onTap: () => (onOpenPortal ?? openBillingPortal)(context),
-            ),
+            if (serverAllows(ServerFeature.portal))
+              MtActionTile(
+                icon: Icons.credit_card,
+                title: l10n.seatManagePortalBtn,
+                subtitle: l10n.commonOpensStripe,
+                external: true,
+                onTap: () => (onOpenPortal ?? openBillingPortal)(context),
+              ),
             Text(
               l10n.seatManagePortalNote,
               style: TextStyle(

@@ -122,3 +122,6 @@ app.*.map.json
 
 # Environment related
 environment
+# Python (server/)
+__pycache__/
+.pytest_cache/
