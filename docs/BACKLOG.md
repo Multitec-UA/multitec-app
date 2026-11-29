@@ -31,8 +31,8 @@ States: `todo`, `doing (worker)`, `done (commit)`, `blocked (why)`.
 | M-3 | Audit round 1 fixes: infra (F3) | done |
 | M-4 | Cloud Build templates for Flutter web and Android; GitHub workflows disabled, kept | doing (M4) |
 | M-5 | Audit round 2 (security, functional, design) until no objections | todo |
-| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md). Prerequisite of S-8. | built and live (f277807, 72bef7c; mt-api at api.multitecua.com, ADR 0118); live Google sign-in **blocked (Sergio)**: enable the Google provider in Firebase `multitecweb` (one console click, MOBILE.md), and the signing key SHA-1/256 (M-8) |
+| M-6 | Mobile apps reach the member API (Firebase ID token on an `api.` host, see MOBILE.md). Prerequisite of S-8. | built and live (f277807, 72bef7c; mt-api at api.multitecua.com, ADR 0118); live Google sign-in **blocked (Sergio)**: enable the Google provider in Firebase `multitecweb` (one console click, MOBILE.md), (the signing key SHA-1/256, M-8, is done) |
 | M-7 | Dedicated restricted Stripe key `mt-app-stripe-key` for the app | blocked (Sergio creates it in Stripe) |
-| M-8 | Android signing keystore in Secret Manager for Play | blocked (Sergio) |
+| M-8 | Android signing keystore in Secret Manager for Play | done 2026-11-29: upload key (RSA 4096, alias `upload`, to 2056) in secrets `multitec-app-upload-keystore` / `-key-properties` of `multitecweb`, read only by `mt-app-android-build-sa`; SHA-1/256 on the Firebase app; build ea79534e release-signed, apksigner SHA-256 `3e998cc5…8cd39d` (multitec-terrafrom 156e902) |
 | M-9 | iOS build path (no macOS on Cloud Build) | blocked (Sergio picks an option) |
 | M-10 | server CSP: drop `accounts.google.com/gsi/client` (the app no longer loads it); keep `fonts.gstatic.com` (CanvasKit fallback fonts) | todo |

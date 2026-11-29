@@ -38,7 +38,7 @@ Both are **build-only**. Nothing goes to Google Play or the App Store until stor
 
 - `release`: the four secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEYSTORE_ALIAS`, `ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD` exist. Store-ready.
-- `debug`: they do not (today). The release build is signed with the runner's debug key. It
+- `debug`: they do not. The release build is signed with the runner's debug key. It
   installs on a phone for testing; Google Play rejects it, and each run has a different debug
   key, so an update over an older CI build needs an uninstall first.
 
@@ -51,6 +51,16 @@ secrets (the raw `.jks`, and the `key.properties` text), `secretAccessor` for
 `app-android` block of `settings/multitecweb.yaml`. Steps in `cloudbuild_files/FLUTTER.md`
 of `multitec-terrafrom`. The build exports the same `ANDROID_KEYSTORE_*` variables, so
 `build.gradle` needs no change.
+
+**Live since 2026-11-29 (M-8).** Secrets `multitec-app-upload-keystore` and
+`multitec-app-upload-key-properties` in `multitecweb`; every Cloud Build APK/AAB is
+`release-signed` with the upload key: RSA 4096, alias `upload`, valid to 2056-11-29,
+`CN=Multitec App, O=Asociacion Multitec`. Certificate SHA-1
+`bdf17c396f8f13576a1c51c94c9880a805d36e46`, SHA-256
+`3e998cc587b99b84c7b17ab2da868a7cf4746d2bc1d34d95eeabef57228cd39d` (both on the Firebase
+Android app). A second copy lives on quantumpc (`~/.config/qpc-android/`, mode 0600). When
+the app goes to Play with Play App Signing, add Play's app-signing certificate to the
+Firebase app too: store installs are signed with that one, not with this upload key.
 
 For the disabled GitHub workflow (the keystore itself is never committed):
 
@@ -102,11 +112,10 @@ the web (ADR 0118 in quantumpc-management-agent):
    Enable, support email `direccion@multitecua.com`, Save. It uses the web OAuth client Firebase
    created when the Android app was registered. The OAuth consent screen of the project is
    internal (`multitecua.com` accounts only), which is what we want.
-2. **A stable signing key and its fingerprints** (backlog M-8): Google sign-in on Android only
-   accepts an APK whose signing certificate is registered on the Firebase Android app. Add
-   `sha1_hashes` / `sha256_hashes` to the `com.multitec.app` entry in `settings/multitecweb.yaml`
-   and apply. A CI debug key changes per runner, so it cannot be registered usefully.
+2. ~~A stable signing key and its fingerprints~~ **done 2026-11-29** (backlog M-8): the
+   Cloud Build APK is signed with the upload key, and its SHA-1/256 are on the
+   `com.multitec.app` Firebase app (see Android signing above).
 
-Until both are done the APK builds and opens the sign-in screen, but "Continuar con Google"
-fails, and the api host answers 401 to everything else. App Check is not on yet (same blocker
-as point 2).
+Until point 1 is done the APK builds and opens the sign-in screen, but "Continuar con Google"
+fails, and the api host answers 401 to everything else. App Check is not on yet (its blocker,
+the stable key of point 2, is gone since M-8).
