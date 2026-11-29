@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/design/theme/theme.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 class PrivacyPolicyText extends StatelessWidget {
   const PrivacyPolicyText({super.key});
@@ -41,6 +41,6 @@ class PrivacyPolicyText extends StatelessWidget {
 
   Future<void> _launchPrivacyPolicy(BuildContext context) async {
     final uri = Uri.parse(AppLocalizations.of(context).privacyPolicyUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await openExternal(context, uri);
   }
 }

@@ -4,7 +4,7 @@ import 'package:multitec_app/core/ui/components/appbar/mt_appbar.dart';
 import 'package:multitec_app/core/ui/components/lists/mt_list_tile.dart';
 import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
 import 'package:multitec_app/core/ui/design/theme/app_colors_extension.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Bug reports and ideas go to the association's board, not to one person.
 const feedbackEmail = 'direccion@multitecua.com';
@@ -40,7 +40,8 @@ class HelpAndFeedbackScreen extends StatelessWidget {
                 Icons.bug_report_rounded,
                 color: context.colors.primaryBase,
               ),
-              onTap: () => launchUrl(
+              onTap: () => openExternal(
+                context,
                 feedbackMailUri(
                   subject: context.l10n.reportBugEmailSubject,
                   body: context.l10n.reportBugEmailBody,
