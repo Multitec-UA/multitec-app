@@ -48,8 +48,7 @@ Widget app(Widget home, {ThemeData? theme}) => MaterialApp(
 
 /// An active member whose "add account" is blocked for [why].
 class _Blocked extends DemoSubscriptionsRepository {
-  _Blocked(this.why)
-    : super(DemoScenarioStore(initial: DemoScenario.active), testClock);
+  _Blocked(this.why) : super(DemoScenarioStore(), testClock);
 
   final ClaudeAddBlocked why;
 
