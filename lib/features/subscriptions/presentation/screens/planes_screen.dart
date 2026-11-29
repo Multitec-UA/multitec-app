@@ -4,6 +4,7 @@ import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
@@ -68,8 +69,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
     final cubit = context.read<SubscriptionsCubit>();
     final l10n = context.l10n;
     final width = MediaQuery.sizeOf(context).width;
-    final desktop = width >= mtRailBreakpoint;
-    final wide = width >= 1280;
+    final desktop = context.isDesktop;
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
@@ -92,6 +92,39 @@ class _PlanesScreenState extends State<PlanesScreen> {
                 const SizedBox(height: 12),
               ],
             ];
+            final head = MtPageHead(title: l10n.plTitle, lede: l10n.plLede);
+            final banner = <Widget>[
+              if (state.isStale) ...[
+                MtOfflineBanner(
+                  age: state.lastUpdated == null
+                      ? null
+                      : now.difference(state.lastUpdated!),
+                  onRetry: cubit.load,
+                ),
+                const SizedBox(height: 24),
+              ],
+            ];
+            if (!state.isReady && desktop) {
+              return MtDesktopPage(
+                head: head,
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...banner,
+                    if (state.isError)
+                      MtEmptyState(
+                        title: l10n.errorCardTitle,
+                        body: l10n.errorCardBody,
+                        icon: Icons.cloud_off_rounded,
+                        actionLabel: l10n.retry,
+                        onAction: cubit.load,
+                      )
+                    else
+                      const SubscriptionsSkeleton(),
+                  ],
+                ),
+              );
+            }
             if (!state.isReady) {
               return ListView(
                 padding: _padding(width),
@@ -170,54 +203,74 @@ class _PlanesScreenState extends State<PlanesScreen> {
                 ),
               );
             }
-            // From 1024: subscriptions left (1.35), the rest right (1). Below
-            // 1280 the right column is too narrow for the charges (audit D2
-            // N3), so they go under the band.
+            // Desktop (DESKTOP.md §7, mockup 01): two columns, 7/5 from
+            // 1440 and 6/6 below. Each column starts with its own section
+            // title, so their tops line up with no offset (DK1-4), and the
+            // charges stay on the right at every width.
+            final hasCharges = _UpcomingCharges.hasRows(claude, membership);
             final left = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [...subscriptions, if (!wide) charges],
+              children: [
+                MtSectionTitle(l10n.plYourPlans, top: 0),
+                if (failed != null) ...[
+                  ClaudeFailedAlarm(
+                    account: failed,
+                    onChangeCard: offline
+                        ? null
+                        : () => claudeNav.portal(failed.id),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                FeeSubscriptionCard(
+                  membership: membership,
+                  now: now,
+                  nav: widget.nav,
+                  offline: offline,
+                  v2: true,
+                ),
+                const SizedBox(height: 24),
+                ClaudeBand(
+                  claude: claude,
+                  nav: claudeNav,
+                  isMember: isMember,
+                  offline: offline,
+                  failed: state.claudeMissing,
+                  onRetry: cubit.load,
+                ),
+              ],
             );
             final right = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [if (wide) charges, nextUp],
+              children: [
+                _UpcomingCharges(
+                  claude: claude,
+                  membership: membership,
+                  now: now,
+                  first: true,
+                ),
+                if (widget.showNextUp)
+                  _NextUp(
+                    onEvent: widget.onEvent,
+                    onAnnouncement: widget.onAnnouncement,
+                    onAgenda: widget.onAgenda,
+                    onNotices: widget.onNotices,
+                    first: !hasCharges,
+                  ),
+              ],
             );
-            return RefreshIndicator(
-              onRefresh: cubit.refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: _padding(width),
+            return MtDesktopPage(
+              head: head,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1040),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ...top,
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(flex: 135, child: left),
-                              const SizedBox(width: 24),
-                              Expanded(
-                                flex: 100,
-                                child: Transform.translate(
-                                  // The right column's first section title
-                                  // lines up with the fee card's top.
-                                  offset: const Offset(0, -32),
-                                  child: right,
-                                ),
-                              ),
-                            ],
-                          ),
-                          updated,
-                        ],
-                      ),
-                    ),
+                  ...banner,
+                  MtGrid(
+                    spans: context.isDesktopWide ? const [7, 5] : const [6, 6],
+                    children: [left, right],
                   ),
                 ],
               ),
+              footer: updated,
             );
           },
         ),
@@ -226,11 +279,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
   }
 }
 
-EdgeInsets _padding(double width) => width >= 1280
-    ? const EdgeInsets.fromLTRB(48, 24, 48, 48)
-    : width >= mtRailBreakpoint
-    ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
-    : const EdgeInsets.fromLTRB(16, 8, 16, 24);
+EdgeInsets _padding(double width) => const EdgeInsets.fromLTRB(16, 8, 16, 24);
 
 class _PageHead extends StatelessWidget {
   const _PageHead({required this.title, required this.lede});
@@ -277,11 +326,26 @@ class _UpcomingCharges extends StatelessWidget {
     required this.claude,
     required this.membership,
     required this.now,
+    this.first = false,
   });
 
   final ClaudeAccounts? claude;
   final MembershipSubscription membership;
   final DateTime now;
+
+  /// First section of a desktop column: no space above its title.
+  final bool first;
+
+  /// Whether there is any charge to show.
+  static bool hasRows(ClaudeAccounts? claude, MembershipSubscription m) {
+    final c = claude;
+    if (c != null && c.upcoming.any((u) => c.byId(u.accountId) != null)) {
+      return true;
+    }
+    return m.autoRenew &&
+        m.paidUntil != null &&
+        m.state == MembershipState.active;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -346,7 +410,7 @@ class _UpcomingCharges extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MtSectionTitle(l10n.plUpcoming),
+        MtSectionTitle(l10n.plUpcoming, top: first ? 0 : 32),
         MtBox(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
@@ -369,12 +433,16 @@ class _NextUp extends StatefulWidget {
     this.onAnnouncement,
     this.onAgenda,
     this.onNotices,
+    this.first = false,
   });
 
   final void Function(String eventId)? onEvent;
   final void Function(Announcement announcement)? onAnnouncement;
   final VoidCallback? onAgenda;
   final VoidCallback? onNotices;
+
+  /// First section of a desktop column: no space above its first title.
+  final bool first;
 
   @override
   State<_NextUp> createState() => _NextUpState();
@@ -435,6 +503,7 @@ class _NextUpState extends State<_NextUp> {
                 children: [
                   MtSectionTitle(
                     l10n.homeNextEventTitle,
+                    top: widget.first ? 0 : 32,
                     linkLabel: widget.onAgenda == null ? null : l10n.plAgenda,
                     onLink: widget.onAgenda,
                   ),
@@ -460,6 +529,8 @@ class _NextUpState extends State<_NextUp> {
                 children: [
                   MtSectionTitle(
                     l10n.homeLatestNoticeTitle,
+                    // First on the column only when there is no event.
+                    top: widget.first && _event == null ? 0 : 32,
                     linkLabel: widget.onNotices == null ? null : l10n.plAll,
                     onLink: widget.onNotices,
                   ),
@@ -508,89 +579,98 @@ class _EventCompact extends StatelessWidget {
     final c = context.mtColors;
     final e = event;
     final when = eventCompactWhen(context, e);
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: context.mtShape.radiusXl,
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: c.inkRaised,
-            borderRadius: context.mtShape.radiusXl,
-            border: Border.all(color: c.line),
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 104,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 112),
-                    child: ExcludeSemantics(
-                      child: Image(
-                        image: e.imageUrl != null
-                            ? NetworkImage(e.imageUrl.toString())
-                                  as ImageProvider
-                            : AssetImage(eventPhotoAsset(e.category)),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Image.asset(
-                          eventPhotoAsset(e.category),
+    return MtFocusRing(
+      radius: context.mtShape.radiusXl,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: context.mtShape.radiusXl,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: c.inkRaised,
+              borderRadius: context.mtShape.radiusXl,
+              border: Border.all(color: c.line),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 104,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 112),
+                      child: ExcludeSemantics(
+                        child: Image(
+                          image: e.imageUrl != null
+                              ? NetworkImage(e.imageUrl.toString())
+                                    as ImageProvider
+                              : AssetImage(eventPhotoAsset(e.category)),
                           fit: BoxFit.cover,
+                          // DK1-16: a grey box of the photo's size until it
+                          // loads, never an empty slot.
+                          frameBuilder: (_, child, frame, sync) =>
+                              frame == null && !sync
+                              ? ColoredBox(color: c.inkSunken)
+                              : child,
+                          errorBuilder: (_, _, _) => Image.asset(
+                            eventPhotoAsset(e.category),
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          when.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: MtFontSize.sm,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
-                            color: c.accent,
-                          ),
-                        ),
-                        Text(
-                          e.title,
-                          style: TextStyle(
-                            fontSize: MtFontSize.base,
-                            fontWeight: FontWeight.w700,
-                            height: 1.25,
-                            color: c.text,
-                          ),
-                        ),
-                        if (e.location != null)
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
                           Text(
-                            e.location!,
+                            when.toUpperCase(),
                             style: TextStyle(
                               fontSize: MtFontSize.sm,
-                              color: c.textDim,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                              color: c.accent,
                             ),
                           ),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.l10n.plSeeEvent,
-                          style: TextStyle(
-                            fontSize: MtFontSize.sm,
-                            fontWeight: FontWeight.w700,
-                            color: c.accent,
+                          Text(
+                            e.title,
+                            style: TextStyle(
+                              fontSize: MtFontSize.base,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                              color: c.text,
+                            ),
                           ),
-                        ),
-                      ],
+                          if (e.location != null)
+                            Text(
+                              e.location!,
+                              style: TextStyle(
+                                fontSize: MtFontSize.sm,
+                                color: c.textDim,
+                              ),
+                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.l10n.plSeeEvent,
+                            style: TextStyle(
+                              fontSize: MtFontSize.sm,
+                              fontWeight: FontWeight.w700,
+                              color: c.accent,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
