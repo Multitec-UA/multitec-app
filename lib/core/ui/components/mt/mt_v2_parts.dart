@@ -125,7 +125,7 @@ class MtSectionTitle extends StatelessWidget {
               radius: context.mtShape.radiusSm,
               child: InkWell(
                 onTap: onLink,
-                hoverColor: mtHoverFill(context),
+                hoverColor: context.isDesktop ? mtHoverFill(context) : null,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: 44,
@@ -295,9 +295,13 @@ class _MtListRowState extends State<MtListRow> {
         link: trail == MtRowTrail.external,
         child: InkWell(
           onTap: onTap,
-          onHover: onTap == null ? null : (h) => setState(() => _hover = h),
-          hoverColor: Colors.transparent,
-          focusColor: Colors.transparent,
+          // Hover is a desktop state (DESKTOP.md §9): a narrow window keeps
+          // the phone look even under a mouse.
+          onHover: onTap == null || !context.isDesktop
+              ? null
+              : (h) => setState(() => _hover = h),
+          hoverColor: context.isDesktop ? Colors.transparent : null,
+          focusColor: context.isDesktop ? Colors.transparent : null,
           child: CustomPaint(
             painter: _hover ? _BleedFill(mtHoverFill(context)) : null,
             child: Container(
@@ -576,7 +580,7 @@ class _HoverableState extends State<_Hoverable> {
   @override
   Widget build(BuildContext context) => MtFocusRing(
     radius: widget.radius,
-    child: widget.builder(_hover, (h) {
+    child: widget.builder(_hover && context.isDesktop, (h) {
       if (h != _hover) setState(() => _hover = h);
     }),
   );
@@ -626,8 +630,8 @@ class MtSegmented<T> extends StatelessWidget {
                     child: InkWell(
                       onTap: () => onSelected(options[i].$1),
                       onHover: onHover,
-                      hoverColor: Colors.transparent,
-                      focusColor: Colors.transparent,
+                      hoverColor: context.isDesktop ? Colors.transparent : null,
+                      focusColor: context.isDesktop ? Colors.transparent : null,
                       borderRadius: context.mtShape.radiusSm,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
@@ -716,8 +720,8 @@ class MtChips<T> extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onSelected(value),
                   onHover: onHover,
-                  hoverColor: Colors.transparent,
-                  focusColor: Colors.transparent,
+                  hoverColor: context.isDesktop ? Colors.transparent : null,
+                  focusColor: context.isDesktop ? Colors.transparent : null,
                   child: SizedBox(
                     height: 44,
                     child: Center(

@@ -105,7 +105,7 @@ class _MtBtnState extends State<MtBtn> {
         border = c.warnText;
         fg = c.warnText;
     }
-    if (enabled && _hover) {
+    if (enabled && _hover && desktop) {
       switch (kind) {
         case MtBtnKind.filled:
           fill = c.accentHover;
@@ -173,8 +173,8 @@ class _MtBtnState extends State<MtBtn> {
             onTap: onPressed,
             autofocus: widget.autofocus,
             onHover: (h) => setState(() => _hover = h),
-            hoverColor: Colors.transparent,
-            focusColor: Colors.transparent,
+            hoverColor: context.isDesktop ? Colors.transparent : null,
+            focusColor: context.isDesktop ? Colors.transparent : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: large ? 52 : 44,
