@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class Environment {
   static const String googleMapsApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
@@ -7,8 +9,12 @@ class Environment {
   static const String square1Url = String.fromEnvironment('SQUARE1_URL');
 
   /// Base URL of the member API (`--dart-define MT_API_BASE_URL=...`).
-  /// Empty means the app runs on demo data, unless [webIap] is on.
+  /// Optional: see [resolveApiBaseUrl] for what an empty value means.
   static const String mtApiBaseUrl = String.fromEnvironment('MT_API_BASE_URL');
+
+  /// The member API for the Android and iOS apps: no IAP, the server accepts
+  /// only a verified Firebase ID token (`Authorization: Bearer`).
+  static const String nativeApiBaseUrl = 'https://api.multitecua.com/api';
 
   /// `--dart-define MT_DEMO=true` runs without Firebase and signed in as a demo
   /// member: for screenshots and reviews of the design.
@@ -20,11 +26,41 @@ class Environment {
   /// origin (`/api`) and the server knows who calls from the IAP token.
   static const bool webIap = bool.fromEnvironment('MT_WEB_IAP');
 
-  static bool get hasMtApi => webIap || mtApiBaseUrl.isNotEmpty;
+  /// Where the member API lives, or null when the app runs on demo data.
+  ///
+  /// - web behind IAP: the same origin, `<origin>/api`;
+  /// - `MT_DEMO=true`: demo data, always (no Firebase, so no token to send);
+  /// - `MT_API_BASE_URL` set: that address;
+  /// - Android and iOS: [nativeApiBaseUrl]. A phone build never runs on demo
+  ///   data unless it asked for `MT_DEMO`;
+  /// - the plain web build without an address (local design work): demo.
+  static String? resolveApiBaseUrl({
+    required bool isWeb,
+    required bool webIap,
+    required bool demo,
+    required String defined,
+    required String origin,
+  }) {
+    if (webIap) return '$origin/api';
+    if (demo) return null;
+    if (defined.isNotEmpty) return defined;
+    if (!isWeb) return nativeApiBaseUrl;
+    return null;
+  }
 
-  /// Where the member API lives. Same origin in [webIap] mode.
-  static String get apiBaseUrl =>
-      webIap ? '${Uri.base.origin}/api' : mtApiBaseUrl;
+  static String? get _resolved => resolveApiBaseUrl(
+    isWeb: kIsWeb,
+    webIap: webIap,
+    demo: demoMode,
+    defined: mtApiBaseUrl,
+    origin: webIap ? Uri.base.origin : '',
+  );
+
+  /// True when the repositories talk to the member API (never demo data).
+  static bool get hasMtApi => _resolved != null;
+
+  /// Where the member API lives; empty only on demo data.
+  static String get apiBaseUrl => _resolved ?? '';
 
   /// IAP's own path that forgets the Google account in this browser.
   static const String iapSignOutPath = '/_gcp_iap/clear_login_cookie';
