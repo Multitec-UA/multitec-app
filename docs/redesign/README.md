@@ -16,6 +16,7 @@ services, Minecraft, profile and the board tab.
 | `mockups/` | HTML mockups, PNG renders, `DESIGN-DECISIONS.md` (incl. the **backend contract**), `AUDIT.md` |
 | `app-shots/` | Real screenshots of the Flutter web build |
 | `APP-AUDIT.md` | Audit of the built app against the mockups |
+| `MOBILE.md` | Android and iOS pipelines, and why mobile cannot reach the member API yet |
 
 ## Run it
 

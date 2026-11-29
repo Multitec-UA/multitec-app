@@ -1,0 +1,120 @@
+name: android
+
+# Release APK + AAB of the `production` flavour (lib/main_production.dart).
+# Build-only: nothing is uploaded to Google Play until a store account exists.
+#
+# Signing: if the four ANDROID_KEYSTORE_* secrets exist, the build is signed with
+# that keystore (store-ready). Otherwise it is signed with the runner's DEBUG key:
+# it installs on a phone for testing, but Play will reject it. The job summary says
+# which one you got. Secrets expected:
+#   ANDROID_KEYSTORE_BASE64                 base64 of the .jks/.keystore file
+#   ANDROID_KEYSTORE_PASSWORD               store password
+#   ANDROID_KEYSTORE_ALIAS                  key alias
+#   ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD   key password
+# Mobile still signs in with Firebase; see docs/redesign/MOBILE.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same Flutter as the web image (ghcr.io/cirruslabs/flutter:stable) on 2026-11-29.
+  FLUTTER_VERSION: "3.44.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Keystore from secrets (if present)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
+             && [ -n "$KEYSTORE_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            path="$RUNNER_TEMP/release.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$path"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$path"
+              echo "ANDROID_KEYSTORE_ALIAS=$KEYSTORE_ALIAS"
+              echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "signing=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Debug-signed build::ANDROID_KEYSTORE_* secrets are not set, so the release APK/AAB are signed with the debug key. Fine for testing on a phone; Google Play will reject them."
+            echo "signing=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK (production, release)
+        run: flutter build apk --release --flavor production -t lib/main_production.dart
+
+      - name: Build AAB (production, release)
+        run: flutter build appbundle --release --flavor production -t lib/main_production.dart
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multitec-android-production-apk-${{ steps.keystore.outputs.signing }}-signed
+          path: build/app/outputs/flutter-apk/app-production-release.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multitec-android-production-aab-${{ steps.keystore.outputs.signing }}-signed
+          path: build/app/outputs/bundle/productionRelease/app-production-release.aab
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          {
+            echo "### Android production build"
+            echo "- Flutter $FLUTTER_VERSION, commit \`${GITHUB_SHA::7}\`"
+            if [ "${{ steps.keystore.outputs.signing }}" = release ]; then
+              echo "- Signed with the **release keystore** from secrets."
+            else
+              echo "- Signed with the **debug key** (no ANDROID_KEYSTORE_* secrets). Installs for testing; not accepted by Google Play."
+            fi
+            echo "- Firebase sign-in; no member API yet on mobile (docs/redesign/MOBILE.md)."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,78 @@
+name: ios
+
+# Release build of the `production` flavour (lib/main_production.dart) WITHOUT code
+# signing: proves the iOS app compiles. The zipped Runner.app cannot be installed
+# on a phone; signing and TestFlight wait for an Apple developer account.
+# Mobile still signs in with Firebase; see docs/redesign/MOBILE.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same Flutter as the web image (ghcr.io/cirruslabs/flutter:stable) on 2026-11-29.
+  FLUTTER_VERSION: "3.44.0"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('ios/Podfile.lock', 'pubspec.lock') }}
+          restore-keys: pods-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Build iOS (production, release, no codesign)
+        run: flutter build ios --release --no-codesign --flavor production -t lib/main_production.dart
+
+      - name: Zip Runner.app
+        run: |
+          app=$(ls -d build/ios/iphoneos/*.app | head -1)
+          echo "Built: $app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" build/ios/multitec-ios-production-unsigned.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multitec-ios-production-unsigned-app
+          path: build/ios/multitec-ios-production-unsigned.zip
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          {
+            echo "### iOS production build"
+            echo "- Flutter $FLUTTER_VERSION, Xcode $(xcodebuild -version | head -1), commit \`${GITHUB_SHA::7}\`"
+            echo "- **Unsigned** (\`--no-codesign\`): proves it compiles; not installable until an Apple account signs it."
+            echo "- Firebase sign-in; no member API yet on mobile (docs/redesign/MOBILE.md)."
+          } >> "$GITHUB_STEP_SUMMARY"

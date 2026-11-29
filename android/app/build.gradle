@@ -60,25 +60,35 @@ android {
         versionName flutterVersionName
     }
 
+    // Release signing, first match wins:
+    //  1. ANDROID_KEYSTORE_PATH (+ _ALIAS, _PASSWORD, _PRIVATE_KEY_PASSWORD) env vars: CI;
+    //  2. android/key.properties (storeFile, keyAlias, ...): a developer's machine;
+    //  3. neither: the release build is signed with the debug key, so it installs for
+    //     testing but can never go to a store (.github/workflows/android.yml says so).
+    def releaseFromEnv = System.getenv("ANDROID_KEYSTORE_PATH") ? true : false
+    def releaseFromFile = keystoreProperties['storeFile'] ? true : false
+
     signingConfigs {
-        if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+        if (releaseFromEnv) {
             release {
                 storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
                 keyAlias System.getenv("ANDROID_KEYSTORE_ALIAS")
                 keyPassword System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD")
                 storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
             }
-        } else {
+        } else if (releaseFromFile) {
             release {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storeFile file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
             }
+        }
+        if (keystoreProperties['debugStoreFile']) {
             debug {
                 keyAlias keystoreProperties['debugKeyAlias']
                 keyPassword keystoreProperties['debugKeyPassword']
-                storeFile keystoreProperties['debugStoreFile'] ? file(keystoreProperties['debugStoreFile']) : null
+                storeFile file(keystoreProperties['debugStoreFile'])
                 storePassword keystoreProperties['debugStorePassword']
             }
         }
@@ -105,7 +115,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig = (releaseFromEnv || releaseFromFile) ? signingConfigs.release : signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt')
         }
