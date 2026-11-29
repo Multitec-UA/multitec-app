@@ -1154,11 +1154,17 @@ abstract class AppLocalizations {
   /// **'Your plans'**
   String get homeTitle;
 
-  /// No description provided for @homeNextTitle.
+  /// No description provided for @homeNextEventTitle.
   ///
   /// In en, this message translates to:
-  /// **'Coming up'**
-  String get homeNextTitle;
+  /// **'Next event'**
+  String get homeNextEventTitle;
+
+  /// No description provided for @homeLatestNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest notice'**
+  String get homeLatestNoticeTitle;
 
   /// No description provided for @homeNotifications.
   ///

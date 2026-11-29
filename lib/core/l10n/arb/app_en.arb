@@ -339,7 +339,8 @@
     }
   },
   "homeTitle": "Your plans",
-  "homeNextTitle": "Coming up",
+  "homeNextEventTitle": "Next event",
+  "homeLatestNoticeTitle": "Latest notice",
   "homeNotifications": "Notifications",
   "homeAccount": "Your account",
   "homeEventMeta": "{time} · {place}",

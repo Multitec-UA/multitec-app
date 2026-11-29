@@ -231,7 +231,8 @@
     }
   },
   "homeTitle": "Tus planes",
-  "homeNextTitle": "Lo siguiente",
+  "homeNextEventTitle": "Próximo evento",
+  "homeLatestNoticeTitle": "Último aviso",
   "homeNotifications": "Avisos",
   "homeAccount": "Tu cuenta",
   "homeEventMeta": "{time} · {place}",

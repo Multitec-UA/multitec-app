@@ -615,7 +615,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeTitle => 'Tus planes';
 
   @override
-  String get homeNextTitle => 'Lo siguiente';
+  String get homeNextEventTitle => 'Próximo evento';
+
+  @override
+  String get homeLatestNoticeTitle => 'Último aviso';
 
   @override
   String get homeNotifications => 'Avisos';

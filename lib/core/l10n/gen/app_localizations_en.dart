@@ -609,7 +609,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Your plans';
 
   @override
-  String get homeNextTitle => 'Coming up';
+  String get homeNextEventTitle => 'Next event';
+
+  @override
+  String get homeLatestNoticeTitle => 'Latest notice';
 
   @override
   String get homeNotifications => 'Notifications';

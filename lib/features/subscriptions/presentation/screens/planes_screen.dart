@@ -108,14 +108,11 @@ class _PlanesScreenState extends State<PlanesScreen> {
                     )
                   else
                     const SubscriptionsSkeleton(),
-                  if (widget.showNextUp && state.isReady) ...[
-                    const SizedBox(height: 24),
-                    MtSectionHeader(l10n.homeNextTitle),
+                  if (widget.showNextUp && state.isReady)
                     _NextUp(
                       onEvent: widget.onEvent,
                       onAnnouncement: widget.onAnnouncement,
                     ),
-                  ],
                   UpdatedAt(lastUpdated: state.lastUpdated, now: now),
                 ],
               ),
@@ -127,7 +124,8 @@ class _PlanesScreenState extends State<PlanesScreen> {
   }
 }
 
-/// Next event and latest notice, from the demo repositories when registered.
+/// Next event and latest notice, each under its own title so it says what it
+/// is at a glance. Nothing at all when there is neither.
 class _NextUp extends StatefulWidget {
   const _NextUp({this.onEvent, this.onAnnouncement});
 
@@ -177,7 +175,9 @@ class _NextUpState extends State<_NextUp> {
       final next = upcomingEvents(list, now);
       if (next.isEmpty) return;
       final e = next.first;
-      rows.add(
+      rows.addAll([
+        const SizedBox(height: 24),
+        MtSectionHeader(context.l10n.homeNextEventTitle),
         MtActionTile(
           title: e.title,
           subtitle: [?eventCardWhen(context, e), ?e.location].join(' · '),
@@ -207,14 +207,15 @@ class _NextUpState extends State<_NextUp> {
             ),
           ),
         ),
-      );
+      ]);
     }, (_) {});
     notes.when((list) {
       final visible = list.where((a) => !a.boardOnly).toList();
       if (visible.isEmpty) return;
       final a = visible.first;
-      rows.add(Divider(color: c.line));
-      rows.add(
+      rows.addAll([
+        const SizedBox(height: 24),
+        MtSectionHeader(context.l10n.homeLatestNoticeTitle),
         MtActionTile(
           title: a.title,
           subtitle: context.l10n.homeNoticeMeta(
@@ -223,7 +224,7 @@ class _NextUpState extends State<_NextUp> {
           icon: Icons.notifications,
           onTap: () => widget.onAnnouncement?.call(a),
         ),
-      );
+      ]);
     }, (_) {});
     return rows;
   }
