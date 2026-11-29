@@ -34,9 +34,33 @@ class _ScaffoldWithNestedNavigationState
     extends State<ScaffoldWithNestedNavigation> {
   StatefulNavigationShell get navigationShell => widget.navigationShell;
 
+  /// Desktop: where focus starts, before the rail in tab order. The page's
+  /// route takes focus when it opens, so the first Tab went into the page
+  /// and the rail came last (R4-desktop 11). Held here, the first Tab goes
+  /// to the rail, then the page.
+  final FocusNode _start = FocusNode(
+    debugLabel: 'shell start',
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _start.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final focused = FocusManager.instance.primaryFocus;
+      // Only while nothing in particular has focus (a scope, not a field).
+      if (MediaQuery.sizeOf(context).width >= mtRailBreakpoint &&
+          (focused == null || focused is FocusScopeNode)) {
+        _start.requestFocus();
+      }
+    });
     // The role decides the tabs, so the profile loads with the shell.
     final cubit = context.read<SubscriptionsCubit>();
     if (cubit.state.status.isInitial) {
@@ -120,6 +144,7 @@ class _ScaffoldWithNestedNavigationState
                 policy: OrderedTraversalPolicy(),
                 child: Row(
                   children: [
+                    Focus(focusNode: _start, child: const SizedBox.shrink()),
                     FocusTraversalOrder(
                       order: const NumericFocusOrder(1),
                       child: ShellRail(
