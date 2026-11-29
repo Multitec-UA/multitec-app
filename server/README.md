@@ -120,6 +120,84 @@ The app (lane F2) reads every new field as optional.
 - Any body that is not JSON: 400 `{"code": "bad_request"}`, and only after
   the caller is identified (401 first). No framework detail is echoed.
 
+## Claude accounts, several per member (design round D3)
+
+| Endpoint | Answer |
+|---|---|
+| `GET /claude/seats` | Every seat subscription of the caller's own Stripe customers, the espacio of each, what a new account would cost, and whether one can be added. Field names are in `docs/redesign/mockups-v2/DESIGN-V2.md`. |
+| `POST /claude/seats` `{tier}` | `{"checkout_url": "https://claude.multitecua.com/?lang=es"}`. Tier must be `standard` or `premium` (400 `bad_request`). 403 `not_member`; 409 `all_workspaces_taken`, `programme_full`, `no_workspace`. claude-seats owns the Checkout and picks the espacio with the same rule. Feature `seat_request`. |
+| `POST /claude/seats/{id}/cancel` | `{action, access_until}`. Cancels at period end, the other accounts are untouched. Feature `seat_cancel`. |
+| `POST /claude/seats/{id}/resume` | `{action, state}`. 409 `already_ended` once `access_until` has come. Feature `seat_resume`. |
+| `POST /claude/seats/{id}/portal` | `{url}` of Stripe's billing portal for that subscription's customer. Feature `seat_portal`. |
+
+The old `/claude/seat*` endpoints keep working until the app stops calling them.
+
+- **Ownership.** A seat is the caller's when its customer is one of theirs and
+  `metadata.member_email`, if present, is their email. `{id}` must match
+  `^sub_[A-Za-z0-9]{1,64}$` (checked before any Stripe call) and be one of the
+  caller's own seats, re-read from Stripe. Malformed, unknown and someone
+  else's id all give the same `404 {"code":"no_seat"}`. Writes re-check the
+  customer and the metadata email on a fresh copy, and fall back to the
+  billing portal on a Stripe 403, as the membership does.
+- **Tier** follows claude-seats `tier_for_refs`: the price paid, then the
+  product, then `metadata.seat_tier`, then Premium.
+- **Espacio** is `metadata.org_uuid` looked up in the registry in
+  `app/seatlogic.py` (copy of claude-seats `workspaces.DEFAULT_ORGS`).
+  Missing or unknown means main (MultitecUA).
+- **State.** `past_due` for Stripe `past_due` and `unpaid`
+  (`payment_failed_at` is the date of the newest open invoice, or the period
+  start when invoices cannot be read; `amount_due_cents` only when known).
+  `cancelling` when `cancel_at_period_end`: `next_charge` is null and
+  `access_until` is the day before the charge (ADR 0037). `requested` is a
+  rule of this server, because claude-seats' request state lives in its
+  Firestore and cannot be read here: **the subscription is active or
+  trialing, was created less than 24 hours ago, and its metadata has no
+  `seat_assigned`.** Everything else is `active`.
+- **Card** is null unless Stripe sent the default card expanded (it does not
+  today: no extra calls).
+- `month_total_cents` and `upcoming` leave out cancelling seats. A past_due
+  seat adds a first entry dated `payment_failed_at` with `"due": true`.
+- **Where a new account goes** is claude-seats `choose_workspace` with multiple
+  espacios on: the first one, in order, where the member has no seat, is not
+  in the mirror's `members_sha256` and has a charge day. `add_blocked` is
+  `not_member`, else `all_workspaces_taken` or `no_workspace`, else
+  `programme_full` (that order). `add_frees_on` is the earliest
+  `access_until` of a cancelling seat. `first_charge` uses claude-seats
+  `first_charge_plan` with Madrid today and the target espacio's day.
+- **Feed `claude-workspaces`** (house bundle `app.json`), read for the
+  espacio day and who is already inside:
+  `{"workspaces": [{"key": "main", "uuid": "...", "name": "MultitecUA",
+  "order": 1, "next_charge_at": "2026-12-26T07:16:40Z" | null,
+  "members_sha256": ["<sha256 of lowercase email>", ...]}]}`. Matched to the
+  registry by `uuid`. Main is always sold with day 28. Another espacio needs
+  a readable `next_charge_at` (its day); without the feed, or without a date,
+  it is not for sale (`no_workspace`).
+  `scripts/check-seatlogic-against-claude-seats.py` compares the ported rules
+  with the real claude-seats modules.
+
+## Member photo
+
+`/me` carries `name`, `photo` (`{"url": "/api/v1/me/photo?v=<v>", "has_photo":
+true}` or `{"url": null, "has_photo": false}`) and `change_photo_url`
+(`https://myaccount.google.com/personal-info`), for members and visitors.
+
+Source: feed `member-photo` in the same bundle,
+`{"<lowercase email>": {"url": "https://lh3.googleusercontent.com/...", "v":
+"<8 hex>"}}`, read with the same row rule as the other member feeds.
+
+`GET /me/photo` serves the verified caller's photo and nothing else: no
+email or id parameter is read (a `v` in the query only busts the app's
+cache). It works on both hosts and is personal (401 without identity). The
+server fetches the feed URL itself, and refuses anything but `https://` on a
+host ending `.googleusercontent.com` (default port, no credentials, every
+redirect hop checked again). 5 s timeout, 512 KB at most, content type
+`image/jpeg|png|webp|gif`. A URL ending `=s<number>` or `=s<number>-c` is
+asked as `=s192-c`; other URLs are fetched as they are. Answers are cached in
+memory per (email, `v`) for 1 hour, 200 entries (a failure for 60 s). The
+response has `Cache-Control: private, max-age=86400` and `X-Content-Type-Options:
+nosniff`. No photo, or a failed fetch: `404 {"code":"no_photo"}`. The URL and
+the email are never logged.
+
 ## Seats in use: one definition
 
 Stripe subscriptions on either seat price (`SEAT_PRICES`) whose status still

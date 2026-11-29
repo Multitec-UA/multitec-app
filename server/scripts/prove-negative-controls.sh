@@ -43,4 +43,14 @@ brk app/main.py '        if not app.state.image_limiter.allow("anonymous-images"
 brk app/main.py '    if api_only:
         # The phone host' '    if False:
         # The phone host' "api host serves no web files"
+brk app/members.py '        return s.metadata.get("member_email", email).strip().lower() == email.strip().lower()' '        return True' "seat ownership: metadata.member_email must be the caller's"
+brk app/members.py '            if s.id == seat_id:' '            if True:' "per-seat actions: the id must be one of the caller's own seats"
+brk app/members.py '        if not isinstance(seat_id, str) or not SEAT_ID.match(seat_id):' '        if False:' "per-seat actions: id shape checked before any Stripe call"
+brk app/members.py '        if seat_owner is not None and not self._seat_mine(fresh, seat_owner):' '        if False:' "per-seat write: owner re-check on the fresh copy"
+brk app/photos.py '        and host.endswith(ALLOWED_SUFFIX)' '        and True' "photo SSRF guard: host must end .googleusercontent.com"
+brk app/photos.py '        parts.scheme == "https"' '        True' "photo SSRF guard: https only" 
+brk app/photos.py '                    if not allowed_url(url):
+                        return None
+                    with client.stream' '                    with client.stream' "photo SSRF guard: every redirect hop is checked"
+brk app/photos.py '                        if media not in TYPES:' '                        if False:' "photo: image content types only"
 echo "== RESTORED"; run
