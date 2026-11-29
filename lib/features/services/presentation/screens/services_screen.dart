@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/constants/environment.dart';
@@ -75,6 +76,12 @@ class ServicesScreen extends StatefulWidget {
 }
 
 class _ServicesScreenState extends State<ServicesScreen> {
+  /// Cloud only with `MT_CLOUD`. In a release build this folds to the
+  /// constant, so the compiler drops the Cloud row and its texts entirely;
+  /// [ServicesScreen.showCloud] only lets debug runs and tests turn it on.
+  bool get _cloudOn =>
+      Environment.cloudEnabled || (!kReleaseMode && widget.showCloud);
+
   ServiceGroup? _filter;
 
   @override
@@ -181,8 +188,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
         );
         Widget group(ServiceGroup g, String title, {double top = 24}) {
           final rows = items.where((e) => e.$1.group == g).toList();
-          final cloud =
-              g == ServiceGroup.multitec && widget.showCloud && q.isEmpty;
+          final cloud = g == ServiceGroup.multitec && _cloudOn && q.isEmpty;
           if (rows.isEmpty && !cloud) return const SizedBox.shrink();
           return MtGroup(
             title: title,
