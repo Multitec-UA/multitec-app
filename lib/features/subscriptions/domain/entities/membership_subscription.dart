@@ -15,6 +15,10 @@ abstract class MembershipSubscription with _$MembershipSubscription {
     required String currency,
     required bool autoRenew,
     @Default(<Invoice>[]) List<Invoice> invoices,
+
+    /// The receipts could not be read (Stripe refused or failed): the app
+    /// must not say there are none.
+    @Default(false) bool invoicesUnavailable,
     DateTime? paidUntil,
     DateTime? startedAt,
     DateTime? nextChargeAt,

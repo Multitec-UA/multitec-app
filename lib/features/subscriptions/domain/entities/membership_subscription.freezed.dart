@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MembershipSubscription {
 
- MembershipState get state; int get amountCents; String get currency; bool get autoRenew; List<Invoice> get invoices; DateTime? get paidUntil; DateTime? get startedAt; DateTime? get nextChargeAt;/// Last day to fix a failed payment. Null when the API does not know it:
+ MembershipState get state; int get amountCents; String get currency; bool get autoRenew; List<Invoice> get invoices;/// The receipts could not be read (Stripe refused or failed): the app
+/// must not say there are none.
+ bool get invoicesUnavailable; DateTime? get paidUntil; DateTime? get startedAt; DateTime? get nextChargeAt;/// Last day to fix a failed payment. Null when the API does not know it:
 /// the UI then shows no date.
  DateTime? get graceUntil;/// How the application to join went; null when there is none.
  ApplicationOutcome? get application;/// Hours the board still has, while the application is pending.
@@ -29,16 +31,16 @@ $MembershipSubscriptionCopyWith<MembershipSubscription> get copyWith => _$Member
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other.invoices, invoices)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other.invoices, invoices)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(invoices),paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
+int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(invoices),invoicesUnavailable,paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
 
 @override
 String toString() {
-  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
+  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, invoicesUnavailable: $invoicesUnavailable, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
 }
 
 
@@ -49,7 +51,7 @@ abstract mixin class $MembershipSubscriptionCopyWith<$Res>  {
   factory $MembershipSubscriptionCopyWith(MembershipSubscription value, $Res Function(MembershipSubscription) _then) = _$MembershipSubscriptionCopyWithImpl;
 @useResult
 $Res call({
- MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, DateTime? graceUntil, ApplicationOutcome? application, int? applicationHoursLeft, Invoice? lastPayment
+ MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, bool invoicesUnavailable, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, DateTime? graceUntil, ApplicationOutcome? application, int? applicationHoursLeft, Invoice? lastPayment
 });
 
 
@@ -66,14 +68,15 @@ class _$MembershipSubscriptionCopyWithImpl<$Res>
 
 /// Create a copy of MembershipSubscription
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? graceUntil = freezed,Object? application = freezed,Object? applicationHoursLeft = freezed,Object? lastPayment = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? invoicesUnavailable = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? graceUntil = freezed,Object? application = freezed,Object? applicationHoursLeft = freezed,Object? lastPayment = freezed,}) {
   return _then(_self.copyWith(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as MembershipState,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
 as bool,invoices: null == invoices ? _self.invoices : invoices // ignore: cast_nullable_to_non_nullable
-as List<Invoice>,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
+as List<Invoice>,invoicesUnavailable: null == invoicesUnavailable ? _self.invoicesUnavailable : invoicesUnavailable // ignore: cast_nullable_to_non_nullable
+as bool,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,graceUntil: freezed == graceUntil ? _self.graceUntil : graceUntil // ignore: cast_nullable_to_non_nullable
@@ -177,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  bool invoicesUnavailable,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MembershipSubscription() when $default != null:
-return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.invoicesUnavailable,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
   return orElse();
 
 }
@@ -198,10 +201,10 @@ return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  bool invoicesUnavailable,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)  $default,) {final _that = this;
 switch (_that) {
 case _MembershipSubscription():
-return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.invoicesUnavailable,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +221,10 @@ return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MembershipState state,  int amountCents,  String currency,  bool autoRenew,  List<Invoice> invoices,  bool invoicesUnavailable,  DateTime? paidUntil,  DateTime? startedAt,  DateTime? nextChargeAt,  DateTime? graceUntil,  ApplicationOutcome? application,  int? applicationHoursLeft,  Invoice? lastPayment)?  $default,) {final _that = this;
 switch (_that) {
 case _MembershipSubscription() when $default != null:
-return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
+return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_that.invoices,_that.invoicesUnavailable,_that.paidUntil,_that.startedAt,_that.nextChargeAt,_that.graceUntil,_that.application,_that.applicationHoursLeft,_that.lastPayment);case _:
   return null;
 
 }
@@ -233,7 +236,7 @@ return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_th
 
 
 class _MembershipSubscription extends MembershipSubscription {
-  const _MembershipSubscription({required this.state, required this.amountCents, required this.currency, required this.autoRenew, final  List<Invoice> invoices = const <Invoice>[], this.paidUntil, this.startedAt, this.nextChargeAt, this.graceUntil, this.application, this.applicationHoursLeft, this.lastPayment}): _invoices = invoices,super._();
+  const _MembershipSubscription({required this.state, required this.amountCents, required this.currency, required this.autoRenew, final  List<Invoice> invoices = const <Invoice>[], this.invoicesUnavailable = false, this.paidUntil, this.startedAt, this.nextChargeAt, this.graceUntil, this.application, this.applicationHoursLeft, this.lastPayment}): _invoices = invoices,super._();
   
 
 @override final  MembershipState state;
@@ -247,6 +250,9 @@ class _MembershipSubscription extends MembershipSubscription {
   return EqualUnmodifiableListView(_invoices);
 }
 
+/// The receipts could not be read (Stripe refused or failed): the app
+/// must not say there are none.
+@override@JsonKey() final  bool invoicesUnavailable;
 @override final  DateTime? paidUntil;
 @override final  DateTime? startedAt;
 @override final  DateTime? nextChargeAt;
@@ -269,16 +275,16 @@ _$MembershipSubscriptionCopyWith<_MembershipSubscription> get copyWith => __$Mem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other._invoices, _invoices)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other._invoices, _invoices)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(_invoices),paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
+int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(_invoices),invoicesUnavailable,paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
 
 @override
 String toString() {
-  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
+  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, invoicesUnavailable: $invoicesUnavailable, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
 }
 
 
@@ -289,7 +295,7 @@ abstract mixin class _$MembershipSubscriptionCopyWith<$Res> implements $Membersh
   factory _$MembershipSubscriptionCopyWith(_MembershipSubscription value, $Res Function(_MembershipSubscription) _then) = __$MembershipSubscriptionCopyWithImpl;
 @override @useResult
 $Res call({
- MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, DateTime? graceUntil, ApplicationOutcome? application, int? applicationHoursLeft, Invoice? lastPayment
+ MembershipState state, int amountCents, String currency, bool autoRenew, List<Invoice> invoices, bool invoicesUnavailable, DateTime? paidUntil, DateTime? startedAt, DateTime? nextChargeAt, DateTime? graceUntil, ApplicationOutcome? application, int? applicationHoursLeft, Invoice? lastPayment
 });
 
 
@@ -306,14 +312,15 @@ class __$MembershipSubscriptionCopyWithImpl<$Res>
 
 /// Create a copy of MembershipSubscription
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? graceUntil = freezed,Object? application = freezed,Object? applicationHoursLeft = freezed,Object? lastPayment = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? invoicesUnavailable = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? graceUntil = freezed,Object? application = freezed,Object? applicationHoursLeft = freezed,Object? lastPayment = freezed,}) {
   return _then(_MembershipSubscription(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as MembershipState,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
 as bool,invoices: null == invoices ? _self._invoices : invoices // ignore: cast_nullable_to_non_nullable
-as List<Invoice>,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
+as List<Invoice>,invoicesUnavailable: null == invoicesUnavailable ? _self.invoicesUnavailable : invoicesUnavailable // ignore: cast_nullable_to_non_nullable
+as bool,paidUntil: freezed == paidUntil ? _self.paidUntil : paidUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,nextChargeAt: freezed == nextChargeAt ? _self.nextChargeAt : nextChargeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,graceUntil: freezed == graceUntil ? _self.graceUntil : graceUntil // ignore: cast_nullable_to_non_nullable

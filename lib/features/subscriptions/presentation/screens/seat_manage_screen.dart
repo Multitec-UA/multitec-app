@@ -10,6 +10,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_view_state.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
@@ -32,7 +33,11 @@ class SeatManageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.mtColors;
-    return BlocBuilder<ClaudeSeatCubit, ClaudeSeatViewState>(
+    return BlocConsumer<ClaudeSeatCubit, ClaudeSeatViewState>(
+      listenWhen: (a, b) => a.redirectUrl != b.redirectUrl,
+      listener: (context, s) {
+        if (s.redirectUrl != null) openExternal(context, s.redirectUrl!);
+      },
       builder: (context, s) {
         final seat = s.seat;
         final List<Widget> kids;
@@ -194,13 +199,15 @@ class SeatManageScreen extends StatelessWidget {
             const SizedBox(height: 8),
             MtSectionHeader(l10n.seatManagePortalSection),
             const SizedBox(height: 4),
-            if (serverAllows(ServerFeature.portal))
+            // The seat's own Stripe customer: its card and its monthly
+            // receipts, which the fee's portal does not show.
+            if (serverAllows(ServerFeature.seatPortal))
               MtActionTile(
                 icon: Icons.credit_card,
                 title: l10n.seatManagePortalBtn,
                 subtitle: l10n.commonOpensStripe,
                 external: true,
-                onTap: () => (onOpenPortal ?? openBillingPortal)(context),
+                onTap: () => (onOpenPortal ?? openSeatPortal)(context),
               ),
             Text(
               l10n.seatManagePortalNote,
@@ -215,7 +222,20 @@ class SeatManageScreen extends StatelessWidget {
         return MtScreen(
           title: l10n.seatManageTitle,
           onRefresh: context.read<ClaudeSeatCubit>().load,
-          children: kids,
+          children: [
+            // "Mantener mi plaza" that the member finishes in Stripe.
+            if (s.inStripe == SeatInStripe.resume && s.redirectUrl != null) ...[
+              MtActionTile(
+                icon: Icons.open_in_new_rounded,
+                title: l10n.inStripeTitle,
+                subtitle: l10n.inStripeResumeSeatBody,
+                external: true,
+                onTap: () => openExternal(context, s.redirectUrl!),
+              ),
+              const SizedBox(height: 12),
+            ],
+            ...kids,
+          ],
         );
       },
     );

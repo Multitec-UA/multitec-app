@@ -162,7 +162,10 @@ class MtSubscriptionCard extends StatelessWidget {
     final child = Text(a.label, textAlign: TextAlign.center, maxLines: 2);
     const style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+      // A label that wraps grows the button instead of spilling over it.
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      ),
     );
     return outlined
         ? OutlinedButton(

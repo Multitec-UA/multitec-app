@@ -35,26 +35,28 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
     ).wait;
     final (profile, membership, seat) = results;
 
-    var next = state;
-    var allOk = true;
+    // `failure` is about the profile and the fee; the seat keeps its own.
+    var next = state.copyWith(failure: null, seatFailure: null);
+    var coreOk = true;
+    var seatOk = true;
     profile.when((v) => next = next.copyWith(profile: v), (f) {
-      allOk = false;
+      coreOk = false;
       next = next.copyWith(failure: f);
     });
     membership.when((v) => next = next.copyWith(membership: v), (f) {
-      allOk = false;
+      coreOk = false;
       next = next.copyWith(failure: next.failure ?? f);
     });
     seat.when((v) => next = next.copyWith(seat: v), (f) {
-      allOk = false;
-      next = next.copyWith(failure: next.failure ?? f);
+      seatOk = false;
+      next = next.copyWith(seatFailure: f);
     });
 
+    final allOk = coreOk && seatOk;
     emit(
       next.copyWith(
         status: allOk ? RequestStatus.success : RequestStatus.failure,
         lastUpdated: allOk ? _clock() : next.lastUpdated,
-        failure: allOk ? null : next.failure,
       ),
     );
   }

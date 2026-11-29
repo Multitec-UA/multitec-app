@@ -86,7 +86,7 @@ class DemoEventsRepository implements EventsRepository {
     if (e.attending == attending) return Success(e);
     final updated = e.copyWith(
       attending: attending,
-      attendeesCount: e.attendeesCount + (attending ? 1 : -1),
+      attendeesCount: (e.attendeesCount ?? 0) + (attending ? 1 : -1),
     );
     _events = [..._events]..[i] = updated;
     return Success(updated);

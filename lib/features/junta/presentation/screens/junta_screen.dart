@@ -80,13 +80,16 @@ class _JuntaScreenState extends State<JuntaScreen> {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      MtHexDot(color: c.accent),
+                      // Red only when something waits; a zero is not an alarm.
+                      MtHexDot(
+                        color: s.approvals.isEmpty ? c.stateOff : c.accent,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         '${s.approvals.length}',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: c.accent,
+                          color: s.approvals.isEmpty ? c.textDim : c.accent,
                         ),
                       ),
                     ],

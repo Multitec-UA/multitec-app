@@ -15,6 +15,10 @@ abstract final class MtFontSize {
 abstract final class MtTypography {
   static const String family = 'Ubuntu';
 
+  /// Amounts of money ("45,00 €"), as in the design system. Bundled as a
+  /// Latin subset of the bold weight only.
+  static const String mono = 'MartianMono';
+
   /// Mono-style figures for amounts and member numbers.
   static const List<FontFeature> tabularFigures = [
     FontFeature.tabularFigures(),

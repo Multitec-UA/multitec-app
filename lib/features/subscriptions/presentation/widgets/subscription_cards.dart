@@ -22,6 +22,7 @@ class PlanesNavigation {
     required this.manageSeat,
     required this.requestSeat,
     required this.waitlist,
+    this.seatPayments,
   });
 
   /// Everything does nothing: for tests that only look.
@@ -49,6 +50,10 @@ class PlanesNavigation {
 
   /// "Avisarme cuando haya plaza" on a full programme.
   final VoidCallback waitlist;
+
+  /// The Claude seat's own card and receipts (its Stripe portal). Null: the
+  /// seat has no payments button.
+  final VoidCallback? seatPayments;
 }
 
 /// The two subscriptions with the same treatment. One widget, so another home
@@ -61,13 +66,18 @@ class SubscriptionsOverview extends StatelessWidget {
     required this.nav,
     this.isMember = true,
     this.offline = false,
+    this.onRetrySeat,
     super.key,
   });
 
   /// Old data on screen: the buttons are off until the connection is back.
   final bool offline;
   final MembershipSubscription membership;
-  final ClaudeSeat seat;
+
+  /// Null when the seat could not be read: its card says so, the fee card
+  /// stays.
+  final ClaudeSeat? seat;
+  final VoidCallback? onRetrySeat;
   final DateTime now;
   final PlanesNavigation nav;
 
@@ -85,14 +95,42 @@ class SubscriptionsOverview extends StatelessWidget {
           offline: offline,
         ),
         const SizedBox(height: 12),
-        SeatSubscriptionCard(
-          seat: seat,
-          now: now,
-          nav: nav,
-          isMember: isMember,
-          offline: offline,
-        ),
+        if (seat case final seat?)
+          SeatSubscriptionCard(
+            seat: seat,
+            now: now,
+            nav: nav,
+            isMember: isMember,
+            offline: offline,
+          )
+        else
+          SeatErrorCard(onRetry: onRetrySeat),
       ],
+    );
+  }
+}
+
+/// The Claude card when the seat could not be read (Stripe down): it says so
+/// and offers to try again, instead of guessing "Sin plaza".
+class SeatErrorCard extends StatelessWidget {
+  const SeatErrorCard({this.onRetry, super.key});
+
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MtSubscriptionCard(
+      key: const ValueKey('seat-card-error'),
+      kicker: l10n.seatKicker,
+      statusLabel: l10n.seatStatusUnknown,
+      tone: MtTone.neutral,
+      headline: l10n.errorCardTitle,
+      detail: l10n.errorCardBody,
+      primary: onRetry == null
+          ? null
+          : MtCardAction(label: l10n.retry, onPressed: onRetry),
+      primaryIsOutlined: true,
     );
   }
 }
@@ -316,12 +354,16 @@ class SeatSubscriptionCard extends StatelessWidget {
         detail = seat.graceUntil == null
             ? l10n.seatFailedHint
             : l10n.seatFailedUntil(MtFormat.date(context, seat.graceUntil!));
-        primary = act(
-          l10n.feeActUpdateCard,
-          nav.payments,
-          ServerFeature.portal,
-        );
-        secondary = act(l10n.seatActManage, nav.manageSeat);
+        primary = nav.seatPayments == null
+            ? act(l10n.seatActManage, nav.manageSeat)
+            : act(
+                l10n.feeActUpdateCard,
+                nav.seatPayments!,
+                ServerFeature.seatPortal,
+              );
+        if (nav.seatPayments != null) {
+          secondary = act(l10n.seatActManage, nav.manageSeat);
+        }
       case ClaudeSeatState.requested:
         statusLabel = l10n.seatStatusRequested;
         headline = l10n.seatSentRequested;
@@ -345,11 +387,13 @@ class SeatSubscriptionCard extends StatelessWidget {
             : l10n.seatSentActive(price, MtFormat.dayMonth(context, charge));
         detail = withTier(capacityText);
         primary = act(l10n.seatActManage, nav.manageSeat);
-        secondary = act(
-          l10n.seatActPayments,
-          nav.payments,
-          ServerFeature.portal,
-        );
+        if (nav.seatPayments != null) {
+          secondary = act(
+            l10n.seatActPayments,
+            nav.seatPayments!,
+            ServerFeature.seatPortal,
+          );
+        }
       case ClaudeSeatState.cancelling:
         statusLabel = l10n.seatStatusCancelling;
         final until =
@@ -425,6 +469,7 @@ class _Countdown extends StatelessWidget {
                 fontSize: MtFontSize.md,
                 fontWeight: FontWeight.w700,
                 color: c.text,
+                fontFamily: MtTypography.mono,
                 fontFeatures: MtTypography.tabularFigures,
               ),
             ),

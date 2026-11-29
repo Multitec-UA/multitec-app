@@ -424,7 +424,7 @@
   },
   "feeSentNone": "You are not a member. One fee a year.",
   "feeActManage": "Manage fee",
-  "feeActPayments": "Payments and card",
+  "feeActPayments": "Payments",
   "feeActRenew": "Renew",
   "feeActRejoin": "Become a member again",
   "feeActViewRequest": "View my application",
@@ -503,7 +503,7 @@
   "feeAutoOff": "No automatic renewal.",
   "feePaymentsSection": "Payments",
   "feeAnnual": "Annual fee",
-  "feeNoPayments": "No payments yet.",
+  "feeNoPayments": "There are no Stripe receipts for this fee.",
   "feeYearStart": "{date}",
   "@feeYearStart": {
     "placeholders": {
@@ -712,7 +712,7 @@
     }
   },
   "seatReqStripe": "Payment in Stripe. You can cancel whenever you want.",
-  "seatCancelHeading": "What happens to your seat?",
+  "seatCancelHeading": "Cancel your seat?",
   "seatCancelKeeps": "You keep the seat until {date}",
   "@seatCancelKeeps": {
     "placeholders": {
@@ -1205,5 +1205,82 @@
   "minecraftManageOnWeb": "Manage my connections",
   "minecraftManageOnWebHint": "Allowing or removing a connection is done on minecraft.multitecua.com.",
   "errorResumeInstead": "Your fee is still running. Turn it back on from Manage fee, without paying again.",
-  "errorNotAvailable": "This action is not available here yet."
+  "errorNotAvailable": "This action is not available here yet.",
+  "eventDateRange": "{from} – {to}",
+  "@eventDateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaPastTitle": "Already over",
+  "inStripeTitle": "Finish in Stripe",
+  "inStripeOpen": "Open Stripe",
+  "inStripeNotOpened": "Did it not open? Tap Open Stripe.",
+  "inStripeCancelFeeBody": "You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your fee still renews.",
+  "inStripeResumeFeeBody": "You turn renewal back on in the Stripe page, in another tab. Until you confirm it there, your fee does not renew.",
+  "inStripeCancelSeatBody": "You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your seat is still charged.",
+  "inStripeResumeSeatBody": "You keep the seat by confirming on the Stripe page, in another tab. Until you confirm it there, the seat still ends on the planned date.",
+  "seatCancelIntro": "Your membership fee does not change. This is what happens with Claude.",
+  "seatCancelRowKeeps": "You keep the seat until {date}.",
+  "@seatCancelRowKeeps": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowKeepsDetail": "The day before the next charge of {amount}.",
+  "@seatCancelRowKeepsDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowKeepsDetailNoAmount": "The day before the next charge.",
+  "seatCancelRowCharges": "There are no more charges.",
+  "seatCancelRowChargesDetail": "Nothing is charged on {date}, and what you already paid is not refunded.",
+  "@seatCancelRowChargesDetail": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowAccess": "That day you lose access to the Claude team.",
+  "seatCancelRowAccessDetail": "Save what you need before then.",
+  "seatCancelRowPlan": "To change plan, cancel and ask for the other one.",
+  "seatCancelRowPlanDetail": "If the programme fills up between the two steps, you lose the seat.",
+  "seatCancelRowFree": "Your seat becomes free for another member.",
+  "seatCancelRowFreeDetail": "If you come back, it depends on free seats.",
+  "seatCancelContinue": "Continue cancelling",
+  "seatCancelRowSeat": "Seat",
+  "seatCancelRowUntil": "You keep the seat until",
+  "seatCancelPlanName": "Claude Team {tier}",
+  "@seatCancelPlanName": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelAfterLabel": "Afterwards.",
+  "seatCancelAfter": "The seat shows \"Ends on {date}\" on the Planes card, and you can keep it until that day.",
+  "@seatCancelAfter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatReqMonthly": "Every month",
+  "seatReqFirstNote": "Charged on the 28th. The first charge is only the part of the month until then. You see it on the payment page before you pay.",
+  "seatReqPriceOnPage": "The payment page shows the price before you pay.",
+  "feePaymentsUnavailable": "Your receipts cannot be shown here right now. They are in Stripe, under Change card.",
+  "seatStatusUnknown": "No data"
 }

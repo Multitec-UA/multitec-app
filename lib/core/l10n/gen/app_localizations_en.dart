@@ -713,7 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeActManage => 'Manage fee';
 
   @override
-  String get feeActPayments => 'Payments and card';
+  String get feeActPayments => 'Payments';
 
   @override
   String get feeActRenew => 'Renew';
@@ -847,7 +847,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeAnnual => 'Annual fee';
 
   @override
-  String get feeNoPayments => 'No payments yet.';
+  String get feeNoPayments => 'There are no Stripe receipts for this fee.';
 
   @override
   String feeYearStart(String date) {
@@ -1166,7 +1166,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Payment in Stripe. You can cancel whenever you want.';
 
   @override
-  String get seatCancelHeading => 'What happens to your seat?';
+  String get seatCancelHeading => 'Cancel your seat?';
 
   @override
   String seatCancelKeeps(String date) {
@@ -2012,4 +2012,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotAvailable => 'This action is not available here yet.';
+
+  @override
+  String eventDateRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get agendaPastTitle => 'Already over';
+
+  @override
+  String get inStripeTitle => 'Finish in Stripe';
+
+  @override
+  String get inStripeOpen => 'Open Stripe';
+
+  @override
+  String get inStripeNotOpened => 'Did it not open? Tap Open Stripe.';
+
+  @override
+  String get inStripeCancelFeeBody =>
+      'You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your fee still renews.';
+
+  @override
+  String get inStripeResumeFeeBody =>
+      'You turn renewal back on in the Stripe page, in another tab. Until you confirm it there, your fee does not renew.';
+
+  @override
+  String get inStripeCancelSeatBody =>
+      'You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your seat is still charged.';
+
+  @override
+  String get inStripeResumeSeatBody =>
+      'You keep the seat by confirming on the Stripe page, in another tab. Until you confirm it there, the seat still ends on the planned date.';
+
+  @override
+  String get seatCancelIntro =>
+      'Your membership fee does not change. This is what happens with Claude.';
+
+  @override
+  String seatCancelRowKeeps(String date) {
+    return 'You keep the seat until $date.';
+  }
+
+  @override
+  String seatCancelRowKeepsDetail(String amount) {
+    return 'The day before the next charge of $amount.';
+  }
+
+  @override
+  String get seatCancelRowKeepsDetailNoAmount =>
+      'The day before the next charge.';
+
+  @override
+  String get seatCancelRowCharges => 'There are no more charges.';
+
+  @override
+  String seatCancelRowChargesDetail(String date) {
+    return 'Nothing is charged on $date, and what you already paid is not refunded.';
+  }
+
+  @override
+  String get seatCancelRowAccess =>
+      'That day you lose access to the Claude team.';
+
+  @override
+  String get seatCancelRowAccessDetail => 'Save what you need before then.';
+
+  @override
+  String get seatCancelRowPlan =>
+      'To change plan, cancel and ask for the other one.';
+
+  @override
+  String get seatCancelRowPlanDetail =>
+      'If the programme fills up between the two steps, you lose the seat.';
+
+  @override
+  String get seatCancelRowFree => 'Your seat becomes free for another member.';
+
+  @override
+  String get seatCancelRowFreeDetail =>
+      'If you come back, it depends on free seats.';
+
+  @override
+  String get seatCancelContinue => 'Continue cancelling';
+
+  @override
+  String get seatCancelRowSeat => 'Seat';
+
+  @override
+  String get seatCancelRowUntil => 'You keep the seat until';
+
+  @override
+  String seatCancelPlanName(String tier) {
+    return 'Claude Team $tier';
+  }
+
+  @override
+  String get seatCancelAfterLabel => 'Afterwards.';
+
+  @override
+  String seatCancelAfter(String date) {
+    return 'The seat shows \"Ends on $date\" on the Planes card, and you can keep it until that day.';
+  }
+
+  @override
+  String get seatReqMonthly => 'Every month';
+
+  @override
+  String get seatReqFirstNote =>
+      'Charged on the 28th. The first charge is only the part of the month until then. You see it on the payment page before you pay.';
+
+  @override
+  String get seatReqPriceOnPage =>
+      'The payment page shows the price before you pay.';
+
+  @override
+  String get feePaymentsUnavailable =>
+      'Your receipts cannot be shown here right now. They are in Stripe, under Change card.';
+
+  @override
+  String get seatStatusUnknown => 'No data';
 }

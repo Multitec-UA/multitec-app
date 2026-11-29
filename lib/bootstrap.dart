@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/error_reporter.dart';
@@ -50,6 +51,19 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   };
 
   ErrorWidget.builder = errorBuilderWidget;
+
+  // Bundled fonts carry their licences (read only when someone opens them).
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, path) in const [
+      ('Ubuntu', 'assets/fonts/UFL.txt'),
+      ('Martian Mono', 'assets/fonts/OFL-MartianMono.txt'),
+      ('Roboto', 'assets/fonts/OFL-Roboto.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString(path));
+    }
+  });
 
   Bloc.observer = const AppBlocObserver();
 

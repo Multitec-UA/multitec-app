@@ -8,7 +8,9 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
+import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
@@ -89,7 +91,8 @@ class _PlanesScreenState extends State<PlanesScreen> {
                   if (state.isReady)
                     SubscriptionsOverview(
                       membership: state.membership!,
-                      seat: state.seat!,
+                      seat: state.seat,
+                      onRetrySeat: cubit.load,
                       now: now,
                       nav: widget.nav,
                       isMember: state.profile?.role.isMember ?? true,
@@ -171,16 +174,13 @@ class _NextUpState extends State<_NextUp> {
         : DateTime.now();
     final rows = <Widget>[];
     events.when((list) {
-      final next = list.where((e) => e.startsAt.isAfter(now)).toList();
+      final next = upcomingEvents(list, now);
       if (next.isEmpty) return;
       final e = next.first;
       rows.add(
         MtActionTile(
           title: e.title,
-          subtitle: [
-            '${e.startsAt.hour.toString().padLeft(2, '0')}:${e.startsAt.minute.toString().padLeft(2, '0')}',
-            ?e.location,
-          ].join(' · '),
+          subtitle: [?eventCardWhen(context, e), ?e.location].join(' · '),
           onTap: () => widget.onEvent?.call(e.id),
           leading: SizedBox(
             width: 44,

@@ -237,7 +237,7 @@ void main() {
         SeatCancelScreen(onDone: () => done++, clock: testClock),
         providers: [BlocProvider<ClaudeSeatCubit>.value(value: seat)],
       );
-      await tester.tap(find.text('Continuar'));
+      await tester.tap(find.text('Seguir con la cancelación'));
       await tester.pump();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar plaza'));
       await tester.pumpAndSettle();

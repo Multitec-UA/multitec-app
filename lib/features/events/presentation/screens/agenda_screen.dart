@@ -16,15 +16,11 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/updated
 class AgendaScreen extends StatefulWidget {
   const AgendaScreen({
     required this.onOpenEvent,
-    this.onOpenOld,
     this.clock = DateTime.now,
     super.key,
   });
 
   final void Function(String eventId) onOpenEvent;
-
-  /// Earlier schedule screens, kept reachable.
-  final VoidCallback? onOpenOld;
   final Clock clock;
 
   @override
@@ -54,6 +50,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
     return BlocBuilder<AgendaCubit, AgendaState>(
       builder: (context, state) {
         final now = widget.clock();
+        final upcoming = upcomingEvents(state.visible, now);
+        final past = pastEvents(state.visible, now);
         return RefreshIndicator(
           onRefresh: cubit.load,
           child: ListView(
@@ -90,14 +88,14 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   actionLabel: l10n.retry,
                   onAction: cubit.load,
                 )
-              else if (state.visible.isEmpty)
-                MtEmptyState(
-                  title: l10n.agendaEmptyTitle,
-                  body: l10n.agendaEmptyBody,
-                  icon: Icons.calendar_today_outlined,
-                )
-              else
-                for (final e in state.visible) ...[
+              else ...[
+                if (upcoming.isEmpty)
+                  MtEmptyState(
+                    title: l10n.agendaEmptyTitle,
+                    body: l10n.agendaEmptyBody,
+                    icon: Icons.calendar_today_outlined,
+                  ),
+                for (final e in upcoming) ...[
                   EventCard(
                     event: e,
                     busy: state.busyId == e.id,
@@ -107,13 +105,21 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
+                // Events that are over: muted, at the end, no action.
+                if (past.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  MtSectionHeader(l10n.agendaPastTitle),
+                  const SizedBox(height: 4),
+                  for (final e in past)
+                    MtActionTile(
+                      title: e.title,
+                      subtitle: MtFormat.date(context, e.startsAt),
+                      icon: Icons.history,
+                      onTap: () => widget.onOpenEvent(e.id),
+                    ),
+                ],
+              ],
               UpdatedAt(lastUpdated: state.lastUpdated, now: now),
-              if (widget.onOpenOld != null)
-                MtActionTile(
-                  icon: Icons.history,
-                  title: l10n.placeholderOldSchedule,
-                  onTap: widget.onOpenOld,
-                ),
             ],
           ),
         );
@@ -142,10 +148,8 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
-    final hh = event.startsAt.hour.toString().padLeft(2, '0');
-    final mm = event.startsAt.minute.toString().padLeft(2, '0');
     final meta = [
-      '$hh:$mm',
+      ?eventCardWhen(context, event),
       ?event.location,
       if (event.free) l10n.eventFree,
     ].join(' · ');

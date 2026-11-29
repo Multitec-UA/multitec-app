@@ -7,5 +7,5 @@ class ResumeMembershipUseCase {
 
   final SubscriptionsRepository _repository;
 
-  Future<Result<Unit, Failure>> call() => _repository.resumeMembership();
+  Future<Result<Uri?, Failure>> call() => _repository.resumeMembership();
 }

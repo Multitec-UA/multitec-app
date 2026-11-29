@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 
 String categoryLabel(BuildContext context, EventCategory c) {
@@ -24,19 +25,56 @@ String eventPhotoAsset(EventCategory c) => switch (c) {
   EventCategory.social => 'assets/images/events/social.webp',
 };
 
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// "18:30", the start time; empty for an all-day event.
+String eventTime(MtEvent e) =>
+    e.allDay ? '' : '${_two(e.startsAt.hour)}:${_two(e.startsAt.minute)}';
+
+/// The time for a card ("18:30"), or for an all-day event that runs over
+/// several days its dates ("6 oct – 10 nov"); null for a one-day all-day
+/// event, whose date the card already shows.
+String? eventCardWhen(BuildContext context, MtEvent e) {
+  if (!e.allDay) return eventTime(e);
+  if (!e.isMultiDay) return null;
+  return context.l10n.eventDateRange(
+    MtFormat.dayMonth(context, e.startsAt),
+    MtFormat.dayMonth(context, e.endsAt!),
+  );
+}
+
+/// The full "when" of the detail screen: "6 oct 2026 · 18:30", "6 oct 2026",
+/// or "26 nov 2026 – 3 dic 2026".
+String eventWhen(BuildContext context, MtEvent e) {
+  final day = MtFormat.date(context, e.startsAt);
+  if (!e.allDay) return '$day · ${eventTime(e)}';
+  if (!e.isMultiDay) return day;
+  return context.l10n.eventDateRange(day, MtFormat.date(context, e.endsAt!));
+}
+
 /// Google Calendar "add event" address for [e] (opens in the browser).
+/// All-day events use dates only, with the end day exclusive.
 Uri googleCalendarUrl(MtEvent e) {
   String stamp(DateTime d) {
     final u = d.toUtc();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${u.year}${two(u.month)}${two(u.day)}T${two(u.hour)}${two(u.minute)}00Z';
+    return '${u.year}${_two(u.month)}${_two(u.day)}T${_two(u.hour)}${_two(u.minute)}00Z';
   }
 
-  final end = e.endsAt ?? e.startsAt.add(const Duration(hours: 2));
+  String day(DateTime d) => '${d.year}${_two(d.month)}${_two(d.day)}';
+
+  final String dates;
+  if (e.allDay) {
+    final last = e.endsAt ?? e.startsAt;
+    final after = DateTime(last.year, last.month, last.day + 1);
+    dates = '${day(e.startsAt)}/${day(after)}';
+  } else {
+    final end = e.endsAt ?? e.startsAt.add(const Duration(hours: 2));
+    dates = '${stamp(e.startsAt)}/${stamp(end)}';
+  }
   return Uri.https('calendar.google.com', '/calendar/render', {
     'action': 'TEMPLATE',
     'text': e.title,
-    'dates': '${stamp(e.startsAt)}/${stamp(end)}',
+    'dates': dates,
     if (e.summary != null) 'details': e.summary,
     if (e.location != null) 'location': e.location,
   });
@@ -88,8 +126,14 @@ class EventPhoto extends StatelessWidget {
                   ? NetworkImage(event.imageUrl.toString()) as ImageProvider
                   : AssetImage(eventPhotoAsset(event.category)),
               fit: BoxFit.cover,
-              // The dark plate under it stays as the fallback.
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              // An event photo that cannot load shows the category photo.
+              errorBuilder: (_, _, _) => event.imageUrl == null
+                  ? const SizedBox.shrink()
+                  : Image.asset(
+                      eventPhotoAsset(event.category),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
             ),
             const DecoratedBox(
               decoration: BoxDecoration(

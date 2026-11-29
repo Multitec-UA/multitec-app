@@ -207,6 +207,10 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
         accessUntil: state == ClaudeSeatState.cancelling
             ? ClaudeSeat.endIfCancelled(now, null)
             : null,
+        tierPriceCents: const {
+          ClaudeTier.standard: _seatStandardCents,
+          ClaudeTier.premium: _seatPremiumCents,
+        },
       ),
     );
   }
@@ -231,6 +235,9 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   @override
   Future<Result<Uri, Failure>> openBillingPortal() async => Success(_demoPage);
+
+  @override
+  Future<Result<Uri, Failure>> openSeatPortal() async => Success(_demoPage);
 
   @override
   Future<Result<Uri, Failure>> joinUrl() async => Success(_demoPage);
@@ -269,9 +276,9 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   CancelReason? lastCancelReason;
 
   @override
-  Future<Result<Unit, Failure>> resumeMembership() async {
+  Future<Result<Uri?, Failure>> resumeMembership() async {
     _membershipCancelled = false;
-    return const Success(unit);
+    return const Success(null);
   }
 
   bool waitlisted = false;
@@ -283,9 +290,9 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
   }
 
   @override
-  Future<Result<Unit, Failure>> resumeClaudeSeat() async {
+  Future<Result<Uri?, Failure>> resumeClaudeSeat() async {
     _seatOverride = ClaudeSeatState.active;
-    return const Success(unit);
+    return const Success(null);
   }
 
   @override

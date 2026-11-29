@@ -239,6 +239,7 @@ class _QuoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final mono = TextStyle(
+      fontFamily: MtTypography.mono,
       fontSize: MtFontSize.md,
       fontWeight: FontWeight.w700,
       color: c.text,

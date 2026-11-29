@@ -19,8 +19,13 @@ enum CancellationPhase {
   /// Renewal is on again.
   resumed,
 
-  /// Finish in the page at [CancellationState.portalUrl].
+  /// The cancellation is finished in the Stripe page at
+  /// [CancellationState.portalUrl].
   redirect,
+
+  /// Turning the renewal back on is finished in the Stripe page at
+  /// [CancellationState.portalUrl].
+  resumeRedirect,
   failure,
 }
 

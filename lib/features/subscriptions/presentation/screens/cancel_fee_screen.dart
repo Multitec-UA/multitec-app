@@ -10,6 +10,7 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/cancella
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/in_stripe_done.dart';
 
 String benefitLabel(BuildContext context, MembershipBenefit b) {
   final l = context.l10n;
@@ -55,7 +56,9 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
     return BlocConsumer<CancellationCubit, CancellationState>(
       listenWhen: (a, b) => a.phase != b.phase,
       listener: (context, s) {
-        if (s.phase == CancellationPhase.redirect && s.portalUrl != null) {
+        if ((s.phase == CancellationPhase.redirect ||
+                s.phase == CancellationPhase.resumeRedirect) &&
+            s.portalUrl != null) {
           openExternal(context, s.portalUrl!);
         }
         if (s.phase == CancellationPhase.ready && widget.autoConfirm) {
@@ -71,6 +74,20 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
       },
       builder: (context, s) {
         final preview = s.preview;
+        // The server could not make the change: the member finishes it in
+        // Stripe, and this screen says so.
+        if ((s.phase == CancellationPhase.redirect ||
+                s.phase == CancellationPhase.resumeRedirect) &&
+            s.portalUrl != null) {
+          return InStripeDone(
+            title: l10n.feeCancelBtn,
+            body: s.phase == CancellationPhase.redirect
+                ? l10n.inStripeCancelFeeBody
+                : l10n.inStripeResumeFeeBody,
+            url: s.portalUrl!,
+            onDone: widget.onDone,
+          );
+        }
         final finished =
             s.phase == CancellationPhase.done ||
             s.phase == CancellationPhase.resuming ||

@@ -79,7 +79,13 @@ class ClaudeSeatCubit extends SafeCubit<ClaudeSeatViewState> {
     });
     if (failed) return;
     if (portal != null) {
-      emit(state.copyWith(action: SeatAction.idle, redirectUrl: portal));
+      emit(
+        state.copyWith(
+          action: SeatAction.idle,
+          redirectUrl: portal,
+          inStripe: SeatInStripe.cancel,
+        ),
+      );
     } else {
       emit(state.copyWith(action: SeatAction.idle));
       await load();
@@ -91,15 +97,32 @@ class ClaudeSeatCubit extends SafeCubit<ClaudeSeatViewState> {
     final resume = _resumeSeat;
     final seat = state.seat;
     if (resume == null || seat == null) return;
-    emit(state.copyWith(action: SeatAction.resuming, failure: null));
+    emit(
+      state.copyWith(
+        action: SeatAction.resuming,
+        failure: null,
+        redirectUrl: null,
+      ),
+    );
     final result = await resume();
     var failed = false;
-    result.when((_) {}, (f) {
+    Uri? portal;
+    result.when((url) => portal = url, (f) {
       failed = true;
       emit(state.copyWith(action: SeatAction.idle, failure: f));
     });
     if (failed) return;
-    emit(state.copyWith(action: SeatAction.idle));
+    if (portal != null) {
+      emit(
+        state.copyWith(
+          action: SeatAction.idle,
+          redirectUrl: portal,
+          inStripe: SeatInStripe.resume,
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(action: SeatAction.idle, inStripe: SeatInStripe.none));
     await load();
   }
 }

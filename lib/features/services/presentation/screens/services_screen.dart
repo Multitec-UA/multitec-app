@@ -190,6 +190,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ClaudeTier.standard when seat!.state.hasSeat => l10n.servicesClaudeSeat(
           l10n.seatTierStandard,
         ),
+        // Unknown is not "no seat": say it could not be read.
+        _ when subs.seatMissing => l10n.errorCardTitle,
+        _ when seat == null => '',
         _ => l10n.servicesClaudeNone,
       },
       status: seat == null
@@ -204,7 +207,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
       statusTone: seat?.state == ClaudeSeatState.paymentFailed
           ? MtTone.alarm
           : MtTone.neutral,
-      onTap: () => widget.onClaude(seat),
+      onTap: subs.seatMissing
+          ? context.read<SubscriptionsCubit>().load
+          : () => widget.onClaude(seat),
     );
     final apps = s.apps;
     final cloud = ServiceCard(

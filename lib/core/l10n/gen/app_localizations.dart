@@ -1313,7 +1313,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeActPayments.
   ///
   /// In en, this message translates to:
-  /// **'Payments and card'**
+  /// **'Payments'**
   String get feeActPayments;
 
   /// No description provided for @feeActRenew.
@@ -1541,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeNoPayments.
   ///
   /// In en, this message translates to:
-  /// **'No payments yet.'**
+  /// **'There are no Stripe receipts for this fee.'**
   String get feeNoPayments;
 
   /// No description provided for @feeYearStart.
@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @seatCancelHeading.
   ///
   /// In en, this message translates to:
-  /// **'What happens to your seat?'**
+  /// **'Cancel your seat?'**
   String get seatCancelHeading;
 
   /// No description provided for @seatCancelKeeps.
@@ -3457,6 +3457,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This action is not available here yet.'**
   String get errorNotAvailable;
+
+  /// No description provided for @eventDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String eventDateRange(String from, String to);
+
+  /// No description provided for @agendaPastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already over'**
+  String get agendaPastTitle;
+
+  /// No description provided for @inStripeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish in Stripe'**
+  String get inStripeTitle;
+
+  /// No description provided for @inStripeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Stripe'**
+  String get inStripeOpen;
+
+  /// No description provided for @inStripeNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Did it not open? Tap Open Stripe.'**
+  String get inStripeNotOpened;
+
+  /// No description provided for @inStripeCancelFeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your fee still renews.'**
+  String get inStripeCancelFeeBody;
+
+  /// No description provided for @inStripeResumeFeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You turn renewal back on in the Stripe page, in another tab. Until you confirm it there, your fee does not renew.'**
+  String get inStripeResumeFeeBody;
+
+  /// No description provided for @inStripeCancelSeatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your seat is still charged.'**
+  String get inStripeCancelSeatBody;
+
+  /// No description provided for @inStripeResumeSeatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the seat by confirming on the Stripe page, in another tab. Until you confirm it there, the seat still ends on the planned date.'**
+  String get inStripeResumeSeatBody;
+
+  /// No description provided for @seatCancelIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership fee does not change. This is what happens with Claude.'**
+  String get seatCancelIntro;
+
+  /// No description provided for @seatCancelRowKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the seat until {date}.'**
+  String seatCancelRowKeeps(String date);
+
+  /// No description provided for @seatCancelRowKeepsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The day before the next charge of {amount}.'**
+  String seatCancelRowKeepsDetail(String amount);
+
+  /// No description provided for @seatCancelRowKeepsDetailNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The day before the next charge.'**
+  String get seatCancelRowKeepsDetailNoAmount;
+
+  /// No description provided for @seatCancelRowCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no more charges.'**
+  String get seatCancelRowCharges;
+
+  /// No description provided for @seatCancelRowChargesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is charged on {date}, and what you already paid is not refunded.'**
+  String seatCancelRowChargesDetail(String date);
+
+  /// No description provided for @seatCancelRowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'That day you lose access to the Claude team.'**
+  String get seatCancelRowAccess;
+
+  /// No description provided for @seatCancelRowAccessDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Save what you need before then.'**
+  String get seatCancelRowAccessDetail;
+
+  /// No description provided for @seatCancelRowPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'To change plan, cancel and ask for the other one.'**
+  String get seatCancelRowPlan;
+
+  /// No description provided for @seatCancelRowPlanDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'If the programme fills up between the two steps, you lose the seat.'**
+  String get seatCancelRowPlanDetail;
+
+  /// No description provided for @seatCancelRowFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat becomes free for another member.'**
+  String get seatCancelRowFree;
+
+  /// No description provided for @seatCancelRowFreeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'If you come back, it depends on free seats.'**
+  String get seatCancelRowFreeDetail;
+
+  /// No description provided for @seatCancelContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue cancelling'**
+  String get seatCancelContinue;
+
+  /// No description provided for @seatCancelRowSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat'**
+  String get seatCancelRowSeat;
+
+  /// No description provided for @seatCancelRowUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep the seat until'**
+  String get seatCancelRowUntil;
+
+  /// No description provided for @seatCancelPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude Team {tier}'**
+  String seatCancelPlanName(String tier);
+
+  /// No description provided for @seatCancelAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterwards.'**
+  String get seatCancelAfterLabel;
+
+  /// No description provided for @seatCancelAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The seat shows \"Ends on {date}\" on the Planes card, and you can keep it until that day.'**
+  String seatCancelAfter(String date);
+
+  /// No description provided for @seatReqMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get seatReqMonthly;
+
+  /// No description provided for @seatReqFirstNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged on the 28th. The first charge is only the part of the month until then. You see it on the payment page before you pay.'**
+  String get seatReqFirstNote;
+
+  /// No description provided for @seatReqPriceOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page shows the price before you pay.'**
+  String get seatReqPriceOnPage;
+
+  /// No description provided for @feePaymentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your receipts cannot be shown here right now. They are in Stripe, under Change card.'**
+  String get feePaymentsUnavailable;
+
+  /// No description provided for @seatStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get seatStatusUnknown;
 }
 
 class _AppLocalizationsDelegate

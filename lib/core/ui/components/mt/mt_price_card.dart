@@ -48,6 +48,7 @@ class MtPriceCard extends StatelessWidget {
       fontSize: MtFontSize.md,
       fontWeight: FontWeight.w700,
       color: c.text,
+      fontFamily: MtTypography.mono,
       fontFeatures: MtTypography.tabularFigures,
     );
     return Container(
@@ -117,6 +118,7 @@ class MtPriceCard extends StatelessWidget {
                   fontSize: MtFontSize.xl,
                   fontWeight: FontWeight.w700,
                   color: c.accent,
+                  fontFamily: MtTypography.mono,
                   fontFeatures: MtTypography.tabularFigures,
                 ),
               ),

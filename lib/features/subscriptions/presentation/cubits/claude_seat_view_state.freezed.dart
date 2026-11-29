@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 mixin _$ClaudeSeatViewState {
 
  RequestStatus get status; SeatAction get action; ClaudeTier get selectedTier; ClaudeSeat? get seat;/// Payment or portal page to open after an action.
- Uri? get redirectUrl; Failure? get failure;
+ Uri? get redirectUrl;/// What the member is finishing in the Stripe page at [redirectUrl].
+ SeatInStripe get inStripe; Failure? get failure;
 /// Create a copy of ClaudeSeatViewState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $ClaudeSeatViewStateCopyWith<ClaudeSeatViewState> get copyWith => _$ClaudeSeatVi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeatViewState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.selectedTier, selectedTier) || other.selectedTier == selectedTier)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeatViewState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.selectedTier, selectedTier) || other.selectedTier == selectedTier)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.inStripe, inStripe) || other.inStripe == inStripe)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,selectedTier,seat,redirectUrl,failure);
+int get hashCode => Object.hash(runtimeType,status,action,selectedTier,seat,redirectUrl,inStripe,failure);
 
 @override
 String toString() {
-  return 'ClaudeSeatViewState(status: $status, action: $action, selectedTier: $selectedTier, seat: $seat, redirectUrl: $redirectUrl, failure: $failure)';
+  return 'ClaudeSeatViewState(status: $status, action: $action, selectedTier: $selectedTier, seat: $seat, redirectUrl: $redirectUrl, inStripe: $inStripe, failure: $failure)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $ClaudeSeatViewStateCopyWith<$Res>  {
   factory $ClaudeSeatViewStateCopyWith(ClaudeSeatViewState value, $Res Function(ClaudeSeatViewState) _then) = _$ClaudeSeatViewStateCopyWithImpl;
 @useResult
 $Res call({
- RequestStatus status, SeatAction action, ClaudeTier selectedTier, ClaudeSeat? seat, Uri? redirectUrl, Failure? failure
+ RequestStatus status, SeatAction action, ClaudeTier selectedTier, ClaudeSeat? seat, Uri? redirectUrl, SeatInStripe inStripe, Failure? failure
 });
 
 
@@ -63,14 +64,15 @@ class _$ClaudeSeatViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ClaudeSeatViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? action = null,Object? selectedTier = null,Object? seat = freezed,Object? redirectUrl = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? action = null,Object? selectedTier = null,Object? seat = freezed,Object? redirectUrl = freezed,Object? inStripe = null,Object? failure = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as SeatAction,selectedTier: null == selectedTier ? _self.selectedTier : selectedTier // ignore: cast_nullable_to_non_nullable
 as ClaudeTier,seat: freezed == seat ? _self.seat : seat // ignore: cast_nullable_to_non_nullable
 as ClaudeSeat?,redirectUrl: freezed == redirectUrl ? _self.redirectUrl : redirectUrl // ignore: cast_nullable_to_non_nullable
-as Uri?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Uri?,inStripe: null == inStripe ? _self.inStripe : inStripe // ignore: cast_nullable_to_non_nullable
+as SeatInStripe,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  SeatInStripe inStripe,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClaudeSeatViewState() when $default != null:
-return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.failure);case _:
+return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.inStripe,_that.failure);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  SeatInStripe inStripe,  Failure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _ClaudeSeatViewState():
-return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.failure);case _:
+return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.inStripe,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  SeatAction action,  ClaudeTier selectedTier,  ClaudeSeat? seat,  Uri? redirectUrl,  SeatInStripe inStripe,  Failure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _ClaudeSeatViewState() when $default != null:
-return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.failure);case _:
+return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.redirectUrl,_that.inStripe,_that.failure);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.status,_that.action,_that.selectedTier,_that.seat,_that.re
 
 
 class _ClaudeSeatViewState implements ClaudeSeatViewState {
-  const _ClaudeSeatViewState({this.status = RequestStatus.initial, this.action = SeatAction.idle, this.selectedTier = ClaudeTier.standard, this.seat, this.redirectUrl, this.failure});
+  const _ClaudeSeatViewState({this.status = RequestStatus.initial, this.action = SeatAction.idle, this.selectedTier = ClaudeTier.standard, this.seat, this.redirectUrl, this.inStripe = SeatInStripe.none, this.failure});
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -233,6 +235,8 @@ class _ClaudeSeatViewState implements ClaudeSeatViewState {
 @override final  ClaudeSeat? seat;
 /// Payment or portal page to open after an action.
 @override final  Uri? redirectUrl;
+/// What the member is finishing in the Stripe page at [redirectUrl].
+@override@JsonKey() final  SeatInStripe inStripe;
 @override final  Failure? failure;
 
 /// Create a copy of ClaudeSeatViewState
@@ -245,16 +249,16 @@ _$ClaudeSeatViewStateCopyWith<_ClaudeSeatViewState> get copyWith => __$ClaudeSea
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeatViewState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.selectedTier, selectedTier) || other.selectedTier == selectedTier)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeatViewState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.selectedTier, selectedTier) || other.selectedTier == selectedTier)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.inStripe, inStripe) || other.inStripe == inStripe)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,selectedTier,seat,redirectUrl,failure);
+int get hashCode => Object.hash(runtimeType,status,action,selectedTier,seat,redirectUrl,inStripe,failure);
 
 @override
 String toString() {
-  return 'ClaudeSeatViewState(status: $status, action: $action, selectedTier: $selectedTier, seat: $seat, redirectUrl: $redirectUrl, failure: $failure)';
+  return 'ClaudeSeatViewState(status: $status, action: $action, selectedTier: $selectedTier, seat: $seat, redirectUrl: $redirectUrl, inStripe: $inStripe, failure: $failure)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$ClaudeSeatViewStateCopyWith<$Res> implements $ClaudeSeatV
   factory _$ClaudeSeatViewStateCopyWith(_ClaudeSeatViewState value, $Res Function(_ClaudeSeatViewState) _then) = __$ClaudeSeatViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- RequestStatus status, SeatAction action, ClaudeTier selectedTier, ClaudeSeat? seat, Uri? redirectUrl, Failure? failure
+ RequestStatus status, SeatAction action, ClaudeTier selectedTier, ClaudeSeat? seat, Uri? redirectUrl, SeatInStripe inStripe, Failure? failure
 });
 
 
@@ -282,14 +286,15 @@ class __$ClaudeSeatViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ClaudeSeatViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? action = null,Object? selectedTier = null,Object? seat = freezed,Object? redirectUrl = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? action = null,Object? selectedTier = null,Object? seat = freezed,Object? redirectUrl = freezed,Object? inStripe = null,Object? failure = freezed,}) {
   return _then(_ClaudeSeatViewState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as SeatAction,selectedTier: null == selectedTier ? _self.selectedTier : selectedTier // ignore: cast_nullable_to_non_nullable
 as ClaudeTier,seat: freezed == seat ? _self.seat : seat // ignore: cast_nullable_to_non_nullable
 as ClaudeSeat?,redirectUrl: freezed == redirectUrl ? _self.redirectUrl : redirectUrl // ignore: cast_nullable_to_non_nullable
-as Uri?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Uri?,inStripe: null == inStripe ? _self.inStripe : inStripe // ignore: cast_nullable_to_non_nullable
+as SeatInStripe,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }

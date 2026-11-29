@@ -8,6 +8,10 @@ part 'claude_seat_view_state.freezed.dart';
 
 enum SeatAction { idle, requesting, cancelling, resuming }
 
+/// A change the member finishes in a Stripe page, because the server could
+/// not make it itself.
+enum SeatInStripe { none, cancel, resume }
+
 @freezed
 abstract class ClaudeSeatViewState with _$ClaudeSeatViewState {
   const factory ClaudeSeatViewState({
@@ -18,6 +22,9 @@ abstract class ClaudeSeatViewState with _$ClaudeSeatViewState {
 
     /// Payment or portal page to open after an action.
     Uri? redirectUrl,
+
+    /// What the member is finishing in the Stripe page at [redirectUrl].
+    @Default(SeatInStripe.none) SeatInStripe inStripe,
     Failure? failure,
   }) = _ClaudeSeatViewState;
 }

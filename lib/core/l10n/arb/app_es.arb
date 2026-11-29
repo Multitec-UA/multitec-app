@@ -395,7 +395,7 @@
   "feeAutoOff": "Sin renovación automática.",
   "feePaymentsSection": "Pagos",
   "feeAnnual": "Cuota anual",
-  "feeNoPayments": "Todavía no hay pagos.",
+  "feeNoPayments": "No hay recibos en Stripe para esta cuota.",
   "feeYearStart": "{date}",
   "@feeYearStart": {
     "placeholders": {
@@ -604,7 +604,7 @@
     }
   },
   "seatReqStripe": "Pago en Stripe. Puedes cancelar cuando quieras.",
-  "seatCancelHeading": "¿Qué pasa con tu plaza?",
+  "seatCancelHeading": "¿Cancelar tu plaza?",
   "seatCancelKeeps": "Mantienes la plaza hasta el {date}",
   "@seatCancelKeeps": {
     "placeholders": {
@@ -1090,5 +1090,82 @@
   "minecraftManageOnWeb": "Gestionar mis conexiones",
   "minecraftManageOnWebHint": "Autorizar o quitar una conexión se hace en minecraft.multitecua.com.",
   "errorResumeInstead": "Tu cuota sigue en marcha. Reactívala desde Gestionar cuota, sin pagar de nuevo.",
-  "errorNotAvailable": "Esta acción todavía no está disponible aquí."
+  "errorNotAvailable": "Esta acción todavía no está disponible aquí.",
+  "eventDateRange": "{from} – {to}",
+  "@eventDateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaPastTitle": "Ya pasaron",
+  "inStripeTitle": "Termina en Stripe",
+  "inStripeOpen": "Abrir Stripe",
+  "inStripeNotOpened": "¿No se ha abierto? Pulsa Abrir Stripe.",
+  "inStripeCancelFeeBody": "La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota se sigue renovando.",
+  "inStripeResumeFeeBody": "La renovación se activa en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota no se renueva.",
+  "inStripeCancelSeatBody": "La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu plaza se sigue cobrando.",
+  "inStripeResumeSeatBody": "Mantener la plaza se confirma en la página de Stripe, en otra pestaña. Hasta que lo confirmes allí, la plaza se cancela en la fecha prevista.",
+  "seatCancelIntro": "Tu cuota de socio no cambia. Esto es lo que ocurre con Claude.",
+  "seatCancelRowKeeps": "Mantienes la plaza hasta el {date}.",
+  "@seatCancelRowKeeps": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowKeepsDetail": "El día antes del próximo cobro de {amount}.",
+  "@seatCancelRowKeepsDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowKeepsDetailNoAmount": "El día antes del próximo cobro.",
+  "seatCancelRowCharges": "No habrá más cobros.",
+  "seatCancelRowChargesDetail": "El {date} no se cobra y no se reembolsa lo ya pagado.",
+  "@seatCancelRowChargesDetail": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelRowAccess": "Ese día pierdes el acceso al equipo de Claude.",
+  "seatCancelRowAccessDetail": "Guarda antes lo que necesites.",
+  "seatCancelRowPlan": "Para cambiar de plan, cancela y pide el otro.",
+  "seatCancelRowPlanDetail": "Si el programa se llena entre un paso y otro, pierdes la plaza.",
+  "seatCancelRowFree": "Tu plaza queda libre para otro socio.",
+  "seatCancelRowFreeDetail": "Si vuelves, depende de las plazas libres.",
+  "seatCancelContinue": "Seguir con la cancelación",
+  "seatCancelRowSeat": "Plaza",
+  "seatCancelRowUntil": "Mantienes la plaza hasta",
+  "seatCancelPlanName": "Claude Team {tier}",
+  "@seatCancelPlanName": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "seatCancelAfterLabel": "Después.",
+  "seatCancelAfter": "La plaza pasa a \"Se cancela el {date}\" en la tarjeta de Planes y puedes mantenerla hasta ese día.",
+  "@seatCancelAfter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seatReqMonthly": "Cada mes",
+  "seatReqFirstNote": "Se cobra el día 28. El primer cobro es solo la parte del mes hasta ese día, y lo ves en la página de pago antes de pagar.",
+  "seatReqPriceOnPage": "El precio se muestra en la página de pago antes de pagar.",
+  "feePaymentsUnavailable": "Ahora no se pueden mostrar tus recibos aquí. Están en Stripe, en Cambiar tarjeta.",
+  "seatStatusUnknown": "Sin datos"
 }

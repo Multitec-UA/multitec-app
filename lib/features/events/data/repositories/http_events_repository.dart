@@ -1,6 +1,7 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
@@ -12,24 +13,52 @@ class HttpEventsRepository implements EventsRepository {
 
   final NetworkService _api;
 
-  static MtEvent fromJson(Map<String, dynamic> j) => MtEvent(
-    id: j['id'] as String,
-    title: j['title'] as String,
-    startsAt: DateTime.parse(j['starts_at'] as String),
-    endsAt: parseDate(j['ends_at']),
-    category:
-        EventCategory.values
-            .where((c) => c.name == j['category'])
-            .firstOrNull ??
-        EventCategory.talk,
-    location: j['location'] as String?,
-    summary: j['summary'] as String?,
-    imageUrl: parseUri(j['image_url']),
-    signupUrl: parseUri(j['signup_url']),
-    free: j['free'] as bool? ?? false,
-    attending: j['attending'] as bool? ?? false,
-    attendeesCount: asInt(j['attendees_count']),
-  );
+  static bool _midnight(DateTime d) => d.hour == 0 && d.minute == 0;
+
+  /// Date-only sources: `all_day` from the server, or (older servers) a
+  /// start with no time, or at 00:00 with no end or an end at 00:00/23:59.
+  static bool _isAllDay(Map<String, dynamic> j, DateTime start, DateTime? end) {
+    final flag = j['all_day'];
+    if (flag is bool) return flag;
+    final raw = j['starts_at'] as String;
+    if (!raw.contains('T')) return true;
+    if (!_midnight(start)) return false;
+    return end == null ||
+        _midnight(end) ||
+        (end.hour == 23 && end.minute == 59);
+  }
+
+  /// A relative image address (served by the member API itself, so CORS
+  /// cannot block it) is resolved against the API origin.
+  static Uri? _image(Object? raw) {
+    final uri = parseUri(raw);
+    if (uri == null || uri.hasScheme || !Environment.hasMtApi) return uri;
+    return Uri.parse(Environment.apiBaseUrl).resolveUri(uri);
+  }
+
+  static MtEvent fromJson(Map<String, dynamic> j) {
+    final start = DateTime.parse(j['starts_at'] as String);
+    final end = parseDate(j['ends_at']);
+    return MtEvent(
+      id: j['id'] as String,
+      title: j['title'] as String,
+      startsAt: start,
+      endsAt: end,
+      allDay: _isAllDay(j, start, end),
+      category:
+          EventCategory.values
+              .where((c) => c.name == j['category'])
+              .firstOrNull ??
+          EventCategory.talk,
+      location: j['location'] as String?,
+      summary: j['summary'] as String?,
+      imageUrl: _image(j['image_url']),
+      signupUrl: parseUri(j['signup_url']),
+      free: j['free'] as bool? ?? false,
+      attending: j['attending'] as bool? ?? false,
+      attendeesCount: (j['attendees_count'] as num?)?.toInt(),
+    );
+  }
 
   @override
   Future<Result<List<MtEvent>, Failure>> getEvents() => guardAsync(

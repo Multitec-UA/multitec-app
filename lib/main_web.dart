@@ -1,3 +1,4 @@
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:multitec_app/bootstrap.dart';
 import 'package:multitec_app/features/app/presentation/app.dart';
 
@@ -5,6 +6,11 @@ import 'package:multitec_app/features/app/presentation/app.dart';
 /// `flutter build web --release -t lib/main_web.dart --dart-define=MT_WEB_IAP=true`
 /// (the root Dockerfile does): same-origin `/api`, no Firebase, no sign-in
 /// screen, sign out through IAP.
+///
+/// Addresses are plain paths (`/fee`, `/seat/cancel`): the server answers
+/// every path without a dot with `index.html`. Old `/#/fee` links still work
+/// (the router reads the hash once).
 void main() {
+  usePathUrlStrategy();
   bootstrap(() => const App());
 }

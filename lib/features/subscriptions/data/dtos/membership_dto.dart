@@ -22,6 +22,7 @@ class MembershipDto {
     this.paymentFailed = false,
     this.graceUntil,
     this.hoursLeft,
+    this.invoicesUnavailable = false,
   });
 
   factory MembershipDto.fromJson(Map<String, dynamic> json) {
@@ -44,6 +45,9 @@ class MembershipDto {
           json['payment_failed'] as bool? ?? json['state'] == 'past_due',
       graceUntil: _date(json['grace_until']),
       hoursLeft: (json['hours_left'] as num?)?.toInt(),
+      invoicesUnavailable:
+          json['invoices_unavailable'] == true ||
+          json['payments_unavailable'] == true,
     );
   }
 
@@ -59,6 +63,7 @@ class MembershipDto {
   final bool paymentFailed;
   final DateTime? graceUntil;
   final int? hoursLeft;
+  final bool invoicesUnavailable;
 
   ApplicationOutcome? get _outcome => switch (application) {
     'paid_pending_approval' || 'pending' => ApplicationOutcome.pending,
@@ -92,6 +97,7 @@ class MembershipDto {
       applicationHoursLeft: hoursLeft,
       lastPayment: lastPayment ?? (invoices.isEmpty ? null : invoices.first),
       invoices: invoices,
+      invoicesUnavailable: invoicesUnavailable,
     );
   }
 }

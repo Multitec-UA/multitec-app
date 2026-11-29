@@ -22,14 +22,19 @@ abstract class SubscriptionsRepository {
   /// Stripe page to change card, see invoices and manage the subscription.
   Future<Result<Uri, Failure>> openBillingPortal();
 
+  /// The same Stripe page for the Claude seat, whose card and receipts can
+  /// belong to another Stripe customer than the fee.
+  Future<Result<Uri, Failure>> openSeatPortal();
+
   Future<Result<CancellationPreview, Failure>> previewCancellation();
 
   /// Stops the automatic renewal. A non-null address means the member must
   /// finish in that page; null means it is already done.
   Future<Result<Uri?, Failure>> cancel({CancelReason? reason});
 
-  /// Turns automatic renewal back on, before the paid year ends.
-  Future<Result<Unit, Failure>> resumeMembership();
+  /// Turns automatic renewal back on, before the paid year ends. Same
+  /// contract as [cancel]: an address means "finish in Stripe".
+  Future<Result<Uri?, Failure>> resumeMembership();
 
   /// Payment page for a visitor who wants to join.
   Future<Result<Uri, Failure>> joinUrl();
@@ -39,8 +44,8 @@ abstract class SubscriptionsRepository {
   /// Same contract as [cancel].
   Future<Result<Uri?, Failure>> cancelClaudeSeat();
 
-  /// Keeps a seat that was cancelling.
-  Future<Result<Unit, Failure>> resumeClaudeSeat();
+  /// Keeps a seat that was cancelling. Same contract as [cancel].
+  Future<Result<Uri?, Failure>> resumeClaudeSeat();
 
   /// `POST /v1/claude/waitlist`: tell the member when a place opens.
   Future<Result<Unit, Failure>> joinClaudeWaitlist();

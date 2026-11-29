@@ -74,7 +74,7 @@ void main() {
       expect(cubit.state.byId('ev-ia')!.attending, isTrue);
       expect(
         cubit.state.byId('ev-ia')!.attendeesCount,
-        before.attendeesCount + 1,
+        before.attendeesCount! + 1,
       );
       await cubit.toggleAttending('ev-ia');
       expect(cubit.state.byId('ev-ia')!.attending, isFalse);

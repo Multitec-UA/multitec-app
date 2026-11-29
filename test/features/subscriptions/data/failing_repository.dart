@@ -18,7 +18,12 @@ class FailingRepository implements SubscriptionsRepository {
   final SubscriptionsRepository? inner;
   bool failing;
   bool failSeat = false;
+
+  /// When set, cancel answers "finish in this Stripe page".
   Uri? cancelUri;
+
+  /// When set, resume answers "finish in this Stripe page".
+  Uri? resumeUri;
 
   SubscriptionsRepository get _in => inner!;
 
@@ -51,6 +56,10 @@ class FailingRepository implements SubscriptionsRepository {
       _run(() => _in.openBillingPortal());
 
   @override
+  Future<Result<Uri, Failure>> openSeatPortal() =>
+      _run(() => _in.openSeatPortal());
+
+  @override
   Future<Result<CancellationPreview, Failure>> previewCancellation() =>
       _run(() => _in.previewCancellation());
 
@@ -69,16 +78,25 @@ class FailingRepository implements SubscriptionsRepository {
       _run(() => _in.requestClaudeSeat(tier));
 
   @override
-  Future<Result<Uri?, Failure>> cancelClaudeSeat() async =>
-      failing ? const Error(_fail) : _in.cancelClaudeSeat();
+  Future<Result<Uri?, Failure>> cancelClaudeSeat() async {
+    if (failing) return const Error(_fail);
+    if (cancelUri != null) return Success(cancelUri);
+    return _in.cancelClaudeSeat();
+  }
 
   @override
-  Future<Result<Unit, Failure>> resumeMembership() =>
-      _run(() => _in.resumeMembership());
+  Future<Result<Uri?, Failure>> resumeMembership() async {
+    if (failing) return const Error(_fail);
+    if (resumeUri != null) return Success(resumeUri);
+    return _in.resumeMembership();
+  }
 
   @override
-  Future<Result<Unit, Failure>> resumeClaudeSeat() =>
-      failing ? Future.value(const Error(_fail)) : _in.resumeClaudeSeat();
+  Future<Result<Uri?, Failure>> resumeClaudeSeat() async {
+    if (failing) return const Error(_fail);
+    if (resumeUri != null) return Success(resumeUri);
+    return _in.resumeClaudeSeat();
+  }
 
   @override
   Future<Result<Unit, Failure>> joinClaudeWaitlist() =>

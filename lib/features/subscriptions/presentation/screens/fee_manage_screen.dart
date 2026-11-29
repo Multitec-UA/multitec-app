@@ -108,12 +108,16 @@ class FeeManageScreen extends StatelessWidget {
           ),
           MtSectionHeader(l10n.feePaymentsSection),
           const SizedBox(height: 4),
-          if (m.invoices.isEmpty)
+          // Unknown is not the same as none: a money screen never claims
+          // zero receipts when it could not read them.
+          if (m.invoicesUnavailable || m.invoices.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                l10n.feeNoPayments,
-                style: TextStyle(color: c.textDim),
+                m.invoicesUnavailable
+                    ? l10n.feePaymentsUnavailable
+                    : l10n.feeNoPayments,
+                style: TextStyle(color: c.textDim, height: 1.4),
               ),
             ),
           for (final inv in m.invoices) ...[
@@ -173,6 +177,7 @@ class _InvoiceRow extends StatelessWidget {
             fontSize: MtFontSize.md,
             fontWeight: FontWeight.w700,
             color: c.text,
+            fontFamily: MtTypography.mono,
             fontFeatures: MtTypography.tabularFigures,
           ),
         ),

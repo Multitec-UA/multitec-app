@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
@@ -46,8 +45,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             ],
           );
         }
-        final hh = e.startsAt.hour.toString().padLeft(2, '0');
-        final mm = e.startsAt.minute.toString().padLeft(2, '0');
         return MtScreen(
           title: l10n.eventDetailTitle,
           bottom: Column(
@@ -77,16 +74,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           children: [
             EventPhoto(event: e, height: 200),
             MtPageTitle(e.title),
-            _Fact(
-              icon: Icons.schedule,
-              text: '${MtFormat.date(context, e.startsAt)} · $hh:$mm',
-            ),
+            _Fact(icon: Icons.schedule, text: eventWhen(context, e)),
             if (e.location != null)
               _Fact(icon: Icons.place_outlined, text: e.location!),
-            _Fact(
-              icon: Icons.groups_outlined,
-              text: l10n.eventAttendees(e.attendeesCount),
-            ),
+            // Only when the count is known: sign-up may happen elsewhere.
+            if (e.attendeesCount != null)
+              _Fact(
+                icon: Icons.groups_outlined,
+                text: l10n.eventAttendees(e.attendeesCount!),
+              ),
             if (e.summary != null) ...[
               const SizedBox(height: 16),
               Text(

@@ -28,17 +28,14 @@ class SeatRequestScreen extends StatelessWidget {
       },
       builder: (context, s) {
         final cubit = context.read<ClaudeSeatCubit>();
-        final now = clock();
-        final tierCents = kTierMonthlyCents[s.selectedTier];
-        final quote = tierCents == null
-            ? null
-            : SeatQuote.compute(now, tierCents);
+        final offer = SeatOffer.of(s.seat, s.selectedTier);
+        final monthly = offer.monthlyCents;
         final tierName = s.selectedTier == ClaudeTier.premium
             ? l10n.seatTierPremium
             : l10n.seatTierStandard;
         final cap = s.seat?.capacity;
         final canPay =
-            quote != null &&
+            offer.available &&
             cap != null &&
             !cap.isFull &&
             s.action != SeatAction.requesting;
@@ -51,14 +48,14 @@ class SeatRequestScreen extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: canPay ? cubit.request : null,
+                  // No amount here: the first, prorated charge is shown by
+                  // the payment page that takes it.
                   child: Text(
-                    quote == null
+                    !offer.available
                         ? l10n.seatSoon
                         : cap != null && cap.isFull
                         ? l10n.seatActFull
-                        : l10n.seatReqPay(
-                            MtFormat.money(context, quote.firstChargeCents),
-                          ),
+                        : l10n.seatActRequest,
                   ),
                 ),
               ),
@@ -71,48 +68,42 @@ class SeatRequestScreen extends StatelessWidget {
           ),
           children: [
             MtPageTitle(l10n.seatReqHeading, subtitle: l10n.seatReqSub),
-            for (final tier in ClaudeTier.values) ...[
-              _TierTile(
-                name: tier == ClaudeTier.premium
-                    ? l10n.seatTierPremium
-                    : l10n.seatTierStandard,
-                description: tier == ClaudeTier.premium
-                    ? l10n.seatTierPremiumDesc
-                    : l10n.seatTierStandardDesc,
-                priceCents: kTierMonthlyCents[tier],
-                selected: s.selectedTier == tier,
-                onTap: kTierMonthlyCents[tier] == null
-                    ? null
-                    : () => cubit.selectTier(tier),
-              ),
-              const SizedBox(height: 8),
-            ],
+            for (final tier in ClaudeTier.values)
+              ...() {
+                final o = SeatOffer.of(s.seat, tier);
+                return [
+                  _TierTile(
+                    name: tier == ClaudeTier.premium
+                        ? l10n.seatTierPremium
+                        : l10n.seatTierStandard,
+                    description: tier == ClaudeTier.premium
+                        ? l10n.seatTierPremiumDesc
+                        : l10n.seatTierStandardDesc,
+                    priceCents: o.monthlyCents,
+                    available: o.available,
+                    selected: s.selectedTier == tier,
+                    onTap: o.available ? () => cubit.selectTier(tier) : null,
+                  ),
+                  const SizedBox(height: 8),
+                ];
+              }(),
             const SizedBox(height: 8),
-            if (quote != null)
+            if (offer.available && monthly != null)
               MtPriceCard(
                 heading: l10n.ladderPlan(tierName),
-                rows: [
-                  MtPriceRow(
-                    label: l10n.ladderPublic,
-                    value: MtFormat.moneyShort(context, quote.listCents),
-                    struck: true,
-                  ),
-                  MtPriceRow(
-                    label: l10n.ladderWith,
-                    value: l10n.ladderDiscount(50),
-                    accent: true,
-                  ),
-                ],
-                highlightLabel: l10n.ladderToday,
-                highlightValue: MtFormat.money(context, quote.firstChargeCents),
-                highlightNote: l10n.ladderDays(
-                  quote.daysToCharge,
-                  MtFormat.date(context, quote.chargeDate),
+                rows: const [],
+                highlightLabel: l10n.seatReqMonthly,
+                highlightValue: MtFormat.money(context, monthly),
+                highlightNote: l10n.seatReqFirstNote,
+              )
+            else if (offer.available)
+              Text(
+                l10n.seatReqPriceOnPage,
+                style: TextStyle(
+                  fontSize: MtFontSize.base,
+                  height: 1.4,
+                  color: c.textDim,
                 ),
-                footerLabel: l10n.ladderThen(
-                  MtFormat.dayMonth(context, quote.chargeDate),
-                ),
-                footerValue: MtFormat.money(context, quote.monthlyCents),
               ),
             if (cap != null) ...[
               const SizedBox(height: 24),
@@ -168,6 +159,7 @@ class _TierTile extends StatelessWidget {
     required this.name,
     required this.description,
     required this.priceCents,
+    required this.available,
     required this.selected,
     required this.onTap,
   });
@@ -175,6 +167,7 @@ class _TierTile extends StatelessWidget {
   final String name;
   final String description;
   final int? priceCents;
+  final bool available;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -230,7 +223,7 @@ class _TierTile extends StatelessWidget {
                         color: c.textDim,
                       ),
                     ),
-                    if (priceCents == null)
+                    if (!available)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
@@ -246,7 +239,7 @@ class _TierTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (priceCents != null) ...[
+              if (available && priceCents != null) ...[
                 const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,

@@ -1,5 +1,6 @@
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
+import 'package:multitec_app/core/network/interceptors/language_interceptor.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 
@@ -16,6 +17,9 @@ class MtApiClient extends NetworkService {
         headers: Environment.webIap
             ? const {'X-Requested-With': 'XMLHttpRequest'}
             : null,
-        interceptors: [if (!Environment.webIap) AuthInterceptor(authService)],
+        interceptors: [
+          LanguageInterceptor(),
+          if (!Environment.webIap) AuthInterceptor(authService),
+        ],
       );
 }

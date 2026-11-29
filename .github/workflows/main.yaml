@@ -1,46 +1,63 @@
-name: multitec_app
+name: app
 
-concurrency:
-  group: $-$
-  cancel-in-progress: true
+# The gates of the Flutter app on every push and pull request: analyze (no
+# errors, no warnings), the whole test suite, and the production web build
+# that the root Dockerfile ships to app.multitecua.com. Android and iOS builds
+# have their own workflows (android.yml, ios.yml).
+#
+# Replaces the old template workflow, whose `spell-check` job had no `uses:`
+# and made every run fail in 0 s.
 
 on:
   push:
-    branches:
-      - main
-      - development
+    branches: [main, development]
   pull_request:
-    branches:
-      - main
-      - development
+    branches: [main, development]
+  workflow_dispatch:
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same Flutter as the web image and the mobile workflows.
+  FLUTTER_VERSION: "3.44.0"
 
 jobs:
-  semantic-pull-request:
-    uses: victorcovi/very_good_workflows/.github/workflows/semantic_pull_request.yml@main
-
-  read-version:
+  gates:
     runs-on: ubuntu-latest
-    outputs:
-      flutter_version: ${{ steps.read_version.outputs.flutter_version }}
+    timeout-minutes: 30
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - id: read_version
-        name: Parse Flutter version from .fvmrc
-        run: |
-          version=$(jq -r '.flutter' .fvmrc)
-          echo "flutter_version=$version" >> $GITHUB_OUTPUT
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
 
-  build:
-    needs: read-version
-    uses: victorcovi/very_good_workflows/.github/workflows/flutter_package.yml@main
-    with:
-      flutter_version: ${{ needs.read-version.outputs.flutter_version }}
-      min_coverage: 5
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
 
-  spell-check:
-    with:
-      includes: |
-        **/*.md
-      modified_files_only: false
+      - run: flutter --version
+      - run: flutter pub get
+
+      # Infos are old style hints in the first app's code; errors and
+      # warnings fail the job.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Web build (production, behind IAP)
+        run: >
+          flutter build web --release -t lib/main_web.dart
+          --dart-define=MT_WEB_IAP=true --no-web-resources-cdn

@@ -31,6 +31,13 @@ abstract class ClaudeSeat with _$ClaudeSeat {
 
     /// Last day to fix a failed payment; null when unknown (no date shown).
     DateTime? graceUntil,
+
+    /// Monthly price of each tier as Stripe has it, in cents. A tier with no
+    /// entry has no known price: the app shows no amount for it.
+    @Default(<ClaudeTier, int>{}) Map<ClaudeTier, int> tierPriceCents,
+
+    /// Tiers that cannot be asked for yet ("Próximamente").
+    @Default(<ClaudeTier>{}) Set<ClaudeTier> unavailableTiers,
   }) = _ClaudeSeat;
 
   /// The seat is removed the day before the charge (ADR 0037), so a

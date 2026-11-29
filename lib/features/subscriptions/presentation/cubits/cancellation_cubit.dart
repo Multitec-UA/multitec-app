@@ -49,7 +49,14 @@ class CancellationCubit extends SafeCubit<CancellationState> {
     emit(state.copyWith(phase: CancellationPhase.resuming, failure: null));
     final result = await resume();
     result.when(
-      (_) => emit(state.copyWith(phase: CancellationPhase.resumed)),
+      (url) => emit(
+        url == null
+            ? state.copyWith(phase: CancellationPhase.resumed)
+            : state.copyWith(
+                phase: CancellationPhase.resumeRedirect,
+                portalUrl: url,
+              ),
+      ),
       (f) => emit(state.copyWith(phase: CancellationPhase.done, failure: f)),
     );
   }

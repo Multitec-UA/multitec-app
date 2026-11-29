@@ -67,7 +67,18 @@ class YoScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (profile != null && m != null)
-          MemberCard(profile: profile, membership: m),
+          MemberCard(profile: profile, membership: m)
+        // `/me` failed: say so where the card goes, instead of nothing.
+        else if (subs.isError)
+          MtEmptyState(
+            title: l10n.errorCardTitle,
+            body: l10n.errorCardBody,
+            icon: Icons.cloud_off_rounded,
+            actionLabel: l10n.retry,
+            onAction: context.read<SubscriptionsCubit>().load,
+          )
+        else if (subs.isLoading || subs.status.isInitial)
+          const MtSkeleton(height: 180, radius: 14),
         const SizedBox(height: 8),
         if (isMember)
           MtActionTile(
@@ -255,100 +266,124 @@ class MemberCard extends StatelessWidget {
     final until = membership.paidUntil;
     final ok = membership.state.grantsAccess;
     const dim = MtPalette.gris;
-    return ClipRRect(
-      borderRadius: context.mtShape.radiusXl,
-      child: Container(
-        color: MtPalette.gris5,
-        constraints: const BoxConstraints(minHeight: 232),
-        padding: const EdgeInsets.all(20),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -40,
-              top: -30,
-              child: Container(
-                width: 190,
-                height: 170,
-                decoration: ShapeDecoration(
-                  shape: const MtHexagon(),
-                  color: MtPalette.rojo.withValues(alpha: 0.85),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // In dark mode the card is the page's colour: the 1 px line the other
+    // cards have gives it an edge.
+    return Container(
+      foregroundDecoration: dark
+          ? BoxDecoration(
+              borderRadius: context.mtShape.radiusXl,
+              border: Border.all(color: context.mtColors.line),
+            )
+          : null,
+      child: ClipRRect(
+        borderRadius: context.mtShape.radiusXl,
+        child: Container(
+          color: MtPalette.gris5,
+          constraints: const BoxConstraints(minHeight: 232),
+          padding: const EdgeInsets.all(20),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -60,
+                top: -40,
+                child: Container(
+                  width: 190,
+                  height: 170,
+                  decoration: ShapeDecoration(
+                    shape: const MtHexagon(),
+                    color: MtPalette.rojo.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  (isMember ? l10n.yoCardMember : l10n.yoCardVisitor)
-                      .toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.4,
-                    color: MtPalette.rojo1,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  profile.firstName.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: MtFontSize.xl,
-                    fontWeight: FontWeight.w700,
-                    color: MtPalette.gris1,
-                  ),
-                ),
-                if (profile.memberNumber != null)
-                  Text(
-                    l10n.yoCardNumber(
-                      profile.memberNumber.toString().padLeft(4, '0'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The kicker and the name keep clear of the hexagon, even on
+                  // a 360 px phone.
+                  Padding(
+                    padding: const EdgeInsets.only(right: _hexClearance),
+                    child: Text(
+                      (isMember ? l10n.yoCardMember : l10n.yoCardVisitor)
+                          .toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: MtFontSize.sm,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2.4,
+                        color: MtPalette.rojo1,
+                      ),
                     ),
-                    style: const TextStyle(color: dim),
                   ),
-                const SizedBox(height: 24),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (until != null) ...[
-                            Text(
-                              l10n.yoCardValidUntil,
-                              style: const TextStyle(color: dim),
-                            ),
-                            Text(
-                              MtFormat.date(context, until),
-                              style: const TextStyle(
-                                fontSize: MtFontSize.md,
-                                fontWeight: FontWeight.w700,
-                                color: MtPalette.gris1,
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.only(right: _hexClearance),
+                    child: Text(
+                      profile.firstName.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: MtFontSize.xl,
+                        fontWeight: FontWeight.w700,
+                        color: MtPalette.gris1,
+                      ),
+                    ),
+                  ),
+                  if (profile.memberNumber != null)
+                    Text(
+                      l10n.yoCardNumber(
+                        profile.memberNumber.toString().padLeft(4, '0'),
+                      ),
+                      style: const TextStyle(color: dim),
+                    ),
+                  const SizedBox(height: 24),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (until != null) ...[
+                              Text(
+                                l10n.yoCardValidUntil,
+                                style: const TextStyle(color: dim),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            MtStatusPill(
-                              label: ok
-                                  ? l10n.yoCardPaid
-                                  : l10n.feeStatusExpired,
-                              tone: ok ? MtTone.neutral : MtTone.alarm,
-                              textColor: ok ? MtPalette.gris1 : MtPalette.rojo1,
-                            ),
+                              Text(
+                                MtFormat.date(context, until),
+                                style: const TextStyle(
+                                  fontSize: MtFontSize.md,
+                                  fontWeight: FontWeight.w700,
+                                  color: MtPalette.gris1,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              MtStatusPill(
+                                label: ok
+                                    ? l10n.yoCardPaid
+                                    : l10n.feeStatusExpired,
+                                tone: ok ? MtTone.neutral : MtTone.alarm,
+                                textColor: ok
+                                    ? MtPalette.gris1
+                                    : MtPalette.rojo1,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    if (isMember)
-                      MtQrMark(
-                        data:
-                            'https://multitecua.com/socio/verificar?n=${profile.memberNumber ?? 0}',
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ],
+                      if (isMember)
+                        MtQrMark(
+                          data:
+                              'https://multitecua.com/socio/verificar?n=${profile.memberNumber ?? 0}',
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Room the hexagon takes on the right of the card's top lines.
+  static const double _hexClearance = 112;
 }

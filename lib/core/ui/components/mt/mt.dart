@@ -18,4 +18,5 @@ export 'mt_subscription_card.dart';
 export 'mt_tick_strip.dart';
 export 'mt_toggle.dart';
 export 'mt_tone.dart';
+export 'mt_wide_frame.dart';
 export 'mt_year_hex_strip.dart';

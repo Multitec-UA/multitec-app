@@ -73,69 +73,89 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            if (s.status.isInitial || (s.status.isLoading && s.items.isEmpty))
+            if (s.status.isInitial ||
+                (s.status.isLoading && s.lastUpdated == null))
               const MtSkeleton(height: 200, radius: 8)
-            else if (s.visible.isEmpty)
+            // A failed load is not an empty inbox.
+            else if (s.status.isFailure && s.lastUpdated == null)
               MtEmptyState(
-                title: l10n.noticesEmpty,
-                icon: Icons.notifications_none,
+                title: l10n.errorCardTitle,
+                body: l10n.errorCardBody,
+                icon: Icons.cloud_off_rounded,
+                actionLabel: l10n.retry,
+                onAction: cubit.load,
               )
-            else
-              for (final n in s.visible) ...[
+            else ...[
+              if (s.status.isFailure)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MtHexDot(
-                        color: n.unread ? c.accent : c.line,
-                        size: 48,
-                        child: Icon(
-                          _icon(n.kind),
-                          size: 22,
-                          color: n.unread ? c.onAccent : c.text,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              n.title,
-                              style: TextStyle(
-                                fontSize: MtFontSize.md,
-                                height: 1.3,
-                                fontWeight: n.unread
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: c.text,
-                              ),
-                            ),
-                            Text(
-                              n.detail,
-                              style: TextStyle(
-                                fontSize: MtFontSize.base,
-                                height: 1.35,
-                                color: c.textDim,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        _when(context, n.at, now),
-                        style: TextStyle(
-                          fontSize: MtFontSize.sm,
-                          color: c.textDim,
-                        ),
-                      ),
-                    ],
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: MtOfflineBanner(
+                    age: now.difference(s.lastUpdated!),
+                    onRetry: cubit.load,
                   ),
                 ),
-                Divider(height: 1, color: c.line),
-              ],
+              if (s.visible.isEmpty)
+                MtEmptyState(
+                  title: l10n.noticesEmpty,
+                  icon: Icons.notifications_none,
+                )
+              else
+                for (final n in s.visible) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MtHexDot(
+                          color: n.unread ? c.accent : c.line,
+                          size: 48,
+                          child: Icon(
+                            _icon(n.kind),
+                            size: 22,
+                            color: n.unread ? c.onAccent : c.text,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                n.title,
+                                style: TextStyle(
+                                  fontSize: MtFontSize.md,
+                                  height: 1.3,
+                                  fontWeight: n.unread
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: c.text,
+                                ),
+                              ),
+                              Text(
+                                n.detail,
+                                style: TextStyle(
+                                  fontSize: MtFontSize.base,
+                                  height: 1.35,
+                                  color: c.textDim,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _when(context, n.at, now),
+                          style: TextStyle(
+                            fontSize: MtFontSize.sm,
+                            color: c.textDim,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: c.line),
+                ],
+            ],
             UpdatedAt(lastUpdated: s.lastUpdated, now: now),
           ],
         );

@@ -77,6 +77,11 @@ ThemeData buildMtTheme(Brightness brightness) {
       if (isLight) AppColorsTheme.light else AppColorsTheme.dark,
     ],
     splashFactory: NoSplash.splashFactory,
+    // Desktop browsers default to the compact density, which takes 8 px off
+    // every button: keep the 44 px touch size everywhere (laptops with touch
+    // screens too).
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
       backgroundColor: c.ink.withValues(alpha: 0.92),

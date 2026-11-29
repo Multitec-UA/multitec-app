@@ -47,15 +47,30 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   Future<Map<String, dynamic>> _get(String path) async =>
       _map(await _api.get<dynamic>(path));
 
-  /// A write that answers with data but no page to open.
-  Future<void> _send(String path, {Map<String, dynamic>? body}) async {
-    await _api.post<dynamic>(
+  /// A write that is usually done at once. When the server cannot do it
+  /// itself it answers `{action: "redirect", url}`: the member finishes in
+  /// that Stripe page, and this returns its address.
+  Future<Uri?> _send(String path, {Map<String, dynamic>? body}) async {
+    final response = await _api.post<dynamic>(
       path,
       data: body,
       options: Options(
         headers: {'Idempotency-Key': '${_clock().microsecondsSinceEpoch}'},
       ),
     );
+    return redirectOf(response.data);
+  }
+
+  /// The Stripe page of a `{action: "redirect", url}` answer, else null.
+  static Uri? redirectOf(Object? data) {
+    if (data is! Map || data['action'] != 'redirect') return null;
+    final url = data['url'];
+    if (url is! String) throw const FormatException('Redirect without url');
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https') {
+      throw const FormatException('Redirect to a non-https page');
+    }
+    return uri;
   }
 
   String _reasonKey(CancelReason r) => switch (r) {
@@ -133,6 +148,12 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   );
 
   @override
+  Future<Result<Uri, Failure>> openSeatPortal() => guardAsync(
+    () => _post('/v1/claude/seat/portal'),
+    hint: 'HttpSubscriptionsRepository.openSeatPortal',
+  );
+
+  @override
   Future<Result<CancellationPreview, Failure>> previewCancellation() =>
       guardAsync(() async {
         final json = await _get('/v1/membership/cancel-info');
@@ -159,22 +180,23 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
       }, hint: 'HttpSubscriptionsRepository.previewCancellation');
 
   /// `POST /v1/membership/cancel {reason?}`: sets `cancel_at_period_end`
-  /// and keeps the paid year. Done in the app, not in Stripe.
+  /// and keeps the paid year. Usually done at once; when the server's Stripe
+  /// key cannot write, it answers with the Stripe page to finish in.
   @override
   Future<Result<Uri?, Failure>> cancel({CancelReason? reason}) =>
-      guardAsync<Uri?>(() async {
-        await _send(
+      guardAsync<Uri?>(
+        () => _send(
           '/v1/membership/cancel',
           body: {if (reason != null) 'reason': _reasonKey(reason)},
-        );
-        return null;
-      }, hint: 'HttpSubscriptionsRepository.cancel');
+        ),
+        hint: 'HttpSubscriptionsRepository.cancel',
+      );
 
   @override
-  Future<Result<Unit, Failure>> resumeMembership() => guardAsync(() async {
-    await _send('/v1/membership/resume');
-    return unit;
-  }, hint: 'HttpSubscriptionsRepository.resumeMembership');
+  Future<Result<Uri?, Failure>> resumeMembership() => guardAsync<Uri?>(
+    () => _send('/v1/membership/resume'),
+    hint: 'HttpSubscriptionsRepository.resumeMembership',
+  );
 
   @override
   Future<Result<Uri, Failure>> joinUrl() => guardAsync(
@@ -188,13 +210,13 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
     hint: 'HttpSubscriptionsRepository.requestClaudeSeat',
   );
 
-  /// `POST /v1/claude/seat/cancel`: cancels at period end.
+  /// `POST /v1/claude/seat/cancel`: cancels at period end (or a Stripe page
+  /// to finish in, like [cancel]).
   @override
-  Future<Result<Uri?, Failure>> cancelClaudeSeat() =>
-      guardAsync<Uri?>(() async {
-        await _send('/v1/claude/seat/cancel');
-        return null;
-      }, hint: 'HttpSubscriptionsRepository.cancelClaudeSeat');
+  Future<Result<Uri?, Failure>> cancelClaudeSeat() => guardAsync<Uri?>(
+    () => _send('/v1/claude/seat/cancel'),
+    hint: 'HttpSubscriptionsRepository.cancelClaudeSeat',
+  );
 
   @override
   Future<Result<Unit, Failure>> joinClaudeWaitlist() => guardAsync(() async {
@@ -203,8 +225,8 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   }, hint: 'HttpSubscriptionsRepository.joinClaudeWaitlist');
 
   @override
-  Future<Result<Unit, Failure>> resumeClaudeSeat() => guardAsync(() async {
-    await _send('/v1/claude/seat/resume');
-    return unit;
-  }, hint: 'HttpSubscriptionsRepository.resumeClaudeSeat');
+  Future<Result<Uri?, Failure>> resumeClaudeSeat() => guardAsync<Uri?>(
+    () => _send('/v1/claude/seat/resume'),
+    hint: 'HttpSubscriptionsRepository.resumeClaudeSeat',
+  );
 }

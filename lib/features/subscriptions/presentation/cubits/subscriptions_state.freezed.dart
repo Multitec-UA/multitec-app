@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 mixin _$SubscriptionsState {
 
  RequestStatus get status; MemberProfile? get profile; MembershipSubscription? get membership; ClaudeSeat? get seat;/// When the three parts were last all loaded successfully.
- DateTime? get lastUpdated; Failure? get failure;
+ DateTime? get lastUpdated; Failure? get failure;/// The Claude seat (live Stripe) failed on the last load while the rest
+/// loaded. The fee still shows; only the Claude card says it failed.
+ Failure? get seatFailure;
 /// Create a copy of SubscriptionsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +28,16 @@ $SubscriptionsStateCopyWith<SubscriptionsState> get copyWith => _$SubscriptionsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.seatFailure, seatFailure) || other.seatFailure == seatFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,profile,membership,seat,lastUpdated,failure);
+int get hashCode => Object.hash(runtimeType,status,profile,membership,seat,lastUpdated,failure,seatFailure);
 
 @override
 String toString() {
-  return 'SubscriptionsState(status: $status, profile: $profile, membership: $membership, seat: $seat, lastUpdated: $lastUpdated, failure: $failure)';
+  return 'SubscriptionsState(status: $status, profile: $profile, membership: $membership, seat: $seat, lastUpdated: $lastUpdated, failure: $failure, seatFailure: $seatFailure)';
 }
 
 
@@ -46,7 +48,7 @@ abstract mixin class $SubscriptionsStateCopyWith<$Res>  {
   factory $SubscriptionsStateCopyWith(SubscriptionsState value, $Res Function(SubscriptionsState) _then) = _$SubscriptionsStateCopyWithImpl;
 @useResult
 $Res call({
- RequestStatus status, MemberProfile? profile, MembershipSubscription? membership, ClaudeSeat? seat, DateTime? lastUpdated, Failure? failure
+ RequestStatus status, MemberProfile? profile, MembershipSubscription? membership, ClaudeSeat? seat, DateTime? lastUpdated, Failure? failure, Failure? seatFailure
 });
 
 
@@ -63,7 +65,7 @@ class _$SubscriptionsStateCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? profile = freezed,Object? membership = freezed,Object? seat = freezed,Object? lastUpdated = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? profile = freezed,Object? membership = freezed,Object? seat = freezed,Object? lastUpdated = freezed,Object? failure = freezed,Object? seatFailure = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
@@ -71,6 +73,7 @@ as MemberProfile?,membership: freezed == membership ? _self.membership : members
 as MembershipSubscription?,seat: freezed == seat ? _self.seat : seat // ignore: cast_nullable_to_non_nullable
 as ClaudeSeat?,lastUpdated: freezed == lastUpdated ? _self.lastUpdated : lastUpdated // ignore: cast_nullable_to_non_nullable
 as DateTime?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,seatFailure: freezed == seatFailure ? _self.seatFailure : seatFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -192,10 +195,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure,  Failure? seatFailure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubscriptionsState() when $default != null:
-return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure);case _:
+return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure,_that.seatFailure);case _:
   return orElse();
 
 }
@@ -213,10 +216,10 @@ return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure,  Failure? seatFailure)  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionsState():
-return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure);case _:
+return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure,_that.seatFailure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -233,10 +236,10 @@ return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  MemberProfile? profile,  MembershipSubscription? membership,  ClaudeSeat? seat,  DateTime? lastUpdated,  Failure? failure,  Failure? seatFailure)?  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionsState() when $default != null:
-return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure);case _:
+return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.lastUpdated,_that.failure,_that.seatFailure);case _:
   return null;
 
 }
@@ -248,7 +251,7 @@ return $default(_that.status,_that.profile,_that.membership,_that.seat,_that.las
 
 
 class _SubscriptionsState extends SubscriptionsState {
-  const _SubscriptionsState({this.status = RequestStatus.initial, this.profile, this.membership, this.seat, this.lastUpdated, this.failure}): super._();
+  const _SubscriptionsState({this.status = RequestStatus.initial, this.profile, this.membership, this.seat, this.lastUpdated, this.failure, this.seatFailure}): super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -258,6 +261,9 @@ class _SubscriptionsState extends SubscriptionsState {
 /// When the three parts were last all loaded successfully.
 @override final  DateTime? lastUpdated;
 @override final  Failure? failure;
+/// The Claude seat (live Stripe) failed on the last load while the rest
+/// loaded. The fee still shows; only the Claude card says it failed.
+@override final  Failure? seatFailure;
 
 /// Create a copy of SubscriptionsState
 /// with the given fields replaced by the non-null parameter values.
@@ -269,16 +275,16 @@ _$SubscriptionsStateCopyWith<_SubscriptionsState> get copyWith => __$Subscriptio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.seat, seat) || other.seat == seat)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.seatFailure, seatFailure) || other.seatFailure == seatFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,profile,membership,seat,lastUpdated,failure);
+int get hashCode => Object.hash(runtimeType,status,profile,membership,seat,lastUpdated,failure,seatFailure);
 
 @override
 String toString() {
-  return 'SubscriptionsState(status: $status, profile: $profile, membership: $membership, seat: $seat, lastUpdated: $lastUpdated, failure: $failure)';
+  return 'SubscriptionsState(status: $status, profile: $profile, membership: $membership, seat: $seat, lastUpdated: $lastUpdated, failure: $failure, seatFailure: $seatFailure)';
 }
 
 
@@ -289,7 +295,7 @@ abstract mixin class _$SubscriptionsStateCopyWith<$Res> implements $Subscription
   factory _$SubscriptionsStateCopyWith(_SubscriptionsState value, $Res Function(_SubscriptionsState) _then) = __$SubscriptionsStateCopyWithImpl;
 @override @useResult
 $Res call({
- RequestStatus status, MemberProfile? profile, MembershipSubscription? membership, ClaudeSeat? seat, DateTime? lastUpdated, Failure? failure
+ RequestStatus status, MemberProfile? profile, MembershipSubscription? membership, ClaudeSeat? seat, DateTime? lastUpdated, Failure? failure, Failure? seatFailure
 });
 
 
@@ -306,7 +312,7 @@ class __$SubscriptionsStateCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? profile = freezed,Object? membership = freezed,Object? seat = freezed,Object? lastUpdated = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? profile = freezed,Object? membership = freezed,Object? seat = freezed,Object? lastUpdated = freezed,Object? failure = freezed,Object? seatFailure = freezed,}) {
   return _then(_SubscriptionsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
@@ -314,6 +320,7 @@ as MemberProfile?,membership: freezed == membership ? _self.membership : members
 as MembershipSubscription?,seat: freezed == seat ? _self.seat : seat // ignore: cast_nullable_to_non_nullable
 as ClaudeSeat?,lastUpdated: freezed == lastUpdated ? _self.lastUpdated : lastUpdated // ignore: cast_nullable_to_non_nullable
 as DateTime?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,seatFailure: freezed == seatFailure ? _self.seatFailure : seatFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }

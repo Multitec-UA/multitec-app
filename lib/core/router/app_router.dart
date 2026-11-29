@@ -17,17 +17,9 @@ import 'package:multitec_app/features/junta/presentation/screens/junta_screen.da
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/me/presentation/widgets/sign_out_flow.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:multitec_app/features/profile/presentation/screens/profile_screen.dart';
-import 'package:multitec_app/features/schedule/domain/entities/schedule_item.dart';
-import 'package:multitec_app/features/schedule/domain/entities/schedule_type.dart';
-import 'package:multitec_app/features/schedule/presentation/screens/joined_schedules_screen.dart';
-import 'package:multitec_app/features/schedule/presentation/screens/schedule_detail_screen.dart';
-import 'package:multitec_app/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
-import 'package:multitec_app/features/settings/presentation/screens/help_and_feedback_screen.dart';
-import 'package:multitec_app/features/settings/presentation/screens/settings_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_seat_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
@@ -42,6 +34,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/seat_ca
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_manage_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/seat_request_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 enum AppRoute {
@@ -65,6 +58,9 @@ enum AppRoute {
   seat('/seat'),
   seatRequest('/seat/request'),
   seatCancel('/seat/cancel'),
+
+  // Screens of the first app, gone in v2. The paths stay as redirects so old
+  // links and bookmarks still land somewhere useful.
   schedule('/schedule'),
   scheduleDetail('/detail'),
   joinedSchedules('/joinedschedules'),
@@ -91,6 +87,7 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
   manageSeat: () => context.push(AppRoute.seat.path),
   requestSeat: () => context.push(AppRoute.seatRequest.path),
   waitlist: () => joinWaitlist(context),
+  seatPayments: () => openSeatPortal(context),
 );
 
 Clock get _clock => locator<Clock>();
@@ -108,11 +105,53 @@ GoRoute _page(AppRoute route, Widget Function(BuildContext) build) => GoRoute(
 
 final authService = locator<AuthService>();
 
+/// Members' guides, opened by "Ayuda" in Yo.
+final Uri helpUrl = Uri.parse('https://info.multitecua.com/');
+
+/// Short paths people type or bookmark, and where they go.
+const Map<String, String> _aliases = {
+  '/': '/planes',
+  '/fee/manage': '/fee',
+  '/seat/manage': '/seat',
+  '/claude': '/seat',
+  '/home': '/planes',
+};
+
+/// The web app used `/#/fee` addresses before it moved to path addresses
+/// (`/fee`). A hash link from then is read once, on the first navigation.
+String? _legacyHash = Environment.webIap ? _hashLocation(Uri.base) : null;
+
+String? _hashLocation(Uri base) {
+  final f = base.fragment;
+  if (!f.startsWith('/') || f == '/') return null;
+  return f;
+}
+
+/// Where [uri] really points: a legacy hash link, an alias, or a path with
+/// a trailing slash. Null when it is fine as it is.
+@visibleForTesting
+String? normalizeLocation(Uri uri, {String? legacyHash}) {
+  final path = uri.path.isEmpty ? '/' : uri.path;
+  if (path == '/' && legacyHash != null) return legacyHash;
+  final alias = _aliases[path];
+  if (alias != null) return alias;
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.substring(0, path.length - 1);
+  }
+  return null;
+}
+
 final goRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoute.login.path,
   refreshListenable: authService.statusListenable,
   redirect: (context, state) {
+    if (authService.status == AuthenticationStatus.authenticated) {
+      final legacy = _legacyHash;
+      _legacyHash = null;
+      final normal = normalizeLocation(state.uri, legacyHash: legacy);
+      if (normal != null) return normal;
+    }
     final path = state.matchedLocation;
     switch (authService.status) {
       case AuthenticationStatus.unauthenticated:
@@ -172,7 +211,6 @@ final goRouter = GoRouter(
                   clock: _clock,
                   onOpenEvent: (id) =>
                       context.push('${AppRoute.event.path}/$id'),
-                  onOpenOld: () => context.push(AppRoute.schedule.path),
                 ),
               ),
             ),
@@ -212,8 +250,7 @@ final goRouter = GoRouter(
                     application: () => context.push(AppRoute.application.path),
                     notifications: () =>
                         context.push(AppRoute.notifications.path),
-                    help: () =>
-                        context.pushNamed(AppRoute.helpAndFeedback.name),
+                    help: () => openExternal(context, helpUrl),
                     leave: () => context.push(AppRoute.feeCancel.path),
                     signOut: () => confirmSignOut(context),
                   ),
@@ -335,54 +372,51 @@ final goRouter = GoRouter(
             : AnnouncementDetailScreen(announcement: a);
       },
     ),
-    // The earlier schedule and profile features, kept reachable.
+    // The first app's screens: their paths redirect to the v2 tabs.
     GoRoute(
       name: AppRoute.schedule.name,
       path: AppRoute.schedule.path,
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) =>
-          ScheduleScreen(initialTab: state.extra as ScheduleType?),
+      redirect: (_, _) => AppRoute.agenda.path,
       routes: [
         GoRoute(
-          path: AppRoute.scheduleDetail.path.substring(1),
           name: AppRoute.scheduleDetail.name,
-          parentNavigatorKey: _rootNavigatorKey,
-          builder: (context, state) {
-            final item = state.extra as ScheduleItem?;
-            if (item != null) return ScheduleDetailScreen(item: item);
-            return const NotFoundScreen();
-          },
+          path: AppRoute.scheduleDetail.path.substring(1),
+          redirect: (_, _) => AppRoute.agenda.path,
         ),
       ],
     ),
     GoRoute(
       name: AppRoute.profile.name,
       path: AppRoute.profile.path,
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const ProfileScreen(),
+      redirect: (_, _) => AppRoute.me.path,
       routes: [
         GoRoute(
-          path: AppRoute.joinedSchedules.path.substring(1),
           name: AppRoute.joinedSchedules.name,
-          parentNavigatorKey: _rootNavigatorKey,
-          builder: (context, state) => const JoinedSchedulesScreen(),
+          path: AppRoute.joinedSchedules.path.substring(1),
+          redirect: (_, _) => AppRoute.agenda.path,
         ),
         GoRoute(
-          path: AppRoute.settings.path.substring(1),
           name: AppRoute.settings.name,
-          parentNavigatorKey: _rootNavigatorKey,
-          builder: (context, state) => const SettingsScreen(),
+          path: AppRoute.settings.path.substring(1),
+          redirect: (_, _) => AppRoute.me.path,
           routes: [
             GoRoute(
-              path: AppRoute.helpAndFeedback.path.substring(1),
               name: AppRoute.helpAndFeedback.name,
-              parentNavigatorKey: _rootNavigatorKey,
-              builder: (context, state) => const HelpAndFeedbackScreen(),
+              path: AppRoute.helpAndFeedback.path.substring(1),
+              redirect: (_, _) => AppRoute.me.path,
             ),
           ],
         ),
       ],
     ),
+    // The same pages typed without their old `/profile` parent.
+    for (final (from, to) in const [
+      ('/joinedschedules', '/agenda'),
+      ('/settings', '/me'),
+      ('/help-feedback', '/me'),
+    ])
+      GoRoute(path: from, redirect: (_, _) => to),
   ],
-  errorBuilder: (context, state) => const NotFoundScreen(),
+  // Any address the app does not know opens Planes.
+  onException: (_, _, router) => router.go(AppRoute.planes.path),
 );

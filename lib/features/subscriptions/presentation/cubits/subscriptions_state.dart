@@ -20,11 +20,20 @@ abstract class SubscriptionsState with _$SubscriptionsState {
     /// When the three parts were last all loaded successfully.
     DateTime? lastUpdated,
     Failure? failure,
+
+    /// The Claude seat (live Stripe) failed on the last load while the rest
+    /// loaded. The fee still shows; only the Claude card says it failed.
+    Failure? seatFailure,
   }) = _SubscriptionsState;
 
   const SubscriptionsState._();
 
-  bool get hasData => profile != null && membership != null && seat != null;
+  /// The fee and the profile: enough to show the tab. The seat is its own
+  /// part, so a Stripe outage does not blank the fee.
+  bool get hasData => profile != null && membership != null;
+
+  /// The seat could not be read and no older copy is on screen.
+  bool get seatMissing => seat == null && seatFailure != null;
 
   /// First load, nothing to show yet.
   bool get isLoading => status.isLoading && !hasData;
@@ -38,6 +47,8 @@ abstract class SubscriptionsState with _$SubscriptionsState {
   /// Nothing to show and the load failed.
   bool get isError => status.isFailure && !hasData;
 
-  /// Showing old data because the last refresh failed.
-  bool get isStale => status.isFailure && hasData;
+  /// Showing old data because the last refresh failed. A seat that failed
+  /// alone is not "old data": its card says so instead.
+  bool get isStale =>
+      status.isFailure && hasData && !(failure == null && seatFailure != null);
 }

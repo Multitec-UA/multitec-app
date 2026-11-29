@@ -855,7 +855,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get feeAnnual => 'Cuota anual';
 
   @override
-  String get feeNoPayments => 'Todavía no hay pagos.';
+  String get feeNoPayments => 'No hay recibos en Stripe para esta cuota.';
 
   @override
   String feeYearStart(String date) {
@@ -1174,7 +1174,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seatReqStripe => 'Pago en Stripe. Puedes cancelar cuando quieras.';
 
   @override
-  String get seatCancelHeading => '¿Qué pasa con tu plaza?';
+  String get seatCancelHeading => '¿Cancelar tu plaza?';
 
   @override
   String seatCancelKeeps(String date) {
@@ -2017,4 +2017,125 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorNotAvailable =>
       'Esta acción todavía no está disponible aquí.';
+
+  @override
+  String eventDateRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get agendaPastTitle => 'Ya pasaron';
+
+  @override
+  String get inStripeTitle => 'Termina en Stripe';
+
+  @override
+  String get inStripeOpen => 'Abrir Stripe';
+
+  @override
+  String get inStripeNotOpened => '¿No se ha abierto? Pulsa Abrir Stripe.';
+
+  @override
+  String get inStripeCancelFeeBody =>
+      'La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota se sigue renovando.';
+
+  @override
+  String get inStripeResumeFeeBody =>
+      'La renovación se activa en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota no se renueva.';
+
+  @override
+  String get inStripeCancelSeatBody =>
+      'La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu plaza se sigue cobrando.';
+
+  @override
+  String get inStripeResumeSeatBody =>
+      'Mantener la plaza se confirma en la página de Stripe, en otra pestaña. Hasta que lo confirmes allí, la plaza se cancela en la fecha prevista.';
+
+  @override
+  String get seatCancelIntro =>
+      'Tu cuota de socio no cambia. Esto es lo que ocurre con Claude.';
+
+  @override
+  String seatCancelRowKeeps(String date) {
+    return 'Mantienes la plaza hasta el $date.';
+  }
+
+  @override
+  String seatCancelRowKeepsDetail(String amount) {
+    return 'El día antes del próximo cobro de $amount.';
+  }
+
+  @override
+  String get seatCancelRowKeepsDetailNoAmount =>
+      'El día antes del próximo cobro.';
+
+  @override
+  String get seatCancelRowCharges => 'No habrá más cobros.';
+
+  @override
+  String seatCancelRowChargesDetail(String date) {
+    return 'El $date no se cobra y no se reembolsa lo ya pagado.';
+  }
+
+  @override
+  String get seatCancelRowAccess =>
+      'Ese día pierdes el acceso al equipo de Claude.';
+
+  @override
+  String get seatCancelRowAccessDetail => 'Guarda antes lo que necesites.';
+
+  @override
+  String get seatCancelRowPlan =>
+      'Para cambiar de plan, cancela y pide el otro.';
+
+  @override
+  String get seatCancelRowPlanDetail =>
+      'Si el programa se llena entre un paso y otro, pierdes la plaza.';
+
+  @override
+  String get seatCancelRowFree => 'Tu plaza queda libre para otro socio.';
+
+  @override
+  String get seatCancelRowFreeDetail =>
+      'Si vuelves, depende de las plazas libres.';
+
+  @override
+  String get seatCancelContinue => 'Seguir con la cancelación';
+
+  @override
+  String get seatCancelRowSeat => 'Plaza';
+
+  @override
+  String get seatCancelRowUntil => 'Mantienes la plaza hasta';
+
+  @override
+  String seatCancelPlanName(String tier) {
+    return 'Claude Team $tier';
+  }
+
+  @override
+  String get seatCancelAfterLabel => 'Después.';
+
+  @override
+  String seatCancelAfter(String date) {
+    return 'La plaza pasa a \"Se cancela el $date\" en la tarjeta de Planes y puedes mantenerla hasta ese día.';
+  }
+
+  @override
+  String get seatReqMonthly => 'Cada mes';
+
+  @override
+  String get seatReqFirstNote =>
+      'Se cobra el día 28. El primer cobro es solo la parte del mes hasta ese día, y lo ves en la página de pago antes de pagar.';
+
+  @override
+  String get seatReqPriceOnPage =>
+      'El precio se muestra en la página de pago antes de pagar.';
+
+  @override
+  String get feePaymentsUnavailable =>
+      'Ahora no se pueden mostrar tus recibos aquí. Están en Stripe, en Cambiar tarjeta.';
+
+  @override
+  String get seatStatusUnknown => 'Sin datos';
 }
