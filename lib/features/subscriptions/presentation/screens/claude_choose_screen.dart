@@ -128,7 +128,12 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                 ],
               ),
             ),
-            MtSectionTitle(l10n.clNewType),
+            // Blocked: no heading that promises a choice with nothing to
+            // choose under it; the note follows the accounts (R5-design 1).
+            if (c.canAdd)
+              MtSectionTitle(l10n.clNewType)
+            else
+              const SizedBox(height: 24),
           ] else
             const SizedBox(height: 16),
           if (!c.canAdd)
@@ -258,7 +263,10 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
             ),
           ),
         ],
-        MtSectionTitle(l10n.clNewType, top: adding ? 32 : 0),
+        if (c.canAdd)
+          MtSectionTitle(l10n.clNewType, top: adding ? 32 : 0)
+        else if (adding)
+          const SizedBox(height: 24),
         if (!c.canAdd)
           MtInfo(
             lead: adding ? l10n.clCannotAdd : l10n.clCannotChoose,
