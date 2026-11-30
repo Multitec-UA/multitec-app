@@ -382,7 +382,9 @@ class YoScreen extends StatelessWidget {
           ),
         ),
         if (isMember) ...[
-          const SizedBox(height: 32),
+          // A section title like every other block, as in mockup 04 and
+          // as Mi cuota's "Cancelar cuota" (R6-desktop 2).
+          MtSectionTitle(l10n.yoLeave),
           // 16 like every other card, and a bold line above the note, as
           // in mockup 04 (R5-desktop 5).
           MtBox(

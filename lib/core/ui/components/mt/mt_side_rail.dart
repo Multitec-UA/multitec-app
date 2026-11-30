@@ -87,6 +87,14 @@ class MtSideRail extends StatelessWidget {
   }
 }
 
+/// Hover fill of everything in the rail: light Gris 2 at 60 %, dark Gris 4
+/// at 40 %. Not `mtHoverFill`: in light that is Gris 1, the rail's own
+/// background, so it did not show (R6-design 2, R6-desktop 1).
+Color mtRailHoverFill(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? MtPalette.gris4.withValues(alpha: 0.4)
+    : MtPalette.gris2.withValues(alpha: 0.6);
+
 /// One rail item: 48 tall; hover = light Gris 1 / dark Gris 4 at 40 %; the
 /// 2 px focus ring for the keyboard (DESKTOP.md §9).
 class _RailItem extends StatefulWidget {
@@ -112,10 +120,7 @@ class _RailItemState extends State<_RailItem> {
     final c = context.mtColors;
     final item = widget.item;
     final on = widget.selected;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final hoverFill = dark
-        ? MtPalette.gris4.withValues(alpha: 0.4)
-        : MtPalette.gris2.withValues(alpha: 0.6);
+    final hoverFill = mtRailHoverFill(context);
     return MtFocusRing(
       radius: context.mtShape.radius,
       child: Semantics(

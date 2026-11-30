@@ -159,7 +159,9 @@ class _ScaffoldWithNestedNavigationState
                     Expanded(
                       child: FocusTraversalOrder(
                         order: const NumericFocusOrder(2),
-                        child: FocusTraversalGroup(child: navigationShell),
+                        child: FocusTraversalGroup(
+                          child: _BranchSemantics(child: navigationShell),
+                        ),
                       ),
                     ),
                   ],
@@ -186,7 +188,7 @@ class _ScaffoldWithNestedNavigationState
                       ? () => showDemoScenarioSheet(context)
                       : null,
                 ),
-                Expanded(child: navigationShell),
+                Expanded(child: _BranchSemantics(child: navigationShell)),
               ],
             ),
           ),
@@ -200,6 +202,23 @@ class _ScaffoldWithNestedNavigationState
       },
     );
   }
+}
+
+/// The branch navigator in a semantics container of its own. Every page
+/// route of that navigator builds a ModalBarrier, which Flutter wraps in
+/// BlockSemantics: it drops the semantics of everything painted before it
+/// in the same container. The rail (desktop) and the top bar (phone) are
+/// painted before the page, so a screen reader could not see them on any
+/// tab page (R6-design 1). The container stops the block at the page.
+/// It paints nothing.
+class _BranchSemantics extends StatelessWidget {
+  const _BranchSemantics({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(container: true, explicitChildNodes: true, child: child);
 }
 
 /// The tab a rail item stands for (the board tab only for the junta).
@@ -343,7 +362,8 @@ class _ShellRailState extends State<ShellRail> {
 
 /// The member at the bottom of the rail: avatar, name and number. The whole
 /// row is one button that opens the photo dialog: reachable with Tab, with
-/// the focus ring, the rail's hover fill and a click cursor. It used to be a
+/// the focus ring, the rail items' hover fill and padding (R6-design 2,
+/// R6-desktop 1) and a click cursor. It used to be a
 /// bare GestureDetector on the avatar, which keyboard focus skipped
 /// (R5-desktop 6).
 class _RailMember extends StatefulWidget {
@@ -384,9 +404,12 @@ class _RailMemberState extends State<_RailMember> {
           hoverColor: Colors.transparent,
           focusColor: Colors.transparent,
           borderRadius: radius,
-          child: DecoratedBox(
+          child: Container(
+            // The rail items' 12: the avatar sits on the icons' line,
+            // inside its fill like they do.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: _hover ? mtHoverFill(context) : null,
+              color: _hover ? mtRailHoverFill(context) : null,
               borderRadius: radius,
             ),
             child: Row(
