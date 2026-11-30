@@ -107,7 +107,7 @@ the web (ADR 0118 in quantumpc-management-agent):
 
 ### What a member still needs before signing in on a phone
 
-1. **Google provider on in `multitecweb`** (Sergio, one click, no API exists for it): Firebase
+1. ~~Google provider on in `multitecweb`~~ **done by Sergio before 2026-11-30** (one click, no API exists for it): Firebase
    console → project `multitecweb` → Authentication → Sign-in method → Add provider → Google →
    Enable, support email `direccion@multitecua.com`, Save. It uses the web OAuth client Firebase
    created when the Android app was registered. The OAuth consent screen of the project is
@@ -120,14 +120,18 @@ the web (ADR 0118 in quantumpc-management-agent):
    app to the project's old `multitec-app-maps-api-debug` key (Static Maps only, an old
    debug certificate), so Google answered 403 "Requests from this Android client
    application com.multitec.app are blocked" and sign-in failed. Terraform now gives the
-   app the key `firebase-android-com-multitec-app` (Identity Toolkit, Secure Token,
-   Installations, App Check; only `com.multitec.app` signed with the upload key) and links
-   it to the Firebase app (`own_api_key: true` in `settings/multitecweb.yaml`).
-   `android/app/google-services.json` and `lib/firebase_options.dart` carry it;
-   `test/core/firebase_android_config_test.dart` keeps the two in step. A new signing
-   certificate (Play App Signing) must be added to the app's `sha1_hashes` too, or the
-   key refuses Play installs.
+   app the key `firebase-android-com-multitec-app` and links it to the Firebase app
+   (`own_api_key: true` in `settings/multitecweb.yaml`). It allows only Identity Toolkit,
+   Secure Token, Installations and App Check, and has **no Android app restriction on
+   purpose**: Google sign-in opens Firebase's web handler
+   (`multitecweb.firebaseapp.com/__/auth/handler`) in the browser with this key, and with
+   a package + SHA-1 limit every call from that page got 403 `API_KEY_ANDROID_APP_BLOCKED`
+   (tried 2026-11-30, multitec-terrafrom d5b80ab). `android/app/google-services.json` and
+   `lib/firebase_options.dart` carry the key; `test/core/firebase_android_config_test.dart`
+   keeps the two in step. A new signing certificate (Play App Signing) still goes into the
+   app's `sha1_hashes` for its Android OAuth client.
 
-Until point 1 is done the APK builds and opens the sign-in screen, but "Continuar con Google"
-fails, and the api host answers 401 to everything else. App Check is not on yet (its blocker,
+With all three done, the release APK (v2.0.0-beta.1, S-8) takes "Continuar con Google" to
+Google's sign-in page. A complete sign-in with a real member account on a phone was not
+checked by an agent (password and 2FA). App Check is not on yet (its blocker,
 the stable key of point 2, is gone since M-8).
