@@ -116,6 +116,18 @@ the web (ADR 0118 in quantumpc-management-agent):
    Cloud Build APK is signed with the upload key, and its SHA-1/256 are on the
    `com.multitec.app` Firebase app (see Android signing above).
 
+3. **Its own Android API key** (done 2026-11-30, S-8). Firebase had linked the Android
+   app to the project's old `multitec-app-maps-api-debug` key (Static Maps only, an old
+   debug certificate), so Google answered 403 "Requests from this Android client
+   application com.multitec.app are blocked" and sign-in failed. Terraform now gives the
+   app the key `firebase-android-com-multitec-app` (Identity Toolkit, Secure Token,
+   Installations, App Check; only `com.multitec.app` signed with the upload key) and links
+   it to the Firebase app (`own_api_key: true` in `settings/multitecweb.yaml`).
+   `android/app/google-services.json` and `lib/firebase_options.dart` carry it;
+   `test/core/firebase_android_config_test.dart` keeps the two in step. A new signing
+   certificate (Play App Signing) must be added to the app's `sha1_hashes` too, or the
+   key refuses Play installs.
+
 Until point 1 is done the APK builds and opens the sign-in screen, but "Continuar con Google"
 fails, and the api host answers 401 to everything else. App Check is not on yet (its blocker,
 the stable key of point 2, is gone since M-8).

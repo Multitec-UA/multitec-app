@@ -62,7 +62,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCwZbCYTCwLH4Zi4Znqe0KtV1xSd5XV15I',
+    apiKey: 'AIzaSyC7iBPMLgiNucFRQ3fSX8sbwYMOmVAX4zY',
     appId: '1:882854291514:android:a58384cb4469123c512d03',
     messagingSenderId: '882854291514',
     projectId: 'multitecweb',

@@ -14,13 +14,21 @@
       },
       "oauth_client": [
         {
-          "client_id": "882854291514-fqkl8l166fkgukfrgg40be4e0k8gsupu.apps.googleusercontent.com",
+          "client_id": "882854291514-8pt8t94p413qorjhf67q1mb7qcpatnfj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.multitec.app",
+            "certificate_hash": "bdf17c396f8f13576a1c51c94c9880a805d36e46"
+          }
+        },
+        {
+          "client_id": "882854291514-vp3btk3c7lnnbvufhrhvjr3jg6ep01m0.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCwZbCYTCwLH4Zi4Znqe0KtV1xSd5XV15I"
+          "current_key": "AIzaSyC7iBPMLgiNucFRQ3fSX8sbwYMOmVAX4zY"
         }
       ],
       "services": {
@@ -29,6 +37,13 @@
             {
               "client_id": "882854291514-fqkl8l166fkgukfrgg40be4e0k8gsupu.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "882854291514-vhsh65qu52llmrpt2ju1a55k5vm416rq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.multitec.app"
+              }
             }
           ]
         }
