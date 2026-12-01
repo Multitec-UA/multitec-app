@@ -47,7 +47,13 @@ class DioCacheInterceptorService implements CacheService {
         priority: transformPriority(options.priority),
       ),
     );
-    return HttpCache(interceptor: interceptor, clear: store.clean);
+    final scope = _keyScope;
+    return HttpCache(
+      interceptor: scope == null
+          ? interceptor
+          : _ScopedCache(interceptor, scope),
+      clear: store.clean,
+    );
   }
 
   @override
@@ -105,4 +111,42 @@ class DioCacheInterceptorService implements CacheService {
         return dio_cache.CachePriority.high;
     }
   }
+}
+
+/// Lets the cache see an answer only while the scope that asked for it is
+/// still the current one. An answer that lands after the member left (or
+/// that nobody signed in asked for) is neither kept nor replaced by a kept
+/// one, so nothing is ever stored for the signed-out scope.
+class _ScopedCache extends Interceptor {
+  _ScopedCache(this._cache, this._scope);
+
+  final Interceptor _cache;
+  final String? Function() _scope;
+
+  static const _askedBy = 'cache_scope';
+
+  bool _stillTheirs(RequestOptions request) {
+    final now = _scope();
+    return now != null && now == request.extra[_askedBy];
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.extra[_askedBy] = _scope();
+    _cache.onRequest(options, handler);
+  }
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) => _stillTheirs(response.requestOptions)
+      ? _cache.onResponse(response, handler)
+      : handler.next(response);
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) =>
+      _stillTheirs(err.requestOptions)
+      ? _cache.onError(err, handler)
+      : handler.next(err);
 }

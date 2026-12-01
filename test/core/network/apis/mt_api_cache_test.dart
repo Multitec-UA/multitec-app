@@ -188,15 +188,29 @@ void main() {
       api
         ..answer(200, 'ana data')
         ..failConnection()
+        ..failConnection()
         ..failConnection();
 
       final inFlight = me();
       member = null;
       await inFlight;
 
+      // Not kept at all: not even for nobody signed in.
+      await expectLater(me(), throwsA(isA<DioException>()));
       member = 'luis';
       await expectLater(me(), throwsA(isA<DioException>()));
       member = 'ana';
+      await expectLater(me(), throwsA(isA<DioException>()));
+    });
+
+    test('an answer nobody signed in asked for is not kept', () async {
+      member = null;
+      api
+        ..answer(200, 'public')
+        ..failConnection();
+
+      await me();
+
       await expectLater(me(), throwsA(isA<DioException>()));
     });
 
