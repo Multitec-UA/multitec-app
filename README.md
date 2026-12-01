@@ -214,6 +214,25 @@ Finally, install Husky git hooks:
 fvm dart run husky install
 ```
 
+### Google Maps keys 🗺️
+
+Google Maps needs one API key per platform. Add both to each flavor file (the `environment/` folder is not committed):
+
+```jsonc
+// environment/development_key.json
+{
+  "MAPS_API_KEY_ANDROID": "<Maps SDK for Android key>",
+  "MAPS_API_KEY_IOS": "<Maps SDK for iOS key>",
+}
+```
+
+The keys are read by the native builds only, never by Dart code: Gradle decodes them from the dart-defines into a manifest placeholder, and an Xcode Run Script phase (`ios/scripts/inject_maps_key.sh`) writes the iOS key into the built `Info.plist`. Nothing is written to a committed file.
+
+- **A native build without its key only warns for now**, because no screen draws a map yet: Android prints `MAPS_API_KEY_ANDROID is missing` and iOS `MAPS_API_KEY_IOS is missing`. When the map feature lands, both checks must fail the build (see the comments in `android/app/build.gradle` and `ios/scripts/inject_maps_key.sh`) and the Cloud Build of the Android app must pass the key.
+- Build with `--dart-define-from-file environment/<flavor>_key.json` (the VS Code launch configurations already do).
+- **Restrict the keys** in Google Cloud Console. Android keys by package name and signing certificate SHA-1 (each flavor has its own application id), iOS keys by bundle identifier, and both to the Maps SDK for their platform only. Use separate keys per flavor so a debug key can be rotated without touching production.
+- The web build has no Maps key wiring, and the server's Content Security Policy only allows the app's own origin.
+
 ### Using Mason bricks 🧱
 
 This project uses [Mason](https://pub.dev/packages/mason_cli) to generate feature folders inside `lib/features` following the standard structure.

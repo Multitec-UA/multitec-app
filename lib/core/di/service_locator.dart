@@ -8,7 +8,6 @@ import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
 import 'package:multitec_app/core/events/event_bus_adapter.dart';
-import 'package:multitec_app/core/network/apis/google_maps/google_maps_api_client.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
 import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
 import 'package:multitec_app/core/network/network_service.dart';
@@ -124,10 +123,6 @@ Future<void> serviceLocatorSetUp() async {
   }
 
   /// Network ///
-  locator.registerSingletonAsync<NetworkService>(
-    GoogleMapsApiClient.create,
-    instanceName: 'GoogleMapsApi',
-  );
   locator.registerSingletonAsync<NetworkService>(
     MultitecApiClient.create,
     instanceName: 'MultitecApi',

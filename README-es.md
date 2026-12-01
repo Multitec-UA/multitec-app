@@ -225,6 +225,25 @@ Finalmente, instala los git hooks de Husky:
 fvm dart run husky install
 ```
 
+### Claves de Google Maps 🗺️
+
+Google Maps necesita una clave de API por plataforma. Añade las dos a cada archivo de flavor (la carpeta `environment/` no se sube al repositorio):
+
+```jsonc
+// environment/development_key.json
+{
+  "MAPS_API_KEY_ANDROID": "<clave de Maps SDK for Android>",
+  "MAPS_API_KEY_IOS": "<clave de Maps SDK for iOS>",
+}
+```
+
+Las claves solo las leen las compilaciones nativas, nunca el código Dart: Gradle las decodifica de los dart-defines y las pasa a un placeholder del manifest, y una fase Run Script de Xcode (`ios/scripts/inject_maps_key.sh`) escribe la clave de iOS en el `Info.plist` compilado. No se escribe nada en un archivo del repositorio.
+
+- **Una compilación nativa sin su clave solo avisa por ahora**, porque ninguna pantalla dibuja un mapa todavía: Android muestra `MAPS_API_KEY_ANDROID is missing` e iOS `MAPS_API_KEY_IOS is missing`. Cuando llegue la funcionalidad del mapa, las dos comprobaciones deben hacer fallar la compilación (ver los comentarios en `android/app/build.gradle` e `ios/scripts/inject_maps_key.sh`) y el Cloud Build de la app Android debe pasar la clave.
+- Compila con `--dart-define-from-file environment/<flavor>_key.json` (las configuraciones de lanzamiento de VS Code ya lo hacen).
+- **Restringe las claves** en Google Cloud Console. Las de Android por nombre de paquete y huella SHA-1 del certificado de firma (cada flavor tiene su propio application id), las de iOS por identificador de bundle, y ambas solo al Maps SDK de su plataforma. Usa claves distintas por flavor para poder rotar una clave de desarrollo sin tocar producción.
+- La compilación web no tiene claves de Maps, y la Content Security Policy del servidor solo permite el origen de la propia app.
+
 ### Uso de bricks con Mason 🧱
 
 Este proyecto utiliza [Mason](https://pub.dev/packages/mason_cli) para generar carpetas de features dentro de `lib/features` siguiendo la estructura estándar.
