@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -18,6 +19,9 @@ class _ScriptedApi implements HttpClientAdapter {
   void answer(int status, String body) => steps.add((status, body));
   void failConnection() => steps.add(#offline);
 
+  /// Awaited once the request has reached the network, before it is answered.
+  Future<void> Function()? whileInFlight;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -25,6 +29,7 @@ class _ScriptedApi implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     seen.add(options.uri);
+    await whileInFlight?.call();
     final step = steps.removeAt(0);
     if (step case (final int status, final String body)) {
       return ResponseBody.fromBytes(
@@ -184,22 +189,44 @@ void main() {
       await expectLater(me(), throwsA(isA<DioException>()));
     });
 
-    test('an answer that lands after the member left is not theirs', () async {
+    /// Sends a GET as ana and changes who is signed in while it is in flight.
+    Future<void> answeredAfterMemberBecame(String? next) async {
+      final sent = Completer<void>();
+      final changed = Completer<void>();
+      api.whileInFlight = () async {
+        sent.complete();
+        await changed.future;
+      };
+      final inFlight = me();
+      await sent.future;
+      member = next;
+      api.whileInFlight = null;
+      changed.complete();
+      await inFlight;
+    }
+
+    test('an answer that lands after the member left is not kept', () async {
       api
         ..answer(200, 'ana data')
         ..failConnection()
-        ..failConnection()
         ..failConnection();
 
-      final inFlight = me();
-      member = null;
-      await inFlight;
+      await answeredAfterMemberBecame(null);
 
-      // Not kept at all: not even for nobody signed in.
-      await expectLater(me(), throwsA(isA<DioException>()));
-      member = 'luis';
+      // Not for nobody signed in, and not for ana either.
       await expectLater(me(), throwsA(isA<DioException>()));
       member = 'ana';
+      await expectLater(me(), throwsA(isA<DioException>()));
+    });
+
+    test('an answer that lands after another member signed in is not '
+        'kept for them', () async {
+      api
+        ..answer(200, 'ana data')
+        ..failConnection();
+
+      await answeredAfterMemberBecame('luis');
+
       await expectLater(me(), throwsA(isA<DioException>()));
     });
 
