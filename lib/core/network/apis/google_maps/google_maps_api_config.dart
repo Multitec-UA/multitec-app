@@ -19,9 +19,9 @@ class GoogleMapsApiConfig {
   ];
 
   static final CacheOptions _cacheOptions = CacheOptions(
-    storeType: CacheStoreType.hive,
+    storeType: CacheStoreType.sembast,
     policy: CachePolicy.forceCache,
-    hitCacheOnErrorExcept: [401, 403],
+    hitCacheOnErrorCodes: const [500, 502, 503, 504],
     maxStale: const Duration(days: 10),
   );
 

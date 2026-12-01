@@ -1,1 +1,1 @@
-enum CacheStoreType { hive, memory }
+enum CacheStoreType { sembast, memory }

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart' as dio_cache;
-import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:http_cache_sembast_store/http_cache_sembast_store.dart';
 import 'package:multitec_app/core/network/utils/cache/cache.dart';
 
 class DioCacheInterceptorService implements CacheService {
@@ -19,7 +19,8 @@ class DioCacheInterceptorService implements CacheService {
                 encrypt: options.encrypt!,
               )
             : null,
-        hitCacheOnErrorExcept: options.hitCacheOnErrorExcept,
+        hitCacheOnErrorCodes: options.hitCacheOnErrorCodes,
+        hitCacheOnNetworkFailure: options.hitCacheOnNetworkFailure,
         maxStale: options.maxStale,
         policy: transformPolicy(options.policy),
         priority: transformPriority(options.priority),
@@ -27,15 +28,29 @@ class DioCacheInterceptorService implements CacheService {
     );
   }
 
+  @override
+  Options buildRequestOptions({required RequestCacheOptions options}) {
+    return dio_cache.CacheOptions(
+      // Null store -> the interceptor falls back to its global store.
+      store: null,
+      policy: transformPolicy(options.policy),
+      priority: transformPriority(options.priority),
+      hitCacheOnErrorCodes: options.hitCacheOnErrorCodes,
+      hitCacheOnNetworkFailure: options.hitCacheOnNetworkFailure,
+      maxStale: options.maxStale,
+      allowPostMethod: options.allowPostMethod,
+    ).toOptions();
+  }
+
   Future<dio_cache.CacheStore> getStoreFromStoreType(
     CacheStoreType type,
   ) async {
     switch (type) {
-      case CacheStoreType.hive:
-        if (kIsWeb) {
-          return dio_cache.MemCacheStore();
-        }
-        return HiveCacheStore(await CacheService.getCacheDir());
+      case CacheStoreType.sembast:
+        // The web build keeps answers only for the session: nothing of the
+        // member API is left in the browser's IndexedDB.
+        if (kIsWeb) return dio_cache.MemCacheStore();
+        return SembastCacheStore(storePath: await CacheService.getCacheDir());
       case CacheStoreType.memory:
         return dio_cache.MemCacheStore();
     }
