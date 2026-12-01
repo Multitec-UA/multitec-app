@@ -30,8 +30,8 @@ class MtApiCache {
     // the package, written down because the rest of the class relies on it.
     // ignore: avoid_redundant_argument_values
     policy: CachePolicy.request,
-    hitCacheOnNetworkFailure: true,
-    hitCacheOnErrorCodes: _serverErrors,
+    // No fallback on failure here: a call that did not opt in must never be
+    // answered with what an opted-in call to the same address kept.
     maxStale: _maxStale,
   );
 

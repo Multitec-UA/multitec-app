@@ -13,7 +13,8 @@ typedef AuthTokenProvider = Future<String?> Function({bool forceRefresh});
 /// The token is asked for on each request, so an expired one is refreshed
 /// before it leaves. If the server still answers 401 (revoked or rotated
 /// token), the request is retried ONCE with a forced refresh; a second 401
-/// reaches the caller as before. The token is never logged.
+/// reaches the caller as before, and so does the first when the retry fails
+/// for any other reason. The token is never logged.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor(this._freshToken, {Dio? retryClient})
     : _retryClient = retryClient;
@@ -54,7 +55,10 @@ class AuthInterceptor extends Interceptor {
       final response = await (_retryClient ?? Dio()).fetch<dynamic>(request);
       handler.resolve(response);
     } on DioException catch (second) {
-      handler.next(second);
+      // The server's 401 stays the answer unless the retry got a 401 of its
+      // own: a retry that failed some other way (no network, a 5xx) must not
+      // let a later interceptor answer with kept data for a rejected token.
+      handler.next(second.response?.statusCode == 401 ? second : err);
     }
   }
 }

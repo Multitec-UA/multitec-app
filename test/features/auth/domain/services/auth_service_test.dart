@@ -59,6 +59,19 @@ void main() {
     expect(auth.status, AuthenticationStatus.unauthenticated);
   });
 
+  test('a cleanup that throws at once is contained too', () async {
+    final auth = AuthService(
+      session,
+      onSignedOut: () => throw StateError('not registered'),
+    );
+    await auth.initialize();
+
+    session.changes.add(null);
+    await pumpEventQueue();
+
+    expect(auth.status, AuthenticationStatus.unauthenticated);
+  });
+
   test('works without a cleanup', () async {
     final auth = AuthService(session);
     await auth.initialize();

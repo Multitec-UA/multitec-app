@@ -70,8 +70,7 @@ class AuthService {
       } else {
         _token = null;
         status = AuthenticationStatus.unauthenticated;
-        // A cleanup that fails must not break the auth state.
-        unawaited(_onSignedOut?.call().catchError((Object _) {}));
+        unawaited(_runSignedOut());
       }
     });
 
@@ -80,6 +79,15 @@ class AuthService {
     _tokenSub = _authRemoteDataSource.idTokenChanges().listen((freshToken) {
       _token = freshToken;
     });
+  }
+
+  /// A cleanup that fails, in any way, must not break the auth state.
+  Future<void> _runSignedOut() async {
+    try {
+      await _onSignedOut?.call();
+    } on Object {
+      // Nothing to do: the member is signed out either way.
+    }
   }
 
   void dispose() {

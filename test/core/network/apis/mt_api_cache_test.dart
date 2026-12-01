@@ -179,6 +179,22 @@ void main() {
       expect((await links()).data, 'hola');
     });
 
+    test(
+      'does not lend its kept answer to a call that did not opt in',
+      () async {
+        api
+          ..answer(200, 'first')
+          ..failConnection();
+
+        await links();
+
+        await expectLater(
+          client.get<String>('/v1/links'),
+          throwsA(isA<DioException>()),
+        );
+      },
+    );
+
     test('has nothing left to serve after clear', () async {
       api
         ..answer(200, 'first')

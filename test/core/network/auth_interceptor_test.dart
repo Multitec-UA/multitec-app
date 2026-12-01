@@ -135,4 +135,52 @@ void main() {
     await dio.get<dynamic>('/v1/me');
     expect(api.seen, ['Bearer tok-1', 'Bearer tok-1']);
   });
+
+  test(
+    'a retry that fails without an answer leaves the 401 standing',
+    () async {
+      final api = FakeApi({});
+      final retry = Dio()..httpClientAdapter = _Offline();
+      // An interceptor placed after, as the cache is: it must still see a 401.
+      final later = <int?>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test/api'))
+        ..httpClientAdapter = api
+        ..interceptors.add(AuthInterceptor(auth.freshToken, retryClient: retry))
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onError: (e, handler) {
+              later.add(e.response?.statusCode);
+              handler.next(e);
+            },
+          ),
+        );
+
+      await expectLater(
+        dio.get<dynamic>('/v1/me'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'status',
+            401,
+          ),
+        ),
+      );
+      expect(later, [401]);
+    },
+  );
+}
+
+class _Offline implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => throw DioException.connectionError(
+    requestOptions: options,
+    reason: 'offline',
+  );
+
+  @override
+  void close({bool force = false}) {}
 }
