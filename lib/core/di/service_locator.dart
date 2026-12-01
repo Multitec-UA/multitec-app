@@ -270,7 +270,10 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
   );
   locator.registerLazySingleton<MtApiClient>(
     () => MtApiClient(
-      authService: locator<AuthService>(),
+      // Read on each request, so the service is resolved only when a
+      // call needs a token (never behind IAP).
+      tokenProvider: ({forceRefresh = false}) =>
+          locator<AuthService>().freshToken(forceRefresh: forceRefresh),
       localeProvider: locator<LocaleProvider>(),
     ),
   );

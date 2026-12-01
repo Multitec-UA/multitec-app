@@ -1,5 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
+
+/// Hands out the current ID token, or null while signed out. [forceRefresh]
+/// skips any cached token (the server said the last one was not valid).
+///
+/// A function instead of the auth service keeps the network layer free of
+/// the auth feature.
+typedef AuthTokenProvider = Future<String?> Function({bool forceRefresh});
 
 /// Adds `Authorization: Bearer <Firebase ID token>` to every member API call
 /// of the Android and iOS apps (never used behind IAP on the web).
@@ -9,10 +15,10 @@ import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 /// token), the request is retried ONCE with a forced refresh; a second 401
 /// reaches the caller as before. The token is never logged.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._authService, {Dio? retryClient})
+  AuthInterceptor(this._freshToken, {Dio? retryClient})
     : _retryClient = retryClient;
 
-  final AuthService _authService;
+  final AuthTokenProvider _freshToken;
   final Dio? _retryClient;
 
   static const _retried = 'mt_auth_retried';
@@ -22,7 +28,7 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await _authService.freshToken();
+    final token = await _freshToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
@@ -38,7 +44,7 @@ class AuthInterceptor extends Interceptor {
     if (err.response?.statusCode != 401 || request.extra[_retried] == true) {
       return handler.next(err);
     }
-    final token = await _authService.freshToken(forceRefresh: true);
+    final token = await _freshToken(forceRefresh: true);
     if (token == null || token.isEmpty) return handler.next(err);
 
     request

@@ -77,7 +77,7 @@ void main() {
     final retry = Dio()..httpClientAdapter = api;
     return Dio(BaseOptions(baseUrl: 'https://api.example.test/api'))
       ..httpClientAdapter = api
-      ..interceptors.add(AuthInterceptor(auth, retryClient: retry));
+      ..interceptors.add(AuthInterceptor(auth.freshToken, retryClient: retry));
   }
 
   setUp(() {
