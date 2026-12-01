@@ -48,6 +48,8 @@ class _ScriptedApi implements HttpClientAdapter {
 
 /// The real service on the in-memory store, so no test touches a file.
 class _InMemoryService extends DioCacheInterceptorService {
+  _InMemoryService({super.keyScope});
+
   @override
   Future<HttpCache> buildCache({required CacheOptions options}) =>
       super.buildCache(
@@ -66,9 +68,13 @@ void main() {
   late _ScriptedApi api;
   late AppLocaleProvider locale;
   late MtApiClient client;
+  String? member;
 
   setUp(() async {
-    cache = await MtApiCache.create(service: _InMemoryService());
+    member = 'ana';
+    cache = await MtApiCache.create(
+      service: _InMemoryService(keyScope: () => member),
+    );
     api = _ScriptedApi();
     locale = AppLocaleProvider();
     client = MtApiClient(
@@ -80,48 +86,22 @@ void main() {
     );
   });
 
-  group('by default the client obeys the server', () {
-    test(
-      'a no-store answer is not kept: offline, the failure surfaces',
-      () async {
-        api
-          ..answer(200, 'me')
-          ..failConnection();
+  Future<Response<String>> me() => client.get<String>('/v1/me');
 
-        await client.get<String>('/v1/me');
+  Matcher failsWithStatus(int status) => throwsA(
+    isA<DioException>().having((e) => e.response?.statusCode, 'status', status),
+  );
 
-        await expectLater(
-          client.get<String>('/v1/me'),
-          throwsA(isA<DioException>()),
-        );
-      },
-    );
-
-    test('every call still reaches the network', () async {
-      api
-        ..answer(200, 'first')
-        ..answer(200, 'second');
-
-      await client.get<String>('/v1/me');
-      final second = await client.get<String>('/v1/me');
-
-      expect(second.data, 'second');
-      expect(api.seen, hasLength(2));
-    });
-  });
-
-  group('a call that opts in with keepForOffline', () {
-    Future<Response<String>> links() =>
-        client.get<String>('/v1/links', options: cache.keepForOffline);
-
+  group('every GET, although the server says no-store', () {
     test('gets the fresh answer while the network works', () async {
       api
         ..answer(200, 'first')
         ..answer(200, 'second');
 
-      await links();
+      await me();
 
-      expect((await links()).data, 'second');
+      expect((await me()).data, 'second');
+      expect(api.seen, hasLength(2));
     });
 
     test('gets the last good answer on a connection failure', () async {
@@ -129,38 +109,39 @@ void main() {
         ..answer(200, 'first')
         ..failConnection();
 
-      await links();
+      await me();
 
-      expect((await links()).data, 'first');
+      expect((await me()).data, 'first');
     });
 
-    test('gets the last good answer on a server error', () async {
-      api
-        ..answer(200, 'first')
-        ..answer(503, 'down');
+    for (final status in [500, 502, 503, 504]) {
+      test('gets the last good answer on a $status', () async {
+        api
+          ..answer(200, 'first')
+          ..answer(status, 'down');
 
-      await links();
+        await me();
 
-      expect((await links()).data, 'first');
-    });
+        expect((await me()).data, 'first');
+      });
+    }
 
-    test('never hides a 403 behind the kept answer', () async {
-      api
-        ..answer(200, 'first')
-        ..answer(403, 'no');
+    for (final status in [403, 404]) {
+      test('never hides a $status behind the kept answer', () async {
+        api
+          ..answer(200, 'first')
+          ..answer(status, 'no');
 
-      await links();
+        await me();
 
-      await expectLater(
-        links(),
-        throwsA(
-          isA<DioException>().having(
-            (e) => e.response?.statusCode,
-            'status',
-            403,
-          ),
-        ),
-      );
+        await expectLater(me(), failsWithStatus(status));
+      });
+    }
+
+    test('fails as before when nothing was kept yet', () async {
+      api.failConnection();
+
+      await expectLater(me(), throwsA(isA<DioException>()));
     });
 
     test('keeps one answer per language', () async {
@@ -170,40 +151,101 @@ void main() {
         ..failConnection()
         ..failConnection();
 
-      await links();
+      await me();
       locale.locale = const Locale('en');
-      await links();
+      await me();
 
-      expect((await links()).data, 'hello');
+      expect((await me()).data, 'hello');
       locale.locale = const Locale('es');
-      expect((await links()).data, 'hola');
+      expect((await me()).data, 'hola');
+    });
+  });
+
+  group('a kept answer belongs to its member', () {
+    test('another member does not get it', () async {
+      api
+        ..answer(200, 'ana data')
+        ..failConnection();
+
+      await me();
+      member = 'luis';
+
+      await expectLater(me(), throwsA(isA<DioException>()));
     });
 
-    test(
-      'does not lend its kept answer to a call that did not opt in',
-      () async {
-        api
-          ..answer(200, 'first')
-          ..failConnection();
+    test('nobody signed in does not get it', () async {
+      api
+        ..answer(200, 'ana data')
+        ..failConnection();
 
-        await links();
+      await me();
+      member = null;
 
-        await expectLater(
-          client.get<String>('/v1/links'),
-          throwsA(isA<DioException>()),
-        );
-      },
-    );
+      await expectLater(me(), throwsA(isA<DioException>()));
+    });
 
-    test('has nothing left to serve after clear', () async {
+    test('an answer that lands after the member left is not theirs', () async {
+      api
+        ..answer(200, 'ana data')
+        ..failConnection()
+        ..failConnection();
+
+      final inFlight = me();
+      member = null;
+      await inFlight;
+
+      member = 'luis';
+      await expectLater(me(), throwsA(isA<DioException>()));
+      member = 'ana';
+      await expectLater(me(), throwsA(isA<DioException>()));
+    });
+
+    test('the member gets it back after coming back', () async {
+      api
+        ..answer(200, 'ana data')
+        ..failConnection();
+
+      await me();
+      member = 'luis';
+      member = 'ana';
+
+      expect((await me()).data, 'ana data');
+    });
+
+    test('nothing is left to serve after clear', () async {
       api
         ..answer(200, 'first')
         ..failConnection();
 
-      await links();
+      await me();
       await cache.clear();
 
-      await expectLater(links(), throwsA(isA<DioException>()));
+      await expectLater(me(), throwsA(isA<DioException>()));
+    });
+  });
+
+  group('a call marked networkOnly', () {
+    Future<Response<String>> fresh() =>
+        client.get<String>('/v1/me', options: cache.networkOnly);
+
+    test('is not kept', () async {
+      api
+        ..answer(200, 'first')
+        ..failConnection();
+
+      await fresh();
+
+      await expectLater(fresh(), throwsA(isA<DioException>()));
+    });
+
+    test('is not answered with what an ordinary call kept', () async {
+      api
+        ..answer(200, 'first')
+        ..failConnection();
+
+      await me();
+
+      await expectLater(fresh(), throwsA(isA<DioException>()));
     });
   });
 }

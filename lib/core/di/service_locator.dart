@@ -132,7 +132,12 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
   }
 
   /// Network ///
-  locator.registerSingletonAsync<MtApiCache>(MtApiCache.create);
+  locator.registerSingletonAsync<MtApiCache>(
+    () => MtApiCache.create(
+      // Read on each request: answers are kept per member.
+      member: () => locator<FirebaseAuthDataSource>().getCurrentUser()?.id,
+    ),
+  );
 
   /// Locale ///
   // One instance behind two types: the app writes the member's language,

@@ -5,6 +5,22 @@ import 'package:http_cache_sembast_store/http_cache_sembast_store.dart';
 import 'package:multitec_app/core/network/utils/cache/cache.dart';
 
 class DioCacheInterceptorService implements CacheService {
+  /// [keyScope] names whose answers are being kept (the signed-in member). It
+  /// is read on every request and becomes part of the cache key, so an answer
+  /// kept for one scope is never found under another.
+  DioCacheInterceptorService({String? Function()? keyScope})
+    : _keyScope = keyScope;
+
+  final String? Function()? _keyScope;
+
+  String _key({required Uri url, Map<String, String>? headers, Object? body}) {
+    final scope = _keyScope;
+    return dio_cache.CacheOptions.defaultCacheKeyBuilder(
+      // Nobody signed in is a scope of its own, never a shared one.
+      url: scope == null ? url : url.replace(fragment: scope() ?? '-'),
+    );
+  }
+
   @override
   Future<Interceptor> buildCacheInterceptor({
     required CacheOptions options,
@@ -16,6 +32,7 @@ class DioCacheInterceptorService implements CacheService {
     final interceptor = dio_cache.DioCacheInterceptor(
       options: dio_cache.CacheOptions(
         store: store,
+        keyBuilder: _key,
         allowPostMethod: options.allowPostMethod,
         cipher: options.cipher
             ? dio_cache.CacheCipher(
@@ -38,6 +55,8 @@ class DioCacheInterceptorService implements CacheService {
     return dio_cache.CacheOptions(
       // Null store -> the interceptor falls back to its global store.
       store: null,
+      // Request options replace the global ones, the key builder included.
+      keyBuilder: _key,
       policy: transformPolicy(options.policy),
       priority: transformPriority(options.priority),
       hitCacheOnErrorCodes: options.hitCacheOnErrorCodes,
