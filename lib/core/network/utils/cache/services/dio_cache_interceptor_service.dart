@@ -8,10 +8,14 @@ class DioCacheInterceptorService implements CacheService {
   @override
   Future<Interceptor> buildCacheInterceptor({
     required CacheOptions options,
-  }) async {
-    return dio_cache.DioCacheInterceptor(
+  }) async => (await buildCache(options: options)).interceptor;
+
+  @override
+  Future<HttpCache> buildCache({required CacheOptions options}) async {
+    final store = await getStoreFromStoreType(options.storeType);
+    final interceptor = dio_cache.DioCacheInterceptor(
       options: dio_cache.CacheOptions(
-        store: await getStoreFromStoreType(options.storeType),
+        store: store,
         allowPostMethod: options.allowPostMethod,
         cipher: options.cipher
             ? dio_cache.CacheCipher(
@@ -26,6 +30,7 @@ class DioCacheInterceptorService implements CacheService {
         priority: transformPriority(options.priority),
       ),
     );
+    return HttpCache(interceptor: interceptor, clear: store.clean);
   }
 
   @override

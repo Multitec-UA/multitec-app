@@ -11,9 +11,8 @@ import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
 import 'package:multitec_app/core/events/event_bus_adapter.dart';
 import 'package:multitec_app/core/l10n/locale_provider.dart';
+import 'package:multitec_app/core/network/apis/mt_api/mt_api_cache.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
-import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
-import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -133,10 +132,7 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
   }
 
   /// Network ///
-  locator.registerSingletonAsync<NetworkService>(
-    MultitecApiClient.create,
-    instanceName: 'MultitecApi',
-  );
+  locator.registerSingletonAsync<MtApiCache>(MtApiCache.create);
 
   /// Locale ///
   // One instance behind two types: the app writes the member's language,
@@ -183,7 +179,11 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
 
   // Services
   locator.registerLazySingleton<AuthService>(
-    () => AuthService(locator<FirebaseAuthDataSource>()),
+    () => AuthService(
+      locator<FirebaseAuthDataSource>(),
+      // No answer kept for one member may be served to the next one.
+      onSignedOut: () => locator<MtApiCache>().clear(),
+    ),
   );
 
   // UseCases
@@ -275,6 +275,7 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
       tokenProvider: ({forceRefresh = false}) =>
           locator<AuthService>().freshToken(forceRefresh: forceRefresh),
       localeProvider: locator<LocaleProvider>(),
+      cache: locator<MtApiCache>().interceptor,
     ),
   );
   if (Environment.hasMtApi) {

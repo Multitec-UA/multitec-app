@@ -4,9 +4,16 @@ import 'package:multitec_app/features/auth/data/datasources/firebase_auth_dataso
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 
 class AuthService {
-  AuthService(this._authRemoteDataSource);
+  AuthService(
+    this._authRemoteDataSource, {
+    Future<void> Function()? onSignedOut,
+  }) : _onSignedOut = onSignedOut;
 
   final FirebaseAuthDataSource _authRemoteDataSource;
+
+  /// Runs each time the session ends, whoever ended it (the member, or
+  /// Firebase after a revoked or deleted account).
+  final Future<void> Function()? _onSignedOut;
 
   final ValueNotifier<AuthenticationStatus> _statusNotifier = ValueNotifier(
     AuthenticationStatus.unknown,
@@ -63,6 +70,8 @@ class AuthService {
       } else {
         _token = null;
         status = AuthenticationStatus.unauthenticated;
+        // A cleanup that fails must not break the auth state.
+        unawaited(_onSignedOut?.call().catchError((Object _) {}));
       }
     });
 

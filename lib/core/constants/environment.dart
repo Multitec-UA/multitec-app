@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class Environment {
-  static const String multitecUrl = String.fromEnvironment('MULTITEC_URL');
   static const String square1Url = String.fromEnvironment('SQUARE1_URL');
 
   /// Base URL of the member API (`--dart-define MT_API_BASE_URL=...`).
