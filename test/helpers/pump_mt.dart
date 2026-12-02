@@ -4,12 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
-import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/usecases/get_announcements_usecase.dart';
 import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
-import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
@@ -36,8 +33,10 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/subscrip
 // ignore: depend_on_referenced_packages
 import 'package:provider/single_child_widget.dart';
 
+import 'demo_repositories.dart';
 import 'demo_subscriptions.dart';
 
+export 'demo_repositories.dart';
 export 'demo_subscriptions.dart';
 
 /// "Today" of every widget test: 28 Nov 2026.
@@ -45,22 +44,16 @@ final DateTime testNow = DateTime(2026, 11, 28, 10);
 DateTime testClock() => testNow;
 
 /// Demo notices built on the demo events and announcements.
-NotificationsCubit demoNotificationsCubit() => NotificationsCubit(
-  DemoNotificationsRepository(
-    testClock,
-    DemoEventsRepository(testClock),
-    DemoAnnouncementsRepository(testClock),
-  ),
-  testClock,
-);
+NotificationsCubit demoNotificationsCubit() =>
+    NotificationsCubit(DemoNotificationsRepo(testClock), testClock);
 
 /// Demo events, as the Agenda tab and the home's next event read them.
 AgendaCubit demoAgendaCubit() =>
-    AgendaCubit(DemoEventsRepository(testClock), testClock);
+    AgendaCubit(DemoEventsRepo(testClock), testClock);
 
 /// Demo club notices, as the home's latest notice reads them.
 AnnouncementsCubit demoAnnouncementsCubit() => AnnouncementsCubit(
-  GetAnnouncementsUseCase(DemoAnnouncementsRepository(testClock)),
+  GetAnnouncementsUseCase(DemoAnnouncementsRepo(testClock)),
 );
 
 /// The Claude account actions on [repo], as the /seat routes provide them.

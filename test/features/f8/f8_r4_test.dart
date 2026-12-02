@@ -12,9 +12,7 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
@@ -95,9 +93,9 @@ void main() {
     setUp(() {
       locator
         ..registerSingleton<Clock>(testClock)
-        ..registerSingleton<EventsRepository>(DemoEventsRepository(testClock))
+        ..registerSingleton<EventsRepository>(DemoEventsRepo(testClock))
         ..registerSingleton<AnnouncementsRepository>(
-          DemoAnnouncementsRepository(testClock),
+          DemoAnnouncementsRepo(testClock),
         );
     });
     tearDown(() async {

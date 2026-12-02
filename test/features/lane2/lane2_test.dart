@@ -5,20 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/preferences/local_storage_keys.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
-import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
@@ -34,7 +30,7 @@ void main() {
   group('Agenda', () {
     late AgendaCubit cubit;
     setUp(() async {
-      cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+      cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
       await cubit.load();
     });
     tearDown(() => cubit.close());
@@ -116,8 +112,8 @@ void main() {
     late MemoryStorage storage;
     late ServicesCubit cubit;
     ServicesCubit build() => ServicesCubit(
-      services: DemoServicesRepository(testClock),
-      links: DemoLinksRepository(),
+      services: DemoServicesRepo(testClock),
+      links: DemoLinksRepo(),
       clock: testClock,
       storage: storage,
     );
@@ -173,8 +169,8 @@ void main() {
 
     test('with Cloud off the cubit does not ask for the apps', () async {
       final off = ServicesCubit(
-        services: DemoServicesRepository(testClock),
-        links: DemoLinksRepository(),
+        services: DemoServicesRepo(testClock),
+        links: DemoLinksRepo(),
         clock: testClock,
         storage: MemoryStorage(),
       );
@@ -186,8 +182,8 @@ void main() {
     testWidgets('with Cloud on, its card is there', (tester) async {
       await cubit.close();
       cubit = ServicesCubit(
-        services: DemoServicesRepository(testClock),
-        links: DemoLinksRepository(),
+        services: DemoServicesRepo(testClock),
+        links: DemoLinksRepo(),
         clock: testClock,
         storage: storage,
         cloud: true,
@@ -238,7 +234,7 @@ void main() {
   group('Minecraft', () {
     late MinecraftCubit cubit;
     setUp(() async {
-      cubit = MinecraftCubit(DemoServicesRepository(testClock), testClock);
+      cubit = MinecraftCubit(DemoServicesRepo(testClock), testClock);
       await cubit.load();
     });
     tearDown(() => cubit.close());
@@ -415,11 +411,7 @@ void main() {
   group('Junta', () {
     // R2-functional 10: a visitor who types /board fires no /junta/* call.
     testWidgets('a visitor never loads the board data', (tester) async {
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       final kit = TestKit(DemoScenario.notMember);
       addTearDown(kit.dispose);
@@ -435,11 +427,7 @@ void main() {
     });
 
     testWidgets('summary, approvals, services and links', (tester) async {
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       final kit = TestKit(DemoScenario.junta);
@@ -462,11 +450,7 @@ void main() {
     });
 
     testWidgets('approving removes the application', (tester) async {
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       final kit = TestKit(DemoScenario.junta);

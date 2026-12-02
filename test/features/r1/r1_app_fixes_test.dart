@@ -8,7 +8,7 @@ import 'package:multitec_app/core/router/app_router.dart'
     show normalizeLocation;
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
-import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
+import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
@@ -78,31 +78,31 @@ MtEvent _ev(String id, DateTime start, {DateTime? end, bool allDay = false}) =>
 void main() {
   group('events (D3, D4, D10, F1, F8, F13)', () {
     test('a date-only event is all day, with or without the server flag', () {
-      final flagged = HttpEventsRepository.fromJson({
+      final flagged = EventDto.fromJson({
         'id': 'a',
         'title': 'A',
         'starts_at': '2026-11-26T00:00',
         'ends_at': '2026-12-03T23:59',
         'all_day': true,
-      });
-      final dateOnly = HttpEventsRepository.fromJson({
+      }).toDomain();
+      final dateOnly = EventDto.fromJson({
         'id': 'b',
         'title': 'B',
         'starts_at': '2026-10-06',
-      });
+      }).toDomain();
       // Older servers: midnight start and midnight end (inclusive day).
-      final oldShape = HttpEventsRepository.fromJson({
+      final oldShape = EventDto.fromJson({
         'id': 'c',
         'title': 'C',
         'starts_at': '2026-11-26T00:00',
         'ends_at': '2026-12-03T00:00',
-      });
-      final timed = HttpEventsRepository.fromJson({
+      }).toDomain();
+      final timed = EventDto.fromJson({
         'id': 'd',
         'title': 'D',
         'starts_at': '2026-12-02T18:30',
         'all_day': false,
-      });
+      }).toDomain();
       expect(flagged.allDay, isTrue);
       expect(dateOnly.allDay, isTrue);
       expect(oldShape.allDay, isTrue);
@@ -123,12 +123,12 @@ void main() {
     });
 
     test('unknown attendees stay unknown (null), not "nobody"', () {
-      final e = HttpEventsRepository.fromJson({
+      final e = EventDto.fromJson({
         'id': 'a',
         'title': 'A',
         'starts_at': '2026-12-02T18:30',
         'attendees_count': null,
-      });
+      }).toDomain();
       expect(e.attendeesCount, isNull);
     });
 

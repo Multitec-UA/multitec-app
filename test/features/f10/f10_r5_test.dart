@@ -14,16 +14,13 @@ import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
-import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
@@ -138,7 +135,7 @@ void main() {
         tester.widget<EventDetailPanel>(find.byType(EventDetailPanel)).event.id;
 
     Future<void> start(WidgetTester tester) async {
-      cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+      cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       all = cubit.state.events;
@@ -249,11 +246,7 @@ void main() {
       final kit = TestKit(DemoScenario.junta);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, 1440, 1400);
@@ -362,7 +355,7 @@ void main() {
   testWidgets('event page: no rule under the photo; the pane keeps both', (
     tester,
   ) async {
-    final cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+    final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
     addTearDown(cubit.close);
     await cubit.load();
     final e = cubit.state.visible.first;
@@ -411,7 +404,7 @@ void main() {
   testWidgets('Agenda: the selected row does not move its text', (
     tester,
   ) async {
-    final cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+    final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
     addTearDown(cubit.close);
     await cubit.load();
     size(tester, 1440, 1000);

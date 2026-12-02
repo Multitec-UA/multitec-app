@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:multitec_app/features/subscriptions/data/dtos/json_readers.dart';
+import 'package:multitec_app/core/network/json_readers.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/invoice.dart';

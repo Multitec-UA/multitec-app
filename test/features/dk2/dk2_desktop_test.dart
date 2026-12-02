@@ -9,12 +9,9 @@ import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
@@ -239,7 +236,7 @@ void main() {
 
   group('Agenda per breakpoint (DK1-8, DK1-13)', () {
     Future<void> pumpAgenda(WidgetTester tester, double w) async {
-      final cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       _size(tester, w, 1000);
@@ -303,8 +300,8 @@ void main() {
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
       final cubit = ServicesCubit(
-        services: DemoServicesRepository(testClock),
-        links: DemoLinksRepository(),
+        services: DemoServicesRepo(testClock),
+        links: DemoLinksRepo(),
         clock: testClock,
         storage: MemoryStorage(),
       );

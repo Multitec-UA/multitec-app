@@ -6,8 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
@@ -425,8 +423,8 @@ void main() {
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
       final cubit = ServicesCubit(
-        services: DemoServicesRepository(testClock),
-        links: DemoLinksRepository(),
+        services: DemoServicesRepo(testClock),
+        links: DemoLinksRepo(),
         clock: testClock,
         storage: MemoryStorage(),
       );

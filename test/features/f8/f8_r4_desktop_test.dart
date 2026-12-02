@@ -14,7 +14,6 @@ import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
@@ -22,12 +21,9 @@ import 'package:multitec_app/features/events/presentation/screens/event_detail_s
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
-import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/me/presentation/widgets/help_sheet.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
@@ -306,7 +302,7 @@ void main() {
       String? selectedId,
       void Function(String)? onSelect,
     }) async {
-      final cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, w, 1000);
@@ -381,7 +377,7 @@ void main() {
       tester,
     ) async {
       final picked = <String>[];
-      final all = (await DemoEventsRepository(
+      final all = (await DemoEventsRepo(
         testClock,
       ).getEvents()).tryGetSuccess()!;
       final notWorkshop = all.firstWhere(
@@ -451,7 +447,7 @@ void main() {
     testWidgets('event page on a desktop: the detail card, the name once', (
       tester,
     ) async {
-      final cubit = AgendaCubit(DemoEventsRepository(testClock), testClock);
+      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       final e = cubit.state.visible.first;
@@ -479,8 +475,8 @@ void main() {
     addTearDown(kit.dispose);
     await kit.subscriptions.load();
     final cubit = ServicesCubit(
-      services: DemoServicesRepository(testClock),
-      links: DemoLinksRepository(),
+      services: DemoServicesRepo(testClock),
+      links: DemoLinksRepo(),
       clock: testClock,
       storage: MemoryStorage(),
     );
@@ -527,11 +523,7 @@ void main() {
       SubscriptionsCubit subs, {
       bool load = true,
     }) async {
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       if (load) await cubit.load();
       size(tester, w, 1400);

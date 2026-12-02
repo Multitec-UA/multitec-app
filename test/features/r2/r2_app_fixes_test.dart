@@ -19,10 +19,10 @@ import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/auth/presentation/widgets/privacy_policy_text.dart';
-import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
+import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
+import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
 import 'package:multitec_app/features/links/presentation/widgets/link_texts.dart';
@@ -30,7 +30,6 @@ import 'package:multitec_app/features/notifications/domain/entities/app_notifica
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
@@ -146,7 +145,7 @@ void main() {
   testWidgets('Minecraft counts calendar days, as the portal does', (
     tester,
   ) async {
-    final cubit = MinecraftCubit(DemoServicesRepository(testClock), testClock);
+    final cubit = MinecraftCubit(DemoServicesRepo(testClock), testClock);
     addTearDown(cubit.close);
     await cubit.load();
     await tester.pumpMt(
@@ -249,8 +248,8 @@ void main() {
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
       final cubit = ServicesCubit(
-        services: load ? DemoServicesRepository(testClock) : _NeverServices(),
-        links: load ? DemoLinksRepository() : _NeverLinks(),
+        services: load ? DemoServicesRepo(testClock) : _NeverServices(),
+        links: load ? DemoLinksRepo() : _NeverLinks(),
         clock: testClock,
         storage: MemoryStorage(),
       );
@@ -457,31 +456,31 @@ void main() {
   // R2-functional 5: provisional and month-only events.
   group('events with a date to confirm', () {
     test('the API fields are read; a month is never a day', () {
-      final month = HttpEventsRepository.fromJson({
+      final month = EventDto.fromJson({
         'id': 'explorer',
         'title': 'Explorer',
         'starts_at': '2027-01',
         'tentative': true,
         'date_precision': 'month',
-      });
+      }).toDomain();
       expect(month.monthOnly, isTrue);
       expect(month.tentative, isTrue);
       expect(month.startsAt, DateTime(2027));
       // Over only when January is over.
       expect(month.isPast(DateTime(2027, 1, 20)), isFalse);
       expect(month.isPast(DateTime(2027, 2)), isTrue);
-      final day = HttpEventsRepository.fromJson({
+      final day = EventDto.fromJson({
         'id': 'feria',
         'title': 'Feria',
         'starts_at': '2026-12-10',
         'tentative': true,
-      });
+      }).toDomain();
       expect(day.tentative, isTrue);
       expect(day.monthOnly, isFalse);
     });
 
     test("the server's month shape (F4): first day, last day, precision", () {
-      final e = HttpEventsRepository.fromJson({
+      final e = EventDto.fromJson({
         'id': 'explorer',
         'title': 'Explorer',
         'starts_at': '2027-01-01T00:00',
@@ -489,11 +488,11 @@ void main() {
         'all_day': true,
         'tentative': false,
         'date_precision': 'month',
-      });
+      }).toDomain();
       expect(e.monthOnly, isTrue);
       expect(e.dateUnconfirmed, isTrue);
       expect(e.isPast(DateTime(2027, 1, 31, 12)), isFalse);
-      expect(HttpEventsRepository.eventsPath, contains('include=tentative'));
+      expect(EventsRemoteDataSource.eventsPath, contains('include=tentative'));
     });
 
     testWidgets('labelled "Fecha por confirmar", no time', (tester) async {

@@ -7,14 +7,19 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/failure_mapper.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
-import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
+import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
+import 'package:multitec_app/features/events/data/repositories/events_repository_impl.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
-import 'package:multitec_app/features/junta/data/repositories/http_junta_repository.dart';
-import 'package:multitec_app/features/links/data/repositories/http_links_repository.dart';
+import 'package:multitec_app/features/junta/data/datasources/junta_remote_datasource.dart';
+import 'package:multitec_app/features/junta/data/repositories/junta_repository_impl.dart';
+import 'package:multitec_app/features/links/data/datasources/links_remote_datasource.dart';
+import 'package:multitec_app/features/links/data/repositories/links_repository_impl.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
-import 'package:multitec_app/features/notifications/data/repositories/http_notifications_repository.dart';
-import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
+import 'package:multitec_app/features/notifications/data/datasources/notifications_remote_datasource.dart';
+import 'package:multitec_app/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
+import 'package:multitec_app/features/services/data/repositories/services_repository_impl.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
@@ -142,30 +147,32 @@ void main() {
     });
   });
 
-  group('Http repositories', () {
+  group('repositories on the member API', () {
     test('events', () async {
-      final repo = HttpEventsRepository(
-        api({
-          HttpEventsRepository.eventsPath: {
-            'events': [
-              {
-                'id': 'taller-x',
-                'title': 'Taller X',
-                'starts_at': '2026-12-10T18:00',
-                'ends_at': null,
-                'category': 'workshop',
-                'image_url': null,
-                'signup_url': 'https://example.org/x',
-              },
-              {
-                'id': 'otro',
-                'title': 'Otro',
-                'starts_at': '2026-12-11',
-                'category': 'nueva',
-              },
-            ],
-          },
-        }),
+      final repo = EventsRepositoryImpl(
+        EventsRemoteDataSource(
+          api({
+            EventsRemoteDataSource.eventsPath: {
+              'events': [
+                {
+                  'id': 'taller-x',
+                  'title': 'Taller X',
+                  'starts_at': '2026-12-10T18:00',
+                  'ends_at': null,
+                  'category': 'workshop',
+                  'image_url': null,
+                  'signup_url': 'https://example.org/x',
+                },
+                {
+                  'id': 'otro',
+                  'title': 'Otro',
+                  'starts_at': '2026-12-11',
+                  'category': 'nueva',
+                },
+              ],
+            },
+          }),
+        ),
       );
       final events = (await repo.getEvents()).tryGetSuccess()!;
       expect(events.first.category, EventCategory.workshop);
@@ -179,19 +186,21 @@ void main() {
     });
 
     test('minecraft without dates or addresses from the server', () async {
-      final repo = HttpServicesRepository(
-        api({
-          '/v1/minecraft': {
-            'online': true,
-            'players_online': 3,
-            'players_max': 20,
-            'version': '26.2',
-            'access_until': '2027-08-20',
-            'addresses': [
-              {'id': 'addr-0', 'label': 'Casa', 'masked_ip': ''},
-            ],
-          },
-        }),
+      final repo = ServicesRepositoryImpl(
+        ServicesRemoteDataSource(
+          api({
+            '/v1/minecraft': {
+              'online': true,
+              'players_online': 3,
+              'players_max': 20,
+              'version': '26.2',
+              'access_until': '2027-08-20',
+              'addresses': [
+                {'id': 'addr-0', 'label': 'Casa', 'masked_ip': ''},
+              ],
+            },
+          }),
+        ),
       );
       final s = (await repo.getMinecraftStatus()).tryGetSuccess()!;
       expect(s.online, isTrue);
@@ -238,12 +247,12 @@ void main() {
           ],
         },
       });
-      final junta = HttpJuntaRepository(m);
+      final junta = JuntaRepositoryImpl(JuntaRemoteDataSource(m));
       expect((await junta.getSummary()).tryGetSuccess()!.membersCount, 268);
       expect((await junta.getPendingApprovals()).tryGetSuccess(), isEmpty);
       expect((await junta.getServiceHealth()).tryGetSuccess()!.single.ok, true);
 
-      final links = HttpLinksRepository(m);
+      final links = LinksRepositoryImpl(LinksRemoteDataSource(m));
       final l = (await links.getLinks()).tryGetSuccess()!;
       expect(l.single.category, QuickLinkCategory.community);
       expect(
@@ -254,7 +263,9 @@ void main() {
         isTrue,
       );
 
-      final notes = HttpNotificationsRepository(m);
+      final notes = NotificationsRepositoryImpl(
+        NotificationsRemoteDataSource(m),
+      );
       expect(
         (await notes.getNotifications()).tryGetSuccess()!.single.unread,
         isTrue,

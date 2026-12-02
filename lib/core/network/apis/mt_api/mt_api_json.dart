@@ -1,6 +1,6 @@
 import 'package:multitec_app/core/network/network_service.dart';
 
-/// Small helpers shared by the Http repositories of the member API.
+/// Small helpers shared by the remote datasources of the member API.
 extension MtApiJson on NetworkService {
   Future<Map<String, dynamic>> getJson(String path) async {
     final r = await get<dynamic>(path);
@@ -16,12 +16,3 @@ extension MtApiJson on NetworkService {
         .toList();
   }
 }
-
-DateTime? parseDate(Object? raw) =>
-    raw is String ? DateTime.tryParse(raw) : null;
-
-Uri? parseUri(Object? raw) =>
-    raw is String && raw.isNotEmpty ? Uri.tryParse(raw) : null;
-
-int asInt(Object? raw, [int fallback = 0]) =>
-    raw is num ? raw.toInt() : fallback;

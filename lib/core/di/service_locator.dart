@@ -11,8 +11,9 @@ import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
-import 'package:multitec_app/features/announcements/data/repositories/http_announcements_repository.dart';
+import 'package:multitec_app/features/announcements/data/datasources/announcements_mock_datasource.dart';
+import 'package:multitec_app/features/announcements/data/datasources/announcements_remote_datasource.dart';
+import 'package:multitec_app/features/announcements/data/repositories/announcements_repository_impl.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/usecases/get_announcements_usecase.dart';
 import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
@@ -27,24 +28,29 @@ import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
-import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
-import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
+import 'package:multitec_app/features/events/data/datasources/events_mock_datasource.dart';
+import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
+import 'package:multitec_app/features/events/data/repositories/events_repository_impl.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
-import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
-import 'package:multitec_app/features/junta/data/repositories/http_junta_repository.dart';
+import 'package:multitec_app/features/junta/data/datasources/junta_mock_datasource.dart';
+import 'package:multitec_app/features/junta/data/datasources/junta_remote_datasource.dart';
+import 'package:multitec_app/features/junta/data/repositories/junta_repository_impl.dart';
 import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
-import 'package:multitec_app/features/links/data/repositories/http_links_repository.dart';
+import 'package:multitec_app/features/links/data/datasources/links_mock_datasource.dart';
+import 'package:multitec_app/features/links/data/datasources/links_remote_datasource.dart';
+import 'package:multitec_app/features/links/data/repositories/links_repository_impl.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
-import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
-import 'package:multitec_app/features/notifications/data/repositories/http_notifications_repository.dart';
+import 'package:multitec_app/features/notifications/data/datasources/notifications_mock_datasource.dart';
+import 'package:multitec_app/features/notifications/data/datasources/notifications_remote_datasource.dart';
+import 'package:multitec_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
-import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
+import 'package:multitec_app/features/services/data/datasources/services_mock_datasource.dart';
+import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
+import 'package:multitec_app/features/services/data/repositories/services_repository_impl.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
@@ -322,49 +328,77 @@ Future<void> serviceLocatorSetUp() async {
   );
 
   /// Events, announcements, links, services and board ///
-  // The member API when there is one; demo data otherwise. The production
-  // build never registers a demo repository.
+  // Datasources: the member API when there is one; demo data otherwise. The
+  // production build never registers a demo datasource.
   if (Environment.hasMtApi) {
     locator
-      ..registerLazySingleton<EventsRepository>(
-        () => HttpEventsRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<EventsRemoteDataSource>(
+        () => EventsRemoteDataSource(locator<MtApiClient>()),
       )
-      ..registerLazySingleton<AnnouncementsRepository>(
-        () => HttpAnnouncementsRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<AnnouncementsRemoteDataSource>(
+        () => AnnouncementsRemoteDataSource(locator<MtApiClient>()),
       )
-      ..registerLazySingleton<LinksRepository>(
-        () => HttpLinksRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<LinksRemoteDataSource>(
+        () => LinksRemoteDataSource(locator<MtApiClient>()),
       )
-      ..registerLazySingleton<ServicesRepository>(
-        () => HttpServicesRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<ServicesRemoteDataSource>(
+        () => ServicesRemoteDataSource(locator<MtApiClient>()),
       )
-      ..registerLazySingleton<NotificationsRepository>(
-        () => HttpNotificationsRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<NotificationsRemoteDataSource>(
+        () => NotificationsRemoteDataSource(locator<MtApiClient>()),
       )
-      ..registerLazySingleton<JuntaRepository>(
-        () => HttpJuntaRepository(locator<MtApiClient>()),
+      ..registerLazySingleton<JuntaRemoteDataSource>(
+        () => JuntaRemoteDataSource(locator<MtApiClient>()),
       );
   } else {
     locator
-      ..registerLazySingleton<EventsRepository>(
-        () => DemoEventsRepository(locator<Clock>()),
+      ..registerLazySingleton<EventsRemoteDataSource>(
+        () => EventsMockDataSource(locator<Clock>()),
       )
-      ..registerLazySingleton<AnnouncementsRepository>(
-        () => DemoAnnouncementsRepository(locator<Clock>()),
+      ..registerLazySingleton<AnnouncementsRemoteDataSource>(
+        () => AnnouncementsMockDataSource(locator<Clock>()),
       )
-      ..registerLazySingleton<LinksRepository>(DemoLinksRepository.new)
-      ..registerLazySingleton<ServicesRepository>(
-        () => DemoServicesRepository(locator<Clock>()),
+      ..registerLazySingleton<LinksRemoteDataSource>(LinksMockDataSource.new)
+      ..registerLazySingleton<ServicesRemoteDataSource>(
+        () => ServicesMockDataSource(locator<Clock>()),
       )
-      ..registerLazySingleton<NotificationsRepository>(
-        () => DemoNotificationsRepository(
+      ..registerLazySingleton<NotificationsRemoteDataSource>(
+        () => NotificationsMockDataSource(
           locator<Clock>(),
-          locator<EventsRepository>(),
-          locator<AnnouncementsRepository>(),
+          locator<EventsRemoteDataSource>(),
+          locator<AnnouncementsRemoteDataSource>(),
         ),
       )
-      ..registerLazySingleton<JuntaRepository>(DemoJuntaRepository.new);
+      ..registerLazySingleton<JuntaRemoteDataSource>(JuntaMockDataSource.new);
   }
+  // Repositories
+  locator
+    ..registerLazySingleton<EventsRepository>(
+      () => EventsRepositoryImpl(
+        locator<EventsRemoteDataSource>(),
+        // Relative image addresses are served by the member API itself.
+        apiBase: Environment.hasMtApi
+            ? Uri.parse(Environment.apiBaseUrl)
+            : null,
+      ),
+    )
+    ..registerLazySingleton<AnnouncementsRepository>(
+      () =>
+          AnnouncementsRepositoryImpl(locator<AnnouncementsRemoteDataSource>()),
+    )
+    ..registerLazySingleton<LinksRepository>(
+      () => LinksRepositoryImpl(locator<LinksRemoteDataSource>()),
+    )
+    ..registerLazySingleton<ServicesRepository>(
+      () => ServicesRepositoryImpl(locator<ServicesRemoteDataSource>()),
+    )
+    ..registerLazySingleton<NotificationsRepository>(
+      () =>
+          NotificationsRepositoryImpl(locator<NotificationsRemoteDataSource>()),
+    )
+    ..registerLazySingleton<JuntaRepository>(
+      () => JuntaRepositoryImpl(locator<JuntaRemoteDataSource>()),
+    );
 
   /// Tabs and detail screens ///
   locator.registerFactory(

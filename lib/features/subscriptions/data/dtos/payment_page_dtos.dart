@@ -1,8 +1,8 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:multitec_app/core/network/json_readers.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
-import 'package:multitec_app/features/subscriptions/data/dtos/json_readers.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 
 part 'payment_page_dtos.freezed.dart';

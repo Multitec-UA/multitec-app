@@ -13,7 +13,6 @@ import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart'
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/me/presentation/widgets/help_sheet.dart';
-import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/domain/entities/service_status.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
@@ -85,7 +84,7 @@ ClaudeAccountsCubit _visitorActions() {
 }
 
 /// The member's Minecraft answer when they have no row in the access feed.
-class _NoAccess extends DemoServicesRepository {
+class _NoAccess extends DemoServicesRepo {
   _NoAccess() : super(testClock);
 
   @override

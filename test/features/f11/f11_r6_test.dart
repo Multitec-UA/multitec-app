@@ -11,10 +11,8 @@ import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/junta/data/repositories/demo_junta_repository.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
-import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
@@ -287,11 +285,7 @@ void main() {
       final kit = TestKit(DemoScenario.junta);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = JuntaCubit(
-        DemoJuntaRepository(),
-        DemoLinksRepository(),
-        testClock,
-      );
+      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, 1440, 1400);
