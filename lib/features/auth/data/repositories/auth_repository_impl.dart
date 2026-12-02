@@ -25,4 +25,18 @@ class AuthRepositoryImpl implements AuthRepository {
       return unit;
     }, hint: 'AuthRepository.signOut');
   }
+
+  @override
+  bool get isSignedIn => _authRemoteDataSource.getCurrentUser() != null;
+
+  @override
+  Stream<bool> signedInChanges() =>
+      _authRemoteDataSource.authStateChanges().map((user) => user != null);
+
+  @override
+  Stream<String?> idTokenChanges() => _authRemoteDataSource.idTokenChanges();
+
+  @override
+  Future<String?> idToken({bool forceRefresh = false}) =>
+      _authRemoteDataSource.getIdTokenOnce(forceRefresh: forceRefresh);
 }

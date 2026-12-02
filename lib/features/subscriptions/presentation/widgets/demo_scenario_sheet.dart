@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
 /// Hidden demo switch (long-press on the avatar): changes who the demo data
-/// pretends to be so every state of the screens can be shown.
+/// pretends to be so every state of the screens can be shown. Does nothing
+/// when no [DemoScenarioRepository] is provided (a build with the real API).
 Future<void> showDemoScenarioSheet(BuildContext context) {
-  if (!locator.isRegistered<DemoScenarioStore>()) return Future.value();
-  final store = locator<DemoScenarioStore>();
+  final store = context.read<DemoScenarioRepository?>();
+  if (store == null) return Future.value();
   final cubit = context.read<SubscriptionsCubit>();
   return showModalBottomSheet<void>(
     context: context,
@@ -19,20 +20,26 @@ Future<void> showDemoScenarioSheet(BuildContext context) {
   );
 }
 
-class _Sheet extends StatelessWidget {
+class _Sheet extends StatefulWidget {
   const _Sheet({required this.store, required this.cubit});
 
-  final DemoScenarioStore store;
+  final DemoScenarioRepository store;
   final SubscriptionsCubit cubit;
+
+  @override
+  State<_Sheet> createState() => _SheetState();
+}
+
+class _SheetState extends State<_Sheet> {
+  late DemoScenario current = widget.store.scenario;
 
   @override
   Widget build(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
     return SafeArea(
-      child: ValueListenableBuilder<DemoScenario>(
-        valueListenable: store,
-        builder: (context, current, _) => ListView(
+      child: Builder(
+        builder: (context) => ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
@@ -60,8 +67,9 @@ class _Sheet extends StatelessWidget {
                 ),
                 title: Text(s.name),
                 onTap: () async {
-                  await store.select(s);
-                  await cubit.load();
+                  await widget.store.select(s);
+                  if (mounted) setState(() => current = s);
+                  await widget.cubit.load();
                   if (context.mounted) Navigator.of(context).pop();
                 },
               ),

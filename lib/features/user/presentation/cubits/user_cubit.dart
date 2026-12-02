@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
@@ -9,21 +10,21 @@ import 'package:multitec_app/features/user/presentation/cubits/user_state.dart';
 class UserCubit extends Cubit<UserState> {
   UserCubit(this._userRepository, this._authService)
     : super(const UserState()) {
-    _onAuthStatusChanged = () {
-      final status = _authService.status;
-      if (status == AuthenticationStatus.authenticated) {
-        getUser();
-      } else {
-        emit(const UserState());
-      }
-    };
-    _authService.statusListenable.addListener(_onAuthStatusChanged!);
-    _onAuthStatusChanged!();
+    _authSub = _authService.statusChanges.listen(_onAuthStatus);
+    _onAuthStatus(_authService.status);
   }
 
   final UserRepository _userRepository;
   final AuthService _authService;
-  VoidCallback? _onAuthStatusChanged;
+  late final StreamSubscription<AuthenticationStatus> _authSub;
+
+  void _onAuthStatus(AuthenticationStatus status) {
+    if (status == AuthenticationStatus.authenticated) {
+      getUser();
+    } else {
+      emit(const UserState());
+    }
+  }
 
   Future<void> getUser() async {
     if (state.status.isLoading) return;
@@ -46,10 +47,8 @@ class UserCubit extends Cubit<UserState> {
   }
 
   @override
-  Future<void> close() {
-    if (_onAuthStatusChanged != null) {
-      _authService.statusListenable.removeListener(_onAuthStatusChanged!);
-    }
+  Future<void> close() async {
+    await _authSub.cancel();
     return super.close();
   }
 }

@@ -8,18 +8,21 @@ import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 /// origin and the browser sends the IAP cookie, so no token is added; in the
 /// native apps every request carries the Firebase ID token.
 class MtApiClient extends NetworkService {
-  MtApiClient({required AuthService authService, String? baseUrl})
-    : super(
-        baseUrl: baseUrl ?? Environment.apiBaseUrl,
-        timeout: const Duration(seconds: 12),
-        // IAP answers an expired session with 401 instead of a redirect to
-        // the Google sign-in page when it sees this header.
-        headers: Environment.webIap
-            ? const {'X-Requested-With': 'XMLHttpRequest'}
-            : null,
-        interceptors: [
-          LanguageInterceptor(),
-          if (!Environment.webIap) AuthInterceptor(authService),
-        ],
-      );
+  MtApiClient({
+    required AuthService authService,
+    required String Function() languageCode,
+    String? baseUrl,
+  }) : super(
+         baseUrl: baseUrl ?? Environment.apiBaseUrl,
+         timeout: const Duration(seconds: 12),
+         // IAP answers an expired session with 401 instead of a redirect to
+         // the Google sign-in page when it sees this header.
+         headers: Environment.webIap
+             ? const {'X-Requested-With': 'XMLHttpRequest'}
+             : null,
+         interceptors: [
+           LanguageInterceptor(languageCode),
+           if (!Environment.webIap) AuthInterceptor(authService),
+         ],
+       );
 }

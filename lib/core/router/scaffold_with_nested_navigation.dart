@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/constants/environment.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
@@ -11,7 +10,7 @@ import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
 import 'package:multitec_app/features/me/presentation/widgets/photo_sheet.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/shell/presentation/widgets/shell_top_bar.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/demo_scenario_sheet.dart';
@@ -64,14 +63,15 @@ class _ScaffoldWithNestedNavigationState
     });
     // The role decides the tabs, so the profile loads with the shell.
     final cubit = context.read<SubscriptionsCubit>();
+    // Demo only (`?offline=1`): the next refresh fails, to show the offline
+    // state. Null in a build with the real API.
+    final demo = context.read<DemoScenarioRepository?>();
     if (cubit.state.status.isInitial) {
       cubit.load().then((_) {
-        // Demo only (`?offline=1`): the next refresh fails, to show the
-        // offline state.
         if (Environment.demoMode &&
             Uri.base.queryParameters['offline'] == '1' &&
-            locator.isRegistered<DemoScenarioStore>()) {
-          locator<DemoScenarioStore>().offline = true;
+            demo != null) {
+          demo.simulateOffline();
           cubit.load();
         }
       });

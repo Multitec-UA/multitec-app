@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 
 part 'cancellation_state.freezed.dart';
@@ -36,5 +37,8 @@ abstract class CancellationState with _$CancellationState {
     CancellationPreview? preview,
     Uri? portalUrl,
     Failure? failure,
+
+    /// Optional reason, sent with the cancellation and stored without a name.
+    CancelReason? reason,
   }) = _CancellationState;
 }

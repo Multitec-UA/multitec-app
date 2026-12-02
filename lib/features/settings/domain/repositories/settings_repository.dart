@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
+import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 
 abstract class SettingsRepository {
-  Future<ThemeMode> getThemeMode();
-  Future<void> saveThemeMode(ThemeMode mode);
+  Future<ThemePreference> getThemeMode();
+  Future<void> saveThemeMode(ThemePreference mode);
 
-  Future<Locale?> getLocale();
-  Future<void> saveLocale(Locale? locale);
+  /// Null: follow the phone's language.
+  Future<LanguagePreference?> getLanguage();
+  Future<void> saveLanguage(LanguagePreference? language);
 }

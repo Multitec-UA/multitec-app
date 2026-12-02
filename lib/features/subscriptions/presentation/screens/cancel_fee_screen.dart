@@ -48,7 +48,6 @@ class CancelFeeScreen extends StatefulWidget {
 
 class _CancelFeeScreenState extends State<CancelFeeScreen> {
   late int _step = widget.initialStep;
-  int? _reason;
 
   @override
   Widget build(BuildContext context) {
@@ -213,13 +212,12 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
               for (var i = 0; i < reasons.length; i++) ...[
                 _ReasonTile(
                   label: reasons[i],
-                  selected: _reason == i,
-                  onTap: () {
-                    setState(() => _reason = _reason == i ? null : i);
-                    context.read<CancellationCubit>().reason = _reason == null
+                  selected: s.reason == CancelReason.values[i],
+                  onTap: () => context.read<CancellationCubit>().setReason(
+                    s.reason == CancelReason.values[i]
                         ? null
-                        : CancelReason.values[_reason!];
-                  },
+                        : CancelReason.values[i],
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],

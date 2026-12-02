@@ -67,8 +67,9 @@ class DemoSubscriptionsRepository implements SubscriptionsRepository {
 
   var _loaded = false;
 
-  /// Demo only: reads fail once the first load is done and `offline` is set.
-  bool get _down => _scenario.offline && _loaded;
+  /// Demo only: reads fail once the first load is done and the store was
+  /// told to simulate being offline.
+  bool get _down => _scenario.isOffline && _loaded;
 
   Error<T, Failure> _offline<T extends Object>() =>
       const Error(NetworkFailure(code: 'network_error'));

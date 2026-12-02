@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
+import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
+import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 
 class SettingsRepositoryImpl implements SettingsRepository {
@@ -7,40 +8,42 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final SettingsLocalDataSource _local;
 
   @override
-  Future<ThemeMode> getThemeMode() async {
+  Future<ThemePreference> getThemeMode() async {
     final rawThemeMode = await _local.getThemeMode();
     switch (rawThemeMode) {
       case 'light':
-        return ThemeMode.light;
+        return ThemePreference.light;
       case 'dark':
-        return ThemeMode.dark;
+        return ThemePreference.dark;
       case 'system':
       default:
-        return ThemeMode.system;
+        return ThemePreference.system;
     }
   }
 
   @override
-  Future<void> saveThemeMode(ThemeMode mode) async {
+  Future<void> saveThemeMode(ThemePreference mode) async {
     return _local.saveThemeMode(mode.name);
   }
 
   @override
-  Future<Locale?> getLocale() async {
+  Future<LanguagePreference?> getLanguage() async {
     final rawLocale = await _local.getLocale();
     if (rawLocale == null || rawLocale.isEmpty) return null;
 
     final parts = rawLocale.split('_');
-    return parts.length == 2 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
+    return parts.length == 2
+        ? LanguagePreference(parts[0], parts[1])
+        : LanguagePreference(parts[0]);
   }
 
   @override
-  Future<void> saveLocale(Locale? locale) {
-    if (locale == null) return _local.saveLocale(null);
+  Future<void> saveLanguage(LanguagePreference? language) {
+    if (language == null) return _local.saveLocale(null);
 
-    final value = (locale.countryCode?.isNotEmpty ?? false)
-        ? '${locale.languageCode}_${locale.countryCode}'
-        : locale.languageCode;
+    final value = (language.countryCode?.isNotEmpty ?? false)
+        ? '${language.languageCode}_${language.countryCode}'
+        : language.languageCode;
 
     return _local.saveLocale(value);
   }

@@ -26,6 +26,7 @@ import 'package:multitec_app/features/auth/domain/repositories/device_data_repos
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/data/repositories/http_events_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
@@ -55,6 +56,7 @@ import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.d
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_account_usecase.dart';
@@ -154,7 +156,7 @@ Future<void> serviceLocatorSetUp() async {
 
   // Services
   locator.registerLazySingleton<AuthService>(
-    () => AuthService(locator<FirebaseAuthDataSource>()),
+    () => AuthService(locator<AuthRepository>()),
   );
 
   // UseCases
@@ -162,6 +164,11 @@ Future<void> serviceLocatorSetUp() async {
     () => SignInWithGoogleUseCase(locator<AuthRepository>()),
   );
   locator.registerFactory(() => buildSignOutUseCase(locator));
+
+  // Cubits
+  locator.registerFactory(
+    () => SignInCubit(locator<SignInWithGoogleUseCase>()),
+  );
 
   /// User Feature ///
   // Repository
@@ -185,15 +192,24 @@ Future<void> serviceLocatorSetUp() async {
   /// Subscriptions Feature ///
   // Demo data is the default; `--dart-define MT_API_BASE_URL=...` switches to
   // the real mt-app-api.
-  locator.registerLazySingleton<DemoScenarioStore>(
-    () => DemoScenarioStore(storage: locator<LocalStorageService>()),
-  );
+  locator
+    ..registerLazySingleton<DemoScenarioStore>(
+      () => DemoScenarioStore(storage: locator<LocalStorageService>()),
+    )
+    // The same store, as the domain sees it (the demo switch sheet).
+    ..registerLazySingleton<DemoScenarioRepository>(
+      locator.get<DemoScenarioStore>,
+    );
   // What the server can do for real; the demo can do everything.
   locator.registerLazySingleton<ServerFeatures>(
     () => Environment.hasMtApi ? ServerFeatures.none() : ServerFeatures.all(),
   );
   locator.registerLazySingleton<MtApiClient>(
-    () => MtApiClient(authService: locator<AuthService>()),
+    () => MtApiClient(
+      authService: locator<AuthService>(),
+      // The language the member chose; Spanish until then.
+      languageCode: () => locator<LocaleCubit>().state?.languageCode ?? 'es',
+    ),
   );
   if (Environment.hasMtApi) {
     locator.registerLazySingleton<SubscriptionsRepository>(

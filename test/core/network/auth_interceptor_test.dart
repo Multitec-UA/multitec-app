@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
+import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
 
@@ -82,7 +83,7 @@ void main() {
 
   setUp(() {
     tokens = FakeTokens();
-    auth = AuthService(tokens);
+    auth = AuthService(AuthRepositoryImpl(tokens));
   });
 
   test('asks for a token on every request and sends it as Bearer', () async {

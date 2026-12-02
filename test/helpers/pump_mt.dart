@@ -11,6 +11,8 @@ import 'package:multitec_app/features/events/data/repositories/demo_events_repos
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
+import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
@@ -90,16 +92,22 @@ class FakeSettingsRepository implements SettingsRepository {
   Locale? locale;
 
   @override
-  Future<Locale?> getLocale() async => locale;
+  Future<LanguagePreference?> getLanguage() async {
+    final l = locale;
+    return l == null ? null : LanguagePreference(l.languageCode, l.countryCode);
+  }
 
   @override
-  Future<ThemeMode> getThemeMode() async => mode;
+  Future<ThemePreference> getThemeMode() async =>
+      ThemePreference.values.byName(mode.name);
 
   @override
-  Future<void> saveLocale(Locale? l) async => locale = l;
+  Future<void> saveLanguage(LanguagePreference? l) async =>
+      locale = l == null ? null : Locale(l.languageCode, l.countryCode);
 
   @override
-  Future<void> saveThemeMode(ThemeMode m) async => mode = m;
+  Future<void> saveThemeMode(ThemePreference m) async =>
+      mode = ThemeMode.values.byName(m.name);
 }
 
 /// Everything the subscription screens need, built on the demo repository.

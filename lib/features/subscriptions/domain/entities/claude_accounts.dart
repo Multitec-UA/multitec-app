@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart' show immutable;
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 
 /// The member's Claude accounts (S-6), from `GET /api/v1/claude/seats`.

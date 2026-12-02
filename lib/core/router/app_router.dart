@@ -7,6 +7,7 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
+import 'package:multitec_app/core/router/router_refresh.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -15,6 +16,7 @@ import 'package:multitec_app/features/announcements/presentation/screens/announc
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
 import 'package:multitec_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
@@ -119,8 +121,6 @@ Widget _membershipActions(Widget child) => BlocProvider(
   child: MembershipActionsEffects(child: child),
 );
 
-Clock get _clock => locator<Clock>();
-
 /// Demo only: `?step=2` or `?step=done` in the address opens a flow at that
 /// point (screenshots, reviews).
 String? _demoStep(GoRouterState state) => state.uri.queryParameters['step'];
@@ -163,8 +163,6 @@ final List<(String Function(BuildContext), String)> _underFee = [
   ((c) => c.l10n.feeManageTitle, AppRoute.fee.path),
 ];
 
-final authService = locator<AuthService>();
-
 /// Short paths people type or bookmark, and where they go.
 const Map<String, String> _aliases = {
   '/': '/planes',
@@ -204,10 +202,16 @@ String? normalizeLocation(Uri uri, {String? legacyHash}) {
   return null;
 }
 
-final goRouter = GoRouter(
+/// The app's router. [authService] decides the sign-in redirects and
+/// re-runs them on each change; [clock] is the time the screens show.
+/// Built once, in `bootstrap`.
+GoRouter createAppRouter({
+  required AuthService authService,
+  required Clock clock,
+}) => GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoute.login.path,
-  refreshListenable: authService.statusListenable,
+  refreshListenable: RouterRefresh(authService.statusChanges),
   redirect: (context, state) {
     if (authService.status == AuthenticationStatus.authenticated) {
       final legacy = _legacyHash;
@@ -243,7 +247,10 @@ final goRouter = GoRouter(
     GoRoute(
       name: AppRoute.login.name,
       path: AppRoute.login.path,
-      builder: (context, state) => const SignInScreen(),
+      builder: (context, state) => BlocProvider(
+        create: (_) => locator<SignInCubit>(),
+        child: const SignInScreen(),
+      ),
     ),
     GoRoute(
       name: AppRoute.home.name,
@@ -267,7 +274,7 @@ final goRouter = GoRouter(
                     // The band's buttons on the home tab lead to the same
                     // places as in Servicios (R4-functional 1).
                     claudeNav: _claudeNav(context),
-                    clock: _clock,
+                    clock: clock,
                     onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
                     onAnnouncement: (a) =>
                         context.push(AppRoute.notice.path, extra: a),
@@ -285,7 +292,7 @@ final goRouter = GoRouter(
               path: AppRoute.agenda.path,
               pageBuilder: (context, state) => NoTransitionPage(
                 child: AgendaScreen(
-                  clock: _clock,
+                  clock: clock,
                   onOpenEvent: (id) =>
                       context.push('${AppRoute.event.path}/$id'),
                   // Desktop: the event in the detail pane is in the address.
@@ -311,7 +318,7 @@ final goRouter = GoRouter(
               pageBuilder: (context, state) => NoTransitionPage(
                 child: _claudeActions(
                   (context) => ServicesScreen(
-                    clock: _clock,
+                    clock: clock,
                     claudeNav: _claudeNav(context),
                     onFee: () => context.push(AppRoute.fee.path),
                     onMinecraft: () => context.push(AppRoute.minecraft.path),
@@ -332,7 +339,7 @@ final goRouter = GoRouter(
                   create: (_) => locator<SignOutUseCase>(),
                   child: Builder(
                     builder: (context) => YoScreen(
-                      clock: _clock,
+                      clock: clock,
                       nav: YoNavigation(
                         fee: () => context.push(AppRoute.fee.path),
                         application: () =>
@@ -360,7 +367,7 @@ final goRouter = GoRouter(
               name: AppRoute.board.name,
               path: AppRoute.board.path,
               pageBuilder: (context, state) =>
-                  NoTransitionPage(child: JuntaScreen(clock: _clock)),
+                  NoTransitionPage(child: JuntaScreen(clock: clock)),
             ),
           ],
         ),
@@ -371,7 +378,7 @@ final goRouter = GoRouter(
       AppRoute.fee,
       (context) => _membershipActions(
         FeeManageScreen(
-          clock: _clock,
+          clock: clock,
           onCancel: () => context.push(AppRoute.feeCancel.path),
           onRenew: () => context.push(AppRoute.feeRenew.path),
           onJoin: () => context.push(AppRoute.join.path),
@@ -382,7 +389,7 @@ final goRouter = GoRouter(
       AppRoute.feeRenew,
       (context) => BlocProvider(
         create: (_) => locator<RenewalCubit>()..loadQuote(),
-        child: RenewScreen(clock: _clock),
+        child: RenewScreen(clock: clock),
       ),
       between: _underFee,
     ),
@@ -458,7 +465,7 @@ final goRouter = GoRouter(
       (context) => BlocProvider(
         create: (_) => locator<MinecraftCubit>()..load(),
         child: MinecraftScreen(
-          clock: _clock,
+          clock: clock,
           onJoin: () => context.push(AppRoute.join.path),
         ),
       ),
@@ -466,7 +473,7 @@ final goRouter = GoRouter(
     ),
     _page(
       AppRoute.notifications,
-      (context) => NotificationsScreen(clock: _clock),
+      (context) => NotificationsScreen(clock: clock),
       tab: RailTab.notices,
     ),
     GoRoute(

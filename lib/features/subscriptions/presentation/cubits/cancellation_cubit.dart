@@ -13,8 +13,8 @@ class CancellationCubit extends SafeCubit<CancellationState> {
   final CancelMembershipUseCase _cancel;
   final ResumeMembershipUseCase? _resume;
 
-  /// Optional reason, sent with the cancellation and stored without a name.
-  CancelReason? reason;
+  /// The reason the member picked, or null to send none.
+  void setReason(CancelReason? reason) => emit(state.copyWith(reason: reason));
 
   /// What is kept and what is lost, shown before the member confirms.
   Future<void> loadPreview() async {
@@ -31,7 +31,7 @@ class CancellationCubit extends SafeCubit<CancellationState> {
   Future<void> confirm() async {
     if (state.phase != CancellationPhase.ready) return;
     emit(state.copyWith(phase: CancellationPhase.cancelling, failure: null));
-    final result = await _cancel(reason: reason);
+    final result = await _cancel(reason: state.reason);
     result.when(
       (url) => emit(
         url == null

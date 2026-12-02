@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multiple_result/multiple_result.dart';
@@ -20,7 +21,7 @@ void main() {
   group('UserCubit', () {
     late UserRepository userRepository;
     late AuthService authService;
-    late ValueNotifier<AuthenticationStatus> statusNotifier;
+    late StreamController<AuthenticationStatus> statusChanges;
 
     const tUser = User(
       id: '1',
@@ -37,14 +38,18 @@ void main() {
     setUp(() {
       userRepository = MockUserRepository();
       authService = MockAuthService();
-      statusNotifier = ValueNotifier(AuthenticationStatus.unauthenticated);
+      statusChanges = StreamController<AuthenticationStatus>.broadcast();
 
-      when(() => authService.statusListenable).thenReturn(statusNotifier);
-      when(() => authService.status).thenReturn(statusNotifier.value);
+      when(
+        () => authService.statusChanges,
+      ).thenAnswer((_) => statusChanges.stream);
+      when(
+        () => authService.status,
+      ).thenReturn(AuthenticationStatus.unauthenticated);
     });
 
-    tearDown(() {
-      statusNotifier.dispose();
+    tearDown(() async {
+      await statusChanges.close();
     });
 
     UserCubit createCubit() => UserCubit(userRepository, authService);
@@ -59,7 +64,6 @@ void main() {
 
     group('constructor - auth status initialization', () {
       test('calls getUser when auth status is authenticated', () async {
-        statusNotifier.value = AuthenticationStatus.authenticated;
         when(
           () => authService.status,
         ).thenReturn(AuthenticationStatus.authenticated);
@@ -76,7 +80,6 @@ void main() {
       });
 
       test('emits initial state when auth status is unauthenticated', () async {
-        statusNotifier.value = AuthenticationStatus.unauthenticated;
         when(
           () => authService.status,
         ).thenReturn(AuthenticationStatus.unauthenticated);
@@ -91,7 +94,6 @@ void main() {
       });
 
       test('emits initial state when auth status is unknown', () async {
-        statusNotifier.value = AuthenticationStatus.unknown;
         when(() => authService.status).thenReturn(AuthenticationStatus.unknown);
 
         final cubit = createCubit();
@@ -165,6 +167,30 @@ void main() {
           verifyNever(() => userRepository.getUser());
         },
       );
+    });
+
+    group('auth status stream', () {
+      test('loads the user on sign in and clears it on sign out', () async {
+        when(() => userRepository.getUser()).thenReturn(const Success(tUser));
+        final cubit = createCubit();
+        expect(cubit.state, const UserState());
+
+        statusChanges.add(AuthenticationStatus.authenticated);
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state.user, tUser);
+
+        statusChanges.add(AuthenticationStatus.unauthenticated);
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state, const UserState());
+
+        await cubit.close();
+      });
+
+      test('stops listening when closed', () async {
+        final cubit = createCubit();
+        await cubit.close();
+        expect(statusChanges.hasListener, isFalse);
+      });
     });
 
     group('close', () {

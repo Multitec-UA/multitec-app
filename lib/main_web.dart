@@ -18,5 +18,5 @@ void main() {
   // `context.push` changes the address too, so a reload stays on the screen
   // the member is reading (R2-functional 9).
   GoRouter.optionURLReflectsImperativeAPIs = true;
-  bootstrap(() => const App());
+  bootstrap((router) => App(router: router));
 }

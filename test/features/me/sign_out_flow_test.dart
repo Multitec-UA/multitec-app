@@ -20,6 +20,18 @@ class _Repo implements AuthRepository {
     signOuts++;
     return const Success(unit);
   }
+
+  @override
+  bool get isSignedIn => false;
+
+  @override
+  Stream<bool> signedInChanges() => const Stream.empty();
+
+  @override
+  Stream<String?> idTokenChanges() => const Stream.empty();
+
+  @override
+  Future<String?> idToken({bool forceRefresh = false}) async => null;
 }
 
 void main() {
