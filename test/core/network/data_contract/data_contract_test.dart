@@ -402,10 +402,7 @@ void main() {
       '${d(await j.getServiceHealth())} ${d(await j.decide('p', approve: true))}',
     );
     final l = liveLinks(api);
-    w('fav-before ${d(await l.setFavourite('l1', favourite: true))}');
     w('links ${d(await l.getLinks())}');
-    w('fav ${d(await l.setFavourite('l1', favourite: true))}');
-    w('links2 ${d(await l.getLinks())}');
     final s = liveServices(api);
     w('mc ${d(await s.getMinecraftStatus())}');
     w('apps ${d(await s.getCloudApps())}');
@@ -522,10 +519,6 @@ void main() {
     );
     final l = demoLinks();
     w('links ${d(await l.getLinks())}');
-    w(
-      'fav ${d(await l.setFavourite('drive', favourite: true))} '
-      '${d(await l.setFavourite('nope', favourite: true))}',
-    );
     final s = demoServices(_clock);
     w('mc ${d(await s.getMinecraftStatus())}');
     w('apps ${d(await s.getCloudApps())} hl ${d(await s.getHighlights())}');

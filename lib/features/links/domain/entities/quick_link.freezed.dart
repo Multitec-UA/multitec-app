@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$QuickLink {
 
- String get id; String get title; Uri get url; QuickLinkCategory get category; String? get description; bool get favourite;
+ String get id; String get title; Uri get url; QuickLinkCategory get category; String? get description;
 /// Create a copy of QuickLink
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $QuickLinkCopyWith<QuickLink> get copyWith => _$QuickLinkCopyWithImpl<QuickLink>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuickLink&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.category, category) || other.category == category)&&(identical(other.description, description) || other.description == description)&&(identical(other.favourite, favourite) || other.favourite == favourite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuickLink&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.category, category) || other.category == category)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,url,category,description,favourite);
+int get hashCode => Object.hash(runtimeType,id,title,url,category,description);
 
 @override
 String toString() {
-  return 'QuickLink(id: $id, title: $title, url: $url, category: $category, description: $description, favourite: $favourite)';
+  return 'QuickLink(id: $id, title: $title, url: $url, category: $category, description: $description)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $QuickLinkCopyWith<$Res>  {
   factory $QuickLinkCopyWith(QuickLink value, $Res Function(QuickLink) _then) = _$QuickLinkCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, Uri url, QuickLinkCategory category, String? description, bool favourite
+ String id, String title, Uri url, QuickLinkCategory category, String? description
 });
 
 
@@ -62,15 +62,14 @@ class _$QuickLinkCopyWithImpl<$Res>
 
 /// Create a copy of QuickLink
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? url = null,Object? category = null,Object? description = freezed,Object? favourite = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? url = null,Object? category = null,Object? description = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as Uri,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as QuickLinkCategory,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,favourite: null == favourite ? _self.favourite : favourite // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,
   ));
 }
 
@@ -155,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description,  bool favourite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QuickLink() when $default != null:
-return $default(_that.id,_that.title,_that.url,_that.category,_that.description,_that.favourite);case _:
+return $default(_that.id,_that.title,_that.url,_that.category,_that.description);case _:
   return orElse();
 
 }
@@ -176,10 +175,10 @@ return $default(_that.id,_that.title,_that.url,_that.category,_that.description,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description,  bool favourite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _QuickLink():
-return $default(_that.id,_that.title,_that.url,_that.category,_that.description,_that.favourite);case _:
+return $default(_that.id,_that.title,_that.url,_that.category,_that.description);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +195,10 @@ return $default(_that.id,_that.title,_that.url,_that.category,_that.description,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description,  bool favourite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  Uri url,  QuickLinkCategory category,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _QuickLink() when $default != null:
-return $default(_that.id,_that.title,_that.url,_that.category,_that.description,_that.favourite);case _:
+return $default(_that.id,_that.title,_that.url,_that.category,_that.description);case _:
   return null;
 
 }
@@ -211,7 +210,7 @@ return $default(_that.id,_that.title,_that.url,_that.category,_that.description,
 
 
 class _QuickLink implements QuickLink {
-  const _QuickLink({required this.id, required this.title, required this.url, required this.category, this.description, this.favourite = false});
+  const _QuickLink({required this.id, required this.title, required this.url, required this.category, this.description});
   
 
 @override final  String id;
@@ -219,7 +218,6 @@ class _QuickLink implements QuickLink {
 @override final  Uri url;
 @override final  QuickLinkCategory category;
 @override final  String? description;
-@override@JsonKey() final  bool favourite;
 
 /// Create a copy of QuickLink
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +229,16 @@ _$QuickLinkCopyWith<_QuickLink> get copyWith => __$QuickLinkCopyWithImpl<_QuickL
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuickLink&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.category, category) || other.category == category)&&(identical(other.description, description) || other.description == description)&&(identical(other.favourite, favourite) || other.favourite == favourite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuickLink&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url)&&(identical(other.category, category) || other.category == category)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,url,category,description,favourite);
+int get hashCode => Object.hash(runtimeType,id,title,url,category,description);
 
 @override
 String toString() {
-  return 'QuickLink(id: $id, title: $title, url: $url, category: $category, description: $description, favourite: $favourite)';
+  return 'QuickLink(id: $id, title: $title, url: $url, category: $category, description: $description)';
 }
 
 
@@ -251,7 +249,7 @@ abstract mixin class _$QuickLinkCopyWith<$Res> implements $QuickLinkCopyWith<$Re
   factory _$QuickLinkCopyWith(_QuickLink value, $Res Function(_QuickLink) _then) = __$QuickLinkCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, Uri url, QuickLinkCategory category, String? description, bool favourite
+ String id, String title, Uri url, QuickLinkCategory category, String? description
 });
 
 
@@ -268,15 +266,14 @@ class __$QuickLinkCopyWithImpl<$Res>
 
 /// Create a copy of QuickLink
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? url = null,Object? category = null,Object? description = freezed,Object? favourite = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? url = null,Object? category = null,Object? description = freezed,}) {
   return _then(_QuickLink(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as Uri,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as QuickLinkCategory,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,favourite: null == favourite ? _self.favourite : favourite // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,
   ));
 }
 

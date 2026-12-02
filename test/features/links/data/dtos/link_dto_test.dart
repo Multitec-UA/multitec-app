@@ -3,7 +3,7 @@ import 'package:multitec_app/features/links/data/dtos/link_dto.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 
 void main() {
-  test('toDomain reads every field; not a favourite', () {
+  test('toDomain reads every field', () {
     final l = LinkDto.fromJson({
       'id': 'discord',
       'title': 'Discord',
@@ -16,7 +16,6 @@ void main() {
     expect(l.url, Uri.parse('https://discord.gg/x'));
     expect(l.description, 'Voz');
     expect(l.category, QuickLinkCategory.community);
-    expect(l.favourite, isFalse);
   });
 
   test('an unknown category is a tool', () {

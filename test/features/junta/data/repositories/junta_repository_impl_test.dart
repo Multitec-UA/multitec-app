@@ -96,13 +96,6 @@ void main() {
       final links = LinksRepositoryImpl(LinksRemoteDataSource(m));
       final l = (await links.getLinks()).tryGetSuccess()!;
       expect(l.single.category, QuickLinkCategory.community);
-      expect(
-        (await links.setFavourite(
-          'discord',
-          favourite: true,
-        )).tryGetSuccess()!.favourite,
-        isTrue,
-      );
 
       final notes = NotificationsRepositoryImpl(
         NotificationsRemoteDataSource(m),

@@ -16,11 +16,7 @@ void main() {
     repo = LinksRepositoryImpl(ds);
   });
 
-  test('favourites are kept for the loaded links only', () async {
-    expect(
-      (await repo.setFavourite('discord', favourite: true)).tryGetError()?.code,
-      'link_not_found',
-    );
+  test('the links come from the datasource as entities', () async {
     when(ds.getLinks).thenAnswer(
       (_) async => [
         LinkDto(
@@ -31,11 +27,6 @@ void main() {
       ],
     );
     expect((await repo.getLinks()).tryGetSuccess()!.single.id, 'discord');
-    final fav = (await repo.setFavourite(
-      'discord',
-      favourite: true,
-    )).tryGetSuccess()!;
-    expect(fav.favourite, isTrue);
   });
 
   test('a bad answer is a Failure', () async {

@@ -12,6 +12,5 @@ abstract class QuickLink with _$QuickLink {
     required Uri url,
     required QuickLinkCategory category,
     String? description,
-    @Default(false) bool favourite,
   }) = _QuickLink;
 }
