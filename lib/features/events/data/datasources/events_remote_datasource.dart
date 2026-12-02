@@ -1,4 +1,4 @@
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
@@ -22,5 +22,5 @@ class EventsRemoteDataSource {
   Future<EventDto> setAttending(
     String eventId, {
     required bool attending,
-  }) async => throw const ApiRefusal('not_available');
+  }) async => throw ApiRefusal('not_available');
 }

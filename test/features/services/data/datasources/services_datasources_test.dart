@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/features/services/data/datasources/services_mock_datasource.dart';
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
 

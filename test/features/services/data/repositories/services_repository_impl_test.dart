@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
 import 'package:multitec_app/features/services/data/dtos/services_dtos.dart';
 import 'package:multitec_app/features/services/data/repositories/services_repository_impl.dart';
@@ -35,10 +35,8 @@ void main() {
   test('refusals keep their code', () async {
     when(
       () => ds.allowMyIp(label: any(named: 'label')),
-    ).thenThrow(const ApiRefusal('ip_limit'));
-    when(
-      () => ds.removeAllowedIp('a'),
-    ).thenThrow(const ApiRefusal('not_available'));
+    ).thenThrow(ApiRefusal('ip_limit'));
+    when(() => ds.removeAllowedIp('a')).thenThrow(ApiRefusal('not_available'));
     final allow = (await repo.allowMyIp()).tryGetError();
     expect(allow, isA<AppFailure>());
     expect(allow?.code, 'ip_limit');

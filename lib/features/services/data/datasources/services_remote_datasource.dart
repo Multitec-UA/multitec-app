@@ -1,4 +1,4 @@
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/services/data/dtos/services_dtos.dart';
@@ -24,8 +24,8 @@ class ServicesRemoteDataSource {
       );
 
   Future<MinecraftDto> allowMyIp({String? label}) async =>
-      throw const ApiRefusal('not_available');
+      throw ApiRefusal('not_available');
 
   Future<MinecraftDto> removeAllowedIp(String id) async =>
-      throw const ApiRefusal('not_available');
+      throw ApiRefusal('not_available');
 }

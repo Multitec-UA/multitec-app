@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
 import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
 import 'package:multitec_app/features/events/data/repositories/events_repository_impl.dart';
@@ -45,7 +45,7 @@ void main() {
   test('a refusal is an AppFailure with its code', () async {
     when(
       () => ds.setAttending('a', attending: true),
-    ).thenThrow(const ApiRefusal('not_available'));
+    ).thenThrow(ApiRefusal('not_available'));
     final failure = (await repo.setAttending(
       'a',
       attending: true,

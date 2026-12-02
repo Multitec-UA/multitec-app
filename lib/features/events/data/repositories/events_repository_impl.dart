@@ -1,7 +1,6 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
@@ -26,7 +25,7 @@ class EventsRepositoryImpl implements EventsRepository {
   Future<Result<MtEvent, Failure>> setAttending(
     String eventId, {
     required bool attending,
-  }) => guardRefusable(
+  }) => guardAsync(
     () async => (await _dataSource.setAttending(
       eventId,
       attending: attending,

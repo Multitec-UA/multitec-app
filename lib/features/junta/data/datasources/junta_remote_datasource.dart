@@ -1,4 +1,4 @@
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/junta/data/dtos/junta_dtos.dart';
@@ -25,5 +25,5 @@ class JuntaRemoteDataSource {
 
   /// Approving or rejecting happens on the web for now.
   Future<void> decide(String id, {required bool approve}) async =>
-      throw const ApiRefusal('not_available');
+      throw ApiRefusal('not_available');
 }

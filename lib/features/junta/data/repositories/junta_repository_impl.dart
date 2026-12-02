@@ -1,7 +1,6 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/junta/data/datasources/junta_remote_datasource.dart';
 import 'package:multitec_app/features/junta/domain/entities/junta_summary.dart';
 import 'package:multitec_app/features/junta/domain/entities/pending_approval.dart';
@@ -37,7 +36,7 @@ class JuntaRepositoryImpl implements JuntaRepository {
 
   @override
   Future<Result<Unit, Failure>> decide(String id, {required bool approve}) =>
-      guardRefusable(() async {
+      guardAsync(() async {
         await _dataSource.decide(id, approve: approve);
         return unit;
       }, hint: 'JuntaRepository.decide');

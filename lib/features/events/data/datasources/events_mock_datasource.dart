@@ -1,4 +1,4 @@
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
 import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
@@ -107,7 +107,7 @@ class EventsMockDataSource implements EventsRemoteDataSource {
     required bool attending,
   }) async {
     final i = _events.indexWhere((e) => e.id == eventId);
-    if (i < 0) throw const ApiRefusal('event_not_found');
+    if (i < 0) throw ApiRefusal('event_not_found');
     final e = _events[i];
     if (e.attending == attending) return e;
     final updated = e.copyWith(

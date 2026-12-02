@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/junta/data/datasources/junta_remote_datasource.dart';
 import 'package:multitec_app/features/junta/data/dtos/junta_dtos.dart';
 import 'package:multitec_app/features/junta/data/repositories/junta_repository_impl.dart';
@@ -37,7 +37,7 @@ void main() {
     expect((await repo.decide('ap', approve: true)).isSuccess(), isTrue);
     when(
       () => ds.decide('ap', approve: false),
-    ).thenThrow(const ApiRefusal('not_available'));
+    ).thenThrow(ApiRefusal('not_available'));
     final f = (await repo.decide('ap', approve: false)).tryGetError();
     expect(f, isA<AppFailure>());
     expect(f?.code, 'not_available');

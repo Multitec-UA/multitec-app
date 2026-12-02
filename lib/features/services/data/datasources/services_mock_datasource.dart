@@ -1,4 +1,4 @@
-import 'package:multitec_app/core/network/api_refusal.dart';
+import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
 import 'package:multitec_app/features/services/data/dtos/services_dtos.dart';
@@ -44,7 +44,7 @@ class ServicesMockDataSource implements ServicesRemoteDataSource {
 
   @override
   Future<MinecraftDto> allowMyIp({String? label}) async {
-    if (_ips.length >= 10) throw const ApiRefusal('ip_limit');
+    if (_ips.length >= 10) throw ApiRefusal('ip_limit');
     if (!_currentAllowed) {
       _ips = [
         ..._ips,

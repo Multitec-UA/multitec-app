@@ -1,7 +1,6 @@
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
-import 'package:multitec_app/core/network/api_refusal.dart';
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
 import 'package:multitec_app/features/services/domain/entities/cloud_app.dart';
 import 'package:multitec_app/features/services/domain/entities/service_highlights.dart';
@@ -35,14 +34,14 @@ class ServicesRepositoryImpl implements ServicesRepository {
 
   @override
   Future<Result<ServiceStatus, Failure>> allowMyIp({String? label}) =>
-      guardRefusable(
+      guardAsync(
         () async => (await _dataSource.allowMyIp(label: label)).toDomain(),
         hint: 'ServicesRepository.allowMyIp',
       );
 
   @override
   Future<Result<ServiceStatus, Failure>> removeAllowedIp(String id) =>
-      guardRefusable(
+      guardAsync(
         () async => (await _dataSource.removeAllowedIp(id)).toDomain(),
         hint: 'ServicesRepository.removeAllowedIp',
       );
