@@ -29,6 +29,8 @@ class MembershipActionsCubit extends SafeCubit<MembershipActionsState> {
     MembershipAction action,
     Future<Result<Uri, Failure>> Function() call,
   ) async {
+    // One slot of state: an action started meanwhile would get this result.
+    if (state.status.isLoading) return;
     emit(MembershipActionsState(status: RequestStatus.loading, action: action));
     final result = await call();
     result.when(

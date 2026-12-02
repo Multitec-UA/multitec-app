@@ -135,7 +135,11 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
   List<Widget> _accounts(BuildContext context, ClaudeAccounts c) {
     final l10n = context.l10n;
     final actions = context.read<ClaudeAccountsCubit>();
-    final busyId = context.select((ClaudeAccountsCubit c) => c.state.busyId);
+    // While any account action runs, every account waits: the cubit runs one
+    // action at a time.
+    final busy = context.select(
+      (ClaudeAccountsCubit cubit) => cubit.state.status.isLoading,
+    );
     final one = c.count == 1;
     final summary = claudeSummary(context, c);
     final note = [
@@ -176,7 +180,7 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
             for (final a in c.accounts)
               _AccountCard(
                 account: a,
-                busy: busyId == a.id,
+                busy: busy,
                 onPortal: () => actions.openPortal(a.id),
                 onCancel: () => _cancel(a),
                 onResume: () => actions.resume(a.id),
@@ -188,7 +192,7 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
         for (final a in c.accounts) ...[
           _AccountCard(
             account: a,
-            busy: busyId == a.id,
+            busy: busy,
             onPortal: () => actions.openPortal(a.id),
             onCancel: () => _cancel(a),
             onResume: () => actions.resume(a.id),

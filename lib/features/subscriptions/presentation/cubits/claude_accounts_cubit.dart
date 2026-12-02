@@ -11,7 +11,9 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claud
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_state.dart';
 
 /// The actions on the Claude accounts (S-6). Each one goes loading first, so
-/// two equal results in a row still reach the listeners as two effects.
+/// two equal results in a row still reach the listeners as two effects. One
+/// action runs at a time: the state has one slot, so a second action started
+/// meanwhile would be credited with the first one's result.
 class ClaudeAccountsCubit extends SafeCubit<ClaudeAccountsState> {
   ClaudeAccountsCubit({
     required AddClaudeAccountUseCase add,
@@ -55,6 +57,7 @@ class ClaudeAccountsCubit extends SafeCubit<ClaudeAccountsState> {
     String? id,
     Future<Result<T, Failure>> Function() call,
   ) async {
+    if (state.status.isLoading) return;
     emit(
       ClaudeAccountsState(
         status: RequestStatus.loading,

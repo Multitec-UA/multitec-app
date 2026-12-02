@@ -111,6 +111,29 @@ void main() {
   );
 
   blocTest<ClaudeAccountsCubit, ClaudeAccountsState>(
+    'a second action while one runs is ignored, so no result is credited '
+    'to the wrong action',
+    setUp: () {
+      when(() => portal('sub_A1')).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return Success(page);
+      });
+      when(() => cancel('sub_B2')).thenAnswer((_) async => const Success(null));
+    },
+    build: build,
+    act: (c) async {
+      final first = c.openPortal('sub_A1');
+      await c.cancel('sub_B2');
+      await first;
+    },
+    expect: () => [
+      busy,
+      busy.copyWith(status: RequestStatus.success, redirect: page),
+    ],
+    verify: (_) => verifyNever(() => cancel(any())),
+  );
+
+  blocTest<ClaudeAccountsCubit, ClaudeAccountsState>(
     'cancel done in the app: success with no page',
     setUp: () => when(
       () => cancel('sub_B2'),

@@ -53,6 +53,35 @@ void main() {
   );
 
   blocTest<MembershipActionsCubit, MembershipActionsState>(
+    'a second action while one runs is ignored',
+    setUp: () {
+      when(() => portal()).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return Success(page);
+      });
+      when(() => join()).thenAnswer((_) async => Success(page));
+    },
+    build: build,
+    act: (c) async {
+      final first = c.openBillingPortal();
+      await c.join();
+      await first;
+    },
+    expect: () => [
+      const MembershipActionsState(
+        status: RequestStatus.loading,
+        action: MembershipAction.billingPortal,
+      ),
+      MembershipActionsState(
+        status: RequestStatus.success,
+        action: MembershipAction.billingPortal,
+        redirect: page,
+      ),
+    ],
+    verify: (_) => verifyNever(() => join()),
+  );
+
+  blocTest<MembershipActionsCubit, MembershipActionsState>(
     'billing portal: a failure carries the reason',
     setUp: () =>
         when(() => portal()).thenAnswer((_) async => const Error(failure)),
