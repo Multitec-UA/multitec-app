@@ -4,16 +4,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
-import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
-import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
+import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
-import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
@@ -186,28 +182,20 @@ void main() {
   });
 
   group('Planes per breakpoint (DK1-4)', () {
-    setUp(() {
-      locator
-        ..registerSingleton<Clock>(testClock)
-        ..registerSingleton<EventsRepository>(DemoEventsRepository(testClock))
-        ..registerSingleton<AnnouncementsRepository>(
-          DemoAnnouncementsRepository(testClock),
-        );
-    });
-    tearDown(() async {
-      await locator.unregister<Clock>();
-      await locator.unregister<EventsRepository>();
-      await locator.unregister<AnnouncementsRepository>();
-    });
-
     Future<void> pumpPlanes(WidgetTester tester, double w, double h) async {
       final kit = TestKit(DemoScenario.active);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
       _size(tester, w, h);
       await tester.pumpWidget(
-        BlocProvider<SubscriptionsCubit>.value(
-          value: kit.subscriptions,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SubscriptionsCubit>.value(value: kit.subscriptions),
+            BlocProvider<AgendaCubit>(create: (_) => demoAgendaCubit()),
+            BlocProvider<AnnouncementsCubit>(
+              create: (_) => demoAnnouncementsCubit(),
+            ),
+          ],
           child: MaterialApp(
             locale: const Locale('es'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -7,6 +7,7 @@ import 'package:multitec_app/core/network/interceptors/language_interceptor.dart
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_wide_frame.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
@@ -27,6 +28,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => locator<UserCubit>()),
         BlocProvider(create: (_) => locator<SubscriptionsCubit>()),
         BlocProvider(create: (_) => locator<AgendaCubit>()),
+        BlocProvider(create: (_) => locator<AnnouncementsCubit>()),
         BlocProvider(create: (_) => locator<ServicesCubit>()),
         BlocProvider(create: (_) => locator<JuntaCubit>()),
         BlocProvider(create: (_) => locator<NotificationsCubit>()),

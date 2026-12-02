@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/components/updated_at.dart';
@@ -9,9 +8,9 @@ import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
-import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
+import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
-import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
@@ -182,6 +181,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
             );
             final nextUp = widget.showNextUp
                 ? _NextUp(
+                    clock: widget.clock,
                     onEvent: widget.onEvent,
                     onAnnouncement: widget.onAnnouncement,
                     onAgenda: widget.onAgenda,
@@ -253,6 +253,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
                 ),
                 if (widget.showNextUp)
                   _NextUp(
+                    clock: widget.clock,
                     onEvent: widget.onEvent,
                     onAnnouncement: widget.onAnnouncement,
                     onAgenda: widget.onAgenda,
@@ -432,6 +433,7 @@ class _UpcomingCharges extends StatelessWidget {
 /// its own skeleton while loading and an inline empty row.
 class _NextUp extends StatefulWidget {
   const _NextUp({
+    required this.clock,
     this.onEvent,
     this.onAnnouncement,
     this.onAgenda,
@@ -439,6 +441,7 @@ class _NextUp extends StatefulWidget {
     this.first = false,
   });
 
+  final Clock clock;
   final void Function(String eventId)? onEvent;
   final void Function(Announcement announcement)? onAnnouncement;
   final VoidCallback? onAgenda;
@@ -452,119 +455,96 @@ class _NextUp extends StatefulWidget {
 }
 
 class _NextUpState extends State<_NextUp> {
-  Future<MtEvent?>? _event;
-  Future<Announcement?>? _notice;
-
   @override
   void initState() {
     super.initState();
-    if (locator.isRegistered<EventsRepository>()) {
-      _event = _loadEvent();
-    }
-    if (locator.isRegistered<AnnouncementsRepository>()) {
-      _notice = _loadNotice();
-    }
-  }
-
-  Future<MtEvent?> _loadEvent() async {
-    final now = locator.isRegistered<Clock>()
-        ? locator<Clock>()()
-        : DateTime.now();
-    final r = await locator<EventsRepository>().getEvents();
-    return r.when(
-      (list) => upcomingEvents(
-        list.where((e) => !e.dateUnconfirmed),
-        now,
-      ).firstOrNull,
-      (_) => null,
-    );
-  }
-
-  Future<Announcement?> _loadNotice() async {
-    final r = await locator<AnnouncementsRepository>().getAnnouncements();
-    return r.when(
-      (list) => list.where((a) => !a.boardOnly).firstOrNull,
-      (_) => null,
-    );
+    // Shared with the Agenda tab: load only when nobody has yet.
+    final agenda = context.read<AgendaCubit>();
+    if (agenda.state.status.isInitial) agenda.load();
+    final notices = context.read<AnnouncementsCubit>();
+    if (notices.state.status.isInitial) notices.load();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Before the first answer: skeleton. A failure with nothing loaded, or
+    // no upcoming event with a confirmed date: no section.
+    final eventPending = context.select(
+      (AgendaCubit c) => !c.state.hasData && !c.state.status.isFailure,
+    );
+    final e = context.select(
+      (AgendaCubit c) => upcomingEvents(
+        c.state.events.where((e) => !e.dateUnconfirmed),
+        widget.clock(),
+      ).firstOrNull,
+    );
+    // Before the first answer: skeleton. A failure or no notice for
+    // members: the empty row.
+    final noticePending = context.select(
+      (AnnouncementsCubit c) =>
+          c.state.items.isEmpty &&
+          (c.state.status.isInitial || c.state.status.isLoading),
+    );
+    final a = context.select(
+      (AnnouncementsCubit c) => c.state.latestForMembers,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_event != null)
-          FutureBuilder<MtEvent?>(
-            future: _event,
-            builder: (context, snap) {
-              final done = snap.connectionState == ConnectionState.done;
-              final e = snap.data;
-              if (done && e == null) return const SizedBox.shrink();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MtSectionTitle(
-                    l10n.homeNextEventTitle,
-                    top: widget.first ? 0 : 32,
-                    linkLabel: widget.onAgenda == null ? null : l10n.plAgenda,
-                    onLink: widget.onAgenda,
-                  ),
-                  if (e == null)
-                    const _EventSkeleton()
-                  else
-                    _EventCompact(
-                      event: e,
-                      onTap: () => widget.onEvent?.call(e.id),
+        if (eventPending || e != null)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MtSectionTitle(
+                l10n.homeNextEventTitle,
+                top: widget.first ? 0 : 32,
+                linkLabel: widget.onAgenda == null ? null : l10n.plAgenda,
+                onLink: widget.onAgenda,
+              ),
+              if (e == null)
+                const _EventSkeleton()
+              else
+                _EventCompact(
+                  event: e,
+                  onTap: () => widget.onEvent?.call(e.id),
+                ),
+            ],
+          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MtSectionTitle(
+              l10n.homeLatestNoticeTitle,
+              linkLabel: widget.onNotices == null ? null : l10n.plAll,
+              onLink: widget.onNotices,
+            ),
+            MtBox(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: noticePending
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: MtSkeleton(height: 36),
+                    )
+                  : a == null
+                  ? MtListRow(
+                      title: l10n.plNoNotices,
+                      subtitle: l10n.plNoNoticesSub,
+                      trail: MtRowTrail.none,
+                      last: true,
+                    )
+                  : MtListRow(
+                      leading: const MtHexIcon(Icons.notifications),
+                      title: a.title,
+                      subtitle: l10n.homeNoticeMeta(
+                        MtFormat.dayMonth(context, a.publishedAt),
+                      ),
+                      last: true,
+                      onTap: () => widget.onAnnouncement?.call(a),
                     ),
-                ],
-              );
-            },
-          ),
-        if (_notice != null)
-          FutureBuilder<Announcement?>(
-            future: _notice,
-            builder: (context, snap) {
-              final done = snap.connectionState == ConnectionState.done;
-              final a = snap.data;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MtSectionTitle(
-                    l10n.homeLatestNoticeTitle,
-                    // First on the column only when there is no event.
-                    top: widget.first && _event == null ? 0 : 32,
-                    linkLabel: widget.onNotices == null ? null : l10n.plAll,
-                    onLink: widget.onNotices,
-                  ),
-                  MtBox(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: !done
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: MtSkeleton(height: 36),
-                          )
-                        : a == null
-                        ? MtListRow(
-                            title: l10n.plNoNotices,
-                            subtitle: l10n.plNoNoticesSub,
-                            trail: MtRowTrail.none,
-                            last: true,
-                          )
-                        : MtListRow(
-                            leading: const MtHexIcon(Icons.notifications),
-                            title: a.title,
-                            subtitle: l10n.homeNoticeMeta(
-                              MtFormat.dayMonth(context, a.publishedAt),
-                            ),
-                            last: true,
-                            onTap: () => widget.onAnnouncement?.call(a),
-                          ),
-                  ),
-                ],
-              );
-            },
-          ),
+            ),
+          ],
+        ),
       ],
     );
   }

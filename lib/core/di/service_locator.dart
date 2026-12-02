@@ -14,6 +14,8 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/data/repositories/demo_announcements_repository.dart';
 import 'package:multitec_app/features/announcements/data/repositories/http_announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
+import 'package:multitec_app/features/announcements/domain/usecases/get_announcements_usecase.dart';
+import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/mock_auth_datasource.dart';
@@ -312,6 +314,13 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerFactory(
     () => AgendaCubit(locator<EventsRepository>(), locator<Clock>()),
   );
+  locator
+    ..registerFactory(
+      () => GetAnnouncementsUseCase(locator<AnnouncementsRepository>()),
+    )
+    ..registerFactory(
+      () => AnnouncementsCubit(locator<GetAnnouncementsUseCase>()),
+    );
   locator.registerFactory(
     () => ServicesCubit(
       services: locator<ServicesRepository>(),
