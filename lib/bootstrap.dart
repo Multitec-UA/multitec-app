@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/error_reporter.dart';
-import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/firebase_options.dart';
@@ -113,7 +112,7 @@ Widget errorBuilderWidget(FlutterErrorDetails details) {
     child: ColoredBox(
       color: Colors.grey,
       child: Padding(
-        padding: paddings.all.s16,
+        padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(child: Text(text)),
       ),
     ),

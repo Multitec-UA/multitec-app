@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
-import 'package:multitec_app/core/ui/design/theme/theme.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 void main() {
   group('theme from tokens', () {
@@ -44,12 +44,6 @@ void main() {
       final start = MtColors.light.lerp(MtColors.dark, 0);
       expect(start.accent, MtColors.light.accent);
       expect(start.text, MtColors.light.text);
-    });
-
-    test('legacy AppColors API still answers, derived from the tokens', () {
-      expect(lightColors.primaryBase, MtColors.light.accent);
-      expect(darkColors.background, MtColors.dark.ink);
-      expect(lightColors.textPrimary, MtColors.light.text);
     });
 
     test('spacing is on the 4 px grid and the tap target is 44', () {

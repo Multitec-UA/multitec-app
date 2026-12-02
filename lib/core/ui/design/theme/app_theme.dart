@@ -1,11 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:multitec_app/core/ui/design/theme/app_colors.dart';
-import 'package:multitec_app/core/ui/design/theme/app_colors_extension.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-
-const lightColors = LightColors();
-const darkColors = DarkColors();
 
 final ThemeData themeLight = buildMtTheme(Brightness.light);
 final ThemeData themeDark = buildMtTheme(Brightness.dark);
@@ -70,12 +65,7 @@ ThemeData buildMtTheme(Brightness brightness) {
     scaffoldBackgroundColor: c.ink,
     fontFamily: MtTypography.family,
     textTheme: textTheme,
-    extensions: <ThemeExtension<dynamic>>[
-      c,
-      spacing,
-      shape,
-      if (isLight) AppColorsTheme.light else AppColorsTheme.dark,
-    ],
+    extensions: <ThemeExtension<dynamic>>[c, spacing, shape],
     splashFactory: NoSplash.splashFactory,
     // Desktop browsers default to the compact density, which takes 8 px off
     // every button: keep the 44 px touch size everywhere (laptops with touch

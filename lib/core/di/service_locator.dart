@@ -7,7 +7,6 @@ import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
-import 'package:multitec_app/core/events/event_bus_adapter.dart';
 import 'package:multitec_app/core/network/apis/google_maps/google_maps_api_client.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
 import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
@@ -47,12 +46,6 @@ import 'package:multitec_app/features/schedule/data/datasources/schedule_mock_da
 import 'package:multitec_app/features/schedule/data/datasources/schedule_remote_datasource.dart';
 import 'package:multitec_app/features/schedule/data/repositories/schedule_repository_impl.dart';
 import 'package:multitec_app/features/schedule/domain/repositories/schedule_repository.dart';
-import 'package:multitec_app/features/schedule/domain/usecases/get_joined_schedule_items_usecase.dart';
-import 'package:multitec_app/features/schedule/domain/usecases/get_latest_schedule_items_usecase.dart';
-import 'package:multitec_app/features/schedule/domain/usecases/get_schedule_items_bytype_usecase.dart';
-import 'package:multitec_app/features/schedule/domain/usecases/is_joined_usecase.dart';
-import 'package:multitec_app/features/schedule/domain/usecases/toggle_join_schedule_item_usecase.dart';
-import 'package:multitec_app/features/schedule/presentation/cubits/joined/joined_schedules_cubit.dart';
 import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
@@ -133,9 +126,6 @@ Future<void> serviceLocatorSetUp() async {
     instanceName: 'MultitecApi',
   );
 
-  /// EventBus ///
-  locator.registerLazySingleton<EventBus>(EventBusImpl.new);
-
   /// App Settings ///
   /// DataSource
   locator.registerLazySingleton<SettingsLocalDataSource>(
@@ -192,7 +182,9 @@ Future<void> serviceLocatorSetUp() async {
     () => UserCubit(locator<UserRepository>(), locator<AuthService>()),
   );
 
-  /// Schedule Feature ///
+  /// Schedule cache ///
+  // No screen shows the schedule any more; the repository stays because the
+  // sign out clears what an older version of the app kept on the device.
   // Datasources
   locator.registerLazySingleton<ScheduleRemoteDataSource>(
     () => useMocks || Environment.demoMode
@@ -208,39 +200,6 @@ Future<void> serviceLocatorSetUp() async {
     () => ScheduleRepositoryImpl(
       locator<ScheduleRemoteDataSource>(),
       locator<ScheduleLocalDataSource>(),
-    ),
-  );
-
-  // UseCases
-  locator.registerFactory<GetScheduleItemsByTypeUseCase>(
-    () => GetScheduleItemsByTypeUseCase(locator<ScheduleRepository>()),
-  );
-  locator.registerFactory<GetLatestScheduleItemsUseCase>(
-    () => GetLatestScheduleItemsUseCase(locator<ScheduleRepository>()),
-  );
-  locator.registerFactory<IsJoinedUseCase>(
-    () => IsJoinedUseCase(
-      locator<ScheduleRepository>(),
-      locator<UserRepository>(),
-    ),
-  );
-  locator.registerFactory<ToggleJoinScheduleItemUseCase>(
-    () => ToggleJoinScheduleItemUseCase(
-      locator<ScheduleRepository>(),
-      locator<UserRepository>(),
-      locator<EventBus>(),
-    ),
-  );
-  locator.registerFactory<GetJoinedScheduleItemsUseCase>(
-    () => GetJoinedScheduleItemsUseCase(
-      locator<ScheduleRepository>(),
-      locator<UserRepository>(),
-    ),
-  );
-  locator.registerFactory(
-    () => JoinedSchedulesCubit(
-      locator<GetJoinedScheduleItemsUseCase>(),
-      locator<EventBus>(),
     ),
   );
 
