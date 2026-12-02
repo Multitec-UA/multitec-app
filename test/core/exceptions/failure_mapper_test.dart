@@ -1,12 +1,18 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/exceptions/failure_mapper.dart';
+
+import '../../helpers/not_member_api.dart';
+import '../../helpers/pump_mt.dart';
 
 void main() {
   group('FailureMapper', () {
@@ -209,6 +215,50 @@ void main() {
         expect(result, isA<UnknownFailure>());
         expect(result.code, 'unknown');
       });
+    });
+  });
+
+  // Other personal paths (events, links...) keep their error card; it says
+  // what is going on instead of "Prohibido".
+  testWidgets('the error card explains not_member', (tester) async {
+    final failure = const FailureMapper().map(refused('/v1/events'));
+    expect(failure, isA<GenericFailure>());
+    expect(failure.code, 'http_403:not_member');
+    late String es;
+    late String en;
+    Widget probe(void Function(String) out, [Failure? f]) => Builder(
+      builder: (context) {
+        out((f ?? failure).toLocalizedMessage(context));
+        return const SizedBox();
+      },
+    );
+    await tester.pumpMt(probe((s) => es = s));
+    await tester.pumpMt(probe((s) => en = s), locale: const Locale('en'));
+    expect(es, startsWith('Tu cuenta todavía no figura como socia'));
+    expect(en, startsWith("Your account is not on Multitec's member list"));
+    final other = const FailureMapper().map(
+      refused('/v1/events', code: 'forbidden'),
+    );
+    late String plain;
+    await tester.pumpMt(probe((s) => plain = s, other));
+    expect(plain, 'Prohibido.');
+  });
+
+  group('server error codes', () {
+    test('ride after the status', () {
+      final f = const FailureMapper().map(
+        DioException(
+          type: DioExceptionType.badResponse,
+          requestOptions: RequestOptions(path: '/v1/membership/renew'),
+          response: Response<dynamic>(
+            statusCode: 409,
+            data: {'code': 'resume_instead'},
+            requestOptions: RequestOptions(path: '/v1/membership/renew'),
+          ),
+        ),
+      );
+      expect(f, isA<GenericFailure>());
+      expect(f.code, 'http_409:resume_instead');
     });
   });
 }

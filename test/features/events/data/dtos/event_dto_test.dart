@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
 import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
+import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
 
 void main() {
   group('EventDto.toDomain', () {
@@ -67,6 +69,98 @@ void main() {
         () => EventDto.fromJson({'id': 'd', 'title': 'D', 'starts_at': 1}),
         throwsA(isA<TypeError>()),
       );
+    });
+  });
+  group('events', () {
+    test('a date-only event is all day, with or without the server flag', () {
+      final flagged = EventDto.fromJson({
+        'id': 'a',
+        'title': 'A',
+        'starts_at': '2026-11-26T00:00',
+        'ends_at': '2026-12-03T23:59',
+        'all_day': true,
+      }).toDomain();
+      final dateOnly = EventDto.fromJson({
+        'id': 'b',
+        'title': 'B',
+        'starts_at': '2026-10-06',
+      }).toDomain();
+      // Older servers: midnight start and midnight end (inclusive day).
+      final oldShape = EventDto.fromJson({
+        'id': 'c',
+        'title': 'C',
+        'starts_at': '2026-11-26T00:00',
+        'ends_at': '2026-12-03T00:00',
+      }).toDomain();
+      final timed = EventDto.fromJson({
+        'id': 'd',
+        'title': 'D',
+        'starts_at': '2026-12-02T18:30',
+        'all_day': false,
+      }).toDomain();
+      expect(flagged.allDay, isTrue);
+      expect(dateOnly.allDay, isTrue);
+      expect(oldShape.allDay, isTrue);
+      expect(timed.allDay, isFalse);
+      expect(eventTime(timed), '18:30');
+      expect(eventTime(flagged), '');
+    });
+  });
+  group('events', () {
+    test('unknown attendees stay unknown (null), not "nobody"', () {
+      final e = EventDto.fromJson({
+        'id': 'a',
+        'title': 'A',
+        'starts_at': '2026-12-02T18:30',
+        'attendees_count': null,
+      }).toDomain();
+      expect(e.attendeesCount, isNull);
+    });
+  });
+
+  // R2-functional 5: provisional and month-only events.
+  group('events with a date to confirm', () {
+    test('the API fields are read; a month is never a day', () {
+      final month = EventDto.fromJson({
+        'id': 'explorer',
+        'title': 'Explorer',
+        'starts_at': '2027-01',
+        'tentative': true,
+        'date_precision': 'month',
+      }).toDomain();
+      expect(month.monthOnly, isTrue);
+      expect(month.tentative, isTrue);
+      expect(month.startsAt, DateTime(2027));
+      // Over only when January is over.
+      expect(month.isPast(DateTime(2027, 1, 20)), isFalse);
+      expect(month.isPast(DateTime(2027, 2)), isTrue);
+      final day = EventDto.fromJson({
+        'id': 'feria',
+        'title': 'Feria',
+        'starts_at': '2026-12-10',
+        'tentative': true,
+      }).toDomain();
+      expect(day.tentative, isTrue);
+      expect(day.monthOnly, isFalse);
+    });
+  });
+
+  // R2-functional 5: provisional and month-only events.
+  group('events with a date to confirm', () {
+    test("the server's month shape (F4): first day, last day, precision", () {
+      final e = EventDto.fromJson({
+        'id': 'explorer',
+        'title': 'Explorer',
+        'starts_at': '2027-01-01T00:00',
+        'ends_at': '2027-01-31T23:59',
+        'all_day': true,
+        'tentative': false,
+        'date_precision': 'month',
+      }).toDomain();
+      expect(e.monthOnly, isTrue);
+      expect(e.dateUnconfirmed, isTrue);
+      expect(e.isPast(DateTime(2027, 1, 31, 12)), isFalse);
+      expect(EventsRemoteDataSource.eventsPath, contains('include=tentative'));
     });
   });
 }

@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 // ignore: depend_on_referenced_packages
@@ -133,5 +135,53 @@ void main() {
     for (final scheme in ['https', 'mailto', 'tel', 'geo']) {
       expect(manifest, contains('android:scheme="$scheme"'), reason: scheme);
     }
+  });
+
+  // M-14: on Android, "Correo" opens the Gmail app; the web page otherwise.
+  group('Gmail', () {
+    test('only mail.google.com on Android goes to Gmail', () {
+      final mail = Uri.parse('https://mail.google.com/');
+      expect(
+        ownerAppOf(mail, web: false, platform: TargetPlatform.android),
+        'com.google.android.gm',
+      );
+      expect(
+        ownerAppOf(mail, web: true, platform: TargetPlatform.android),
+        isNull,
+      );
+      expect(
+        ownerAppOf(mail, web: false, platform: TargetPlatform.iOS),
+        isNull,
+      );
+      expect(
+        ownerAppOf(
+          Uri.parse('https://drive.google.com/'),
+          web: false,
+          platform: TargetPlatform.android,
+        ),
+        isNull,
+      );
+    });
+
+    test('asks Android for the Gmail app first', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(appsChannel, (call) async {
+            calls.add(call);
+            return true;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(appsChannel, null),
+      );
+      expect(
+        await launchExternal(Uri.parse('https://mail.google.com/')),
+        isTrue,
+      );
+      expect(calls.single.method, 'openApp');
+      expect(calls.single.arguments, {'package': 'com.google.android.gm'});
+    });
   });
 }

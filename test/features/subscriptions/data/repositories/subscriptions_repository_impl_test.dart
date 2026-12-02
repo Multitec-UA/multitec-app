@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
@@ -13,11 +14,13 @@ import 'package:multitec_app/features/subscriptions/data/dtos/payment_page_dtos.
 import 'package:multitec_app/features/subscriptions/data/repositories/subscriptions_repository_impl.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 
-import '../../../../helpers/demo_subscriptions.dart';
+import '../../../../helpers/not_member_api.dart';
+import '../../../../helpers/pump_mt.dart';
 
 class MockDataSource extends Mock implements SubscriptionsRemoteDataSource {}
 
@@ -255,6 +258,171 @@ void main() {
       ).thenAnswer((_) async => ok(<String, dynamic>{}, '/p'));
       final result = await repo.openBillingPortal();
       expect(result.tryGetError(), isA<GenericFailure>());
+    });
+  });
+
+  group('per-account actions over HTTP', () {
+    late MockNetworkService api;
+    late SubscriptionsRepositoryImpl repo;
+    setUp(() {
+      api = MockNetworkService();
+      repo = httpSubscriptionsRepository(api, testClock);
+    });
+
+    test('cancel goes to that account only', () async {
+      when(
+        () => api.post<dynamic>(
+          '/v1/claude/seats/sub_B2/cancel',
+          data: any<Object?>(named: 'data'),
+          options: any<Options?>(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          data: {'action': 'done', 'access_until': '2026-12-25'},
+          statusCode: 200,
+          requestOptions: RequestOptions(),
+        ),
+      );
+      final r = await repo.cancelClaudeAccount('sub_B2');
+      expect(r.isSuccess(), isTrue);
+    });
+
+    test('a bad id never reaches the network', () async {
+      for (final id in ['sub_../x', '../me', 'sub_A1/../../junta', '']) {
+        final r = await repo.cancelClaudeAccount(id);
+        expect(r.isError(), isTrue, reason: id);
+      }
+      verifyNever(
+        () => api.post<dynamic>(
+          any(),
+          data: any<Object?>(named: 'data'),
+          options: any<Options?>(named: 'options'),
+        ),
+      );
+    });
+
+    test('checkout must be https', () async {
+      when(
+        () => api.post<dynamic>(
+          '/v1/claude/seats',
+          data: any<Object?>(named: 'data'),
+          options: any<Options?>(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          data: {'checkout_url': 'javascript:alert(1)'},
+          statusCode: 200,
+          requestOptions: RequestOptions(),
+        ),
+      );
+      final r = await repo.addClaudeAccount(ClaudeTier.standard);
+      expect(r.isError(), isTrue);
+    });
+  });
+  group('an account in no member feed', () {
+    test('the profile is a visitor, and no action is switched on', () async {
+      final features = ServerFeatures.none();
+      final repo = httpSubscriptionsRepository(
+        notMemberApi(),
+        testClock,
+        features: features,
+      );
+      final profile = (await repo.getProfile()).tryGetSuccess();
+      expect(profile, isNotNull);
+      expect(profile!.role, MemberRole.visitor);
+      expect(ServerFeature.values.where(features.allows), isEmpty);
+    });
+
+    test('the fee is "not a member", with no application', () async {
+      final repo = httpSubscriptionsRepository(notMemberApi(), testClock);
+      final m = (await repo.getMembership()).tryGetSuccess();
+      expect(m, isNotNull);
+      expect(m!.state, MembershipState.notMember);
+      expect(m.application, isNull);
+    });
+
+    test('Claude: no accounts, blocked because not a member', () async {
+      final repo = httpSubscriptionsRepository(notMemberApi(), testClock);
+      final c = (await repo.getClaudeAccounts()).tryGetSuccess();
+      expect(c, isNotNull);
+      expect(c!.accounts, isEmpty);
+      expect(c.canAdd, isFalse);
+      expect(c.addBlocked, ClaudeAddBlocked.notMember);
+    });
+
+    test('any other 403 is still an error', () async {
+      final repo = httpSubscriptionsRepository(
+        notMemberApi(code: 'forbidden'),
+        testClock,
+      );
+      expect((await repo.getProfile()).isError(), isTrue);
+      expect((await repo.getMembership()).isError(), isTrue);
+      expect((await repo.getClaudeAccounts()).isError(), isTrue);
+    });
+
+    test('isNotMember wants the status AND the code', () {
+      expect(
+        SubscriptionsRemoteDataSource.isNotMember(refused('/v1/me')),
+        isTrue,
+      );
+      expect(
+        SubscriptionsRemoteDataSource.isNotMember(
+          refused('/v1/me', code: 'forbidden'),
+        ),
+        isFalse,
+      );
+      final options = RequestOptions(path: '/v1/me');
+      final notFound = DioException(
+        requestOptions: options,
+        type: DioExceptionType.badResponse,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: 404,
+          data: {'code': 'not_member'},
+        ),
+      );
+      expect(SubscriptionsRemoteDataSource.isNotMember(notFound), isFalse);
+      expect(
+        SubscriptionsRemoteDataSource.isNotMember(StateError('x')),
+        isFalse,
+      );
+    });
+  });
+
+  // R2-security 1, app side: every write is JSON and none uses the id-less
+  // seat routes, so the server can refuse form posts and drop those routes.
+  group('writes', () {
+    test('a write without fields still sends a JSON object', () async {
+      final api = MockNetworkService();
+      Object? sent;
+      when(
+        () => api.post<dynamic>(
+          any(),
+          data: any<dynamic>(named: 'data'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer((inv) async {
+        sent = inv.namedArguments[#data];
+        return Response<dynamic>(
+          data: <String, dynamic>{},
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/v1/membership/resume'),
+        );
+      });
+      final repo = httpSubscriptionsRepository(api, testClock);
+      await repo.resumeMembership();
+      expect(sent, isA<Map<String, dynamic>>());
+    });
+
+    test('nothing in lib/ calls an id-less /claude/seat/ route', () {
+      final hits = <String>[];
+      for (final f in Directory('lib').listSync(recursive: true)) {
+        if (f is! File || !f.path.endsWith('.dart')) continue;
+        if (f.readAsStringSync().contains("'/v1/claude/seat/")) {
+          hits.add(f.path);
+        }
+      }
+      expect(hits, isEmpty);
     });
   });
 }

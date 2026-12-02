@@ -140,6 +140,10 @@ class TestKit {
   }
 }
 
+/// The kit's subscriptions cubit as a provider for the screen under test.
+BlocProvider<SubscriptionsCubit> subscriptionsProvider(TestKit kit) =>
+    BlocProvider<SubscriptionsCubit>.value(value: kit.subscriptions);
+
 extension PumpMt on WidgetTester {
   /// Scrolls the page (the first scrollable) until [finder] is on screen.
   Future<void> scrollTo(Finder finder) async {

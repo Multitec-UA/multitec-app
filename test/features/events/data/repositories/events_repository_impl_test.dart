@@ -9,6 +9,8 @@ import 'package:multitec_app/features/events/data/dtos/event_dto.dart';
 import 'package:multitec_app/features/events/data/repositories/events_repository_impl.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 
+import '../../../../helpers/mt_api_mock.dart';
+
 class MockEventsDataSource extends Mock implements EventsRemoteDataSource {}
 
 void main() {
@@ -67,5 +69,43 @@ void main() {
     final e = (await repo.setAttending('a', attending: true)).tryGetSuccess()!;
     expect(e.attending, isTrue);
     expect(e.attendeesCount, 3);
+  });
+  group('repositories on the member API', () {
+    test('events', () async {
+      final repo = EventsRepositoryImpl(
+        EventsRemoteDataSource(
+          apiWith({
+            EventsRemoteDataSource.eventsPath: {
+              'events': [
+                {
+                  'id': 'taller-x',
+                  'title': 'Taller X',
+                  'starts_at': '2026-12-10T18:00',
+                  'ends_at': null,
+                  'category': 'workshop',
+                  'image_url': null,
+                  'signup_url': 'https://example.org/x',
+                },
+                {
+                  'id': 'otro',
+                  'title': 'Otro',
+                  'starts_at': '2026-12-11',
+                  'category': 'nueva',
+                },
+              ],
+            },
+          }),
+        ),
+      );
+      final events = (await repo.getEvents()).tryGetSuccess()!;
+      expect(events.first.category, EventCategory.workshop);
+      expect(events.first.startsAt, DateTime(2026, 12, 10, 18));
+      expect(events.first.signupUrl?.host, 'example.org');
+      expect(events.last.category, EventCategory.talk);
+      expect(
+        (await repo.setAttending('otro', attending: true)).isError(),
+        isTrue,
+      );
+    });
   });
 }

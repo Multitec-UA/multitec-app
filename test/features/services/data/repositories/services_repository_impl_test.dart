@@ -6,6 +6,8 @@ import 'package:multitec_app/features/services/data/datasources/services_remote_
 import 'package:multitec_app/features/services/data/dtos/services_dtos.dart';
 import 'package:multitec_app/features/services/data/repositories/services_repository_impl.dart';
 
+import '../../../../helpers/mt_api_mock.dart';
+
 class MockServicesDataSource extends Mock implements ServicesRemoteDataSource {}
 
 void main() {
@@ -44,5 +46,30 @@ void main() {
       (await repo.removeAllowedIp('a')).tryGetError()?.code,
       'not_available',
     );
+  });
+  group('repositories on the member API', () {
+    test('minecraft without dates or addresses from the server', () async {
+      final repo = ServicesRepositoryImpl(
+        ServicesRemoteDataSource(
+          apiWith({
+            '/v1/minecraft': {
+              'online': true,
+              'players_online': 3,
+              'players_max': 20,
+              'version': '26.2',
+              'access_until': '2027-08-20',
+              'addresses': [
+                {'id': 'addr-0', 'label': 'Casa', 'masked_ip': ''},
+              ],
+            },
+          }),
+        ),
+      );
+      final s = (await repo.getMinecraftStatus()).tryGetSuccess()!;
+      expect(s.online, isTrue);
+      expect(s.myAllowedIps.single.label, 'Casa');
+      expect(s.myAllowedIps.single.addedAt.year, 1970);
+      expect((await repo.allowMyIp()).isError(), isTrue);
+    });
   });
 }
