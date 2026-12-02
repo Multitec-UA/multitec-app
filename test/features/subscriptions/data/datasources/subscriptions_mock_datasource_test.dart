@@ -1,20 +1,106 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_mock_datasource.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
+import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
+
+import '../../../../helpers/demo_subscriptions.dart';
 
 void main() {
   final now = DateTime(2026, 11, 28, 10);
   late DemoScenarioStore store;
-  late DemoSubscriptionsRepository repo;
+  late DemoSubscriptionsRepo repo;
 
   setUp(() {
     store = DemoScenarioStore();
-    repo = DemoSubscriptionsRepository(store, () => now);
+    repo = DemoSubscriptionsRepo(store, () => now);
   });
 
   tearDown(() => repo.dispose());
+
+  group('the data source itself', () {
+    late SubscriptionsMockDataSource ds;
+    setUp(() => ds = repo.dataSource);
+
+    test('is a drop-in for the remote data source', () {
+      expect(ds, isA<SubscriptionsMockDataSource>());
+    });
+
+    test('a visitor scenario asks for the application, not the fee', () async {
+      store.value = DemoScenario.applicationRejected;
+      expect((await ds.getMe()).role, MemberRole.visitor);
+      expect((await ds.getMembershipApplication()).state, 'rejected');
+      final m = (await repo.getMembership()).tryGetSuccess()!;
+      expect(m.application, ApplicationOutcome.rejected);
+    });
+
+    test('pending approval: 36 hours left and one invoice', () async {
+      store.value = DemoScenario.pendingApproval;
+      final m = (await repo.getMembership()).tryGetSuccess()!;
+      expect(m.application, ApplicationOutcome.pending);
+      expect(m.applicationHoursLeft, 36);
+      expect(m.invoices.single.id, 'in_demo_new');
+      expect(m.startedAt, DateTime.utc(2026, 11, 27));
+    });
+
+    test('cancel remembers the reason', () async {
+      await repo.cancel(reason: CancelReason.notUsing);
+      expect(repo.lastCancelReason, CancelReason.notUsing);
+      await repo.cancel();
+      expect(repo.lastCancelReason, isNull);
+    });
+
+    test('waitlist is remembered', () async {
+      expect(ds.waitlisted, isFalse);
+      expect((await repo.joinClaudeWaitlist()).isSuccess(), isTrue);
+      expect(ds.waitlisted, isTrue);
+    });
+
+    test('a Claude account can be cancelled and kept again', () async {
+      var c = (await repo.getClaudeAccounts()).tryGetSuccess()!;
+      expect(c.byId('sub_demoE2')?.state, ClaudeAccountState.active);
+      expect(
+        (await repo.cancelClaudeAccount('sub_demoE2')).isSuccess(),
+        isTrue,
+      );
+      c = (await repo.getClaudeAccounts()).tryGetSuccess()!;
+      expect(c.byId('sub_demoE2')?.state, ClaudeAccountState.cancelling);
+      await repo.resumeClaudeAccount('sub_demoE2');
+      c = (await repo.getClaudeAccounts()).tryGetSuccess()!;
+      expect(c.byId('sub_demoE2')?.state, ClaudeAccountState.active);
+    });
+
+    test('the Claude state follows the scenario', () async {
+      store.value = DemoScenario.programmeFull;
+      expect(repo.claudeDemo.kind, DemoClaude.full);
+      final c = (await repo.getClaudeAccounts()).tryGetSuccess()!;
+      expect(c.addBlocked, ClaudeAddBlocked.programmeFull);
+      expect(c.capacityFree, 0);
+    });
+
+    test('add goes to the seats page on the chosen tier', () async {
+      final uri = (await repo.addClaudeAccount(
+        ClaudeTier.premium,
+      )).tryGetSuccess();
+      expect(
+        uri.toString(),
+        'https://claude.multitecua.com/?lang=es&tier=premium',
+      );
+    });
+
+    test('the profile is the demo member', () async {
+      final p = (await repo.getProfile()).tryGetSuccess()!;
+      expect(p.fullName, 'Lucía Martín');
+      expect(p.memberNumber, 1042);
+      expect(p.photoUrl, 'asset:assets/pngs/avatar_demo.png');
+      expect(p.changePhotoUrl, 'https://myaccount.google.com/personal-info');
+    });
+  });
 
   const expectedState = {
     DemoScenario.active: MembershipState.active,

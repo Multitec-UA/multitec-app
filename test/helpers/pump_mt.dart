@@ -15,7 +15,6 @@ import 'package:multitec_app/features/settings/domain/entities/language_preferen
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_account_usecase.dart';
@@ -36,6 +35,10 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 // ignore: depend_on_referenced_packages
 import 'package:provider/single_child_widget.dart';
+
+import 'demo_subscriptions.dart';
+
+export 'demo_subscriptions.dart';
 
 /// "Today" of every widget test: 28 Nov 2026.
 final DateTime testNow = DateTime(2026, 11, 28, 10);
@@ -114,7 +117,7 @@ class FakeSettingsRepository implements SettingsRepository {
 class TestKit {
   TestKit(DemoScenario scenario) {
     store = DemoScenarioStore(initial: scenario);
-    repo = DemoSubscriptionsRepository(store, testClock);
+    repo = DemoSubscriptionsRepo(store, testClock);
     subscriptions = SubscriptionsCubit(
       getProfile: GetProfileUseCase(repo),
       getMembership: GetMembershipUseCase(repo),
@@ -124,7 +127,7 @@ class TestKit {
   }
 
   late final DemoScenarioStore store;
-  late final DemoSubscriptionsRepository repo;
+  late final DemoSubscriptionsRepo repo;
   late final SubscriptionsCubit subscriptions;
 
   RenewalCubit renewal() =>

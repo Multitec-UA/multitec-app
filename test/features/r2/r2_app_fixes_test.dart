@@ -38,8 +38,6 @@ import 'package:multitec_app/features/services/presentation/screens/minecraft_sc
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
@@ -81,7 +79,7 @@ class _NeverLinks implements LinksRepository {
 }
 
 /// The server's answer to a visitor: `404 {"code": "not_member"}`.
-class _VisitorPreview extends DemoSubscriptionsRepository {
+class _VisitorPreview extends DemoSubscriptionsRepo {
   _VisitorPreview()
     : super(DemoScenarioStore(initial: DemoScenario.notMember), testClock);
 
@@ -319,7 +317,7 @@ void main() {
   testWidgets('band buttons stack when "Añadir cuenta" cannot fit', (
     tester,
   ) async {
-    final c = DemoClaudeAccounts(DemoClaude.premium).build(testNow);
+    final c = DemoClaudeAccounts(DemoClaude.premium).build(testNow).toDomain();
     Future<void> pump() => tester.pumpMt(
       Scaffold(
         body: ClaudeBandActions(claude: c, nav: ClaudeNav.none()),
@@ -550,7 +548,7 @@ void main() {
           requestOptions: RequestOptions(path: '/v1/membership/resume'),
         );
       });
-      final repo = HttpSubscriptionsRepository(api, testClock);
+      final repo = httpSubscriptionsRepository(api, testClock);
       await repo.resumeMembership();
       expect(sent, isA<Map<String, dynamic>>());
     });

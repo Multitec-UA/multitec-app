@@ -31,7 +31,6 @@ import 'package:multitec_app/features/services/data/repositories/demo_services_r
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
@@ -70,7 +69,7 @@ double contrast(Color a, Color b) {
 }
 
 /// The profile cannot load (every API call answers 503).
-class _NoProfile extends DemoSubscriptionsRepository {
+class _NoProfile extends DemoSubscriptionsRepo {
   _NoProfile() : super(DemoScenarioStore(), testClock);
 
   @override

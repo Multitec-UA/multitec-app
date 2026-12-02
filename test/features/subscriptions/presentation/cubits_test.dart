@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
@@ -20,16 +19,17 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 
+import '../../../helpers/demo_subscriptions.dart';
 import '../data/failing_repository.dart';
 
 void main() {
   final now = DateTime(2026, 11, 28, 10);
   late DemoScenarioStore store;
-  late DemoSubscriptionsRepository repo;
+  late DemoSubscriptionsRepo repo;
 
   setUp(() {
     store = DemoScenarioStore();
-    repo = DemoSubscriptionsRepository(store, () => now);
+    repo = DemoSubscriptionsRepo(store, () => now);
   });
 
   tearDown(() => repo.dispose());

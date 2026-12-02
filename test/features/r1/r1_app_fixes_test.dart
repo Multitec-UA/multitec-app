@@ -22,7 +22,7 @@ import 'package:multitec_app/features/notifications/presentation/screens/notific
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/payment_page_dtos.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
@@ -209,22 +209,19 @@ void main() {
   group('Stripe redirect answers (brief)', () {
     test('redirectOf reads {action: redirect, url}', () {
       expect(
-        HttpSubscriptionsRepository.redirectOf({
+        RedirectDto.fromData({
           'action': 'redirect',
           'url': 'https://billing.stripe.com/p/session/x',
-        })?.host,
+        }).toDomain()?.host,
         'billing.stripe.com',
       );
+      expect(RedirectDto.fromData({'action': 'done'}).toDomain(), isNull);
+      expect(RedirectDto.fromData(null).toDomain(), isNull);
       expect(
-        HttpSubscriptionsRepository.redirectOf({'action': 'done'}),
-        isNull,
-      );
-      expect(HttpSubscriptionsRepository.redirectOf(null), isNull);
-      expect(
-        () => HttpSubscriptionsRepository.redirectOf({
+        () => RedirectDto.fromData({
           'action': 'redirect',
           'url': 'http://evil.example',
-        }),
+        }).toDomain(),
         throwsFormatException,
       );
     });

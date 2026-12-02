@@ -12,7 +12,8 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/exceptions/failure_mapper.dart';
 import 'package:multitec_app/core/network/network_service.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/payment_page_dtos.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
@@ -57,7 +58,7 @@ void main() {
   group('repository', () {
     test('the profile is a visitor, and no action is switched on', () async {
       final features = ServerFeatures.none();
-      final repo = HttpSubscriptionsRepository(
+      final repo = httpSubscriptionsRepository(
         notMemberApi(),
         testClock,
         features: features,
@@ -69,7 +70,7 @@ void main() {
     });
 
     test('the fee is "not a member", with no application', () async {
-      final repo = HttpSubscriptionsRepository(notMemberApi(), testClock);
+      final repo = httpSubscriptionsRepository(notMemberApi(), testClock);
       final m = (await repo.getMembership()).tryGetSuccess();
       expect(m, isNotNull);
       expect(m!.state, MembershipState.notMember);
@@ -77,7 +78,7 @@ void main() {
     });
 
     test('Claude: no accounts, blocked because not a member', () async {
-      final repo = HttpSubscriptionsRepository(notMemberApi(), testClock);
+      final repo = httpSubscriptionsRepository(notMemberApi(), testClock);
       final c = (await repo.getClaudeAccounts()).tryGetSuccess();
       expect(c, isNotNull);
       expect(c!.accounts, isEmpty);
@@ -86,7 +87,7 @@ void main() {
     });
 
     test('any other 403 is still an error', () async {
-      final repo = HttpSubscriptionsRepository(
+      final repo = httpSubscriptionsRepository(
         notMemberApi(code: 'forbidden'),
         testClock,
       );
@@ -97,11 +98,11 @@ void main() {
 
     test('isNotMember wants the status AND the code', () {
       expect(
-        HttpSubscriptionsRepository.isNotMember(refused('/v1/me')),
+        SubscriptionsRemoteDataSource.isNotMember(refused('/v1/me')),
         isTrue,
       );
       expect(
-        HttpSubscriptionsRepository.isNotMember(
+        SubscriptionsRemoteDataSource.isNotMember(
           refused('/v1/me', code: 'forbidden'),
         ),
         isFalse,
@@ -116,13 +117,16 @@ void main() {
           data: {'code': 'not_member'},
         ),
       );
-      expect(HttpSubscriptionsRepository.isNotMember(notFound), isFalse);
-      expect(HttpSubscriptionsRepository.isNotMember(StateError('x')), isFalse);
+      expect(SubscriptionsRemoteDataSource.isNotMember(notFound), isFalse);
+      expect(
+        SubscriptionsRemoteDataSource.isNotMember(StateError('x')),
+        isFalse,
+      );
     });
   });
 
   testWidgets('Planes shows the visitor screen, not an error', (tester) async {
-    final repo = HttpSubscriptionsRepository(notMemberApi(), testClock);
+    final repo = httpSubscriptionsRepository(notMemberApi(), testClock);
     final cubit = SubscriptionsCubit(
       getProfile: GetProfileUseCase(repo),
       getMembership: GetMembershipUseCase(repo),
@@ -207,7 +211,7 @@ void main() {
         (ClaudeTier.standard, 'standard'),
         (ClaudeTier.premium, 'premium'),
       ]) {
-        final repo = HttpSubscriptionsRepository(
+        final repo = httpSubscriptionsRepository(
           seatsApi('https://claude.multitecua.com/?lang=es'),
           testClock,
         );
@@ -220,7 +224,7 @@ void main() {
     });
 
     test("the server's own tier is kept", () async {
-      final repo = HttpSubscriptionsRepository(
+      final repo = httpSubscriptionsRepository(
         seatsApi('https://claude.multitecua.com/?lang=es&tier=standard'),
         testClock,
       );
@@ -232,10 +236,7 @@ void main() {
 
     test('another page is not touched', () {
       final stripe = Uri.parse('https://checkout.stripe.com/c/pay/cs_x');
-      expect(
-        HttpSubscriptionsRepository.withSeatsTier(stripe, ClaudeTier.standard),
-        stripe,
-      );
+      expect(CheckoutDto.withSeatsTier(stripe, ClaudeTier.standard), stripe);
     });
   });
 }

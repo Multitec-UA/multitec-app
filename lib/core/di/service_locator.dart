@@ -53,9 +53,10 @@ import 'package:multitec_app/features/settings/data/repositories/settings_reposi
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
+import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_mock_datasource.dart';
+import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/data/repositories/subscriptions_repository_impl.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
@@ -211,27 +212,33 @@ Future<void> serviceLocatorSetUp() async {
       languageCode: () => locator<LocaleCubit>().state?.languageCode ?? 'es',
     ),
   );
-  if (Environment.hasMtApi) {
-    locator.registerLazySingleton<SubscriptionsRepository>(
-      () => HttpSubscriptionsRepository(
-        locator<MtApiClient>(),
-        locator<Clock>(),
-        features: locator<ServerFeatures>(),
-        // The phone shows its own Google photo (Firebase `photoURL`); the web
-        // build uses the server's same-origin copy (S-10).
-        devicePhoto: kIsWeb || Environment.webIap
-            ? null
-            : () => FirebaseAuth.instance.currentUser?.photoURL,
-      ),
-    );
-  } else {
-    locator.registerLazySingleton<SubscriptionsRepository>(
-      () => DemoSubscriptionsRepository(
-        locator<DemoScenarioStore>(),
-        locator<Clock>(),
-      ),
-    );
-  }
+  // Datasources: the real mt-app-api, or the demo scenarios without it.
+  locator.registerLazySingleton<SubscriptionsRemoteDataSource>(
+    () => Environment.hasMtApi
+        ? SubscriptionsRemoteDataSource(
+            locator<MtApiClient>(),
+            locator<Clock>(),
+            features: locator<ServerFeatures>(),
+          )
+        : SubscriptionsMockDataSource(
+            locator<DemoScenarioStore>(),
+            locator<Clock>(),
+          ),
+  );
+
+  // Repository
+  locator.registerLazySingleton<SubscriptionsRepository>(
+    () => SubscriptionsRepositoryImpl(
+      locator<SubscriptionsRemoteDataSource>(),
+      locator<Clock>(),
+      // The phone shows its own Google photo (Firebase `photoURL`); the web
+      // build uses the server's same-origin copy (S-10), and the demo its
+      // own picture.
+      devicePhoto: !Environment.hasMtApi || kIsWeb || Environment.webIap
+          ? null
+          : () => FirebaseAuth.instance.currentUser?.photoURL,
+    ),
+  );
   locator.registerFactory(
     () => GetProfileUseCase(locator<SubscriptionsRepository>()),
   );

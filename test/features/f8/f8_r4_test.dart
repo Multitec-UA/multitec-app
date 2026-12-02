@@ -17,7 +17,6 @@ import 'package:multitec_app/features/announcements/domain/repositories/announce
 import 'package:multitec_app/features/events/data/repositories/demo_events_repository.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
@@ -48,7 +47,7 @@ Widget app(Widget home, {ThemeData? theme}) => MaterialApp(
 );
 
 /// An active member whose "add account" is blocked for [why].
-class _Blocked extends DemoSubscriptionsRepository {
+class _Blocked extends DemoSubscriptionsRepo {
   _Blocked(this.why) : super(DemoScenarioStore(), testClock);
 
   final ClaudeAddBlocked why;

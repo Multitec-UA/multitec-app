@@ -14,7 +14,7 @@ import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accoun
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/data/repositories/subscriptions_repository_impl.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_manage_screen.dart';
@@ -99,7 +99,7 @@ Map<String, dynamic> contractJson() => {
 void main() {
   group('GET /claude/seats parsing', () {
     test('reads every account with its own espacio and day', () {
-      final c = ClaudeAccountsDto.fromJson(contractJson());
+      final c = ClaudeAccountsDto.fromJson(contractJson()).toDomain();
       expect(c.count, 2);
       expect(c.accounts.first.workspace.name, 'MultitecUA');
       expect(c.accounts.first.nextChargeDate, DateTime(2026, 12, 28));
@@ -138,7 +138,7 @@ void main() {
             'free_start': false,
           },
         },
-      });
+      }).toDomain();
       expect(c.isEmpty, isTrue);
       expect(c.nextWorkspace?.chargeDay, 28);
       expect(c.firstCharge[ClaudeTier.premium]?.amountCents, 4350);
@@ -146,7 +146,10 @@ void main() {
     });
 
     test('garbage never throws', () {
-      final c = ClaudeAccountsDto.fromJson({'seats': 'x', 'upcoming': 3});
+      final c = ClaudeAccountsDto.fromJson({
+        'seats': 'x',
+        'upcoming': 3,
+      }).toDomain();
       expect(c.isEmpty, isTrue);
       expect(c.monthTotalCents, 0);
     });
@@ -340,7 +343,9 @@ void main() {
   testWidgets('one account but no espacio left: no "one in each" claim', (
     tester,
   ) async {
-    final one = DemoClaudeAccounts(DemoClaude.premium).build(testNow);
+    final one = DemoClaudeAccounts(
+      DemoClaude.premium,
+    ).build(testNow).toDomain();
     final blocked = ClaudeAccounts(
       accounts: one.accounts,
       monthTotalCents: one.monthTotalCents,
@@ -473,10 +478,10 @@ void main() {
 
   group('per-account actions over HTTP', () {
     late _Api api;
-    late HttpSubscriptionsRepository repo;
+    late SubscriptionsRepositoryImpl repo;
     setUp(() {
       api = _Api();
-      repo = HttpSubscriptionsRepository(api, testClock);
+      repo = httpSubscriptionsRepository(api, testClock);
     });
 
     test('cancel goes to that account only', () async {

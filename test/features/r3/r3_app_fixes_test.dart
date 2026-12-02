@@ -20,7 +20,6 @@ import 'package:multitec_app/features/services/presentation/screens/minecraft_sc
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
@@ -36,7 +35,7 @@ import '../../helpers/pump_mt.dart';
 
 /// A domain account that is in no member feed, as `/me` answers it on the
 /// web: role visitor, no name; `/claude/seats` says `not_member`.
-class _WebVisitor extends DemoSubscriptionsRepository {
+class _WebVisitor extends DemoSubscriptionsRepo {
   _WebVisitor()
     : super(DemoScenarioStore(initial: DemoScenario.notMember), testClock);
 

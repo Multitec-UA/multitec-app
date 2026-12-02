@@ -16,7 +16,6 @@ import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 import 'package:multitec_app/features/notifications/data/repositories/http_notifications_repository.dart';
 import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../helpers/pump_mt.dart';
@@ -93,7 +92,7 @@ void main() {
 
     test('/v1/me updates the store', () async {
       final features = ServerFeatures.none();
-      final repo = HttpSubscriptionsRepository(
+      final repo = httpSubscriptionsRepository(
         api({
           '/v1/me': {
             'role': 'socio',
