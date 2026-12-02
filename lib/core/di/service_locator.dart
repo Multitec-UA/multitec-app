@@ -290,6 +290,8 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
         locator<MtApiClient>(),
         locator<Clock>(),
         features: locator<ServerFeatures>(),
+        // Money and seats are never answered from the device.
+        readOptions: locator<MtApiCache>().networkOnly,
         // The phone shows its own Google photo (Firebase `photoURL`); the web
         // build uses the server's same-origin copy (S-10).
         devicePhoto: kIsWeb || Environment.webIap

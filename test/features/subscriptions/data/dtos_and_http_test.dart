@@ -117,6 +117,26 @@ void main() {
       expect(m.state, MembershipState.expiring);
     });
 
+    test('every read carries the options given for reads', () async {
+      final fresh = Options(extra: {'fresh': true});
+      repo = HttpSubscriptionsRepository(api, () => now, readOptions: fresh);
+      when(() => api.get<dynamic>('/v1/me', options: fresh)).thenAnswer(
+        (_) async =>
+            ok({'role': 'socio', 'member_until': '2026-12-10'}, '/v1/me'),
+      );
+      when(() => api.get<dynamic>('/v1/membership', options: fresh)).thenAnswer(
+        (_) async => ok({'cancel_at_period_end': true}, '/v1/membership'),
+      );
+
+      final m = (await repo.getMembership()).tryGetSuccess()!;
+
+      expect(m.state, MembershipState.expiring);
+      verify(() => api.get<dynamic>('/v1/me', options: fresh)).called(1);
+      verify(
+        () => api.get<dynamic>('/v1/membership', options: fresh),
+      ).called(1);
+    });
+
     test('a visitor reads the application endpoint instead', () async {
       when(
         () => api.get<dynamic>('/v1/me'),
