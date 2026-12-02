@@ -3,7 +3,7 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
-import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_state.dart';
 
 /// The Cloud (Autodespliegue) apps: a bottom sheet on a phone, a centred
 /// dialog on a desktop.

@@ -15,9 +15,6 @@ import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.d
 import 'package:multitec_app/features/subscriptions/domain/entities/application_outcome.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
-export 'package:multitec_app/features/me/presentation/widgets/yo/member_card.dart'
-    show MemberCard;
-
 class YoNavigation {
   const YoNavigation({
     required this.fee,

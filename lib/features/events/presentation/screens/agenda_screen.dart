@@ -14,9 +14,6 @@ import 'package:multitec_app/features/events/presentation/cubits/agenda_state.da
 import 'package:multitec_app/features/events/presentation/widgets/agenda/event_card.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 
-export 'package:multitec_app/features/events/presentation/widgets/agenda/event_card.dart'
-    show EventCard;
-
 /// Mockup 11: what is coming. Filters, event cards, one action each.
 class AgendaScreen extends StatefulWidget {
   const AgendaScreen({

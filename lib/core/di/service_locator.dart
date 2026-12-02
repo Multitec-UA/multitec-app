@@ -60,11 +60,18 @@ import 'package:multitec_app/features/services/data/datasources/services_mock_da
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
 import 'package:multitec_app/features/services/data/repositories/services_repository_impl.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
+import 'package:multitec_app/features/services/domain/usecases/allow_minecraft_ip_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_cloud_apps_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_minecraft_status_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_service_highlights_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/remove_minecraft_ip_usecase.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
 import 'package:multitec_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_notification_prefs_usecase.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_mock_datasource.dart';
@@ -417,19 +424,39 @@ Future<void> serviceLocatorSetUp() async {
     ..registerFactory(
       () => AnnouncementsCubit(locator<GetAnnouncementsUseCase>()),
     );
-  locator.registerFactory(
-    () => ServicesCubit(
-      services: locator<ServicesRepository>(),
-      links: locator<LinksRepository>(),
-      clock: locator<Clock>(),
-      storage: locator<LocalStorageService>(),
-    ),
-  );
-  locator.registerFactory(
-    () => MinecraftCubit(locator<ServicesRepository>(), locator<Clock>()),
-  );
   locator
     ..registerFactory(() => GetLinksUseCase(locator<LinksRepository>()))
+    ..registerFactory(
+      () => GetMinecraftStatusUseCase(locator<ServicesRepository>()),
+    )
+    ..registerFactory(
+      () => AllowMinecraftIpUseCase(locator<ServicesRepository>()),
+    )
+    ..registerFactory(
+      () => RemoveMinecraftIpUseCase(locator<ServicesRepository>()),
+    )
+    ..registerFactory(() => GetCloudAppsUseCase(locator<ServicesRepository>()))
+    ..registerFactory(
+      () => GetServiceHighlightsUseCase(locator<ServicesRepository>()),
+    )
+    ..registerFactory(
+      () => ServicesCubit(
+        getMinecraftStatus: locator<GetMinecraftStatusUseCase>(),
+        getCloudApps: locator<GetCloudAppsUseCase>(),
+        getHighlights: locator<GetServiceHighlightsUseCase>(),
+        getLinks: locator<GetLinksUseCase>(),
+        clock: locator<Clock>(),
+      ),
+    )
+    ..registerFactory(
+      () => MinecraftCubit(
+        getStatus: locator<GetMinecraftStatusUseCase>(),
+        allowIp: locator<AllowMinecraftIpUseCase>(),
+        removeIp: locator<RemoveMinecraftIpUseCase>(),
+        clock: locator<Clock>(),
+      ),
+    );
+  locator
     ..registerFactory(() => GetJuntaSummaryUseCase(locator<JuntaRepository>()))
     ..registerFactory(
       () => GetPendingApprovalsUseCase(locator<JuntaRepository>()),
@@ -460,9 +487,19 @@ Future<void> serviceLocatorSetUp() async {
         clock: locator<Clock>(),
       ),
     );
-  locator.registerFactory(
-    () => NotificationPrefsCubit(locator<LocalStorageService>()),
-  );
+  locator
+    ..registerFactory(
+      () => GetNotificationPrefsUseCase(locator<SettingsRepository>()),
+    )
+    ..registerFactory(
+      () => SaveNotificationPrefsUseCase(locator<SettingsRepository>()),
+    )
+    ..registerFactory(
+      () => NotificationPrefsCubit(
+        getPrefs: locator<GetNotificationPrefsUseCase>(),
+        savePrefs: locator<SaveNotificationPrefsUseCase>(),
+      ),
+    );
 
   await locator.allReady();
 }

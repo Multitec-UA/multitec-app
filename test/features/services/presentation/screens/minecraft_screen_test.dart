@@ -33,14 +33,14 @@ Future<void> _pumpMinecraft(
   SubscriptionsCubit? subs,
   VoidCallback? onJoin,
 }) async {
-  final cubit = MinecraftCubit(_NoAccess(), testClock);
+  final cubit = minecraftCubitOn(_NoAccess());
   addTearDown(cubit.close);
   await cubit.load();
   await tester.pumpMt(
     MinecraftScreen(clock: testClock, onJoin: onJoin),
     providers: [
       BlocProvider.value(value: cubit),
-      if (subs != null) BlocProvider.value(value: subs),
+      BlocProvider.value(value: subs ?? await memberSubscriptions()),
     ],
   );
 }
@@ -49,14 +49,17 @@ void main() {
   group('Minecraft', () {
     late MinecraftCubit cubit;
     setUp(() async {
-      cubit = MinecraftCubit(DemoServicesRepo(testClock), testClock);
+      cubit = minecraftCubitOn(DemoServicesRepo(testClock));
       await cubit.load();
     });
     tearDown(() => cubit.close());
 
-    Future<void> pumpMc(WidgetTester tester) => tester.pumpMt(
+    Future<void> pumpMc(WidgetTester tester) async => tester.pumpMt(
       const MinecraftScreen(clock: testClock),
-      providers: [BlocProvider.value(value: cubit)],
+      providers: [
+        BlocProvider.value(value: cubit),
+        BlocProvider.value(value: await memberSubscriptions()),
+      ],
     );
 
     testWidgets('shows addresses, access and 2 de 10', (tester) async {
@@ -127,12 +130,15 @@ void main() {
   testWidgets('Minecraft counts calendar days, as the portal does', (
     tester,
   ) async {
-    final cubit = MinecraftCubit(DemoServicesRepo(testClock), testClock);
+    final cubit = minecraftCubitOn(DemoServicesRepo(testClock));
     addTearDown(cubit.close);
     await cubit.load();
     await tester.pumpMt(
       const MinecraftScreen(clock: testClock),
-      providers: [BlocProvider.value(value: cubit)],
+      providers: [
+        BlocProvider.value(value: cubit),
+        BlocProvider.value(value: await memberSubscriptions()),
+      ],
     );
     // The demo access ends 312 calendar days after today (a date, 00:00).
     await tester.scrollTo(find.textContaining('Tu acceso vale'));

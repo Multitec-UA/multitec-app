@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/preferences/local_storage_keys.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/me/presentation/widgets/help_sheet.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
@@ -39,7 +38,9 @@ void main() {
           BlocProvider.value(value: notifications),
           BlocProvider.value(value: theme),
           BlocProvider.value(value: locale),
-          BlocProvider(create: (_) => NotificationPrefsCubit(MemoryStorage())),
+          BlocProvider(
+            create: (_) => notificationPrefsCubitOn(MemoryStorage()),
+          ),
         ],
         child: app(
           Scaffold(
@@ -96,7 +97,7 @@ void main() {
         BlocProvider.value(value: notifications),
         BlocProvider.value(value: theme),
         BlocProvider.value(value: locale),
-        BlocProvider(create: (_) => NotificationPrefsCubit()),
+        BlocProvider(create: (_) => notificationPrefsCubitOn()),
       ],
     );
     expect(find.byType(QrImageView), findsOneWidget);
@@ -133,7 +134,7 @@ void main() {
           BlocProvider.value(value: notifications),
           BlocProvider.value(value: theme),
           BlocProvider.value(value: locale),
-          BlocProvider(create: (_) => NotificationPrefsCubit(storage)),
+          BlocProvider(create: (_) => notificationPrefsCubitOn(storage)),
         ],
       );
       return (kit, settings, storage);
@@ -239,7 +240,9 @@ void main() {
           BlocProvider.value(value: notifications),
           BlocProvider.value(value: theme),
           BlocProvider.value(value: locale),
-          BlocProvider(create: (_) => NotificationPrefsCubit(MemoryStorage())),
+          BlocProvider(
+            create: (_) => notificationPrefsCubitOn(MemoryStorage()),
+          ),
         ],
       );
     }

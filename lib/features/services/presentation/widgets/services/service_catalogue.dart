@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
+import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_state.dart';
 
 /// The sections of Servicios (S-5). "Tus suscripciones" is always first and
 /// "Junta" (board only) always last; the chips filter the three long ones.
@@ -87,18 +88,4 @@ const List<ServiceSpec> serviceCatalogue = [
     'cms' => (l10n.svCmsTitle, l10n.svCmsSub, false),
     _ => (id, null, false),
   };
-}
-
-/// "1.329" in Spanish, "1,329" in English.
-abstract final class MtFormatNumbers {
-  static String grouped(Locale locale, int n) {
-    final sep = locale.languageCode == 'es' ? '.' : ',';
-    final s = n.toString();
-    final b = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) b.write(sep);
-      b.write(s[i]);
-    }
-    return b.toString();
-  }
 }

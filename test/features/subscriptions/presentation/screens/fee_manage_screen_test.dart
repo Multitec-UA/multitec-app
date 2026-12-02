@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
@@ -71,7 +70,7 @@ void main() {
             BlocProvider.value(value: theme),
             BlocProvider.value(value: locale),
             BlocProvider(
-              create: (_) => NotificationPrefsCubit(MemoryStorage()),
+              create: (_) => notificationPrefsCubitOn(MemoryStorage()),
             ),
           ],
           child: app(

@@ -10,6 +10,7 @@ import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:multitec_app/features/events/presentation/widgets/agenda/event_card.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';

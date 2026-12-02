@@ -4,7 +4,7 @@ import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
-import 'package:multitec_app/features/settings/presentation/screens/help_and_feedback_screen.dart';
+import 'package:multitec_app/features/me/presentation/widgets/feedback_mail.dart';
 
 /// Members' guides, the second choice of "Ayuda y sugerencias".
 final Uri helpGuidesUrl = Uri.parse('https://info.multitecua.com/');

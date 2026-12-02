@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/constants/environment.dart';
+import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
@@ -19,13 +22,27 @@ import 'package:multitec_app/features/junta/domain/usecases/get_service_health_u
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
 import 'package:multitec_app/features/links/domain/usecases/get_links_usecase.dart';
+import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/domain/usecases/get_notifications_usecase.dart';
 import 'package:multitec_app/features/notifications/domain/usecases/mark_all_notifications_read_usecase.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
+import 'package:multitec_app/features/services/domain/usecases/allow_minecraft_ip_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_cloud_apps_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_minecraft_status_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/get_service_highlights_usecase.dart';
+import 'package:multitec_app/features/services/domain/usecases/remove_minecraft_ip_usecase.dart';
+import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
+import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
+import 'package:multitec_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
+import 'package:multitec_app/features/settings/domain/entities/notification_prefs.dart';
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_notification_prefs_usecase.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
@@ -115,6 +132,46 @@ ClaudeAccountsCubit claudeAccountsCubit(SubscriptionsRepository repo) {
   return cubit;
 }
 
+/// The Minecraft page on [repo], wired through its use cases.
+MinecraftCubit minecraftCubitOn(
+  ServicesRepository repo, [
+  Clock clock = testClock,
+]) => MinecraftCubit(
+  getStatus: GetMinecraftStatusUseCase(repo),
+  allowIp: AllowMinecraftIpUseCase(repo),
+  removeIp: RemoveMinecraftIpUseCase(repo),
+  clock: clock,
+);
+
+/// The Servicios tab on [services] and [links], wired through its use cases.
+ServicesCubit servicesCubitOn(
+  ServicesRepository services,
+  LinksRepository links, {
+  Clock clock = testClock,
+  bool cloud = Environment.cloudEnabled,
+}) => ServicesCubit(
+  getMinecraftStatus: GetMinecraftStatusUseCase(services),
+  getCloudApps: GetCloudAppsUseCase(services),
+  getHighlights: GetServiceHighlightsUseCase(services),
+  getLinks: GetLinksUseCase(links),
+  clock: clock,
+  cloud: cloud,
+);
+
+/// The notification switches of Yo saved in [storage] (a fresh in-memory
+/// one by default), through the real settings repository.
+NotificationPrefsCubit notificationPrefsCubitOn([
+  LocalStorageService? storage,
+]) {
+  final repo = SettingsRepositoryImpl(
+    SettingsLocalDataSource(storage ?? MemoryStorage()),
+  );
+  return NotificationPrefsCubit(
+    getPrefs: GetNotificationPrefsUseCase(repo),
+    savePrefs: SaveNotificationPrefsUseCase(repo),
+  );
+}
+
 /// In-memory device storage.
 class MemoryStorage implements LocalStorageService {
   final Map<String, String> data = {};
@@ -156,6 +213,20 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveThemeMode(ThemePreference m) async =>
       mode = ThemeMode.values.byName(m.name);
+
+  NotificationPrefs prefs = const NotificationPrefs();
+
+  @override
+  Future<Result<NotificationPrefs, Failure>> getNotificationPrefs() async =>
+      Success(prefs);
+
+  @override
+  Future<Result<Unit, Failure>> saveNotificationPrefs(
+    NotificationPrefs p,
+  ) async {
+    prefs = p;
+    return const Success(unit);
+  }
 }
 
 /// Everything the subscription screens need, built on the demo repository.
@@ -195,6 +266,15 @@ class TestKit {
 /// The kit's subscriptions cubit as a provider for the screen under test.
 BlocProvider<SubscriptionsCubit> subscriptionsProvider(TestKit kit) =>
     BlocProvider<SubscriptionsCubit>.value(value: kit.subscriptions);
+
+/// A member's subscriptions cubit, already loaded, for screens that read the
+/// caller's role.
+Future<SubscriptionsCubit> memberSubscriptions() async {
+  final kit = TestKit(DemoScenario.active);
+  addTearDown(kit.dispose);
+  await kit.subscriptions.load();
+  return kit.subscriptions;
+}
 
 extension PumpMt on WidgetTester {
   /// Scrolls the page (the first scrollable) until [finder] is on screen.

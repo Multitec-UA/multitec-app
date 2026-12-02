@@ -8,8 +8,10 @@ import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
+import 'package:multitec_app/core/utils/fold_accents.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_state.dart';
 import 'package:multitec_app/features/services/presentation/widgets/services/cloud_apps_sheet.dart';
 import 'package:multitec_app/features/services/presentation/widgets/services/service_catalogue.dart';
 import 'package:multitec_app/features/services/presentation/widgets/services/services_desktop_grid.dart';
@@ -17,9 +19,6 @@ import 'package:multitec_app/features/services/presentation/widgets/services/ser
 import 'package:multitec_app/features/services/presentation/widgets/services/services_subscriptions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
-
-export 'package:multitec_app/features/services/presentation/widgets/services/service_catalogue.dart'
-    show MtFormatNumbers, ServiceGroup, ServiceSpec, serviceCatalogue;
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({
@@ -77,13 +76,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
     ];
   }
 
-  static String _fold(String s) => s
-      .toLowerCase()
-      .replaceAll(RegExp('[áà]'), 'a')
-      .replaceAll(RegExp('[éè]'), 'e')
-      .replaceAll(RegExp('[íì]'), 'i')
-      .replaceAll(RegExp('[óò]'), 'o')
-      .replaceAll(RegExp('[úùü]'), 'u');
+  /// The service's title and subtitle, as the search compares them.
+  String _searchText(AppLocalizations l10n, ServicesState s, String id) {
+    final (title, sub, _) = _texts(l10n, s, id);
+    return foldAccents('$title ${sub ?? ''}');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,14 +94,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
         final now = widget.clock();
         final isBoard = subs.profile?.role.isBoard ?? false;
         final visible = _visible(s, isBoard);
-        final q = _fold(s.query.trim());
+        final q = foldAccents(s.query.trim());
         final items = [
           for (final (spec, link) in visible)
-            if (q.isEmpty ||
-                _fold(
-                  '${_texts(l10n, s, spec.id).$1} '
-                  '${_texts(l10n, s, spec.id).$2 ?? ''}',
-                ).contains(q))
+            if (q.isEmpty || _searchText(l10n, s, spec.id).contains(q))
               (spec, link),
         ];
         // The count is only known once the list is in (R2-7).

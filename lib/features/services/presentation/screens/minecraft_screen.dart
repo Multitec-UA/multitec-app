@@ -9,6 +9,7 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/services/presentation/cubits/minecraft_state.dart';
 import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_access_cards.dart';
 import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_ip_row.dart';
 import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_server_card.dart';
@@ -199,28 +200,23 @@ class MinecraftScreen extends StatelessWidget {
   }
 }
 
-/// The caller's role as this screen needs it: `member` is null when there is
-/// no profile source (tests), `pending` while the profile is still loading. A
-/// deep link to /minecraft may arrive before anything loaded the profile, so
-/// it asks for it after the first frame.
+/// The caller's role as this screen needs it: `pending` while the profile is
+/// still loading. A deep link to /minecraft may arrive before anything loaded
+/// the profile, so it asks for it after the first frame.
 ({bool? member, bool pending}) _role(BuildContext context) {
-  try {
-    final subs = context.read<SubscriptionsCubit>();
-    if (subs.state.status.isInitial) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (subs.state.status.isInitial) subs.load();
-      });
-    }
-    final member = context.select<SubscriptionsCubit, bool?>(
-      (c) => c.state.profile?.role.isMember,
-    );
-    final loading = context.select<SubscriptionsCubit, bool>(
-      (c) => c.state.status.isInitial || c.state.status.isLoading,
-    );
-    return (member: member, pending: member == null && loading);
-  } on ProviderNotFoundException {
-    return (member: null, pending: false);
+  final subs = context.read<SubscriptionsCubit>();
+  if (subs.state.status.isInitial) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (subs.state.status.isInitial) subs.load();
+    });
   }
+  final member = context.select<SubscriptionsCubit, bool?>(
+    (c) => c.state.profile?.role.isMember,
+  );
+  final loading = context.select<SubscriptionsCubit, bool>(
+    (c) => c.state.status.isInitial || c.state.status.isLoading,
+  );
+  return (member: member, pending: member == null && loading);
 }
 
 final Uri _minecraftPage = Uri.parse('https://minecraft.multitecua.com/');

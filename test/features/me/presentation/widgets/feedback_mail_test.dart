@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:multitec_app/features/settings/presentation/screens/help_and_feedback_screen.dart';
+import 'package:multitec_app/features/me/presentation/widgets/feedback_mail.dart';
 
 Map<String, dynamic> _arb(String lang) =>
     jsonDecode(File('lib/core/l10n/arb/app_$lang.arb').readAsStringSync())

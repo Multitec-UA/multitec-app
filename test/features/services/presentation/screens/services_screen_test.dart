@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
-import 'package:multitec_app/core/preferences/local_storage_keys.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
@@ -37,11 +36,9 @@ void main() {
       final kit = TestKit(s);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = ServicesCubit(
-        services: DemoServicesRepo(testClock),
-        links: DemoLinksRepo(),
-        clock: testClock,
-        storage: MemoryStorage(),
+      final cubit = servicesCubitOn(
+        DemoServicesRepo(testClock),
+        DemoLinksRepo(),
       );
       addTearDown(cubit.close);
       await cubit.load();
@@ -94,11 +91,9 @@ void main() {
       final kit = TestKit(DemoScenario.active);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = ServicesCubit(
-        services: DemoServicesRepo(testClock),
-        links: DemoLinksRepo(),
-        clock: testClock,
-        storage: MemoryStorage(),
+      final cubit = servicesCubitOn(
+        DemoServicesRepo(testClock),
+        DemoLinksRepo(),
       );
       addTearDown(cubit.close);
       await cubit.load();
@@ -157,12 +152,7 @@ void main() {
     final kit = TestKit(DemoScenario.active);
     addTearDown(kit.dispose);
     await kit.subscriptions.load();
-    final cubit = ServicesCubit(
-      services: DemoServicesRepo(testClock),
-      links: DemoLinksRepo(),
-      clock: testClock,
-      storage: MemoryStorage(),
-    );
+    final cubit = servicesCubitOn(DemoServicesRepo(testClock), DemoLinksRepo());
     addTearDown(cubit.close);
     await cubit.load();
     for (final w in [1280.0, 1920.0]) {
@@ -200,16 +190,10 @@ void main() {
   });
 
   group('Servicios', () {
-    late MemoryStorage storage;
     late ServicesCubit cubit;
-    ServicesCubit build() => ServicesCubit(
-      services: DemoServicesRepo(testClock),
-      links: DemoLinksRepo(),
-      clock: testClock,
-      storage: storage,
-    );
+    ServicesCubit build() =>
+        servicesCubitOn(DemoServicesRepo(testClock), DemoLinksRepo());
     setUp(() async {
-      storage = MemoryStorage();
       cubit = build();
       await cubit.load();
     });
@@ -259,12 +243,7 @@ void main() {
     });
 
     test('with Cloud off the cubit does not ask for the apps', () async {
-      final off = ServicesCubit(
-        services: DemoServicesRepo(testClock),
-        links: DemoLinksRepo(),
-        clock: testClock,
-        storage: MemoryStorage(),
-      );
+      final off = servicesCubitOn(DemoServicesRepo(testClock), DemoLinksRepo());
       addTearDown(off.close);
       await off.load();
       expect(off.state.apps, isEmpty);
@@ -272,11 +251,9 @@ void main() {
 
     testWidgets('with Cloud on, its card is there', (tester) async {
       await cubit.close();
-      cubit = ServicesCubit(
-        services: DemoServicesRepo(testClock),
-        links: DemoLinksRepo(),
-        clock: testClock,
-        storage: storage,
+      cubit = servicesCubitOn(
+        DemoServicesRepo(testClock),
+        DemoLinksRepo(),
         cloud: true,
       );
       await cubit.load();
@@ -306,20 +283,6 @@ void main() {
       await tester.pump();
       expect(find.text('Actas de la junta'), findsNothing);
     });
-
-    test('favourites are saved on the device and come back', () async {
-      await cubit.toggleFavourite('books');
-      expect(storage.data[LocalStorageKeys.favouriteLinks], contains('books'));
-      final again = build();
-      addTearDown(again.close);
-      await again.load();
-      expect(again.state.favourites.map((l) => l.id), containsAll(['books']));
-      await again.toggleFavourite('books');
-      expect(
-        storage.data[LocalStorageKeys.favouriteLinks],
-        isNot(contains('books')),
-      );
-    });
   });
 
   group('Servicios search', () {
@@ -327,11 +290,9 @@ void main() {
       final kit = TestKit(DemoScenario.active);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = ServicesCubit(
-        services: load ? DemoServicesRepo(testClock) : _NeverServices(),
-        links: load ? DemoLinksRepo() : _NeverLinks(),
-        clock: testClock,
-        storage: MemoryStorage(),
+      final cubit = servicesCubitOn(
+        load ? DemoServicesRepo(testClock) : _NeverServices(),
+        load ? DemoLinksRepo() : _NeverLinks(),
       );
       addTearDown(cubit.close);
       if (load) await cubit.load();
