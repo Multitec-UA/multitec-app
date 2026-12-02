@@ -20,10 +20,7 @@ Future<Result<T, Failure>> guardAsync<T>(
 }
 
 /// Versión síncrona (útil en cache/parsing local)
-Result<T, Failure> guardSync<T>(
-  T Function() operation, {
-  String? hint,
-}) {
+Result<T, Failure> guardSync<T>(T Function() operation, {String? hint}) {
   try {
     final value = operation();
     return Success(value);

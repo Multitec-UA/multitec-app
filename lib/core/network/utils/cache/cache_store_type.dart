@@ -1,4 +1,1 @@
-enum CacheStoreType {
-  hive,
-  memory,
-}
+enum CacheStoreType { hive, memory }
