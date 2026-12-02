@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/network/interceptors/language_interceptor.dart';
+import 'package:multitec_app/core/l10n/locale_provider.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_wide_frame.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
@@ -39,7 +39,7 @@ class App extends StatelessWidget {
       child: BlocListener<LocaleCubit, Locale?>(
         listenWhen: (a, b) => a?.languageCode != b?.languageCode,
         listener: (context, locale) {
-          AppLanguage.code = locale?.languageCode ?? 'es';
+          locator<AppLocaleProvider>().locale = locale;
           final services = context.read<ServicesCubit>();
           if (!services.state.status.isInitial) services.load();
           final junta = context.read<JuntaCubit>();
@@ -62,7 +62,7 @@ class App extends StatelessWidget {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               // Spanish first; English when the member chose it in Settings.
-              locale: locale ?? const Locale('es'),
+              locale: locale ?? AppLocaleProvider.fallbackLocale,
               theme: themeLight,
               darkTheme: themeDark,
               // Demo only: `?theme=dark` in the address, for screenshots.

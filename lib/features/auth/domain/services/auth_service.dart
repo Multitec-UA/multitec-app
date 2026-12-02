@@ -1,12 +1,23 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:multitec_app/core/exceptions/error_reporter.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 
 class AuthService {
-  AuthService(this._authRemoteDataSource);
+  AuthService(
+    this._authRemoteDataSource, {
+    Future<void> Function()? onSignedOut,
+    ErrorReporter? reporter,
+  }) : _onSignedOut = onSignedOut,
+       _reporter = reporter ?? ErrorReporter();
 
   final FirebaseAuthDataSource _authRemoteDataSource;
+
+  /// Runs each time the session ends, whoever ended it (the member, or
+  /// Firebase after a revoked or deleted account).
+  final Future<void> Function()? _onSignedOut;
+  final ErrorReporter _reporter;
 
   final ValueNotifier<AuthenticationStatus> _statusNotifier = ValueNotifier(
     AuthenticationStatus.unknown,
@@ -63,6 +74,7 @@ class AuthService {
       } else {
         _token = null;
         status = AuthenticationStatus.unauthenticated;
+        unawaited(_runSignedOut());
       }
     });
 
@@ -71,6 +83,21 @@ class AuthService {
     _tokenSub = _authRemoteDataSource.idTokenChanges().listen((freshToken) {
       _token = freshToken;
     });
+  }
+
+  /// A cleanup that fails, in any way, must not break the auth state: the
+  /// member is signed out either way. The failure is reported, because what
+  /// the cleanup was to remove may still be on the device.
+  Future<void> _runSignedOut() async {
+    try {
+      await _onSignedOut?.call();
+    } on Object catch (error, stackTrace) {
+      _reporter.report(
+        error,
+        stackTrace: stackTrace,
+        hint: 'AuthService: cleanup after the session ended',
+      );
+    }
   }
 
   void dispose() {

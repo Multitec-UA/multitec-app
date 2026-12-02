@@ -4,7 +4,8 @@ class CacheOptions {
   CacheOptions({
     required this.storeType,
     this.policy = CachePolicy.request,
-    this.hitCacheOnErrorExcept,
+    this.hitCacheOnErrorCodes = const [],
+    this.hitCacheOnNetworkFailure = false,
     this.maxStale,
     this.priority = CachePriority.normal,
     this.cipher = false,
@@ -18,7 +19,13 @@ class CacheOptions {
 
   final CacheStoreType storeType;
   final CachePolicy policy;
-  final List<int>? hitCacheOnErrorExcept;
+
+  /// HTTP status codes that serve stale cache when the response is an error.
+  final List<int> hitCacheOnErrorCodes;
+
+  /// Serve stale cache when the request fails without a response
+  /// (timeout, connection lost).
+  final bool hitCacheOnNetworkFailure;
   final Duration? maxStale;
   final CachePriority priority;
   final bool cipher;
