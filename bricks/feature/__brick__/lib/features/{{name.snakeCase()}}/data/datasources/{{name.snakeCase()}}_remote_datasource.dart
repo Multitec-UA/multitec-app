@@ -1,6 +1,19 @@
-abstract class {{name.pascalCase()}}RemoteDataSource {
-}
+import 'package:multitec_app/core/network/apis/mt_api/mt_api_json.dart';
+import 'package:multitec_app/core/network/network_service.dart';
+import 'package:multitec_app/features/{{name.snakeCase()}}/data/dtos/{{name.snakeCase()}}_dto.dart';
 
-class {{name.pascalCase()}}RemoteDataSourceImpl implements {{name.pascalCase()}}RemoteDataSource {
-  {{name.pascalCase()}}RemoteDataSourceImpl();
+/// `GET /v1/{{name.paramCase()}}`. The only class that knows the endpoint and
+/// the JSON shape; it throws (Dio, FormatException) and never catches.
+class {{name.pascalCase()}}RemoteDataSource {
+  {{name.pascalCase()}}RemoteDataSource(this._api);
+
+  final NetworkService _api;
+
+  Future<List<{{name.pascalCase()}}Dto>> get{{name.pascalCase()}}() async => [
+    for (final json in await _api.getList(
+      '/v1/{{name.paramCase()}}',
+      '{{name.snakeCase()}}',
+    ))
+      {{name.pascalCase()}}Dto.fromJson(json),
+  ];
 }

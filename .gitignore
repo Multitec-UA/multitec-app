@@ -125,3 +125,7 @@ environment
 # Python (server/)
 __pycache__/
 .pytest_cache/
+
+# Mason (regenerated with absolute local paths on every `mason get`)
+.mason/
+mason-lock.json
