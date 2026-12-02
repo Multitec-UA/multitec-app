@@ -15,11 +15,9 @@ class SignOutUseCase {
   final DeviceDataRepository? _deviceData;
 
   Future<Result<Unit, Failure>> call() async {
-    try {
-      await _deviceData?.clear();
-    } on Object {
-      // Data that cannot be cleared must not keep the member signed in.
-    }
+    // Data that cannot be cleared must not keep the member signed in, so the
+    // cleanup's result is not waited on to decide anything.
+    await _deviceData?.clear();
     return _authRepository.signOut();
   }
 }

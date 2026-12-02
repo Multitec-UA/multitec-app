@@ -2,17 +2,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
-import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
+import 'package:multitec_app/core/network/token_source.dart';
+import 'package:multitec_app/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:multitec_app/features/auth/data/dtos/auth_user_dto.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
-import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
 
 /// Firebase stand-in: hands out `tok-<n>`; a forced refresh moves to the
 /// next number. `null` while signed out.
-class FakeTokens implements FirebaseAuthDataSource {
+class FakeTokens implements AuthRemoteDataSource {
   int version = 1;
   bool signedIn = true;
   bool failNext = false;
@@ -35,9 +35,11 @@ class FakeTokens implements FirebaseAuthDataSource {
   @override
   Future<void> signOut() async {}
   @override
-  UserDTO? getCurrentUser() => null;
+  AuthUserDto? currentUser() => null;
   @override
-  Stream<firebase_auth.User?> authStateChanges() => const Stream.empty();
+  Stream<AuthUserDto?> userChanges() => const Stream.empty();
+  @override
+  String? devicePhoto() => null;
   @override
   Stream<String?> idTokenChanges() => const Stream.empty();
 }
@@ -136,4 +138,28 @@ void main() {
     await dio.get<dynamic>('/v1/me');
     expect(api.seen, ['Bearer tok-1', 'Bearer tok-1']);
   });
+
+  test('needs only a token source, not the auth feature', () async {
+    final source = _FixedSource('tok-7');
+    final api = FakeApi({'tok-7'});
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test/api'))
+      ..httpClientAdapter = api
+      ..interceptors.add(AuthInterceptor(source));
+    await dio.get<dynamic>('/v1/me');
+    expect(api.seen, ['Bearer tok-7']);
+    expect(source.calls, [false]);
+  });
+}
+
+/// A token source with one token.
+class _FixedSource implements TokenSource {
+  _FixedSource(this.token);
+  final String token;
+  final calls = <bool>[];
+
+  @override
+  Future<String?> freshToken({bool forceRefresh = false}) async {
+    calls.add(forceRefresh);
+    return token;
+  }
 }

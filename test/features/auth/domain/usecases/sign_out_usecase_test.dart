@@ -33,7 +33,9 @@ void main() {
     });
 
     test('clears the device data and signs out', () async {
-      when(() => deviceData.clear()).thenAnswer((_) async {});
+      when(
+        () => deviceData.clear(),
+      ).thenAnswer((_) async => const Success(unit));
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Success(unit));
@@ -46,7 +48,9 @@ void main() {
     });
 
     test('signs out even if clearing the device data fails', () async {
-      when(() => deviceData.clear()).thenThrow(StateError('disk'));
+      when(() => deviceData.clear()).thenAnswer(
+        (_) async => const Error(GenericFailure(code: 'filesystem_error')),
+      );
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Success(unit));
@@ -59,7 +63,9 @@ void main() {
     });
 
     test('returns failure when sign out fails', () async {
-      when(() => deviceData.clear()).thenAnswer((_) async {});
+      when(
+        () => deviceData.clear(),
+      ).thenAnswer((_) async => const Success(unit));
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Error(tFailure));
@@ -110,9 +116,11 @@ void main() {
       expect(() => buildSignOutUseCase(l), throwsStateError);
     });
 
-    test('a cleanup that throws does not block the sign out', () async {
+    test('a cleanup that fails does not block the sign out', () async {
       final deviceData = MockDeviceDataRepository();
-      when(deviceData.clear).thenThrow(StateError('boom'));
+      when(
+        deviceData.clear,
+      ).thenAnswer((_) async => const Error(GenericFailure(code: 'boom')));
       final auth = MockAuthRepository();
       when(auth.signOut).thenAnswer((_) async => const Success(unit));
       final result = await SignOutUseCase(auth, deviceData)();

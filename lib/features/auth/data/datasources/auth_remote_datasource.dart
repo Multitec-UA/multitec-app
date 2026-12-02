@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:multitec_app/core/exceptions/app_exception.dart';
-import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
+import 'package:multitec_app/features/auth/data/dtos/auth_user_dto.dart';
 
-class FirebaseAuthDataSource {
-  FirebaseAuthDataSource({FirebaseAuth? firebaseAuth})
+/// Google sign-in through Firebase. No Firebase type leaves this class: the
+/// account comes out as an [AuthUserDto].
+class AuthRemoteDataSource {
+  AuthRemoteDataSource({FirebaseAuth? firebaseAuth})
     : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
 
   final FirebaseAuth _firebaseAuth;
@@ -39,29 +41,34 @@ class FirebaseAuthDataSource {
     await _firebaseAuth.signOut();
   }
 
-  UserDTO? getCurrentUser() {
-    final user = _firebaseAuth.currentUser;
-    if (user == null) return null;
+  /// The signed-in account, or null.
+  AuthUserDto? currentUser() => _toDto(_firebaseAuth.currentUser);
 
-    return UserDTO(
-      id: user.uid,
-      name: user.displayName ?? '',
-      email: user.email ?? '',
-      photoUrl: user.photoURL,
-    );
-  }
+  /// The account on each sign in, null on each sign out.
+  Stream<AuthUserDto?> userChanges() =>
+      _firebaseAuth.authStateChanges().map(_toDto);
 
-  // Streams to observe authentication and token changes
-  Stream<User?> authStateChanges() => _firebaseAuth.authStateChanges();
-
+  /// Each new ID token, or null when signed out.
   Stream<String?> idTokenChanges() => _firebaseAuth.idTokenChanges().asyncMap(
     (u) async => u == null ? null : await u.getIdToken(),
   );
 
-  // Helper to fetch a fresh ID token once
+  /// A fresh ID token once, or null when signed out.
   Future<String?> getIdTokenOnce({bool forceRefresh = false}) async {
     final user = _firebaseAuth.currentUser;
     if (user == null) return null;
     return user.getIdToken(forceRefresh);
   }
+
+  /// The phone's own Google photo of the signed-in account, if any.
+  String? devicePhoto() => _firebaseAuth.currentUser?.photoURL;
+
+  static AuthUserDto? _toDto(User? user) => user == null
+      ? null
+      : AuthUserDto(
+          id: user.uid,
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          photoUrl: user.photoURL,
+        );
 }

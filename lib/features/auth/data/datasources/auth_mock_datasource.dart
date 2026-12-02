@@ -1,10 +1,17 @@
 import 'dart:async';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
-import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
+import 'package:multitec_app/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:multitec_app/features/auth/data/dtos/auth_user_dto.dart';
 
-class MockAuthDataSource implements FirebaseAuthDataSource {
-  MockAuthDataSource();
+/// The demo build: one member, always signed in.
+class AuthMockDataSource implements AuthRemoteDataSource {
+  AuthMockDataSource();
+
+  static const _user = AuthUserDto(
+    id: 'mock_user_123',
+    name: 'Usuario Mock',
+    email: 'mock@example.com',
+    photoUrl: 'https://via.placeholder.com/150',
+  );
 
   @override
   Future<void> signInWithGoogle() async {
@@ -17,19 +24,12 @@ class MockAuthDataSource implements FirebaseAuthDataSource {
   }
 
   @override
-  UserDTO? getCurrentUser() {
-    return const UserDTO(
-      id: 'mock_user_123',
-      name: 'Usuario Mock',
-      email: 'mock@example.com',
-      photoUrl: 'https://via.placeholder.com/150',
-    );
-  }
+  AuthUserDto? currentUser() => _user;
 
   @override
-  Stream<firebase_auth.User?> authStateChanges() {
+  Stream<AuthUserDto?> userChanges() {
     // The mock user stays signed in: no event ever signs it out.
-    return const Stream<firebase_auth.User?>.empty();
+    return const Stream<AuthUserDto?>.empty();
   }
 
   @override
@@ -43,4 +43,7 @@ class MockAuthDataSource implements FirebaseAuthDataSource {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     return 'mock-id-token';
   }
+
+  @override
+  String? devicePhoto() => _user.photoUrl;
 }

@@ -13,7 +13,7 @@ import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
 import 'package:multitec_app/features/announcements/presentation/screens/announcement_detail_screen.dart';
-import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
+import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';

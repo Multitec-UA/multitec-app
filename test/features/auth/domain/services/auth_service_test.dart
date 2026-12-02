@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
-import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
+import 'package:multitec_app/core/network/token_source.dart';
+import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 
@@ -23,9 +24,9 @@ class _FakeAuthRepository implements AuthRepository {
   Stream<String?> idTokenChanges() => tokens.stream;
 
   @override
-  Future<String?> idToken({bool forceRefresh = false}) async {
-    if (fail) throw Exception('network');
-    return nextToken;
+  Future<Result<String?, Failure>> idToken({bool forceRefresh = false}) async {
+    if (fail) return const Error(NetworkFailure(code: 'network_error'));
+    return Success(nextToken);
   }
 
   @override
@@ -90,5 +91,21 @@ void main() {
     repo.fail = true;
     expect(await auth.freshToken(), 'tok-1');
     expect(await auth.freshToken(forceRefresh: true), isNull);
+  });
+
+  test(
+    'freshToken keeps the last token when signed out returns null',
+    () async {
+      expect(await auth.freshToken(), 'tok-1');
+      repo.nextToken = null;
+      expect(await auth.freshToken(), isNull);
+      repo.fail = true;
+      // A null answer is not a token to fall back to: the last one stays.
+      expect(await auth.freshToken(), 'tok-1');
+    },
+  );
+
+  test('is the token source of the API client', () {
+    expect(auth, isA<TokenSource>());
   });
 }

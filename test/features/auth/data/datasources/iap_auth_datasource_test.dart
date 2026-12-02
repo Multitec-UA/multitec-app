@@ -11,7 +11,8 @@ void main() {
           return true;
         },
       );
-      expect(ds.getCurrentUser(), isNotNull);
+      expect(ds.currentUser(), isNotNull);
+      expect(ds.devicePhoto(), isNull);
       expect(await ds.getIdTokenOnce(), isNull);
       await ds.signOut();
       expect(opened?.path, '/_gcp_iap/clear_login_cookie');

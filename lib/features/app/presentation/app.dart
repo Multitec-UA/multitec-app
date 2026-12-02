@@ -17,7 +17,6 @@ import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
-import 'package:multitec_app/features/user/presentation/cubits/user_cubit.dart';
 
 class App extends StatelessWidget {
   const App({required this.router, super.key});
@@ -29,7 +28,6 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => locator<UserCubit>()),
         BlocProvider(create: (_) => locator<SubscriptionsCubit>()),
         BlocProvider(create: (_) => locator<AgendaCubit>()),
         BlocProvider(create: (_) => locator<AnnouncementsCubit>()),
@@ -37,8 +35,9 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => locator<JuntaCubit>()),
         BlocProvider(create: (_) => locator<NotificationsCubit>()),
         BlocProvider(create: (_) => locator<NotificationPrefsCubit>()..init()),
-        BlocProvider(create: (_) => locator<ThemeCubit>()..init()),
-        BlocProvider(create: (_) => locator<LocaleCubit>()..init()),
+        // App-wide singletons: provided, never closed with this widget.
+        BlocProvider.value(value: locator<ThemeCubit>()),
+        BlocProvider.value(value: locator<LocaleCubit>()),
         RepositoryProvider<ServerFeatures>(
           create: (_) => locator<ServerFeatures>(),
         ),
@@ -49,7 +48,7 @@ class App extends StatelessWidget {
           ),
       ],
       // The server's own texts follow the app language (the API client reads
-      // it from LocaleCubit on each request): ask again when the member
+      // it from the settings on each request): ask again when the member
       // switches it.
       child: BlocListener<LocaleCubit, Locale?>(
         listenWhen: (a, b) => a?.languageCode != b?.languageCode,

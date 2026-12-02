@@ -35,7 +35,8 @@ class _Repo implements AuthRepository {
   Stream<String?> idTokenChanges() => const Stream.empty();
 
   @override
-  Future<String?> idToken({bool forceRefresh = false}) async => null;
+  Future<Result<String?, Failure>> idToken({bool forceRefresh = false}) async =>
+      const Success(null);
 }
 
 void main() {

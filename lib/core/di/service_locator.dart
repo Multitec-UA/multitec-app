@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:get_it/get_it.dart';
 import 'package:multitec_app/core/config/server_features.dart';
@@ -17,9 +16,9 @@ import 'package:multitec_app/features/announcements/data/repositories/announceme
 import 'package:multitec_app/features/announcements/domain/repositories/announcements_repository.dart';
 import 'package:multitec_app/features/announcements/domain/usecases/get_announcements_usecase.dart';
 import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
-import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
+import 'package:multitec_app/features/auth/data/datasources/auth_mock_datasource.dart';
+import 'package:multitec_app/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
-import 'package:multitec_app/features/auth/data/datasources/mock_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:multitec_app/features/auth/data/repositories/device_data_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
@@ -85,13 +84,16 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_a
 import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
-import 'package:multitec_app/features/user/data/repositories/user_repository_impl.dart';
-import 'package:multitec_app/features/user/domain/repositories/user_repository.dart';
-import 'package:multitec_app/features/user/presentation/cubits/user_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final locator = GetIt.instance;
-const useMocks = false;
+
+/// The language the member API answers in: the one the member chose in the
+/// app, Spanish until then. Read on every request, so a switch applies to the
+/// next call.
+@visibleForTesting
+String apiLanguageCode(SettingsRepository settings) =>
+    settings.currentLanguage?.languageCode ?? 'es';
 
 /// The sign out of this build. The IAP web build keeps nothing on the device
 /// and has no local database to open before IAP's sign-out page
@@ -138,27 +140,27 @@ Future<void> serviceLocatorSetUp() async {
     () => SettingsRepositoryImpl(locator<SettingsLocalDataSource>()),
   );
 
-  // Cubit
+  // Cubits: one for the whole app, read once when first used.
   locator.registerLazySingleton<ThemeCubit>(
-    () => ThemeCubit(locator<SettingsRepository>()),
+    () => ThemeCubit(locator<SettingsRepository>())..init(),
   );
   locator.registerLazySingleton<LocaleCubit>(
-    () => LocaleCubit(locator<SettingsRepository>()),
+    () => LocaleCubit(locator<SettingsRepository>())..init(),
   );
 
   /// Auth Feature ///
   // Datasources
-  locator.registerLazySingleton<FirebaseAuthDataSource>(
+  locator.registerLazySingleton<AuthRemoteDataSource>(
     () => Environment.webIap
         ? IapAuthDataSource()
-        : useMocks || Environment.demoMode
-        ? MockAuthDataSource()
-        : FirebaseAuthDataSource(),
+        : Environment.demoMode
+        ? AuthMockDataSource()
+        : AuthRemoteDataSource(),
   );
 
   // Repository
   locator.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(locator<FirebaseAuthDataSource>()),
+    () => AuthRepositoryImpl(locator<AuthRemoteDataSource>()),
   );
 
   // Services
@@ -175,17 +177,6 @@ Future<void> serviceLocatorSetUp() async {
   // Cubits
   locator.registerFactory(
     () => SignInCubit(locator<SignInWithGoogleUseCase>()),
-  );
-
-  /// User Feature ///
-  // Repository
-  locator.registerLazySingleton<UserRepository>(
-    () => UserRepositoryImpl(locator<FirebaseAuthDataSource>()),
-  );
-
-  // Cubits
-  locator.registerLazySingleton<UserCubit>(
-    () => UserCubit(locator<UserRepository>(), locator<AuthService>()),
   );
 
   /// Device data ///
@@ -213,9 +204,8 @@ Future<void> serviceLocatorSetUp() async {
   );
   locator.registerLazySingleton<MtApiClient>(
     () => MtApiClient(
-      authService: locator<AuthService>(),
-      // The language the member chose; Spanish until then.
-      languageCode: () => locator<LocaleCubit>().state?.languageCode ?? 'es',
+      tokens: locator<AuthService>(),
+      languageCode: () => apiLanguageCode(locator<SettingsRepository>()),
     ),
   );
   // Datasources: the real mt-app-api, or the demo scenarios without it.
@@ -242,7 +232,7 @@ Future<void> serviceLocatorSetUp() async {
       // own picture.
       devicePhoto: !Environment.hasMtApi || kIsWeb || Environment.webIap
           ? null
-          : () => FirebaseAuth.instance.currentUser?.photoURL,
+          : () => locator<AuthRemoteDataSource>().devicePhoto(),
     ),
   );
   locator.registerFactory(
@@ -440,8 +430,4 @@ Future<void> serviceLocatorSetUp() async {
   );
 
   await locator.allReady();
-}
-
-void serviceLocatorDispose() {
-  locator.reset();
 }

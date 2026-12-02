@@ -97,13 +97,18 @@ void main() {
     });
 
     group('FirebaseAuthException mapping', () {
-      test('maps email-already-in-use to EmailAlreadyInUseFailure', () {
-        final exception = FirebaseAuthException(code: 'email-already-in-use');
+      test('password-account codes are generic Firebase failures', () {
+        // Google sign-in never produces them: no failure type of their own.
+        for (final code in [
+          'email-already-in-use',
+          'weak-password',
+          'wrong-password',
+        ]) {
+          final result = mapper.map(FirebaseAuthException(code: code));
 
-        final result = mapper.map(exception);
-
-        expect(result, isA<EmailAlreadyInUseFailure>());
-        expect(result.code, 'email_already_in_use');
+          expect(result, isA<GenericFailure>());
+          expect(result.code, 'firebase_auth_error_$code');
+        }
       });
 
       test('maps invalid credentials to InvalidCredentialsFailure', () {
@@ -118,15 +123,6 @@ void main() {
         }
       });
 
-      test('maps weak-password to WeakPasswordFailure', () {
-        final exception = FirebaseAuthException(code: 'weak-password');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<WeakPasswordFailure>());
-        expect(result.code, 'weak_password');
-      });
-
       test('maps user-not-found to UserNotFoundFailure', () {
         final exception = FirebaseAuthException(code: 'user-not-found');
 
@@ -134,15 +130,6 @@ void main() {
 
         expect(result, isA<UserNotFoundFailure>());
         expect(result.code, 'user_not_found');
-      });
-
-      test('maps wrong-password to WrongPasswordFailure', () {
-        final exception = FirebaseAuthException(code: 'wrong-password');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<WrongPasswordFailure>());
-        expect(result.code, 'wrong_password');
       });
     });
 
@@ -167,22 +154,14 @@ void main() {
     });
 
     group('PlatformException mapping', () {
-      test('maps permission denied to PermissionFailure', () {
-        final exception = PlatformException(code: 'PERMISSION_DENIED');
+      test('maps a platform error to UnknownFailure', () {
+        // The app asks for no permission or location: no type for them.
+        for (final code in ['PERMISSION_DENIED', 'LOCATION_UNAVAILABLE']) {
+          final result = mapper.map(PlatformException(code: code));
 
-        final result = mapper.map(exception);
-
-        expect(result, isA<PermissionFailure>());
-        expect(result.code, 'permission_denied');
-      });
-
-      test('maps location error to LocationFailure', () {
-        final exception = PlatformException(code: 'LOCATION_UNAVAILABLE');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<LocationFailure>());
-        expect(result.code, 'location_unavailable');
+          expect(result, isA<UnknownFailure>());
+          expect(result.code, 'unknown');
+        }
       });
     });
 

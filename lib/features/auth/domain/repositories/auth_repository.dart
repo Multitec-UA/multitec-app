@@ -16,7 +16,7 @@ abstract class AuthRepository {
 
   /// An ID token for the member API, or null when signed out. The provider
   /// hands back its cached token while valid and refreshes it when expired;
-  /// [forceRefresh] skips the cache. Throws when the provider cannot be
+  /// [forceRefresh] skips the cache. A failure when the provider cannot be
   /// reached, so the caller decides the fallback.
-  Future<String?> idToken({bool forceRefresh = false});
+  Future<Result<String?, Failure>> idToken({bool forceRefresh = false});
 }

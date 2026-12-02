@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
+import 'package:multitec_app/core/network/token_source.dart';
+import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
 
-/// Who is signed in, for the router, the user cubit and the API client.
+/// Who is signed in, for the router and the API client.
 ///
 /// Pure Dart: it follows [AuthRepository]'s streams and exposes the status
 /// as a stream; the router adapts it to a `Listenable` in `core/router`.
-class AuthService {
+class AuthService implements TokenSource {
   AuthService(this._repository);
 
   final AuthRepository _repository;
@@ -36,14 +37,13 @@ class AuthService {
   /// leaves with a stale token. [forceRefresh] skips the cache (after the
   /// server answered 401). Falls back to the last token seen when the call
   /// itself fails (no network for the refresh).
+  @override
   Future<String?> freshToken({bool forceRefresh = false}) async {
-    try {
-      final fresh = await _repository.idToken(forceRefresh: forceRefresh);
+    final result = await _repository.idToken(forceRefresh: forceRefresh);
+    return result.when((fresh) {
       if (fresh != null) _token = fresh;
       return fresh;
-    } on Object {
-      return forceRefresh ? null : _token;
-    }
+    }, (_) => forceRefresh ? null : _token);
   }
 
   void _setStatus(AuthenticationStatus value) {

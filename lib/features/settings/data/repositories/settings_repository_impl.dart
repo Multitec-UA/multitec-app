@@ -6,6 +6,10 @@ import 'package:multitec_app/features/settings/domain/repositories/settings_repo
 class SettingsRepositoryImpl implements SettingsRepository {
   SettingsRepositoryImpl(this._local);
   final SettingsLocalDataSource _local;
+  LanguagePreference? _language;
+
+  @override
+  LanguagePreference? get currentLanguage => _language;
 
   @override
   Future<ThemePreference> getThemeMode() async {
@@ -29,16 +33,17 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<LanguagePreference?> getLanguage() async {
     final rawLocale = await _local.getLocale();
-    if (rawLocale == null || rawLocale.isEmpty) return null;
+    if (rawLocale == null || rawLocale.isEmpty) return _language = null;
 
     final parts = rawLocale.split('_');
-    return parts.length == 2
+    return _language = parts.length == 2
         ? LanguagePreference(parts[0], parts[1])
         : LanguagePreference(parts[0]);
   }
 
   @override
   Future<void> saveLanguage(LanguagePreference? language) {
+    _language = language;
     if (language == null) return _local.saveLocale(null);
 
     final value = (language.countryCode?.isNotEmpty ?? false)

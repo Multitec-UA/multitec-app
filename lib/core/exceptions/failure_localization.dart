@@ -10,8 +10,6 @@ extension FailureLocalizationX on Failure {
         l10n.errorNetworkBadCertificate,
       NetworkFailure _ => l10n.errorNetworkGeneric,
       TimeoutFailure _ => l10n.errorTimeoutGeneric,
-      PermissionFailure _ => l10n.errorPermissionGeneric,
-      LocationFailure _ => l10n.errorLocationGeneric,
       GenericFailure(code: 'firebase_auth_error_') =>
         l10n.errorAuthenticationGeneric,
       GenericFailure(code: final String httpCode)
@@ -30,11 +28,8 @@ extension FailureLocalizationX on Failure {
       UnknownFailure _ => l10n.genericError,
       AppFailure(code: 'domain-not-allowed') => l10n.errorDomainNotAllowed,
       AppFailure _ => l10n.genericError,
-      EmailAlreadyInUseFailure _ => l10n.errorEmailAlreadyInUse,
       InvalidCredentialsFailure _ => l10n.errorInvalidCredentials,
-      WeakPasswordFailure _ => l10n.errorWeakPassword,
       UserNotFoundFailure _ => l10n.errorUserNotFound,
-      WrongPasswordFailure _ => l10n.errorWrongPassword,
     };
   }
 }

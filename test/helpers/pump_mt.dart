@@ -94,6 +94,12 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
+  LanguagePreference? get currentLanguage {
+    final l = locale;
+    return l == null ? null : LanguagePreference(l.languageCode, l.countryCode);
+  }
+
+  @override
   Future<ThemePreference> getThemeMode() async =>
       ThemePreference.values.byName(mode.name);
 
