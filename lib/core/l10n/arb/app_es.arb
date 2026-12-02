@@ -7,14 +7,9 @@
   "genericError": "Ha ocurrido un error.",
   "errorNetworkGeneric": "Error de conexión. Revisa tu conexión a Internet.",
   "errorTimeoutGeneric": "La solicitud ha superado el tiempo de espera. Inténtalo de nuevo.",
-  "errorPermissionGeneric": "Permiso denegado.",
-  "errorLocationGeneric": "El servicio de ubicación no está disponible.",
   "errorAuthenticationGeneric": "Ha habido un problema de autenticación.",
-  "errorEmailAlreadyInUse": "El correo electrónico ya está en uso.",
   "errorInvalidCredentials": "Credenciales inválidas.",
-  "errorWeakPassword": "La contraseña es demasiado débil.",
   "errorUserNotFound": "Usuario no encontrado.",
-  "errorWrongPassword": "Contraseña incorrecta.",
   "errorDomainNotAllowed": "Solo cuentas @multitecua.com pueden acceder.",
   "errorNetworkBadCertificate": "Fallo de conexión segura (error de certificado SSL).",
   "errorHttp400BadRequest": "Solicitud incorrecta.",
@@ -24,8 +19,6 @@
   "errorHttp409Conflict": "Conflicto al procesar la solicitud.",
   "errorHttp429TooManyRequests": "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
   "errorHttp5xxServer": "Error del servidor. Inténtalo de nuevo más tarde.",
-  "joinedSchedulesNetworkError": "No se han podido obtener tus eventos debido a un fallo de conexión",
-  "joinedSchedulesTimeoutError": "No se han podido obtener tus eventos porque ha tardado demasiado",
   "signInNetworkError": "Sin conexión. Comprueba tu red y vuelve a intentarlo.",
   "signInTimeoutError": "No se ha podido iniciar sesión porque ha tardado demasiado",
   "details": "Detalles",
@@ -44,54 +37,11 @@
   "@location": {
     "description": "Etiqueta de ubicación"
   },
-  "attendees": "Asistentes",
-  "@attendees": {
-    "description": "Etiqueta de asistentes"
-  },
-  "joinEvent": "Unirse al Evento",
-  "@joinEvent": {
-    "description": "Texto del botón para unirse al evento"
-  },
-  "leaveEvent": "Salir del Evento",
-  "@leaveEvent": {
-    "description": "Texto del botón para salir del evento"
-  },
-  "joinActivity": "Unirse a la Actividad",
-  "@joinActivity": {
-    "description": "Texto del botón para unirse a la actividad"
-  },
-  "leaveActivity": "Salir de la Actividad",
-  "@leaveActivity": {
-    "description": "Texto del botón para salir de la actividad"
-  },
-  "welcomeUser": "¡Bienvenido, {name}!",
-  "homeUpcomingSectionTitle": "Próximos eventos y actividades",
-  "@homeUpcomingSectionTitle": {
-    "description": "Título de sección en Inicio para próximos eventos y actividades"
-  },
-  "homeQuickActionsSectionTitle": "Acciones rápidas",
-  "@homeQuickActionsSectionTitle": {
-    "description": "Título de sección en Inicio para accesos rápidos"
-  },
-  "joinedSchedulesTitle": "Mis actividades y eventos",
-  "@joinedSchedulesTitle": {
-    "description": "Título del AppBar en la pantalla de actividades unidas"
-  },
-  "joinedSchedulesEmptyTitle": "No te has unido a ningún evento o actividad",
-  "joinedSchedulesEmptySubtitle": "Explora los eventos y actividades disponibles para unirte",
-  "listErrorTitle": "Error al cargar",
   "retry": "Reintentar",
-  "scheduleEmptyTitle": "No hay eventos próximos",
-  "scheduleEmptySubtitle": "Vuelve pronto para ver nuevos eventos y actividades",
-  "scheduleLoadError": "Error al cargar eventos",
-  "seeMore": "Ver más",
   "events": "eventos",
   "@events": {
     "description": "Texto 'eventos' en minúsculas"
   },
-  "developerSectionTitle": "Desarrollador",
-  "developerClearDbTitle": "Limpiar base de datos",
-  "developerClearDbSubtitle": "Eliminar datos locales",
   "signInWelcomeTitle": "Entra en Multitec",
   "signInWelcomeDescription": "Tu cuota, tus cuentas de Claude, la agenda y los servicios de la asociación, en el móvil.",
   "domainRestrictionNotice": "Solo con tu cuenta @multitecua.com. Las cuentas personales de Gmail no sirven.",
@@ -100,29 +50,6 @@
   "understood": "Entendido",
   "needHelpQuestion": "¿Necesitas ayuda?",
   "signInDomainError": "Esa cuenta no es de Multitec. Vuelve a intentarlo y elige tu cuenta @multitecua.com.",
-  "reportSentSuccess": "Informe enviado correctamente",
-  "sending": "Enviando…",
-  "sendReport": "Enviar informe",
-  "noItemsAvailable": "No hay elementos disponibles",
-  "eventDetailsTitle": "Detalles del Evento",
-  "activityDetailsTitle": "Detalles de la Actividad",
-  "eventInfoSectionTitle": "Información del Evento",
-  "participationSectionTitle": "Participación",
-  "registeredPeople": "Personas inscritas",
-  "scheduleTabEvents": "Eventos",
-  "@scheduleTabEvents": {
-    "description": "Título de la pestaña de eventos en la pantalla de horario"
-  },
-  "scheduleTabActivities": "Actividades",
-  "@scheduleTabActivities": {
-    "description": "Título de la pestaña de actividades en la pantalla de horario"
-  },
-  "quickActionsEventsTitle": "Eventos",
-  "quickActionsEventsSubtitle": "Ver eventos",
-  "quickActionsActivitiesTitle": "Actividades",
-  "quickActionsActivitiesSubtitle": "Ver actividades",
-  "quickActionsSavedTitle": "Mis guardados",
-  "quickActionsSavedSubtitle": "Ver eventos y actividades guardados",
   "confirm": "Aceptar",
   "cancel": "Cancelar",
   "signOut": "Cerrar sesión",
@@ -132,120 +59,19 @@
   "privacyPolicyPrefix": "Al continuar aceptas la ",
   "privacyPolicyLinkText": "política de privacidad",
   "privacyPolicySuffix": ".",
-  "loadMoreError": "Error al cargar más elementos",
-  "languageTitle": "Idioma",
-  "themeSystemTitle": "Tema del sistema",
-  "themeSystemSubtitle": "Seguir configuración del dispositivo",
-  "themeLightTitle": "Tema claro",
-  "helpAndFeedbackTitle": "Ayuda y Feedback",
-  "reportBugTitle": "Reportar un error o sugerir una idea",
-  "reportBugSubtitle": "Escribe a la junta de Multitec UA",
   "reportBugEmailSubject": "App Multitec UA: error o idea",
   "reportBugEmailBody": "Hola,\n\nQué ha pasado o qué idea tienes:\n\n\nSi es un error, pasos para verlo:\n1.\n2.\n\nQué esperabas que pasara:\n\n\nDispositivo y navegador o sistema:\n\n\nGracias.",
-  "settingsTitle": "Ajustes",
-  "settingsPreferencesTitle": "Preferencias",
-  "settingsHelpTitle": "Ayuda",
-  "settingsAccountTitle": "Cuenta",
-  "helpAndFeedbackSubtitle": "Obtener ayuda y enviar comentarios",
-  "profileMySchedulesSectionTitle": "Mis actividades y eventos",
-  "profileMySchedulesTitle": "Mis actividades y eventos",
-  "profileMySchedulesSubtitle": "Ver guardados",
-  "profileSettingsSectionTitle": "Configuración",
-  "profileSettingsTitle": "Ajustes",
-  "profileSettingsSubtitle": "Tema, idioma y más",
-  "languageSpanish": "Español",
-  "languageEnglish": "Inglés",
-  "subTabTitle": "Suscripciones",
-  "subTitleMembership": "Cuota de socio",
-  "subTitleClaude": "Claude Team",
-  "subStateActive": "Al día",
-  "subStateExpiring": "Caduca pronto",
-  "subStateExpired": "Caducada",
-  "subStatePending": "Pendiente de aprobación",
-  "subStateNoAutoRenew": "Sin renovación automática",
   "subStateNotMember": "No eres socio",
-  "subActiveSentence": "Tu cuota está pagada hasta el {date}.",
-  "subExpiringSentence": "{days, plural, =0{Tu cuota caduca hoy. Renueva ahora y no pierdes ningún día.} =1{Te queda 1 día. Renueva ahora y no pierdes ningún día.} other{Te quedan {days} días. Renueva ahora y no pierdes ningún día.}}",
-  "subExpiredSentence": "Tu cuota caducó el {date}. Renuévala para volver a usar los servicios.",
-  "subPendingSentence": "Pagado. La junta aprueba tu alta en un máximo de 48 horas.",
-  "subNoAutoRenewSentence": "Tu cuota está pagada hasta el {date} y no se renovará sola.",
   "subNotMemberSentence": "Hazte socio por 12 € al año y entra en Multitec.",
-  "subDaysLeft": "{days, plural, =0{Hoy} =1{1 día} other{{days} días}}",
-  "subPaidUntil": "Pagado hasta",
-  "subNextCharge": "Próximo cobro",
-  "subLastPayment": "Último pago",
-  "subMemberNumber": "Socio n.º {number}",
-  "subActionRenew": "Renovar",
-  "subActionPay": "Pagar",
-  "subActionJoin": "Hacerme socio",
-  "subActionManageCard": "Cambiar tarjeta",
-  "subActionInvoices": "Ver facturas",
-  "subActionCancel": "Cancelar suscripción",
-  "subActionConfirmCancel": "Sí, cancelar",
-  "subActionKeep": "Mantener mi cuota",
-  "subActionRequestSeat": "Pedir una plaza",
-  "subActionCancelSeat": "Cancelar mi plaza",
-  "subActionChangeTier": "Cambiar de modalidad",
-  "subRenewNoLoss": "No pierdes días: el nuevo año empieza cuando termina el actual.",
-  "subRenewNewDate": "Quedará pagada hasta el {date}.",
-  "subRenewAmount": "Pagas {amount} hoy.",
-  "subRenewKeeps": "{days, plural, =1{Se conserva tu día restante.} other{Se conservan tus {days} días restantes.}}",
-  "subCancelTitle": "Antes de cancelar",
-  "subCancelAccessUntil": "Seguirás siendo socio hasta el {date}.",
-  "subCancelKept": "Hasta esa fecha conservas",
-  "subCancelLost": "Después pierdes",
-  "subCancelUnaffected": "No cambia",
-  "subCancelSeatSeparate": "Tu plaza de Claude es otra suscripción y no se cancela.",
-  "subBenefitMemberAccess": "Acceso de socio",
-  "subBenefitWorkspace": "Tu cuenta @multitecua.com",
-  "subBenefitDrive": "Tus archivos de Drive",
-  "subBenefitEvents": "Eventos para socios",
-  "subBenefitClaudeSeat": "Tus cuentas de Claude",
-  "subClaudeStateNone": "Sin plaza",
-  "subClaudeStateRequested": "Solicitado",
-  "subClaudeStateActive": "Activo",
-  "subClaudeStateCancelling": "Se cancela",
-  "subClaudeStateCancelled": "Cancelado",
-  "subClaudeTierStandard": "Estándar",
-  "subClaudeTierPremium": "Premium",
-  "subClaudeNextCharge": "Próximo cobro el día 28: {date}",
-  "subClaudeCapacity": "{free} de {total} plazas libres",
-  "subClaudeFull": "No quedan plazas libres.",
-  "subClaudePerMonth": "{amount} al mes",
-  "subClaudeCancellingUntil": "Tu plaza funciona hasta el {date}.",
-  "subClaudeNoneSentence": "Pide una plaza y empieza hoy.",
   "subUpdatedAgo": "Actualizado hace {minutes} min",
-  "subStaleNotice": "No se ha podido actualizar. Se muestran los últimos datos.",
-  "subLoadError": "No se han podido cargar tus suscripciones.",
   "navPlanes": "Planes",
   "navAgenda": "Agenda",
   "navServices": "Servicios",
   "navMe": "Yo",
   "navBoard": "Junta",
-  "homeGreeting": "Hola, {name}",
-  "@homeGreeting": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeTitle": "Tus planes",
   "homeNextEventTitle": "Próximo evento",
   "homeLatestNoticeTitle": "Último aviso",
   "homeNotifications": "Avisos",
-  "homeAccount": "Tu cuenta",
-  "homeEventMeta": "{time} · {place}",
-  "@homeEventMeta": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "homeNoticeMeta": "Aviso de la junta · {when}",
   "@homeNoticeMeta": {
     "placeholders": {
@@ -319,62 +145,6 @@
   "feeActViewRequest": "Ver mi solicitud",
   "feeActReactivate": "Reactivar renovación",
   "feeActJoin": "Únete a Multitec",
-  "seatKicker": "Claude Team",
-  "seatKickerTier": "Claude Team · {tier}",
-  "@seatKickerTier": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "seatTierStandard": "Standard",
-  "seatTierPremium": "Premium",
-  "seatStatusActive": "Activa",
-  "seatStatusRequested": "Solicitada",
-  "seatStatusNone": "Sin plaza",
-  "seatStatusCancelling": "Se cancela",
-  "seatStatusCancelled": "Cancelada",
-  "seatStatusFull": "Completo",
-  "seatUnitDays": "días al cobro",
-  "seatSentActive": "Cobro de {amount} el {date}.",
-  "@seatSentActive": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCapacityLeft": "{free, plural, =0{No quedan plazas de {total}.} =1{Queda 1 plaza de {total}.} other{Quedan {free} plazas de {total}.}}",
-  "@seatCapacityLeft": {
-    "placeholders": {
-      "free": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "seatSentRequested": "Pago recibido. La invitación llega a tu correo @multitecua.com, normalmente en minutos.",
-  "seatSentNone": "Claude Team a mitad de precio, solo para socios.",
-  "seatSentCancelling": "Funciona hasta el {date}. No habrá más cobros.",
-  "@seatSentCancelling": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatSentCancelled": "Tu plaza terminó. Puedes pedir otra.",
-  "seatSentFull": "Programa completo. Ahora no quedan plazas.",
-  "seatActManage": "Gestionar plaza",
-  "seatActPayments": "Pagos",
-  "seatActRequest": "Pedir plaza",
-  "seatActFull": "Programa completo",
   "feeManageTitle": "Mi cuota",
   "feeCancelBtn": "Cancelar cuota",
   "feeCancelNote": "Conservas el año pagado. Dos pasos, sin salir de la app.",
@@ -394,26 +164,9 @@
   "feePaymentsSection": "Pagos",
   "feeAnnual": "Cuota anual",
   "feeNoPayments": "No hay recibos en Stripe para esta cuota.",
-  "feeYearStart": "{date}",
-  "@feeYearStart": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "feeYearToday": "hoy",
   "renewTitle": "Renovar",
   "renewHeading": "Renueva tu cuota",
-  "renewNoLossTitle": "No pierdes días",
-  "renewNewDate": "Nueva fecha: {date}",
-  "@renewNewDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "renewRunning": "Tu año actual sigue hasta el {date}. La nueva cuota empieza ese día.",
   "@renewRunning": {
     "placeholders": {
@@ -423,23 +176,6 @@
     }
   },
   "renewEnded": "Tu cuota ya caducó. La nueva cuota empieza hoy.",
-  "renewKept": "{days, plural, =0{No queda ningún día por conservar.} =1{Se conserva 1 día.} other{Se conservan {days} días.}}",
-  "@renewKept": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "renewPay": "Pagar {amount} y renovar",
-  "@renewPay": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "renewStripeNote": "Pago en Stripe. Puedes cancelar cuando quieras.",
   "renewAutoTitle": "Renovación automática",
   "renewAutoHeading": "Nada que hacer",
   "renewAutoBody": "Tu cuota se renovará sola el {date} por {amount}.",
@@ -463,14 +199,6 @@
   "payStep3": "Vuelve a la app",
   "payStep3Sub": "Puede tardar unos minutos en aparecer.",
   "payOpen": "Abrir Stripe",
-  "cancelStepOf": "Paso {step} de 2",
-  "@cancelStepOf": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      }
-    }
-  },
   "cancelHeading": "¿Qué pasa si cancelas?",
   "cancelConfirmHeading": "Confirma la cancelación",
   "cancelKeepsUntil": "Conservas todo hasta el {date}",
@@ -482,9 +210,7 @@
     }
   },
   "cancelNoMoreCharges": "No habrá más cobros",
-  "cancelLostTitle": "Después de esa fecha",
   "cancelUnaffectedTitle": "No cambia",
-  "cancelReasonTitle": "¿Por qué te vas? (opcional)",
   "cancelReasonUse": "No uso los servicios",
   "cancelReasonLeave": "Termino mis estudios",
   "cancelReasonOther": "Otro motivo",
@@ -501,7 +227,6 @@
     }
   },
   "cancelBackToPlans": "Volver a Planes",
-  "cancelStripeNote": "Termina en Stripe, se abre en el navegador.",
   "joinTitle": "Únete",
   "joinHeading": "Únete a Multitec",
   "joinPriceUnit": "al año",
@@ -529,100 +254,6 @@
     }
   },
   "joinSecure": "Pago seguro con Stripe.",
-  "seatManageTitle": "Mi plaza de Claude",
-  "seatManagePortalSection": "Pagos y tarjeta (en Stripe)",
-  "seatManagePortalBtn": "Pagos y tarjeta",
-  "seatManagePortalNote": "Se abre el portal de Stripe en el navegador.",
-  "seatCancelBtn": "Cancelar plaza",
-  "seatCancelNote": "La plaza sigue activa hasta el día del cobro. Dos pasos.",
-  "seatReqTitle": "Pedir plaza",
-  "seatReqHeading": "Pide tu plaza de Claude",
-  "seatReqSub": "Claude Team a mitad de precio, solo para socios. Cobro mensual el día 28.",
-  "seatTierStandardDesc": "Uso diario, más límite que la versión gratuita",
-  "seatTierPremiumDesc": "Para trabajo intensivo, límite mayor",
-  "seatPerMonth": "al mes",
-  "seatPricePending": "Precio por confirmar",
-  "ladderPlan": "Modalidad {tier}",
-  "@ladderPlan": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "ladderPublic": "Precio público",
-  "ladderWith": "Con Multitec",
-  "ladderDiscount": "{percent} % menos",
-  "@ladderDiscount": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "ladderToday": "Pagas hoy",
-  "ladderDays": "{days, plural, =1{Es 1 día hasta el {date}.} other{Son los {days} días hasta el {date}.}}",
-  "@ladderDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "ladderThen": "Desde el {date}, cada mes",
-  "@ladderThen": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCapTitle": "Plazas libres",
-  "seatCapLeft": "quedan {free} de {total}",
-  "@seatCapLeft": {
-    "placeholders": {
-      "free": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "seatInviteNote": "La invitación llega a tu correo @multitecua.com, normalmente en minutos.",
-  "seatReqPay": "Pagar {amount} y pedir plaza",
-  "@seatReqPay": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "seatReqStripe": "Pago en Stripe. Puedes cancelar cuando quieras.",
-  "seatCancelHeading": "¿Cancelar tu plaza?",
-  "seatCancelKeeps": "Mantienes la plaza hasta el {date}",
-  "@seatCancelKeeps": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCancelRemoved": "Después se retira tu plaza de Claude Team",
-  "seatCancelConfirmBtn": "Cancelar plaza",
-  "seatCancelKeepBtn": "Mantener mi plaza",
-  "seatCancelDoneTitle": "Plaza cancelada",
-  "seatCancelDoneBody": "Tu plaza funciona hasta el {date}. No habrá más cobros.",
-  "@seatCancelDoneBody": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "applicationTitle": "Mi solicitud",
   "applicationHeading": "La junta revisa tu alta",
   "applicationPaid": "Pago recibido",
@@ -644,13 +275,9 @@
   "updatedNow": "Actualizado ahora",
   "errorCardTitle": "No se ha podido cargar",
   "errorCardBody": "Algo ha fallado al cargar tus datos. Inténtalo de nuevo.",
-  "seatSoon": "Próximamente",
   "feeFailedHint": "Actualiza tu tarjeta para no perder la cuota.",
-  "seatFailedHint": "Actualiza tu tarjeta para no perder la plaza.",
-  "placeholderOldSchedule": "Ver actividades y eventos",
   "demoSwitchTitle": "Escenario de demostración",
   "demoSwitchHint": "Cambia quién eres para ver cada estado.",
-  "commonRefresh": "Actualizar",
   "commonBack": "Atrás",
   "commonOpensStripe": "Se abre en el navegador",
   "commonOpenFailed": "No se ha podido abrir la página.",
@@ -702,17 +329,7 @@
     }
   },
   "renewIntroExpired": "Tu cuota caducó. Al renovar, el nuevo año empieza hoy.",
-  "cancelRowFee": "Cuota",
-  "cancelRowFeeValue": "Socio Multitec · {amount}/año",
-  "@cancelRowFeeValue": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "cancelRowUntil": "Sigues como socio hasta",
-  "cancelRowLast": "Último cobro",
   "cancelRowFuture": "Cobros futuros",
   "cancelRowNone": "Ninguno",
   "cancelReasonNote": "Sin elegir ninguno también vale. Se guarda sin tu nombre para mejorar la asociación.",
@@ -720,20 +337,8 @@
   "feeSentExpiringSub": "Sin renovación automática.",
   "feeSentNoAutoSub": "No habrá cobro.",
   "feeSentExpiredSub": "Tu cuenta @multitecua.com se cierra tras el año pagado.",
-  "seatToday": "Hoy",
-  "seatUnitToday": "se cobra",
-  "seatUnitDaysN": "{days, plural, =1{día al cobro} other{días al cobro}}",
-  "@seatUnitDaysN": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "feeStatusFailed": "Cobro fallido",
-  "seatStatusFailed": "Cobro fallido",
   "feeSentFailed": "El último cobro no se pudo hacer.",
-  "seatSentFailed": "El último cobro de tu plaza no se pudo hacer.",
   "feeFailedUntil": "Actualiza tu tarjeta antes del {date}.",
   "@feeFailedUntil": {
     "placeholders": {
@@ -742,19 +347,8 @@
       }
     }
   },
-  "seatFailedUntil": "Actualiza tu tarjeta antes del {date} para no perder la plaza.",
-  "@seatFailedUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "feeActUpdateCard": "Actualizar tarjeta",
   "cancelReactivate": "Reactivar la renovación",
-  "seatReactivate": "Reactivar la plaza",
-  "seatActJoinFirst": "Hazte socio para pedir plaza",
-  "seatSentVisitor": "Los socios tienen Claude Team a mitad de precio.",
   "agendaEmptyTitle": "No hay eventos en esta categoría",
   "agendaEmptyBody": "Prueba con otro filtro.",
   "eventDateTbc": "Fecha por confirmar",
@@ -795,7 +389,6 @@
   },
   "juntaSeatsInUse": "cuentas de Claude en uso",
   "juntaApprovals": "Altas por aprobar",
-  "juntaNoApprovals": "No hay altas pendientes.",
   "juntaPaidAgo": "Pagó hace {hours} h · quedan {left} h",
   "@juntaPaidAgo": {
     "placeholders": {
@@ -812,8 +405,6 @@
   "juntaReject": "Rechazar y devolver el pago",
   "juntaServices": "Servicios de la asociación",
   "juntaLinks": "Enlaces de la junta",
-  "linkFavourite": "Marcar como favorito",
-  "linkUnfavourite": "Quitar de favoritos",
   "minecraftTitle": "Minecraft",
   "minecraftKicker": "Servidor de Minecraft",
   "minecraftPlayers": "jugadores conectados",
@@ -882,25 +473,6 @@
   "noticesEvents": "Eventos",
   "noticesMarkRead": "Marcar leídos",
   "noticesEmpty": "No hay avisos aquí.",
-  "offlineActionsNote": "Los botones vuelven cuando haya conexión.",
-  "servicesSearchHint": "Buscar entre {count} enlaces",
-  "@servicesSearchHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "servicesNoResults": "Ningún enlace coincide",
-  "servicesClaudeSeat": "Tu plaza {tier}",
-  "@servicesClaudeSeat": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "servicesClaudeNone": "Sin plaza todavía",
   "servicesCloudApps": "{count, plural, =0{Sin apps desplegadas} =1{1 app desplegada} other{{count} apps desplegadas}}",
   "@servicesCloudApps": {
     "placeholders": {
@@ -911,50 +483,8 @@
   },
   "servicesCloudTitle": "Tus apps en Cloud",
   "servicesCloudNone": "Todavía no has desplegado ninguna app.",
-  "servicesMinecraftPlayers": "{count, plural, =1{1 jugador ahora} other{{count} jugadores ahora}}",
-  "@servicesMinecraftPlayers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "servicesLibrary": "Biblioteca",
-  "servicesLibraryBooks": "{books} libros",
-  "@servicesLibraryBooks": {
-    "placeholders": {
-      "books": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "servicesInfoHub": "Info hub",
-  "servicesInfoHubSub": "Anuncios, documentos y guías para socios",
-  "servicesCommunity": "Comunidad y novedades",
-  "servicesDiscordOnline": "{online} socios conectados",
-  "@servicesDiscordOnline": {
-    "placeholders": {
-      "online": {
-        "type": "int"
-      }
-    }
-  },
-  "servicesDriveNews": "Novedades en el Drive",
-  "servicesDriveNewsSub": "{docs} documentos nuevos esta semana",
-  "@servicesDriveNewsSub": {
-    "placeholders": {
-      "docs": {
-        "type": "int"
-      }
-    }
-  },
-  "servicesFavourites": "Favoritos",
-  "servicesDirectory": "Directorio",
   "statusOnline": "En línea",
   "statusOffline": "Sin conexión",
-  "statusDeploying": "Desplegando",
-  "statusStopped": "Parada",
   "statusFailed": "Con fallo",
   "statusOk": "Al día",
   "whenToday": "hoy",
@@ -967,28 +497,9 @@
       }
     }
   },
-  "yoFee": "Mi cuota y pagos",
-  "yoFeeSub": "Pagada hasta {date}",
-  "@yoFeeSub": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "yoApplicationPending": "En revisión por la junta",
   "yoApplicationApproved": "Aprobada",
   "yoNotices": "Avisos",
-  "yoNoticesNone": "Todo al día",
-  "yoNoticesUnread": "{unread} sin leer",
-  "@yoNoticesUnread": {
-    "placeholders": {
-      "unread": {
-        "type": "int"
-      }
-    }
-  },
-  "yoSettings": "Ajustes",
   "yoTheme": "Tema",
   "yoThemeLight": "Claro",
   "yoThemeSystem": "Sistema",
@@ -996,58 +507,11 @@
   "yoNotifyCharges": "Cobros y renovación",
   "yoNotifyEvents": "Eventos nuevos",
   "yoNotifyClaude": "Avisos de Claude",
-  "yoHelp": "Ayuda",
   "yoLeave": "Salir de Multitec",
-  "yoLeaveNote": "Lleva a Cancelar cuota: conservas el año pagado.",
-  "yoCardMember": "Socio de Multitec",
   "yoCardVisitor": "Visitante",
-  "yoCardNumber": "N.º {number}",
-  "@yoCardNumber": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
   "yoCardValidUntil": "Válido hasta",
-  "yoCardPaid": "Cuota pagada",
-  "seatSentActiveToday": "Cobro de {amount} hoy.",
-  "@seatSentActiveToday": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "seatTierLine": "Modalidad {tier}",
-  "@seatTierLine": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "seatActNotify": "Avisarme cuando haya plaza",
   "seatWaitlistDone": "Recibirás un aviso cuando quede una cuenta libre.",
   "feeUnitPaidDays": "días de cuota pagada",
-  "seatManageSentence": "Mantienes la plaza hasta el {date}. Cancelar son dos pasos, sin salir de la app.",
-  "@seatManageSentence": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatTimelineRequested": "Solicitada",
-  "seatTimelineRequestedSub": "Pediste la plaza.",
-  "seatTimelinePaid": "Pago confirmado",
-  "seatTimelinePaidSub": "El primer cobro se hizo en Stripe.",
-  "seatTimelineActive": "Plaza activa",
-  "seatTimelineActiveSub": "Tu cuenta de Claude Team está lista.",
-  "seatIndependentTitle": "Es independiente de tu cuota",
-  "seatIndependentBody": "Si dejas Multitec, la plaza de Claude no se cancela sola. Cancélala aquí.",
-  "seatChangeTierTitle": "Cambiar de modalidad",
-  "seatChangeTierBody": "Cancela y pide la otra modalidad. Pierdes la plaza si el programa se llena entre un paso y otro.",
   "cancelAccountCloses": "Después, tu cuenta @multitecua.com y el acceso de socio se cierran",
   "cancelNoRefund": "No hay devolución: el año ya está pagado",
   "cancelClaudeSeparate": "Tus cuentas de Claude son aparte y siguen igual",
@@ -1080,7 +544,6 @@
   "notFoundBody": "La página que buscas no existe o ha sido movida.",
   "notFoundHome": "Ir al inicio",
   "eventGoingShort": "Apuntado",
-  "seatTimelineTitle": "Tu plaza paso a paso",
   "cancelHeadingKeeps": "Cuando termine tu año",
   "offlineBannerFresh": "Sin conexión. Datos de hace un momento.",
   "renewIntroExpiringPlain": "Tu cuota caduca en {days, plural, =0{menos de un día} =1{1 día} other{{days} días}} y no tiene renovación automática.",
@@ -1109,66 +572,7 @@
   "inStripeNotOpened": "¿No se ha abierto? Pulsa Abrir Stripe.",
   "inStripeCancelFeeBody": "La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota se sigue renovando.",
   "inStripeResumeFeeBody": "La renovación se activa en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu cuota no se renueva.",
-  "inStripeCancelSeatBody": "La cancelación se confirma en la página de Stripe, en otra pestaña. Hasta que la confirmes allí, tu plaza se sigue cobrando.",
-  "inStripeResumeSeatBody": "Mantener la plaza se confirma en la página de Stripe, en otra pestaña. Hasta que lo confirmes allí, la plaza se cancela en la fecha prevista.",
-  "seatCancelIntro": "Tu cuota de socio no cambia. Esto es lo que ocurre con Claude.",
-  "seatCancelRowKeeps": "Mantienes la plaza hasta el {date}.",
-  "@seatCancelRowKeeps": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCancelRowKeepsDetail": "El día antes del próximo cobro de {amount}.",
-  "@seatCancelRowKeepsDetail": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCancelRowKeepsDetailNoAmount": "El día antes del próximo cobro.",
-  "seatCancelRowCharges": "No habrá más cobros.",
-  "seatCancelRowChargesDetail": "El {date} no se cobra y no se reembolsa lo ya pagado.",
-  "@seatCancelRowChargesDetail": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCancelRowAccess": "Ese día pierdes el acceso al equipo de Claude.",
-  "seatCancelRowAccessDetail": "Guarda antes lo que necesites.",
-  "seatCancelRowPlan": "Para cambiar de plan, cancela y pide el otro.",
-  "seatCancelRowPlanDetail": "Si el programa se llena entre un paso y otro, pierdes la plaza.",
-  "seatCancelRowFree": "Tu plaza queda libre para otro socio.",
-  "seatCancelRowFreeDetail": "Si vuelves, depende de las plazas libres.",
-  "seatCancelContinue": "Seguir con la cancelación",
-  "seatCancelRowSeat": "Plaza",
-  "seatCancelRowUntil": "Mantienes la plaza hasta",
-  "seatCancelPlanName": "Claude Team {tier}",
-  "@seatCancelPlanName": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
-  "seatCancelAfterLabel": "Después.",
-  "seatCancelAfter": "La plaza pasa a \"Se cancela el {date}\" en la tarjeta de Planes y puedes mantenerla hasta ese día.",
-  "@seatCancelAfter": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "seatReqMonthly": "Cada mes",
-  "seatReqFirstNote": "Se cobra el día 28. El primer cobro es solo la parte del mes hasta ese día, y lo ves en la página de pago antes de pagar.",
-  "seatReqPriceOnPage": "El precio se muestra en la página de pago antes de pagar.",
   "feePaymentsUnavailable": "Ahora no se pueden mostrar tus recibos aquí. Están en Stripe, en Cambiar tarjeta.",
-  "seatStatusUnknown": "Sin datos",
   "plTitle": "Planes",
   "plLede": "Lo que pagas en Multitec y cuándo.",
   "plUpcoming": "Próximos cobros",
@@ -1260,8 +664,6 @@
   "clResume": "Reactivar",
   "clAddAnother": "Añadir otra cuenta",
   "clAddAnotherSub": "Estándar {standard} o Premium {premium} al mes, con su propio cobro.",
-  "clAddBlockedEnds": "Ya tienes una en cada espacio. Cuando la {tier} termine el {date}, podrás añadir otra.",
-  "clAddBlockedFull": "Ya tienes una en cada espacio, el máximo por socio.",
   "clInfoSeparateLead": "Cada cuenta es una suscripción distinta.",
   "clInfoSeparateText": "Puedes cambiar la tarjeta, ver los recibos o cancelar una sin tocar la otra.",
   "clInfoUpgradeLead": "Para pasar de Estándar a Premium:",

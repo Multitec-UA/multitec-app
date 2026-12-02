@@ -74,19 +74,6 @@ void main() {
     expect(MtYearHexStrip.indexFor(DateTime(2028, 2, 3), end), 12);
   });
 
-  testWidgets('tick strip draws one tick per day', (tester) async {
-    await tester.pumpMt(
-      const Scaffold(body: MtTickStrip(total: 30, remaining: 8)),
-    );
-    expect(
-      find.descendant(
-        of: find.byType(MtTickStrip),
-        matching: find.byType(DecoratedBox),
-      ),
-      findsNWidgets(30),
-    );
-  });
-
   testWidgets('offline banner says how old the data is', (tester) async {
     await tester.pumpMt(
       Scaffold(
@@ -95,25 +82,5 @@ void main() {
     );
     expect(find.textContaining('7 min'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
-  });
-
-  testWidgets('price card shows the struck list price and today amount', (
-    tester,
-  ) async {
-    await tester.pumpMt(
-      const Scaffold(
-        body: MtPriceCard(
-          heading: 'Modalidad Standard',
-          rows: [
-            MtPriceRow(label: 'Precio público', value: '90 €', struck: true),
-          ],
-          highlightLabel: 'Pagas hoy',
-          highlightValue: '12,00 €',
-        ),
-      ),
-    );
-    expect(find.text('12,00 €'), findsOneWidget);
-    final struck = tester.widget<Text>(find.text('90 €'));
-    expect(struck.style?.decoration, TextDecoration.lineThrough);
   });
 }

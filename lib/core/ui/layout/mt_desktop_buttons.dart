@@ -48,24 +48,6 @@ class MtActionRow extends StatelessWidget {
   }
 }
 
-/// Lays out a vertical list of buttons (phone order: primary first) as a
-/// right-aligned row with the primary last.
-class MtDesktopButtons extends StatelessWidget {
-  const MtDesktopButtons({required this.buttons, super.key});
-
-  final List<Widget> buttons;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.end,
-      spacing: 8,
-      runSpacing: 8,
-      children: buttons.reversed.toList(),
-    );
-  }
-}
-
 /// Material buttons that a screen shares with its phone layout (the phone
 /// keeps them as they are) get the desktop button metrics here: 44 tall,
 /// at least 160 wide, 24 side padding, like `MtBtn` (DESKTOP.md §6).

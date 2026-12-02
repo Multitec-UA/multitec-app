@@ -25,9 +25,6 @@ Uri? readUri(Object? raw) =>
 /// [raw] when it is a string.
 String? readString(Object? raw) => raw is String ? raw : null;
 
-/// True only for a JSON `true`.
-bool readTrue(Object? raw) => raw == true;
-
 /// [raw] as a JSON object, when it is one.
 Map<String, dynamic>? readObject(Object? raw) =>
     raw is Map ? Map<String, dynamic>.from(raw) : null;

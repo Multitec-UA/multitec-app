@@ -22,29 +22,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTimeoutGeneric => 'The request timed out. Please try again.';
 
   @override
-  String get errorPermissionGeneric => 'Permission denied.';
-
-  @override
-  String get errorLocationGeneric => 'Location service is unavailable.';
-
-  @override
   String get errorAuthenticationGeneric =>
       'There was an authentication problem.';
-
-  @override
-  String get errorEmailAlreadyInUse => 'Email is already in use.';
 
   @override
   String get errorInvalidCredentials => 'Invalid credentials.';
 
   @override
-  String get errorWeakPassword => 'The password is too weak.';
-
-  @override
   String get errorUserNotFound => 'User not found.';
-
-  @override
-  String get errorWrongPassword => 'Incorrect password.';
 
   @override
   String get errorDomainNotAllowed =>
@@ -77,14 +62,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorHttp5xxServer => 'Server error. Please try again later.';
 
   @override
-  String get joinedSchedulesNetworkError =>
-      'Couldn\'t fetch your events due to a connection error';
-
-  @override
-  String get joinedSchedulesTimeoutError =>
-      'Couldn\'t fetch your events because it took too long';
-
-  @override
   String get signInNetworkError =>
       'No connection. Check your network and try again.';
 
@@ -104,72 +81,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get attendees => 'Attendees';
-
-  @override
-  String get joinEvent => 'Join Event';
-
-  @override
-  String get leaveEvent => 'Leave Event';
-
-  @override
-  String get joinActivity => 'Join Activity';
-
-  @override
-  String get leaveActivity => 'Leave Activity';
-
-  @override
-  String welcomeUser(Object name) {
-    return 'Welcome, $name!';
-  }
-
-  @override
-  String get homeUpcomingSectionTitle => 'Upcoming events and activities';
-
-  @override
-  String get homeQuickActionsSectionTitle => 'Quick actions';
-
-  @override
-  String get joinedSchedulesTitle => 'My activities and events';
-
-  @override
-  String get joinedSchedulesEmptyTitle =>
-      'You haven\'t joined any event or activity';
-
-  @override
-  String get joinedSchedulesEmptySubtitle =>
-      'Explore available events and activities to join';
-
-  @override
-  String get listErrorTitle => 'Load error';
-
-  @override
   String get retry => 'Retry';
 
   @override
-  String get scheduleEmptyTitle => 'No upcoming events';
-
-  @override
-  String get scheduleEmptySubtitle =>
-      'Come back later to see new events and activities';
-
-  @override
-  String get scheduleLoadError => 'Failed to load events';
-
-  @override
-  String get seeMore => 'See more';
-
-  @override
   String get events => 'events';
-
-  @override
-  String get developerSectionTitle => 'Developer';
-
-  @override
-  String get developerClearDbTitle => 'Clear database';
-
-  @override
-  String get developerClearDbSubtitle => 'Delete local data';
 
   @override
   String get signInWelcomeTitle => 'Sign in to Multitec';
@@ -200,57 +115,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That is not a Multitec account. Try again and pick your @multitecua.com account.';
 
   @override
-  String get reportSentSuccess => 'Report sent successfully';
-
-  @override
-  String get sending => 'Sending…';
-
-  @override
-  String get sendReport => 'Send report';
-
-  @override
-  String get noItemsAvailable => 'No items available';
-
-  @override
-  String get eventDetailsTitle => 'Event Details';
-
-  @override
-  String get activityDetailsTitle => 'Activity Details';
-
-  @override
-  String get eventInfoSectionTitle => 'Event Information';
-
-  @override
-  String get participationSectionTitle => 'Participation';
-
-  @override
-  String get registeredPeople => 'Registered people';
-
-  @override
-  String get scheduleTabEvents => 'Events';
-
-  @override
-  String get scheduleTabActivities => 'Activities';
-
-  @override
-  String get quickActionsEventsTitle => 'Events';
-
-  @override
-  String get quickActionsEventsSubtitle => 'See events';
-
-  @override
-  String get quickActionsActivitiesTitle => 'Activities';
-
-  @override
-  String get quickActionsActivitiesSubtitle => 'See activities';
-
-  @override
-  String get quickActionsSavedTitle => 'My saved';
-
-  @override
-  String get quickActionsSavedSubtitle => 'Saved events and activities';
-
-  @override
   String get confirm => 'Confirm';
 
   @override
@@ -278,30 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicySuffix => '.';
 
   @override
-  String get loadMoreError => 'Failed to load more items';
-
-  @override
-  String get languageTitle => 'Language';
-
-  @override
-  String get themeSystemTitle => 'System theme';
-
-  @override
-  String get themeSystemSubtitle => 'Follow device settings';
-
-  @override
-  String get themeLightTitle => 'Light theme';
-
-  @override
-  String get helpAndFeedbackTitle => 'Help & Feedback';
-
-  @override
-  String get reportBugTitle => 'Report a bug or suggest an idea';
-
-  @override
-  String get reportBugSubtitle => 'Write to the Multitec UA board';
-
-  @override
   String get reportBugEmailSubject => 'Multitec UA app: bug or idea';
 
   @override
@@ -309,283 +149,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hi,\n\nWhat happened, or your idea:\n\n\nIf it is a bug, steps to see it:\n1.\n2.\n\nWhat you expected to happen:\n\n\nDevice and browser or system:\n\n\nThanks.';
 
   @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsPreferencesTitle => 'Preferences';
-
-  @override
-  String get settingsHelpTitle => 'Help';
-
-  @override
-  String get settingsAccountTitle => 'Account';
-
-  @override
-  String get helpAndFeedbackSubtitle => 'Get help and send feedback';
-
-  @override
-  String get profileMySchedulesSectionTitle => 'My activities and events';
-
-  @override
-  String get profileMySchedulesTitle => 'My activities and events';
-
-  @override
-  String get profileMySchedulesSubtitle => 'View saved';
-
-  @override
-  String get profileSettingsSectionTitle => 'Settings';
-
-  @override
-  String get profileSettingsTitle => 'Settings';
-
-  @override
-  String get profileSettingsSubtitle => 'Theme, language and more';
-
-  @override
-  String get languageSpanish => 'Spanish';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get subTabTitle => 'Subscriptions';
-
-  @override
-  String get subTitleMembership => 'Member fee';
-
-  @override
-  String get subTitleClaude => 'Claude Team';
-
-  @override
-  String get subStateActive => 'Up to date';
-
-  @override
-  String get subStateExpiring => 'Expires soon';
-
-  @override
-  String get subStateExpired => 'Expired';
-
-  @override
-  String get subStatePending => 'Pending approval';
-
-  @override
-  String get subStateNoAutoRenew => 'No automatic renewal';
-
-  @override
   String get subStateNotMember => 'Not a member';
-
-  @override
-  String subActiveSentence(String date) {
-    return 'Your fee is paid until $date.';
-  }
-
-  @override
-  String subExpiringSentence(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'You have $days days left. Renew now and you lose no days.',
-      one: 'You have 1 day left. Renew now and you lose no days.',
-      zero: 'Your fee expires today. Renew now and you lose no days.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String subExpiredSentence(String date) {
-    return 'Your fee expired on $date. Renew it to use the services again.';
-  }
-
-  @override
-  String get subPendingSentence =>
-      'Paid. The board approves your membership within 48 hours.';
-
-  @override
-  String subNoAutoRenewSentence(String date) {
-    return 'Your fee is paid until $date and will not renew by itself.';
-  }
 
   @override
   String get subNotMemberSentence =>
       'Join for 12 € a year and become part of Multitec.';
 
   @override
-  String subDaysLeft(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days',
-      one: '1 day',
-      zero: 'Today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get subPaidUntil => 'Paid until';
-
-  @override
-  String get subNextCharge => 'Next charge';
-
-  @override
-  String get subLastPayment => 'Last payment';
-
-  @override
-  String subMemberNumber(int number) {
-    return 'Member no. $number';
-  }
-
-  @override
-  String get subActionRenew => 'Renew';
-
-  @override
-  String get subActionPay => 'Pay';
-
-  @override
-  String get subActionJoin => 'Become a member';
-
-  @override
-  String get subActionManageCard => 'Change card';
-
-  @override
-  String get subActionInvoices => 'See invoices';
-
-  @override
-  String get subActionCancel => 'Cancel subscription';
-
-  @override
-  String get subActionConfirmCancel => 'Yes, cancel';
-
-  @override
-  String get subActionKeep => 'Keep my fee';
-
-  @override
-  String get subActionRequestSeat => 'Request a seat';
-
-  @override
-  String get subActionCancelSeat => 'Cancel my seat';
-
-  @override
-  String get subActionChangeTier => 'Change tier';
-
-  @override
-  String get subRenewNoLoss =>
-      'You lose no days: the new year starts when the current one ends.';
-
-  @override
-  String subRenewNewDate(String date) {
-    return 'It will be paid until $date.';
-  }
-
-  @override
-  String subRenewAmount(String amount) {
-    return 'You pay $amount today.';
-  }
-
-  @override
-  String subRenewKeeps(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Your $days remaining days are kept.',
-      one: 'Your remaining day is kept.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get subCancelTitle => 'Before you cancel';
-
-  @override
-  String subCancelAccessUntil(String date) {
-    return 'You stay a member until $date.';
-  }
-
-  @override
-  String get subCancelKept => 'Until then you keep';
-
-  @override
-  String get subCancelLost => 'After that you lose';
-
-  @override
-  String get subCancelUnaffected => 'Does not change';
-
-  @override
-  String get subCancelSeatSeparate =>
-      'Your Claude seat is a separate subscription and is not cancelled.';
-
-  @override
-  String get subBenefitMemberAccess => 'Member access';
-
-  @override
-  String get subBenefitWorkspace => 'Your @multitecua.com account';
-
-  @override
-  String get subBenefitDrive => 'Your Drive files';
-
-  @override
-  String get subBenefitEvents => 'Member events';
-
-  @override
-  String get subBenefitClaudeSeat => 'Your Claude accounts';
-
-  @override
-  String get subClaudeStateNone => 'No seat';
-
-  @override
-  String get subClaudeStateRequested => 'Requested';
-
-  @override
-  String get subClaudeStateActive => 'Active';
-
-  @override
-  String get subClaudeStateCancelling => 'Cancelling';
-
-  @override
-  String get subClaudeStateCancelled => 'Cancelled';
-
-  @override
-  String get subClaudeTierStandard => 'Standard';
-
-  @override
-  String get subClaudeTierPremium => 'Premium';
-
-  @override
-  String subClaudeNextCharge(String date) {
-    return 'Next charge on the 28th: $date';
-  }
-
-  @override
-  String subClaudeCapacity(int free, int total) {
-    return '$free of $total seats free';
-  }
-
-  @override
-  String get subClaudeFull => 'No seats are free.';
-
-  @override
-  String subClaudePerMonth(String amount) {
-    return '$amount a month';
-  }
-
-  @override
-  String subClaudeCancellingUntil(String date) {
-    return 'Your seat works until $date.';
-  }
-
-  @override
-  String get subClaudeNoneSentence => 'Request a seat and start today.';
-
-  @override
   String subUpdatedAgo(int minutes) {
     return 'Updated $minutes min ago';
   }
-
-  @override
-  String get subStaleNotice => 'Could not refresh. Showing the latest data.';
-
-  @override
-  String get subLoadError => 'Your subscriptions could not be loaded.';
 
   @override
   String get navPlanes => 'Plans';
@@ -603,14 +176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navBoard => 'Board';
 
   @override
-  String homeGreeting(String name) {
-    return 'Hello, $name';
-  }
-
-  @override
-  String get homeTitle => 'Your plans';
-
-  @override
   String get homeNextEventTitle => 'Next event';
 
   @override
@@ -618,14 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNotifications => 'Notifications';
-
-  @override
-  String get homeAccount => 'Your account';
-
-  @override
-  String homeEventMeta(String time, String place) {
-    return '$time · $place';
-  }
 
   @override
   String homeNoticeMeta(String when) {
@@ -722,88 +279,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeActJoin => 'Join Multitec';
 
   @override
-  String get seatKicker => 'Claude Team';
-
-  @override
-  String seatKickerTier(String tier) {
-    return 'Claude Team · $tier';
-  }
-
-  @override
-  String get seatTierStandard => 'Standard';
-
-  @override
-  String get seatTierPremium => 'Premium';
-
-  @override
-  String get seatStatusActive => 'Active';
-
-  @override
-  String get seatStatusRequested => 'Requested';
-
-  @override
-  String get seatStatusNone => 'No seat';
-
-  @override
-  String get seatStatusCancelling => 'Cancelling';
-
-  @override
-  String get seatStatusCancelled => 'Cancelled';
-
-  @override
-  String get seatStatusFull => 'Full';
-
-  @override
-  String get seatUnitDays => 'days to charge';
-
-  @override
-  String seatSentActive(String amount, String date) {
-    return 'Charge of $amount on $date.';
-  }
-
-  @override
-  String seatCapacityLeft(int free, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      free,
-      locale: localeName,
-      other: '$free seats left of $total.',
-      one: '1 seat left of $total.',
-      zero: 'No seats left of $total.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get seatSentRequested =>
-      'Payment received. The invitation arrives at your @multitecua.com mail, usually in minutes.';
-
-  @override
-  String get seatSentNone => 'Claude Team at half price, for members only.';
-
-  @override
-  String seatSentCancelling(String date) {
-    return 'Works until $date. There will be no more charges.';
-  }
-
-  @override
-  String get seatSentCancelled => 'Your seat ended. You can ask for another.';
-
-  @override
-  String get seatSentFull => 'Programme full. No seats left right now.';
-
-  @override
-  String get seatActManage => 'Manage seat';
-
-  @override
-  String get seatActPayments => 'Payments';
-
-  @override
-  String get seatActRequest => 'Ask for a seat';
-
-  @override
-  String get seatActFull => 'Programme full';
-
-  @override
   String get feeManageTitle => 'My fee';
 
   @override
@@ -844,11 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeNoPayments => 'There are no Stripe receipts for this fee.';
 
   @override
-  String feeYearStart(String date) {
-    return '$date';
-  }
-
-  @override
   String get feeYearToday => 'today';
 
   @override
@@ -858,41 +328,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renewHeading => 'Renew your fee';
 
   @override
-  String get renewNoLossTitle => 'You lose no days';
-
-  @override
-  String renewNewDate(String date) {
-    return 'New date: $date';
-  }
-
-  @override
   String renewRunning(String date) {
     return 'Your current year runs until $date. The new fee starts that day.';
   }
 
   @override
   String get renewEnded => 'Your fee has ended. The new fee starts today.';
-
-  @override
-  String renewKept(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days are kept.',
-      one: '1 day is kept.',
-      zero: 'No days left to keep.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String renewPay(String amount) {
-    return 'Pay $amount and renew';
-  }
-
-  @override
-  String get renewStripeNote =>
-      'Payment in Stripe. You can cancel whenever you want.';
 
   @override
   String get renewAutoTitle => 'Automatic renewal';
@@ -937,11 +378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payOpen => 'Open Stripe';
 
   @override
-  String cancelStepOf(int step) {
-    return 'Step $step of 2';
-  }
-
-  @override
   String get cancelHeading => 'What happens if you cancel?';
 
   @override
@@ -956,13 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelNoMoreCharges => 'There will be no more charges';
 
   @override
-  String get cancelLostTitle => 'After that date';
-
-  @override
   String get cancelUnaffectedTitle => 'Does not change';
-
-  @override
-  String get cancelReasonTitle => 'Why are you leaving? (optional)';
 
   @override
   String get cancelReasonUse => 'I do not use the services';
@@ -992,9 +422,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelBackToPlans => 'Back to Plans';
-
-  @override
-  String get cancelStripeNote => 'Finish in Stripe, it opens in your browser.';
 
   @override
   String get joinTitle => 'Join';
@@ -1062,129 +489,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinSecure => 'Secure payment with Stripe.';
 
   @override
-  String get seatManageTitle => 'My Claude seat';
-
-  @override
-  String get seatManagePortalSection => 'Payments and card (in Stripe)';
-
-  @override
-  String get seatManagePortalBtn => 'Payments and card';
-
-  @override
-  String get seatManagePortalNote => 'The Stripe portal opens in your browser.';
-
-  @override
-  String get seatCancelBtn => 'Cancel seat';
-
-  @override
-  String get seatCancelNote =>
-      'The seat stays active until the charge day. Two steps.';
-
-  @override
-  String get seatReqTitle => 'Ask for a seat';
-
-  @override
-  String get seatReqHeading => 'Ask for your Claude seat';
-
-  @override
-  String get seatReqSub =>
-      'Claude Team at half price, for members only. Monthly charge on day 28.';
-
-  @override
-  String get seatTierStandardDesc =>
-      'Daily use, more limit than the free version';
-
-  @override
-  String get seatTierPremiumDesc => 'For intensive work, higher limit';
-
-  @override
-  String get seatPerMonth => 'a month';
-
-  @override
-  String get seatPricePending => 'Price to be confirmed';
-
-  @override
-  String ladderPlan(String tier) {
-    return '$tier tier';
-  }
-
-  @override
-  String get ladderPublic => 'List price';
-
-  @override
-  String get ladderWith => 'With Multitec';
-
-  @override
-  String ladderDiscount(int percent) {
-    return '$percent % less';
-  }
-
-  @override
-  String get ladderToday => 'You pay today';
-
-  @override
-  String ladderDays(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'It is the $days days until $date.',
-      one: 'It is 1 day until $date.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String ladderThen(String date) {
-    return 'From $date, every month';
-  }
-
-  @override
-  String get seatCapTitle => 'Free seats';
-
-  @override
-  String seatCapLeft(int free, int total) {
-    return '$free of $total left';
-  }
-
-  @override
-  String get seatInviteNote =>
-      'The invitation arrives at your @multitecua.com mail, usually in minutes.';
-
-  @override
-  String seatReqPay(String amount) {
-    return 'Pay $amount and ask for a seat';
-  }
-
-  @override
-  String get seatReqStripe =>
-      'Payment in Stripe. You can cancel whenever you want.';
-
-  @override
-  String get seatCancelHeading => 'Cancel your seat?';
-
-  @override
-  String seatCancelKeeps(String date) {
-    return 'You keep the seat until $date';
-  }
-
-  @override
-  String get seatCancelRemoved => 'After that your Claude Team seat is removed';
-
-  @override
-  String get seatCancelConfirmBtn => 'Cancel seat';
-
-  @override
-  String get seatCancelKeepBtn => 'Keep my seat';
-
-  @override
-  String get seatCancelDoneTitle => 'Seat cancelled';
-
-  @override
-  String seatCancelDoneBody(String date) {
-    return 'Your seat works until $date. There will be no more charges.';
-  }
-
-  @override
   String get applicationTitle => 'My application';
 
   @override
@@ -1231,25 +535,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong loading your data. Try again.';
 
   @override
-  String get seatSoon => 'Coming soon';
-
-  @override
   String get feeFailedHint => 'Update your card so you do not lose the fee.';
-
-  @override
-  String get seatFailedHint => 'Update your card so you do not lose the seat.';
-
-  @override
-  String get placeholderOldSchedule => 'See activities and events';
 
   @override
   String get demoSwitchTitle => 'Demo scenario';
 
   @override
   String get demoSwitchHint => 'Change who you are to see every state.';
-
-  @override
-  String get commonRefresh => 'Refresh';
 
   @override
   String get commonBack => 'Back';
@@ -1335,18 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your fee has ended. When you renew, the new year starts today.';
 
   @override
-  String get cancelRowFee => 'Fee';
-
-  @override
-  String cancelRowFeeValue(String amount) {
-    return 'Multitec member · $amount/year';
-  }
-
-  @override
   String get cancelRowUntil => 'You stay a member until';
-
-  @override
-  String get cancelRowLast => 'Last charge';
 
   @override
   String get cancelRowFuture => 'Future charges';
@@ -1372,34 +653,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your @multitecua.com account closes after the paid year.';
 
   @override
-  String get seatToday => 'Today';
-
-  @override
-  String get seatUnitToday => 'is charged';
-
-  @override
-  String seatUnitDaysN(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'days to charge',
-      one: 'day to charge',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get feeStatusFailed => 'Payment failed';
 
   @override
-  String get seatStatusFailed => 'Payment failed';
-
-  @override
   String get feeSentFailed => 'The last charge did not go through.';
-
-  @override
-  String get seatSentFailed =>
-      'The last charge for your seat did not go through.';
 
   @override
   String feeFailedUntil(String date) {
@@ -1407,24 +664,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String seatFailedUntil(String date) {
-    return 'Update your card before $date so you do not lose the seat.';
-  }
-
-  @override
   String get feeActUpdateCard => 'Update card';
 
   @override
   String get cancelReactivate => 'Turn renewal back on';
-
-  @override
-  String get seatReactivate => 'Keep my seat';
-
-  @override
-  String get seatActJoinFirst => 'Become a member to ask for a seat';
-
-  @override
-  String get seatSentVisitor => 'Members get Claude Team at half price.';
 
   @override
   String get agendaEmptyTitle => 'There are no events in this category';
@@ -1516,9 +759,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get juntaApprovals => 'Applications to approve';
 
   @override
-  String get juntaNoApprovals => 'There are no pending applications.';
-
-  @override
   String juntaPaidAgo(int hours, int left) {
     return 'Paid $hours h ago · $left h left';
   }
@@ -1537,12 +777,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get juntaLinks => 'Board links';
-
-  @override
-  String get linkFavourite => 'Mark as favourite';
-
-  @override
-  String get linkUnfavourite => 'Remove from favourites';
 
   @override
   String get minecraftTitle => 'Minecraft';
@@ -1656,25 +890,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticesEmpty => 'There are no notices here.';
 
   @override
-  String get offlineActionsNote => 'The buttons come back when you are online.';
-
-  @override
-  String servicesSearchHint(int count) {
-    return 'Search among $count links';
-  }
-
-  @override
-  String get servicesNoResults => 'No link matches';
-
-  @override
-  String servicesClaudeSeat(String tier) {
-    return 'Your $tier seat';
-  }
-
-  @override
-  String get servicesClaudeNone => 'No seat yet';
-
-  @override
   String servicesCloudApps(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1693,68 +908,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesCloudNone => 'You have not deployed any app yet.';
 
   @override
-  String servicesMinecraftPlayers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count players now',
-      one: '1 player now',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get servicesLibrary => 'Library';
-
-  @override
-  String servicesLibraryBooks(int books) {
-    final intl.NumberFormat booksNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String booksString = booksNumberFormat.format(books);
-
-    return '$booksString books';
-  }
-
-  @override
-  String get servicesInfoHub => 'Info hub';
-
-  @override
-  String get servicesInfoHubSub =>
-      'Announcements, documents and guides for members';
-
-  @override
-  String get servicesCommunity => 'Community and news';
-
-  @override
-  String servicesDiscordOnline(int online) {
-    return '$online members online';
-  }
-
-  @override
-  String get servicesDriveNews => 'News in Drive';
-
-  @override
-  String servicesDriveNewsSub(int docs) {
-    return '$docs new documents this week';
-  }
-
-  @override
-  String get servicesFavourites => 'Favourites';
-
-  @override
-  String get servicesDirectory => 'Directory';
-
-  @override
   String get statusOnline => 'Online';
 
   @override
   String get statusOffline => 'Offline';
-
-  @override
-  String get statusDeploying => 'Deploying';
-
-  @override
-  String get statusStopped => 'Stopped';
 
   @override
   String get statusFailed => 'Failing';
@@ -1774,14 +931,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yoFee => 'My fee and payments';
-
-  @override
-  String yoFeeSub(String date) {
-    return 'Paid until $date';
-  }
-
-  @override
   String get yoApplicationPending => 'Under board review';
 
   @override
@@ -1789,17 +938,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yoNotices => 'Notices';
-
-  @override
-  String get yoNoticesNone => 'All read';
-
-  @override
-  String yoNoticesUnread(int unread) {
-    return '$unread unread';
-  }
-
-  @override
-  String get yoSettings => 'Settings';
 
   @override
   String get yoTheme => 'Theme';
@@ -1823,43 +961,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yoNotifyClaude => 'Claude notices';
 
   @override
-  String get yoHelp => 'Help';
-
-  @override
   String get yoLeave => 'Leave Multitec';
-
-  @override
-  String get yoLeaveNote => 'Takes you to Cancel fee: you keep the paid year.';
-
-  @override
-  String get yoCardMember => 'Multitec member';
 
   @override
   String get yoCardVisitor => 'Visitor';
 
   @override
-  String yoCardNumber(String number) {
-    return 'No. $number';
-  }
-
-  @override
   String get yoCardValidUntil => 'Valid until';
-
-  @override
-  String get yoCardPaid => 'Fee paid';
-
-  @override
-  String seatSentActiveToday(String amount) {
-    return 'Charge of $amount today.';
-  }
-
-  @override
-  String seatTierLine(String tier) {
-    return '$tier tier';
-  }
-
-  @override
-  String get seatActNotify => 'Notify me when a seat is free';
 
   @override
   String get seatWaitlistDone =>
@@ -1867,43 +975,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feeUnitPaidDays => 'paid fee days';
-
-  @override
-  String seatManageSentence(String date) {
-    return 'You keep the seat until $date. Cancelling takes two steps, without leaving the app.';
-  }
-
-  @override
-  String get seatTimelineRequested => 'Requested';
-
-  @override
-  String get seatTimelineRequestedSub => 'You asked for the seat.';
-
-  @override
-  String get seatTimelinePaid => 'Payment confirmed';
-
-  @override
-  String get seatTimelinePaidSub => 'The first charge went through Stripe.';
-
-  @override
-  String get seatTimelineActive => 'Seat active';
-
-  @override
-  String get seatTimelineActiveSub => 'Your Claude Team account is ready.';
-
-  @override
-  String get seatIndependentTitle => 'It is separate from your fee';
-
-  @override
-  String get seatIndependentBody =>
-      'If you leave Multitec, the Claude seat is not cancelled by itself. Cancel it here.';
-
-  @override
-  String get seatChangeTierTitle => 'Change tier';
-
-  @override
-  String get seatChangeTierBody =>
-      'Cancel and ask for the other tier. You lose the seat if the programme fills up between the two steps.';
 
   @override
   String get cancelAccountCloses =>
@@ -1969,9 +1040,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventGoingShort => 'Signed up';
-
-  @override
-  String get seatTimelineTitle => 'Your seat step by step';
 
   @override
   String get cancelHeadingKeeps => 'When your year ends';
@@ -2044,100 +1112,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'You turn renewal back on in the Stripe page, in another tab. Until you confirm it there, your fee does not renew.';
 
   @override
-  String get inStripeCancelSeatBody =>
-      'You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your seat is still charged.';
-
-  @override
-  String get inStripeResumeSeatBody =>
-      'You keep the seat by confirming on the Stripe page, in another tab. Until you confirm it there, the seat still ends on the planned date.';
-
-  @override
-  String get seatCancelIntro =>
-      'Your membership fee does not change. This is what happens with Claude.';
-
-  @override
-  String seatCancelRowKeeps(String date) {
-    return 'You keep the seat until $date.';
-  }
-
-  @override
-  String seatCancelRowKeepsDetail(String amount) {
-    return 'The day before the next charge of $amount.';
-  }
-
-  @override
-  String get seatCancelRowKeepsDetailNoAmount =>
-      'The day before the next charge.';
-
-  @override
-  String get seatCancelRowCharges => 'There are no more charges.';
-
-  @override
-  String seatCancelRowChargesDetail(String date) {
-    return 'Nothing is charged on $date, and what you already paid is not refunded.';
-  }
-
-  @override
-  String get seatCancelRowAccess =>
-      'That day you lose access to the Claude team.';
-
-  @override
-  String get seatCancelRowAccessDetail => 'Save what you need before then.';
-
-  @override
-  String get seatCancelRowPlan =>
-      'To change plan, cancel and ask for the other one.';
-
-  @override
-  String get seatCancelRowPlanDetail =>
-      'If the programme fills up between the two steps, you lose the seat.';
-
-  @override
-  String get seatCancelRowFree => 'Your seat becomes free for another member.';
-
-  @override
-  String get seatCancelRowFreeDetail =>
-      'If you come back, it depends on free seats.';
-
-  @override
-  String get seatCancelContinue => 'Continue cancelling';
-
-  @override
-  String get seatCancelRowSeat => 'Seat';
-
-  @override
-  String get seatCancelRowUntil => 'You keep the seat until';
-
-  @override
-  String seatCancelPlanName(String tier) {
-    return 'Claude Team $tier';
-  }
-
-  @override
-  String get seatCancelAfterLabel => 'Afterwards.';
-
-  @override
-  String seatCancelAfter(String date) {
-    return 'The seat shows \"Ends on $date\" on the Planes card, and you can keep it until that day.';
-  }
-
-  @override
-  String get seatReqMonthly => 'Every month';
-
-  @override
-  String get seatReqFirstNote =>
-      'Charged on the 28th. The first charge is only the part of the month until then. You see it on the payment page before you pay.';
-
-  @override
-  String get seatReqPriceOnPage =>
-      'The payment page shows the price before you pay.';
-
-  @override
   String get feePaymentsUnavailable =>
       'Your receipts cannot be shown here right now. They are in Stripe, under Change card.';
-
-  @override
-  String get seatStatusUnknown => 'No data';
 
   @override
   String get plTitle => 'Plans';
@@ -2515,15 +1491,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String clAddAnotherSub(String standard, String premium) {
     return 'Standard $standard or Premium $premium a month, with its own charge.';
   }
-
-  @override
-  String clAddBlockedEnds(String tier, String date) {
-    return 'You have one in each workspace. When the $tier ends on $date, you can add another.';
-  }
-
-  @override
-  String get clAddBlockedFull =>
-      'You have one in each workspace, the most per member.';
 
   @override
   String get clInfoSeparateLead => 'Each account is a separate subscription.';

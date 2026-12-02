@@ -13,17 +13,6 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/cancella
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/in_stripe_done.dart';
 
-String benefitLabel(BuildContext context, MembershipBenefit b) {
-  final l = context.l10n;
-  return switch (b) {
-    MembershipBenefit.memberAccess => l.subBenefitMemberAccess,
-    MembershipBenefit.workspaceAccount => l.subBenefitWorkspace,
-    MembershipBenefit.driveFiles => l.subBenefitDrive,
-    MembershipBenefit.events => l.subBenefitEvents,
-    MembershipBenefit.claudeSeat => l.subBenefitClaudeSeat,
-  };
-}
-
 /// Mockups 06, 06b, 06c: cancel the fee in two steps, then the result.
 class CancelFeeScreen extends StatefulWidget {
   const CancelFeeScreen({
