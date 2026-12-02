@@ -10,6 +10,7 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_state.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda/event_card.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 

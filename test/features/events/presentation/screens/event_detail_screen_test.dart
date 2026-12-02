@@ -15,7 +15,7 @@ void main() {
   testWidgets('event page: no rule under the photo; the pane keeps both', (
     tester,
   ) async {
-    final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+    final cubit = agendaCubitOn(DemoEventsRepo(testClock));
     addTearDown(cubit.close);
     await cubit.load();
     final e = cubit.state.visible.first;
@@ -63,9 +63,8 @@ void main() {
     testWidgets('event detail hides the attendees line when unknown', (
       tester,
     ) async {
-      final cubit = AgendaCubit(
+      final cubit = agendaCubitOn(
         FixedEventsRepo([testEvent('x', DateTime(2026, 12, 6), allDay: true)]),
-        testClock,
       );
       addTearDown(cubit.close);
       await cubit.load();

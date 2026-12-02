@@ -99,7 +99,7 @@ void main() {
     Future<void> pumpWith(WidgetTester tester) => pumpHome(
       tester,
       const Locale('es'),
-      agenda: AgendaCubit(events, testClock),
+      agenda: agendaCubitOn(events),
       notices: AnnouncementsCubit(getAnnouncements),
     );
 

@@ -4,9 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
+import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/domain/usecases/get_announcements_usecase.dart';
 import 'package:multitec_app/features/announcements/presentation/cubits/announcements_cubit.dart';
+import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/events/domain/usecases/get_events_usecase.dart';
+import 'package:multitec_app/features/events/domain/usecases/set_attending_usecase.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
+import 'package:multitec_app/features/junta/domain/usecases/decide_approval_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_junta_summary_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_pending_approvals_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_service_health_usecase.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
+import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
+import 'package:multitec_app/features/links/domain/usecases/get_links_usecase.dart';
+import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/get_notifications_usecase.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/mark_all_notifications_read_usecase.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
@@ -43,13 +58,44 @@ export 'demo_subscriptions.dart';
 final DateTime testNow = DateTime(2026, 11, 28, 10);
 DateTime testClock() => testNow;
 
+/// The Avisos inbox on [repo], wired through its use cases.
+NotificationsCubit notificationsCubitOn(
+  NotificationsRepository repo, [
+  Clock clock = testClock,
+]) => NotificationsCubit(
+  getNotifications: GetNotificationsUseCase(repo),
+  markAllRead: MarkAllNotificationsReadUseCase(repo),
+  clock: clock,
+);
+
+/// The Agenda on [repo], wired through its use cases.
+AgendaCubit agendaCubitOn(EventsRepository repo, [Clock clock = testClock]) =>
+    AgendaCubit(
+      getEvents: GetEventsUseCase(repo),
+      setAttending: SetAttendingUseCase(repo),
+      clock: clock,
+    );
+
+/// The board tab on [junta] and [links], wired through its use cases.
+JuntaCubit juntaCubitOn(
+  JuntaRepository junta,
+  LinksRepository links, [
+  Clock clock = testClock,
+]) => JuntaCubit(
+  getSummary: GetJuntaSummaryUseCase(junta),
+  getApprovals: GetPendingApprovalsUseCase(junta),
+  getHealth: GetServiceHealthUseCase(junta),
+  getLinks: GetLinksUseCase(links),
+  decide: DecideApprovalUseCase(junta),
+  clock: clock,
+);
+
 /// Demo notices built on the demo events and announcements.
 NotificationsCubit demoNotificationsCubit() =>
-    NotificationsCubit(DemoNotificationsRepo(testClock), testClock);
+    notificationsCubitOn(DemoNotificationsRepo(testClock));
 
 /// Demo events, as the Agenda tab and the home's next event read them.
-AgendaCubit demoAgendaCubit() =>
-    AgendaCubit(DemoEventsRepo(testClock), testClock);
+AgendaCubit demoAgendaCubit() => agendaCubitOn(DemoEventsRepo(testClock));
 
 /// Demo club notices, as the home's latest notice reads them.
 AnnouncementsCubit demoAnnouncementsCubit() => AnnouncementsCubit(

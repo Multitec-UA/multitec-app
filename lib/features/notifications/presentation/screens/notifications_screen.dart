@@ -8,7 +8,9 @@ import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notification_filter.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_state.dart';
 
 /// Mockup 17: the inbox. One title (the app bar), filters, rows.
 class NotificationsScreen extends StatefulWidget {

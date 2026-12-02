@@ -59,7 +59,7 @@ void main() {
     testWidgets('Avisos: a failed load is an error card, not an empty inbox', (
       tester,
     ) async {
-      final cubit = NotificationsCubit(_FailingNotices(), testClock);
+      final cubit = notificationsCubitOn(_FailingNotices());
       addTearDown(cubit.close);
       await cubit.load();
       await tester.pumpMt(
@@ -83,14 +83,13 @@ void main() {
 
     testWidgets('today, tomorrow, a later day and the past', (tester) async {
       // testNow: Saturday 28 Nov 2026, 10:00.
-      final cubit = NotificationsCubit(
+      final cubit = notificationsCubitOn(
         _FixedNotices([
           notice('a', DateTime(2026, 11, 28, 20)),
           notice('b', DateTime(2026, 11, 29, 9)),
           notice('c', DateTime(2026, 12, 2, 12)),
           notice('d', DateTime(2026, 11, 25, 12)),
         ]),
-        testClock,
       );
       addTearDown(cubit.close);
       await tester.pumpMt(

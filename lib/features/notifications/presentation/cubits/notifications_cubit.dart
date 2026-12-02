@@ -1,68 +1,29 @@
-import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/safe_cubit.dart';
-import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
-import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/get_notifications_usecase.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/mark_all_notifications_read_usecase.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notification_filter.dart';
+import 'package:multitec_app/features/notifications/presentation/cubits/notifications_state.dart';
 
-enum NotificationFilter { all, charges, events, board }
-
-class NotificationsState {
-  const NotificationsState({
-    this.status = RequestStatus.initial,
-    this.items = const [],
-    this.filter = NotificationFilter.all,
-    this.lastUpdated,
-    this.failure,
-  });
-
-  final RequestStatus status;
-  final List<AppNotification> items;
-  final NotificationFilter filter;
-  final DateTime? lastUpdated;
-  final Failure? failure;
-
-  int get unread => items.where((n) => n.unread).length;
-
-  List<AppNotification> get visible => items.where((n) {
-    return switch (filter) {
-      NotificationFilter.all => true,
-      NotificationFilter.charges =>
-        n.kind == NotificationKind.charge || n.kind == NotificationKind.payment,
-      NotificationFilter.events => n.kind == NotificationKind.event,
-      NotificationFilter.board =>
-        n.kind == NotificationKind.board ||
-            n.kind == NotificationKind.application,
-    };
-  }).toList();
-
-  NotificationsState copyWith({
-    RequestStatus? status,
-    List<AppNotification>? items,
-    NotificationFilter? filter,
-    DateTime? lastUpdated,
-    Object? failure = _keep,
-  }) => NotificationsState(
-    status: status ?? this.status,
-    items: items ?? this.items,
-    filter: filter ?? this.filter,
-    lastUpdated: lastUpdated ?? this.lastUpdated,
-    failure: identical(failure, _keep) ? this.failure : failure as Failure?,
-  );
-}
-
-const Object _keep = Object();
-
+/// The Avisos inbox: filter chips, unread count, mark everything read.
 class NotificationsCubit extends SafeCubit<NotificationsState> {
-  NotificationsCubit(this._repo, this._clock)
-    : super(const NotificationsState());
+  NotificationsCubit({
+    required GetNotificationsUseCase getNotifications,
+    required MarkAllNotificationsReadUseCase markAllRead,
+    required Clock clock,
+  }) : _getNotifications = getNotifications,
+       _markAllRead = markAllRead,
+       _clock = clock,
+       super(const NotificationsState());
 
-  final NotificationsRepository _repo;
+  final GetNotificationsUseCase _getNotifications;
+  final MarkAllNotificationsReadUseCase _markAllRead;
   final Clock _clock;
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
-    final r = await _repo.getNotifications();
+    final r = await _getNotifications();
     r.when(
       (list) => emit(
         state.copyWith(
@@ -78,7 +39,7 @@ class NotificationsCubit extends SafeCubit<NotificationsState> {
   void setFilter(NotificationFilter f) => emit(state.copyWith(filter: f));
 
   Future<void> markAllRead() async {
-    final r = await _repo.markAllRead();
+    final r = await _markAllRead();
     r.when(
       (_) =>
           emit(state.copyWith(items: [for (final n in state.items) n.read()])),

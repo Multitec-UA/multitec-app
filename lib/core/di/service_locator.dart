@@ -31,21 +31,30 @@ import 'package:multitec_app/features/events/data/datasources/events_mock_dataso
 import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
 import 'package:multitec_app/features/events/data/repositories/events_repository_impl.dart';
 import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
+import 'package:multitec_app/features/events/domain/usecases/get_events_usecase.dart';
+import 'package:multitec_app/features/events/domain/usecases/set_attending_usecase.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
 import 'package:multitec_app/features/junta/data/datasources/junta_mock_datasource.dart';
 import 'package:multitec_app/features/junta/data/datasources/junta_remote_datasource.dart';
 import 'package:multitec_app/features/junta/data/repositories/junta_repository_impl.dart';
 import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
+import 'package:multitec_app/features/junta/domain/usecases/decide_approval_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_junta_summary_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_pending_approvals_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_service_health_usecase.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/links/data/datasources/links_mock_datasource.dart';
 import 'package:multitec_app/features/links/data/datasources/links_remote_datasource.dart';
 import 'package:multitec_app/features/links/data/repositories/links_repository_impl.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
+import 'package:multitec_app/features/links/domain/usecases/get_links_usecase.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
 import 'package:multitec_app/features/notifications/data/datasources/notifications_mock_datasource.dart';
 import 'package:multitec_app/features/notifications/data/datasources/notifications_remote_datasource.dart';
 import 'package:multitec_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/get_notifications_usecase.dart';
+import 'package:multitec_app/features/notifications/domain/usecases/mark_all_notifications_read_usecase.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
 import 'package:multitec_app/features/services/data/datasources/services_mock_datasource.dart';
 import 'package:multitec_app/features/services/data/datasources/services_remote_datasource.dart';
@@ -391,9 +400,16 @@ Future<void> serviceLocatorSetUp() async {
     );
 
   /// Tabs and detail screens ///
-  locator.registerFactory(
-    () => AgendaCubit(locator<EventsRepository>(), locator<Clock>()),
-  );
+  locator
+    ..registerFactory(() => GetEventsUseCase(locator<EventsRepository>()))
+    ..registerFactory(() => SetAttendingUseCase(locator<EventsRepository>()))
+    ..registerFactory(
+      () => AgendaCubit(
+        getEvents: locator<GetEventsUseCase>(),
+        setAttending: locator<SetAttendingUseCase>(),
+        clock: locator<Clock>(),
+      ),
+    );
   locator
     ..registerFactory(
       () => GetAnnouncementsUseCase(locator<AnnouncementsRepository>()),
@@ -412,19 +428,38 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerFactory(
     () => MinecraftCubit(locator<ServicesRepository>(), locator<Clock>()),
   );
-  locator.registerFactory(
-    () => JuntaCubit(
-      locator<JuntaRepository>(),
-      locator<LinksRepository>(),
-      locator<Clock>(),
-    ),
-  );
-  locator.registerFactory(
-    () => NotificationsCubit(
-      locator<NotificationsRepository>(),
-      locator<Clock>(),
-    ),
-  );
+  locator
+    ..registerFactory(() => GetLinksUseCase(locator<LinksRepository>()))
+    ..registerFactory(() => GetJuntaSummaryUseCase(locator<JuntaRepository>()))
+    ..registerFactory(
+      () => GetPendingApprovalsUseCase(locator<JuntaRepository>()),
+    )
+    ..registerFactory(() => GetServiceHealthUseCase(locator<JuntaRepository>()))
+    ..registerFactory(() => DecideApprovalUseCase(locator<JuntaRepository>()))
+    ..registerFactory(
+      () => JuntaCubit(
+        getSummary: locator<GetJuntaSummaryUseCase>(),
+        getApprovals: locator<GetPendingApprovalsUseCase>(),
+        getHealth: locator<GetServiceHealthUseCase>(),
+        getLinks: locator<GetLinksUseCase>(),
+        decide: locator<DecideApprovalUseCase>(),
+        clock: locator<Clock>(),
+      ),
+    );
+  locator
+    ..registerFactory(
+      () => GetNotificationsUseCase(locator<NotificationsRepository>()),
+    )
+    ..registerFactory(
+      () => MarkAllNotificationsReadUseCase(locator<NotificationsRepository>()),
+    )
+    ..registerFactory(
+      () => NotificationsCubit(
+        getNotifications: locator<GetNotificationsUseCase>(),
+        markAllRead: locator<MarkAllNotificationsReadUseCase>(),
+        clock: locator<Clock>(),
+      ),
+    );
   locator.registerFactory(
     () => NotificationPrefsCubit(locator<LocalStorageService>()),
   );

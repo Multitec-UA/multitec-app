@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_surface.dart';
@@ -48,7 +47,7 @@ void main() {
       final kit = TestKit(DemoScenario.junta);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, 1440, 1400);
@@ -126,7 +125,7 @@ void main() {
       final kit = TestKit(DemoScenario.junta);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, 1440, 1400);

@@ -21,7 +21,7 @@ import '../../../../helpers/sized_app.dart';
 void main() {
   group('Agenda per breakpoint', () {
     Future<void> pumpAgenda(WidgetTester tester, double w) async {
-      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+      final cubit = agendaCubitOn(DemoEventsRepo(testClock));
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, w, 1000);
@@ -86,7 +86,7 @@ void main() {
       String? selectedId,
       void Function(String)? onSelect,
     }) async {
-      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+      final cubit = agendaCubitOn(DemoEventsRepo(testClock));
       addTearDown(cubit.close);
       await cubit.load();
       size(tester, w, 1000);
@@ -231,7 +231,7 @@ void main() {
     testWidgets('event page on a desktop: the detail card, the name once', (
       tester,
     ) async {
-      final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+      final cubit = agendaCubitOn(DemoEventsRepo(testClock));
       addTearDown(cubit.close);
       await cubit.load();
       final e = cubit.state.visible.first;
@@ -287,7 +287,7 @@ void main() {
         tester.widget<EventDetailPanel>(find.byType(EventDetailPanel)).event.id;
 
     Future<void> start(WidgetTester tester) async {
-      cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+      cubit = agendaCubitOn(DemoEventsRepo(testClock));
       addTearDown(cubit.close);
       await cubit.load();
       all = cubit.state.events;
@@ -347,7 +347,7 @@ void main() {
   testWidgets('Agenda: the selected row does not move its text', (
     tester,
   ) async {
-    final cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+    final cubit = agendaCubitOn(DemoEventsRepo(testClock));
     addTearDown(cubit.close);
     await cubit.load();
     size(tester, 1440, 1000);
@@ -383,7 +383,7 @@ void main() {
   group('Agenda', () {
     late AgendaCubit cubit;
     setUp(() async {
-      cubit = AgendaCubit(DemoEventsRepo(testClock), testClock);
+      cubit = agendaCubitOn(DemoEventsRepo(testClock));
       await cubit.load();
     });
     tearDown(() => cubit.close());
@@ -465,7 +465,7 @@ void main() {
       tester,
     ) async {
       final now = DateTime(2026, 11, 29, 10);
-      final cubit = AgendaCubit(
+      final cubit = agendaCubitOn(
         FixedEventsRepo([
           testEvent('past', DateTime(2026, 11, 13, 18)),
           testEvent('allday', DateTime(2026, 12, 6), allDay: true),

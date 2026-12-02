@@ -5,7 +5,6 @@ import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
@@ -34,7 +33,7 @@ void main() {
       SubscriptionsCubit subs, {
       bool load = true,
     }) async {
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       if (load) await cubit.load();
       size(tester, w, 1400);
@@ -98,7 +97,7 @@ void main() {
   group('Junta', () {
     // R2-functional 10: a visitor who types /board fires no /junta/* call.
     testWidgets('a visitor never loads the board data', (tester) async {
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       final kit = TestKit(DemoScenario.notMember);
       addTearDown(kit.dispose);
@@ -114,7 +113,7 @@ void main() {
     });
 
     testWidgets('summary, approvals, services and links', (tester) async {
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       await cubit.load();
       final kit = TestKit(DemoScenario.junta);
@@ -137,7 +136,7 @@ void main() {
     });
 
     testWidgets('approving removes the application', (tester) async {
-      final cubit = JuntaCubit(DemoJuntaRepo(), DemoLinksRepo(), testClock);
+      final cubit = juntaCubitOn(DemoJuntaRepo(), DemoLinksRepo());
       addTearDown(cubit.close);
       await cubit.load();
       final kit = TestKit(DemoScenario.junta);

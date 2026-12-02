@@ -6,6 +6,7 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/junta/domain/entities/pending_approval.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_state.dart';
 
 /// The pending approvals of the board, or a line saying there are none.
 class JuntaApprovalsCard extends StatelessWidget {

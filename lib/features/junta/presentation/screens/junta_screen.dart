@@ -7,6 +7,7 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_state.dart';
 import 'package:multitec_app/features/junta/presentation/widgets/junta/junta_approvals.dart';
 import 'package:multitec_app/features/junta/presentation/widgets/junta/junta_cards.dart';
 import 'package:multitec_app/features/junta/presentation/widgets/junta/junta_figures.dart';
