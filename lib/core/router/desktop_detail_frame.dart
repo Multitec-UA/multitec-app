@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
-import 'package:multitec_app/core/ui/layout/mt_desktop_page.dart';
+import 'package:multitec_app/core/ui/layout/mt_page_head.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
 /// Where a detail page sits in the app: the tab it belongs to (lit in the

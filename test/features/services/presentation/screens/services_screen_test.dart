@@ -14,7 +14,8 @@ import 'package:multitec_app/features/services/domain/repositories/services_repo
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_service_band.dart';
 
 import '../../../../helpers/pump_mt.dart';
 import '../../../../helpers/sized_app.dart';

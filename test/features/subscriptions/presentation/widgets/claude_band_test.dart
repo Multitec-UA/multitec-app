@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_sell.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 
 import '../../../../helpers/pump_context.dart';

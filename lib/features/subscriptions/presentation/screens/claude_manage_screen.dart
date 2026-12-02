@@ -11,8 +11,13 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_surface.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_seat_rows.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_tier_option.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_words.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
 
 /// Manage every Claude account (mockups 07 and 07b): one card per account
 /// with its espacio, day and its own actions. Nothing here depends on data

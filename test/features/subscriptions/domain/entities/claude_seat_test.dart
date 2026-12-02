@@ -7,7 +7,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat.
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_seat_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../../../helpers/pump_mt.dart';

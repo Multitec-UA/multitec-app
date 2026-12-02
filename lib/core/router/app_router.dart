@@ -41,10 +41,16 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/join_sc
 import 'package:multitec_app/features/subscriptions/presentation/screens/payments_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';
+
+part 'routes/claude_routes.dart';
+part 'routes/detail_routes.dart';
+part 'routes/legacy_routes.dart';
+part 'routes/route_pages.dart';
+part 'routes/subscription_routes.dart';
 
 enum AppRoute {
   login('/login'),
@@ -86,82 +92,6 @@ final _shellKeys = List.generate(
   5,
   (i) => GlobalKey<NavigatorState>(debugLabel: 'shell tab $i'),
 );
-
-PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
-  manageFee: () => context.push(AppRoute.fee.path),
-  payments: () => context.push(AppRoute.feePayments.path),
-  renew: () => context.push(AppRoute.feeRenew.path),
-  join: () => context.push(AppRoute.join.path),
-  application: () => context.push(AppRoute.application.path),
-);
-
-/// Where the Claude band's buttons lead (S-6). No "Únete" here: Planes and
-/// Servicios show the fee next to the band; /seat and /seat/request add it.
-/// [context] must sit under [_claudeActions].
-ClaudeNav _claudeNav(BuildContext context) => ClaudeNav(
-  manage: () => context.push(AppRoute.seat.path),
-  choose: () => context.push(AppRoute.seatRequest.path),
-  add: () => context.push(AppRoute.seatRequest.path),
-  // Card and receipts of one Claude account: its own Stripe portal.
-  portal: (id) => context.read<ClaudeAccountsCubit>().openPortal(id),
-  waitlist: () => context.read<ClaudeAccountsCubit>().joinWaitlist(),
-);
-
-/// The Claude accounts' actions for the page [build] makes, with what each
-/// result does on screen (the page to open, the snackbar).
-Widget _claudeActions(WidgetBuilder build) => BlocProvider(
-  create: (_) => locator<ClaudeAccountsCubit>(),
-  child: ClaudeAccountsEffects(child: Builder(builder: build)),
-);
-
-/// The fee's Stripe pages (billing portal, a visitor's checkout) for
-/// [child], opened when they arrive.
-Widget _membershipActions(Widget child) => BlocProvider(
-  create: (_) => locator<MembershipActionsCubit>(),
-  child: MembershipActionsEffects(child: child),
-);
-
-/// Demo only: `?step=2` or `?step=done` in the address opens a flow at that
-/// point (screenshots, reviews).
-String? _demoStep(GoRouterState state) => state.uri.queryParameters['step'];
-
-/// A detail page over the tabs. On a phone it covers the screen as always;
-/// on a desktop the rail stays beside it with [tab] lit (DK1-3).
-GoRoute _page(
-  AppRoute route,
-  Widget Function(BuildContext) build, {
-  RailTab tab = RailTab.planes,
-  List<(String Function(BuildContext), String)> between = const [],
-}) => GoRoute(
-  name: route.name,
-  path: route.path,
-  parentNavigatorKey: _rootNavigatorKey,
-  pageBuilder: (context, state) => _detail(
-    state,
-    tab: tab,
-    between: between,
-    child: Builder(builder: build),
-  ),
-);
-
-/// The page of a detail route: [MtDetailPage] (go_router's own
-/// `MaterialPage` on a phone) holding the [DesktopDetailFrame].
-Page<void> _detail(
-  GoRouterState state, {
-  required RailTab tab,
-  required Widget child,
-  List<(String Function(BuildContext), String)> between = const [],
-}) => MtDetailPage<void>(
-  key: state.pageKey,
-  name: state.name ?? state.path,
-  restorationId: state.pageKey.value,
-  child: DesktopDetailFrame(tab: tab, between: between, child: child),
-);
-
-/// "Mi cuota" as the step between Planes and the fee's own pages.
-final List<(String Function(BuildContext), String)> _underFee = [
-  ((c) => c.l10n.feeManageTitle, AppRoute.fee.path),
-];
 
 /// Short paths people type or bookmark, and where they go.
 const Map<String, String> _aliases = {
@@ -373,178 +303,10 @@ GoRouter createAppRouter({
         ),
       ],
     ),
-    // Subscription flows: full screen, above the tab bar.
-    _page(
-      AppRoute.fee,
-      (context) => _membershipActions(
-        FeeManageScreen(
-          clock: clock,
-          onCancel: () => context.push(AppRoute.feeCancel.path),
-          onRenew: () => context.push(AppRoute.feeRenew.path),
-          onJoin: () => context.push(AppRoute.join.path),
-        ),
-      ),
-    ),
-    _page(
-      AppRoute.feeRenew,
-      (context) => BlocProvider(
-        create: (_) => locator<RenewalCubit>()..loadQuote(),
-        child: RenewScreen(clock: clock),
-      ),
-      between: _underFee,
-    ),
-    _page(
-      AppRoute.feePayments,
-      (context) => _membershipActions(const PaymentsScreen()),
-      between: _underFee,
-    ),
-    GoRoute(
-      name: AppRoute.feeCancel.name,
-      path: AppRoute.feeCancel.path,
-      parentNavigatorKey: _rootNavigatorKey,
-      pageBuilder: (context, state) {
-        final step = Environment.demoMode ? _demoStep(state) : null;
-        return _detail(
-          state,
-          tab: RailTab.planes,
-          between: _underFee,
-          child: BlocProvider(
-            create: (_) => locator<CancellationCubit>()..loadPreview(),
-            child: CancelFeeScreen(
-              onDone: () => context.go(AppRoute.planes.path),
-              initialStep: step == '2' || step == 'done' ? 1 : 0,
-              autoConfirm: step == 'done',
-            ),
-          ),
-        );
-      },
-    ),
-    // Visitor pages: a member is sent to the fee screen (R2-11).
-    _page(
-      AppRoute.join,
-      (context) => VisitorsOnly(
-        onMember: () => context.pushReplacement(AppRoute.fee.path),
-        child: _membershipActions(const JoinScreen()),
-      ),
-    ),
-    _page(
-      AppRoute.application,
-      (context) => VisitorsOnly(
-        onMember: () => context.pushReplacement(AppRoute.fee.path),
-        keepWithApplication: true,
-        child: const ApplicationScreen(),
-      ),
-    ),
-    _page(
-      AppRoute.seat,
-      (context) => _claudeActions(
-        (_) => ClaudeManageScreen(
-          onAdd: () => context.push(AppRoute.seatRequest.path),
-          onChoose: () => context.push(AppRoute.seatRequest.path),
-          onJoin: () => context.push(AppRoute.join.path),
-        ),
-      ),
-    ),
-    _page(
-      AppRoute.seatRequest,
-      (context) => _claudeActions(
-        (_) =>
-            ClaudeChooseScreen(onJoin: () => context.push(AppRoute.join.path)),
-      ),
-      between: [((c) => 'Claude', AppRoute.seat.path)],
-    ),
-    // The old single-seat cancel flow: each account now cancels on its own
-    // card in the manage screen.
-    GoRoute(
-      name: AppRoute.seatCancel.name,
-      path: AppRoute.seatCancel.path,
-      redirect: (_, _) => AppRoute.seat.path,
-    ),
-    _page(
-      AppRoute.minecraft,
-      (context) => BlocProvider(
-        create: (_) => locator<MinecraftCubit>()..load(),
-        child: MinecraftScreen(
-          clock: clock,
-          onJoin: () => context.push(AppRoute.join.path),
-        ),
-      ),
-      tab: RailTab.services,
-    ),
-    _page(
-      AppRoute.notifications,
-      (context) => NotificationsScreen(clock: clock),
-      tab: RailTab.notices,
-    ),
-    GoRoute(
-      name: AppRoute.event.name,
-      path: '${AppRoute.event.path}/:id',
-      parentNavigatorKey: _rootNavigatorKey,
-      pageBuilder: (context, state) => _detail(
-        state,
-        tab: RailTab.agenda,
-        child: EventDetailScreen(eventId: state.pathParameters['id']!),
-      ),
-    ),
-    GoRoute(
-      name: AppRoute.notice.name,
-      path: AppRoute.notice.path,
-      parentNavigatorKey: _rootNavigatorKey,
-      pageBuilder: (context, state) {
-        final a = state.extra as Announcement?;
-        return _detail(
-          state,
-          tab: RailTab.notices,
-          child: a == null
-              ? const NotFoundScreen()
-              : AnnouncementDetailScreen(announcement: a),
-        );
-      },
-    ),
-    // The first app's screens: their paths redirect to the v2 tabs.
-    GoRoute(
-      name: AppRoute.schedule.name,
-      path: AppRoute.schedule.path,
-      redirect: (_, _) => AppRoute.agenda.path,
-      routes: [
-        GoRoute(
-          name: AppRoute.scheduleDetail.name,
-          path: AppRoute.scheduleDetail.path.substring(1),
-          redirect: (_, _) => AppRoute.agenda.path,
-        ),
-      ],
-    ),
-    GoRoute(
-      name: AppRoute.profile.name,
-      path: AppRoute.profile.path,
-      redirect: (_, _) => AppRoute.me.path,
-      routes: [
-        GoRoute(
-          name: AppRoute.joinedSchedules.name,
-          path: AppRoute.joinedSchedules.path.substring(1),
-          redirect: (_, _) => AppRoute.agenda.path,
-        ),
-        GoRoute(
-          name: AppRoute.settings.name,
-          path: AppRoute.settings.path.substring(1),
-          redirect: (_, _) => AppRoute.me.path,
-          routes: [
-            GoRoute(
-              name: AppRoute.helpAndFeedback.name,
-              path: AppRoute.helpAndFeedback.path.substring(1),
-              redirect: (_, _) => AppRoute.me.path,
-            ),
-          ],
-        ),
-      ],
-    ),
-    // The same pages typed without their old `/profile` parent.
-    for (final (from, to) in const [
-      ('/joinedschedules', '/agenda'),
-      ('/settings', '/me'),
-      ('/help-feedback', '/me'),
-    ])
-      GoRoute(path: from, redirect: (_, _) => to),
+    ..._subscriptionRoutes(clock),
+    ..._claudeRoutes(),
+    ..._detailRoutes(clock),
+    ..._legacyRoutes(),
   ],
   // Any address the app does not know opens Planes.
   onException: (_, _, router) => router.go(AppRoute.planes.path),

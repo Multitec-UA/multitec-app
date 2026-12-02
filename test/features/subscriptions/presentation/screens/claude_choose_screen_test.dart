@@ -11,7 +11,7 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_choose_screen.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_tier_option.dart';
 
 import '../../../../helpers/pump_context.dart';
 import '../../../../helpers/pump_mt.dart';

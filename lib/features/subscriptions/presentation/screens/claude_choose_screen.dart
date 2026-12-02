@@ -10,8 +10,11 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.
 import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_seat_rows.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_tier_option.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_words.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_choose/claude_choose_ladder.dart';
 
 /// Choose the first Claude account (mockup 08) or add another (mockup 09).
 /// Every amount and day comes from the server's `first_charge` for the
@@ -147,7 +150,15 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                 ),
               ),
           if (can && price != null)
-            ..._ladder(context, c, tier, first, price, ws, adding),
+            ...claudeChooseLadder(
+              context,
+              c,
+              tier,
+              first,
+              price,
+              ws,
+              adding: adding,
+            ),
         ];
         final bottom = can
             ? Column(
@@ -283,7 +294,16 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ..._ladder(context, c, tier, first, price, ws, adding, top: 0),
+              ...claudeChooseLadder(
+                context,
+                c,
+                tier,
+                first,
+                price,
+                ws,
+                adding: adding,
+                top: 0,
+              ),
               const SizedBox(height: 16),
               MtBtn(
                 label: l10n.clContinueSeats,
@@ -333,122 +353,5 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
           left,
       ],
     );
-  }
-
-  List<Widget> _ladder(
-    BuildContext context,
-    ClaudeAccounts c,
-    ClaudeTier tier,
-    ClaudeFirstCharge first,
-    int price,
-    ClaudeWorkspace ws,
-    bool adding, {
-    double top = 32,
-  }) {
-    final l10n = context.l10n;
-    final lastDay = first.anchor.subtract(const Duration(days: 1));
-    final from = first.anchor.subtract(Duration(days: first.days));
-    final range = (context.dayMonth(from), context.dayMonth(lastDay));
-    final day = '${ws.chargeDay ?? first.anchor.day}';
-    final today = first.freeStart
-        ? l10n.clFreeUntil(context.dayMonth(lastDay))
-        : context.money(first.amountCents);
-    if (!adding) {
-      return [
-        MtSectionTitle(l10n.clWhatYouPay, top: top),
-        MtBox(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              MtLadderRow(
-                label: l10n.clTodayRange(range.$1, range.$2),
-                value: today,
-                big: true,
-                wordValue: first.freeStart,
-              ),
-              MtLadderRow(
-                label: l10n.clAfterEvery(day, ws.name),
-                value: context.money(price),
-              ),
-              MtLadderRow(
-                label: l10n.clCancelRow,
-                value: l10n.clCancelAnytime,
-                wordValue: true,
-                last: true,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (c.capacityFree != null)
-          Text(
-            l10n.clSetupNote('${c.capacityFree}'),
-            style: TextStyle(
-              fontSize: MtFontSize.sm,
-              color: context.mtColors.textDim,
-            ),
-          ),
-      ];
-    }
-    final now = c.monthTotalCents;
-    final days = c.charging.map((a) => a.workspace.chargeDay).toSet();
-    return [
-      MtSectionTitle(l10n.clYourTotal, top: top),
-      MtBox(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            MtLadderRow(
-              label: days.length == 1 && days.first != null
-                  ? l10n.clNowOnDay('${days.first}')
-                  : l10n.clNowTotal,
-              value: context.money(now),
-            ),
-            MtLadderRow(
-              label: l10n.clWithNew,
-              value: context.money(now + price),
-              big: true,
-            ),
-            MtLadderRow(
-              label: l10n.clTodayOnlyNew(range.$1, range.$2),
-              value: today,
-              wordValue: first.freeStart,
-            ),
-            MtLadderRow(
-              label: l10n.clAfterNew(day),
-              value: context.money(price),
-              last: true,
-            ),
-          ],
-        ),
-      ),
-      MtSectionTitle(l10n.clBefore),
-      MtBox(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            MtListRow(
-              leading: const MtHexIcon(Icons.mail),
-              title: l10n.clB1Title,
-              subtitle: l10n.clB1Sub,
-              trail: MtRowTrail.none,
-            ),
-            MtListRow(
-              leading: const MtHexIcon(Icons.warning_rounded),
-              title: l10n.clB2Title,
-              subtitle: l10n.clB2Sub,
-              trail: MtRowTrail.none,
-            ),
-            MtListRow(
-              leading: const MtHexIcon(Icons.swap_horiz),
-              title: l10n.clB3Title,
-              subtitle: l10n.clB3Sub,
-              trail: MtRowTrail.none,
-              last: true,
-            ),
-          ],
-        ),
-      ),
-    ];
   }
 }

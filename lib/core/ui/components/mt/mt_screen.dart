@@ -3,7 +3,9 @@ import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
+import 'package:multitec_app/core/ui/layout/mt_desktop_buttons.dart';
 import 'package:multitec_app/core/ui/layout/mt_desktop_page.dart';
+import 'package:multitec_app/core/ui/layout/mt_page_head.dart';
 
 /// Scaffold of every detail screen: back arrow, uppercase title, scrolling
 /// content and an optional pinned action bar.

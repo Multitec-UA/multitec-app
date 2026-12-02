@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
@@ -9,9 +8,10 @@ import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/core/utils/mt_format.dart';
-import 'package:multitec_app/features/services/domain/entities/service_status.dart';
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
+import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_access_cards.dart';
+import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_ip_row.dart';
+import 'package:multitec_app/features/services/presentation/widgets/minecraft/minecraft_server_card.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
 /// Mockup 13: can I play. Status, addresses, my access, allowed IPs.
@@ -57,12 +57,12 @@ class MinecraftScreen extends StatelessWidget {
         } else {
           final until = server.accessUntil;
           kids = [
-            _ServerCard(server: server),
+            MinecraftServerCard(server: server),
             const SizedBox(height: 12),
             if (role.pending)
               const MtSkeleton(height: 160, radius: 14)
             else if (visitor)
-              _NoteCard(
+              MinecraftNoteCard(
                 title: l10n.mcVisitorTitle,
                 body: l10n.mcVisitorBody,
                 actionLabel: onJoin == null ? null : l10n.feeActJoin,
@@ -70,13 +70,17 @@ class MinecraftScreen extends StatelessWidget {
               )
             else if (until == null)
               // No row in the access list: nothing is ending (R3-1).
-              _NoteCard(
+              MinecraftNoteCard(
                 title: l10n.mcNoAccessTitle,
                 body: canWrite ? l10n.mcNoAccessBodyApp : l10n.mcNoAccessBody,
                 pill: l10n.minecraftNotAllowed,
               )
             else
-              _AccessCard(server: server, days: until.daysSince(now), now: now),
+              MinecraftAccessCard(
+                server: server,
+                days: until.daysSince(now),
+                now: now,
+              ),
             if (!visitor &&
                 !role.pending &&
                 (until != null || server.myAllowedIps.isNotEmpty)) ...[
@@ -96,7 +100,7 @@ class MinecraftScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       for (var i = 0; i < server.myAllowedIps.length; i++)
-                        _IpRow(
+                        MinecraftIpRow(
                           ip: server.myAllowedIps[i],
                           onRemove: !canWrite || s.busy
                               ? null
@@ -216,392 +220,6 @@ class MinecraftScreen extends StatelessWidget {
     return (member: member, pending: member == null && loading);
   } on ProviderNotFoundException {
     return (member: null, pending: false);
-  }
-}
-
-/// One sentence in place of the access ring, when there is no access to count.
-class _NoteCard extends StatelessWidget {
-  const _NoteCard({
-    required this.title,
-    required this.body,
-    this.pill,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final String body;
-  final String? pill;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.inkRaised,
-        borderRadius: context.mtShape.radiusXl,
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.minecraftAccess.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                    color: c.accent,
-                  ),
-                ),
-              ),
-              if (pill != null) MtStatusPill(label: pill!),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: MtFontSize.md,
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            body,
-            style: TextStyle(
-              fontSize: MtFontSize.base,
-              height: 1.4,
-              color: c.textDim,
-            ),
-          ),
-          if (actionLabel != null) ...[
-            const SizedBox(height: 16),
-            MtBtn(label: actionLabel!, expand: true, onPressed: onAction),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ServerCard extends StatelessWidget {
-  const _ServerCard({required this.server});
-
-  final ServiceStatus server;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.inkRaised,
-        borderRadius: context.mtShape.radiusXl,
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.minecraftKicker.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                    color: c.accent,
-                  ),
-                ),
-              ),
-              MtStatusPill(
-                label: server.online ? l10n.statusOnline : l10n.statusOffline,
-                tone: server.online ? MtTone.neutral : MtTone.alarm,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${server.playersOnline}',
-                style: TextStyle(
-                  fontSize: MtFontSize.hero,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.minecraftPlayers,
-                  style: TextStyle(fontSize: MtFontSize.base, color: c.textDim),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    l10n.minecraftVersion(server.version),
-                    style: TextStyle(
-                      fontSize: MtFontSize.md,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
-                  Text(
-                    l10n.minecraftEditions,
-                    style: TextStyle(color: c.textDim),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Divider(color: c.line),
-          const _AddressRow(label: 'Java', value: MinecraftScreen.javaAddress),
-          Divider(color: c.line),
-          const _AddressRow(
-            label: 'Bedrock',
-            value: MinecraftScreen.bedrockAddress,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.minecraftSwitchNote,
-            style: TextStyle(
-              fontSize: MtFontSize.base,
-              height: 1.4,
-              color: c.textDim,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AddressRow extends StatelessWidget {
-  const _AddressRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: TextStyle(color: c.textDim)),
-              Text(value, style: mtMono(c.text, 14)),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: l10n.minecraftCopy,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: Icon(Icons.copy_rounded, color: c.accent),
-          onPressed: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            await Clipboard.setData(ClipboardData(text: value));
-            messenger.showSnackBar(
-              SnackBar(content: Text(l10n.minecraftCopied)),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _AccessCard extends StatelessWidget {
-  const _AccessCard({
-    required this.server,
-    required this.days,
-    required this.now,
-  });
-
-  final ServiceStatus server;
-  final int days;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    final until = server.accessUntil;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.inkRaised,
-        borderRadius: context.mtShape.radiusXl,
-        border: Border.all(color: c.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.minecraftAccess.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                    color: c.accent,
-                  ),
-                ),
-              ),
-              MtStatusPill(
-                label: server.myAllowedIps.isEmpty
-                    ? l10n.minecraftNotAllowed
-                    : l10n.minecraftAuthorised,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              MtFeeRing(
-                value: '$days',
-                unit: l10n.minecraftDaysUnit,
-                fraction: (days / 365).clamp(0, 1).toDouble(),
-                size: 144,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.minecraftAccessLasts(days),
-                      style: TextStyle(
-                        fontSize: MtFontSize.md,
-                        fontWeight: FontWeight.w700,
-                        color: c.text,
-                      ),
-                    ),
-                    if (until != null)
-                      Text(
-                        l10n.minecraftExpires(MtFormat.date(context, until)),
-                        style: TextStyle(
-                          fontSize: MtFontSize.base,
-                          height: 1.4,
-                          color: c.textDim,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _IpRow extends StatelessWidget {
-  const _IpRow({
-    required this.ip,
-    required this.onRemove,
-    this.removable = true,
-    this.last = true,
-  });
-
-  final AllowedIp ip;
-  final VoidCallback? onRemove;
-
-  /// False when addresses are managed on minecraft.multitecua.com.
-  final bool removable;
-
-  /// No hairline under the last row of the card.
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    return _row(context);
-  }
-
-  /// A row of a list card: hexagon 40, title 16 / 700, the masked
-  /// address and the date 13, a hairline between rows.
-  Widget _row(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    final sub = [
-      if (ip.maskedIp.isNotEmpty) ip.maskedIp,
-      if (ip.addedAt.year > 2000)
-        l10n.minecraftAdded(MtFormat.dayMonth(context, ip.addedAt)),
-    ].join(' · ');
-    return Container(
-      constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        border: last ? null : Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: ShapeDecoration(
-              shape: const MtHexagon(),
-              color: c.line,
-            ),
-            child: Icon(Icons.wifi, size: 18, color: c.text),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ip.label,
-                  style: TextStyle(
-                    fontSize: MtFontSize.base,
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
-                if (sub.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    sub,
-                    style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (removable)
-            IconButton(
-              tooltip: l10n.minecraftRemove,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded, size: 20),
-            ),
-        ],
-      ),
-    );
   }
 }
 

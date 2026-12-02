@@ -10,7 +10,7 @@ import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart';
 import 'package:multitec_app/features/junta/presentation/screens/junta_screen.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_surface.dart';
 
 import '../../../../helpers/pump_mt.dart';
 import '../../../../helpers/sized_app.dart';
