@@ -446,12 +446,6 @@ abstract class AppLocalizations {
   /// **'That is not a Multitec account. Try again and pick your @multitecua.com account.'**
   String get signInDomainError;
 
-  /// No description provided for @signInEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Multitec UA association'**
-  String get signInEyebrow;
-
   /// No description provided for @reportSentSuccess.
   ///
   /// In en, this message translates to:
@@ -3379,12 +3373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found'**
   String get notFoundTitle;
-
-  /// No description provided for @notFoundHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'The page was not found'**
-  String get notFoundHeading;
 
   /// No description provided for @notFoundBody.
   ///

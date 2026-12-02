@@ -170,15 +170,11 @@ class MtBox extends StatelessWidget {
   const MtBox({
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.dashed = false,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-
-  /// The "Añadir otra cuenta" card: a 2 px border.
-  final bool dashed;
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +189,7 @@ class MtBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.inkRaised,
         borderRadius: context.mtShape.radiusXl,
-        border: Border.all(color: c.line, width: dashed ? 2 : 1),
+        border: Border.all(color: c.line),
       ),
       child: child,
     );
@@ -422,8 +418,8 @@ class _BleedFill extends CustomPainter {
   bool shouldRepaint(_BleedFill old) => old.color != color;
 }
 
-/// A titled group of rows: header 13 / 700 uppercase with a count on the
-/// right, then an [MtBox] with padding 0 16 holding the rows.
+/// A titled group of rows: an [MtSectionTitle] with a count on the right,
+/// then an [MtBox] with padding 0 16 holding the rows.
 class MtGroup extends StatelessWidget {
   const MtGroup({
     required this.title,
@@ -440,36 +436,10 @@ class MtGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.mtColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: top, bottom: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: MtFontSize.sm,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.3,
-                      color: c.text,
-                    ),
-                  ),
-                ),
-              ),
-              if (count != null)
-                Text(
-                  '$count',
-                  style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
-                ),
-            ],
-          ),
-        ),
+        MtSectionTitle(title, top: top, count: count?.toString()),
         MtBox(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(children: children),

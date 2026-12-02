@@ -106,73 +106,19 @@ class _JuntaScreenState extends State<JuntaScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                MtSectionHeader(
+                MtSectionTitle(
                   l10n.juntaApprovals,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Red only when something waits; a zero is not an alarm.
-                      MtHexDot(
-                        color: s.approvals.isEmpty ? c.stateOff : c.accent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${s.approvals.length}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: s.approvals.isEmpty ? c.textDim : c.accent,
-                        ),
-                      ),
-                    ],
-                  ),
+                  top: 24,
+                  count: '${s.approvals.length}',
                 ),
-                if (s.approvals.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      l10n.juntaNoApprovals,
-                      style: TextStyle(color: c.textDim),
-                    ),
-                  ),
-                for (final a in s.approvals) ...[
-                  _ApprovalRow(
-                    approval: a,
-                    onReview: () => _review(context, a),
-                  ),
-                  Divider(height: 1, color: c.line),
+                _approvalsCard(context, s),
+                if (s.health.isNotEmpty) ...[
+                  MtSectionTitle(l10n.juntaServices),
+                  _healthCard(context, s),
                 ],
-                const SizedBox(height: 16),
-                MtSectionHeader(l10n.juntaServices),
-                for (final h in s.health) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            h.name,
-                            style: TextStyle(
-                              fontSize: MtFontSize.md,
-                              fontWeight: FontWeight.w700,
-                              color: c.text,
-                            ),
-                          ),
-                        ),
-                        MtStatusPill(
-                          label: h.ok ? l10n.statusOk : l10n.statusFailed,
-                          tone: h.ok ? MtTone.neutral : MtTone.alarm,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 1, color: c.line),
-                ],
-                const SizedBox(height: 16),
-                MtSectionHeader(l10n.juntaLinks),
-                for (final l in s.links) ...[
-                  LinkTile(link: l, onOpen: () => openExternal(context, l.url)),
-                  Divider(height: 1, color: c.line),
+                if (s.links.isNotEmpty) ...[
+                  MtSectionTitle(l10n.juntaLinks),
+                  _linksCard(context, s),
                 ],
                 UpdatedAt(lastUpdated: s.lastUpdated, now: widget.clock()),
               ],
@@ -183,49 +129,12 @@ class _JuntaScreenState extends State<JuntaScreen> {
     );
   }
 
-  /// Desktop (DESKTOP.md §7, mockup 05): three figure cards, then approvals
-  /// and the house services left, the board's links right. Status words sit
-  /// inside a card of the column width, next to their name (DK1-10).
-  Widget _desktop(
-    BuildContext context,
-    JuntaState s, {
-    required bool failed,
-    required Future<void> Function() retry,
-  }) {
-    final l10n = context.l10n;
+  /// The three lists of the board, each in a card, on a phone and on a
+  /// desktop alike.
+  Widget _approvalsCard(BuildContext context, JuntaState s) {
     final c = context.mtColors;
-    final sum = s.summary;
-    final head = MtPageHead(kicker: l10n.navBoard, title: l10n.juntaTitle);
-    if (sum == null) {
-      return MtDesktopPage(
-        head: head,
-        body: failed
-            ? MtEmptyState(
-                title: l10n.errorCardTitle,
-                body: l10n.errorCardBody,
-                icon: Icons.cloud_off_rounded,
-                actionLabel: l10n.retry,
-                onAction: retry,
-              )
-            : const MtSkeleton(height: 120, radius: 14),
-      );
-    }
-    final figures = MtGrid(
-      spans: const [4, 4, 4],
-      equalHeight: true,
-      children: [
-        _Figure(value: '${sum.membersCount}', label: l10n.juntaMembers),
-        _Figure(value: '${sum.renewalsDue}', label: l10n.juntaRenewals),
-        // "50 / 150" over "cuentas de Claude en uso": the total once
-        // (R4-design 3, R4-desktop 8).
-        _Figure(
-          value: '${sum.seatsUsed}',
-          of: sum.seatsTotal,
-          label: l10n.juntaSeatsInUse,
-        ),
-      ],
-    );
-    final approvals = s.approvals.isEmpty
+    final l10n = context.l10n;
+    return s.approvals.isEmpty
         ? MtBox(
             child: Row(
               children: [
@@ -253,7 +162,12 @@ class _JuntaScreenState extends State<JuntaScreen> {
               ],
             ),
           );
-    final health = MtBox(
+  }
+
+  Widget _healthCard(BuildContext context, JuntaState s) {
+    final c = context.mtColors;
+    final l10n = context.l10n;
+    return MtBox(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
@@ -289,7 +203,10 @@ class _JuntaScreenState extends State<JuntaScreen> {
         ],
       ),
     );
-    final links = MtBox(
+  }
+
+  Widget _linksCard(BuildContext context, JuntaState s) {
+    return MtBox(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
@@ -301,13 +218,59 @@ class _JuntaScreenState extends State<JuntaScreen> {
               title: linkTexts(context, s.links[i]).$1,
               subtitle: linkTexts(context, s.links[i]).$2,
               trail: MtRowTrail.external,
-              oneLine: true,
+              oneLine: context.isDesktop,
               last: i == s.links.length - 1,
               onTap: () => openExternal(context, s.links[i].url),
             ),
         ],
       ),
     );
+  }
+
+  /// Desktop (DESKTOP.md §7, mockup 05): three figure cards, then approvals
+  /// and the house services left, the board's links right. Status words sit
+  /// inside a card of the column width, next to their name (DK1-10).
+  Widget _desktop(
+    BuildContext context,
+    JuntaState s, {
+    required bool failed,
+    required Future<void> Function() retry,
+  }) {
+    final l10n = context.l10n;
+    final sum = s.summary;
+    final head = MtPageHead(kicker: l10n.navBoard, title: l10n.juntaTitle);
+    if (sum == null) {
+      return MtDesktopPage(
+        head: head,
+        body: failed
+            ? MtEmptyState(
+                title: l10n.errorCardTitle,
+                body: l10n.errorCardBody,
+                icon: Icons.cloud_off_rounded,
+                actionLabel: l10n.retry,
+                onAction: retry,
+              )
+            : const MtSkeleton(height: 120, radius: 14),
+      );
+    }
+    final figures = MtGrid(
+      spans: const [4, 4, 4],
+      equalHeight: true,
+      children: [
+        _Figure(value: '${sum.membersCount}', label: l10n.juntaMembers),
+        _Figure(value: '${sum.renewalsDue}', label: l10n.juntaRenewals),
+        // "50 / 150" over "cuentas de Claude en uso": the total once
+        // (R4-design 3, R4-desktop 8).
+        _Figure(
+          value: '${sum.seatsUsed}',
+          of: sum.seatsTotal,
+          label: l10n.juntaSeatsInUse,
+        ),
+      ],
+    );
+    final approvals = _approvalsCard(context, s);
+    final health = _healthCard(context, s);
+    final links = _linksCard(context, s);
     return MtDesktopPage(
       head: head,
       body: Column(
@@ -548,7 +511,7 @@ class _ApprovalRow extends StatelessWidget {
   final PendingApproval approval;
   final VoidCallback onReview;
 
-  /// Desktop card: no hairline under the last row.
+  /// No hairline under the last row of the card.
   final bool last;
 
   @override
@@ -559,9 +522,7 @@ class _ApprovalRow extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: desktop ? 12 : 10),
       decoration: BoxDecoration(
-        border: !desktop || last
-            ? null
-            : Border(bottom: BorderSide(color: c.line)),
+        border: last ? null : Border(bottom: BorderSide(color: c.line)),
       ),
       child: Row(
         children: [
@@ -581,7 +542,7 @@ class _ApprovalRow extends StatelessWidget {
                 Text(
                   approval.firstName,
                   style: TextStyle(
-                    fontSize: MtFontSize.md,
+                    fontSize: MtFontSize.base,
                     fontWeight: FontWeight.w700,
                     color: c.text,
                   ),
@@ -589,8 +550,8 @@ class _ApprovalRow extends StatelessWidget {
                 Text(
                   l10n.juntaPaidAgo(approval.paidHoursAgo, approval.hoursLeft),
                   style: TextStyle(
-                    fontSize: MtFontSize.base,
-                    height: 1.3,
+                    fontSize: MtFontSize.sm,
+                    height: 1.35,
                     color: c.textDim,
                   ),
                 ),

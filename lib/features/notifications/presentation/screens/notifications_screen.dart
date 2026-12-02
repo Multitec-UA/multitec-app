@@ -54,7 +54,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final c = context.mtColors;
     final cubit = context.read<NotificationsCubit>();
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, s) {
@@ -130,15 +129,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   title: l10n.noticesEmpty,
                   icon: Icons.notifications_none,
                 )
-              else if (desktop)
-                // Desktop: the rows in a card at the type of every other
-                // desktop list, not 20 px titles on the page (R4-desktop 10).
+              else
+                // The rows in a card at the type of every other list, not
+                // 20 px titles on the page (R4-desktop 10).
                 MtBox(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     children: [
                       for (var i = 0; i < s.visible.length; i++)
-                        _DesktopRow(
+                        _NoticeRow(
                           icon: _icon(s.visible[i].kind),
                           notification: s.visible[i],
                           when: _when(context, s.visible[i].at, now),
@@ -146,63 +145,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         ),
                     ],
                   ),
-                )
-              else
-                for (final n in s.visible) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        MtHexDot(
-                          color: n.unread ? c.accent : c.line,
-                          size: 48,
-                          child: Icon(
-                            _icon(n.kind),
-                            size: 22,
-                            color: n.unread ? c.onAccent : c.text,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                n.title,
-                                style: TextStyle(
-                                  fontSize: MtFontSize.md,
-                                  height: 1.3,
-                                  fontWeight: n.unread
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: c.text,
-                                ),
-                              ),
-                              Text(
-                                n.detail,
-                                style: TextStyle(
-                                  fontSize: MtFontSize.base,
-                                  height: 1.35,
-                                  color: c.textDim,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _when(context, n.at, now),
-                          style: TextStyle(
-                            fontSize: MtFontSize.sm,
-                            color: c.textDim,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 1, color: c.line),
-                ],
+                ),
             ],
             // 32 under the list on a desktop, as on every page (§5).
             if (desktop) const SizedBox(height: 16),
@@ -214,8 +157,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 }
 
-class _DesktopRow extends StatelessWidget {
-  const _DesktopRow({
+class _NoticeRow extends StatelessWidget {
+  const _NoticeRow({
     required this.icon,
     required this.notification,
     required this.when,

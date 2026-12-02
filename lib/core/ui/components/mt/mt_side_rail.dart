@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multitec_app/core/ui/components/mt/mt_brand.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_nav_bar.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_focus_ring.dart';
@@ -38,29 +39,11 @@ class MtSideRail extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 32),
-            child: Row(
-              children: [
-                Container(
-                  width: 24,
-                  height: 22,
-                  decoration: ShapeDecoration(
-                    shape: const MtHexagon(),
-                    color: c.accent,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'MULTITEC',
-                  style: TextStyle(
-                    fontSize: MtFontSize.base,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.6,
-                    color: c.text,
-                  ),
-                ),
-              ],
+          const Padding(
+            padding: EdgeInsets.fromLTRB(8, 0, 8, 32),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MtBrand(gap: 10, letterSpacing: 2.6),
             ),
           ),
           for (var i = 0; i < items.length; i++)

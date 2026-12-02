@@ -79,13 +79,12 @@ class MinecraftScreen extends StatelessWidget {
               _AccessCard(server: server, days: until.daysSince(now), now: now),
             if (!visitor &&
                 !role.pending &&
-                (until != null || server.myAllowedIps.isNotEmpty) &&
-                context.isDesktop) ...[
-              // Desktop: the section title of every desktop page with the
-              // count on its line, and the rows in a card (R4-desktop 10).
+                (until != null || server.myAllowedIps.isNotEmpty)) ...[
+              // The section title of every page with the count on its
+              // line, and the rows in a card (R4-desktop 10).
               MtSectionTitle(
                 l10n.minecraftAllowed,
-                top: 20,
+                top: context.isDesktop ? 20 : 24,
                 count: l10n.minecraftCount(
                   server.myAllowedIps.length,
                   server.maxIps,
@@ -108,30 +107,6 @@ class MinecraftScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-            ] else if (!visitor &&
-                !role.pending &&
-                (until != null || server.myAllowedIps.isNotEmpty)) ...[
-              const SizedBox(height: 16),
-              MtSectionHeader(
-                l10n.minecraftAllowed,
-                trailing: Text(
-                  l10n.minecraftCount(
-                    server.myAllowedIps.length,
-                    server.maxIps,
-                  ),
-                  style: TextStyle(color: c.textDim),
-                ),
-              ),
-              for (final ip in server.myAllowedIps) ...[
-                _IpRow(
-                  ip: ip,
-                  onRemove: !canWrite || s.busy
-                      ? null
-                      : () => cubit.remove(ip.id),
-                  removable: canWrite,
-                ),
-                Divider(height: 1, color: c.line),
-              ],
             ],
             if (!visitor && canWrite && !server.currentIpAllowed) ...[
               const SizedBox(height: 16),
@@ -435,15 +410,7 @@ class _AddressRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: TextStyle(color: c.textDim)),
-              Text(
-                value,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: MtFontSize.base,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
-                ),
-              ),
+              Text(value, style: mtMono(c.text, 14)),
             ],
           ),
         ),
@@ -566,70 +533,17 @@ class _IpRow extends StatelessWidget {
   /// False when addresses are managed on minecraft.multitecua.com.
   final bool removable;
 
-  /// Desktop card: no hairline under the last row.
+  /// No hairline under the last row of the card.
   final bool last;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final l10n = context.l10n;
-    if (context.isDesktop) return _desktop(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: ShapeDecoration(
-              shape: const MtHexagon(),
-              color: c.line,
-            ),
-            child: Icon(Icons.wifi, size: 22, color: c.text),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ip.label,
-                  style: TextStyle(
-                    fontSize: MtFontSize.md,
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
-                if (ip.maskedIp.isNotEmpty)
-                  Text(
-                    ip.maskedIp,
-                    style: TextStyle(fontFamily: 'monospace', color: c.textDim),
-                  ),
-                // The server copy has no date for an address (year 1970).
-                if (ip.addedAt.year > 2000)
-                  Text(
-                    l10n.minecraftAdded(MtFormat.dayMonth(context, ip.addedAt)),
-                    style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
-                  ),
-              ],
-            ),
-          ),
-          if (removable)
-            IconButton(
-              tooltip: l10n.minecraftRemove,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded),
-            ),
-        ],
-      ),
-    );
+    return _row(context);
   }
 
-  /// A row of a desktop list card: hexagon 40, title 16 / 700, the masked
+  /// A row of a list card: hexagon 40, title 16 / 700, the masked
   /// address and the date 13, a hairline between rows.
-  Widget _desktop(BuildContext context) {
+  Widget _row(BuildContext context) {
     final c = context.mtColors;
     final l10n = context.l10n;
     final sub = [

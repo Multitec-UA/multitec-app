@@ -204,9 +204,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa cuenta no es de Multitec. Vuelve a intentarlo y elige tu cuenta @multitecua.com.';
 
   @override
-  String get signInEyebrow => 'Asociación Multitec UA';
-
-  @override
   String get reportSentSuccess => 'Informe enviado correctamente';
 
   @override
@@ -1965,9 +1962,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notFoundTitle => 'Página no encontrada';
-
-  @override
-  String get notFoundHeading => 'No se encontró la página';
 
   @override
   String get notFoundBody => 'La página que buscas no existe o ha sido movida.';
