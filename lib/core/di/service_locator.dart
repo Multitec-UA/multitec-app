@@ -186,8 +186,9 @@ Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
   locator.registerLazySingleton<AuthService>(
     () => AuthService(
       locator<FirebaseAuthDataSource>(),
-      // No answer kept for one member may be served to the next one.
-      onSignedOut: () => locator<MtApiCache>().clear(),
+      // No answer kept for one member may be served to the next one. Waits
+      // for the cache when the session ends before it is ready.
+      onSignedOut: () async => (await locator.getAsync<MtApiCache>()).clear(),
     ),
   );
 

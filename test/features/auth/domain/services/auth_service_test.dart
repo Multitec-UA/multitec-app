@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/core/exceptions/error_reporter.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
 
 class _User extends Mock implements firebase_auth.User {}
+
+class _Reporter extends Mock implements ErrorReporter {}
 
 class _Session implements FirebaseAuthDataSource {
   final changes = StreamController<firebase_auth.User?>.broadcast(sync: true);
@@ -70,6 +73,43 @@ void main() {
     await pumpEventQueue();
 
     expect(auth.status, AuthenticationStatus.unauthenticated);
+  });
+
+  test('a cleanup that fails is reported', () async {
+    final reporter = _Reporter();
+    final failure = StateError('store is gone');
+    final auth = AuthService(
+      session,
+      onSignedOut: () async => throw failure,
+      reporter: reporter,
+    );
+    await auth.initialize();
+
+    session.changes.add(null);
+    await pumpEventQueue();
+
+    verify(
+      () => reporter.report(
+        failure,
+        stackTrace: any(named: 'stackTrace'),
+        hint: 'AuthService: cleanup after the session ended',
+      ),
+    ).called(1);
+  });
+
+  test('a cleanup that works reports nothing', () async {
+    final reporter = _Reporter();
+    final auth = AuthService(
+      session,
+      onSignedOut: () async {},
+      reporter: reporter,
+    );
+    await auth.initialize();
+
+    session.changes.add(null);
+    await pumpEventQueue();
+
+    verifyZeroInteractions(reporter);
   });
 
   test('works without a cleanup', () async {
