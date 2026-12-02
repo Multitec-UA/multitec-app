@@ -15,7 +15,7 @@
 
 <div align="center">
 <p>
-  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.32.4-02569B?logo=flutter&logoColor=white" alt="Flutter"></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.44.0-02569B?logo=flutter&logoColor=white" alt="Flutter"></a>
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.8%2B-0175C2?logo=dart&logoColor=white" alt="Dart"></a>
   <img src="https://img.shields.io/badge/Architecture-Clean%20/ %20Hexagonal-blueviolet" alt="Architecture: Clean/Hexagonal">
   <a href="https://bloclibrary.dev/#/"><img src="https://img.shields.io/badge/State-BLoC-7f52ff" alt="BLoC"></a>
@@ -23,53 +23,71 @@
 </p>
 </div>
 
-Desarrollada en Flutter con **BLoC** y **Clean Architecture**, integrada con **Firebase Auth**, **Cloud Firestore** y **Sembast**.
+Desarrollada en Flutter con **BLoC** y **Clean Architecture**, conectada a la API de socios de Multitec mediante **Dio**, con **Firebase Auth** para el inicio de sesión con Google en Android e iOS.
 
-Multitec App ofrece a los miembros de Multitec UA una forma sencilla de seguir las actividades de la asociación: consultar la agenda de eventos, gestionar su participación y acceder al perfil de socio en cualquier momento, incluso sin conexión.
+Multitec App es el lugar donde los miembros de Multitec UA gestionan su membresía y siguen la actividad de la asociación: pagar y renovar la cuota, solicitar plazas de Claude, consultar la agenda de eventos, usar los servicios de la asociación y leer sus avisos. Los miembros de la junta tienen su propia pestaña.
 
-[⚙️ Tecnología](#tecnologia) • [🏛️ Arquitectura](#arquitectura) • [🧩 Dependencias](#dependencias) • [🗺️ Roadmap](#roadmap) • [🚀 Getting Started](#getting-started) • [📫 Contacto](#contacto)
+[✨ Funcionalidades](#funcionalidades) • [⚙️ Tecnología](#tecnologia) • [🏛️ Arquitectura](#arquitectura) • [🧩 Dependencias](#dependencias) • [🗺️ Roadmap](#roadmap) • [🚀 Getting Started](#getting-started) • [📫 Contacto](#contacto)
+
+---
+
+<h2 id="funcionalidades">✨ Funcionalidades</h2>
+
+La aplicación tiene cuatro pestañas (**Planes**, **Agenda**, **Servicios**, **Yo**) y **Junta** para los miembros de la junta.
+
+- **Planes (inicio)**: la cuota, la banda de plazas de Claude, los próximos cargos, el próximo evento y el último aviso.
+- **Cuota de socio**: alta como visitante (pago con Stripe), seguimiento de la solicitud (pendiente, aprobada, rechazada o reembolsada), renovación, baja con motivo y gestión de la tarjeta y las facturas en el portal de facturación de Stripe.
+- **Plazas de Claude**: elegir un nivel, añadir, cancelar o reactivar una plaza, apuntarse a la lista de espera cuando el programa está completo y abrir el portal de Stripe de cada plaza.
+- **Agenda**: los eventos de la asociación, con página de detalle y confirmación de asistencia.
+- **Servicios**: el catálogo de servicios y los enlaces rápidos, y el **servidor de Minecraft** (estado, permitir o quitar tu IP). Las aplicaciones Cloud solo aparecen con `MT_CLOUD=true`.
+- **Junta (solo junta)**: un resumen, las solicitudes pendientes para aprobar o rechazar y el estado de los servicios.
+- **Notificaciones y avisos**: una lista de notificaciones dentro de la aplicación (marcar todas como leídas) y los avisos de la junta con página de detalle.
+- **Yo**: el carné de socio, la foto de perfil, las preferencias de notificaciones, el tema, el idioma, la ayuda y el cierre de sesión.
+- **Inicio de sesión**: Google mediante Firebase Auth en Android e iOS. La versión web de app.multitecua.com funciona detrás de Google IAP, que identifica al socio (sin pantalla de inicio de sesión).
+- **Modo demo**: `MT_DEMO=true` funciona con datos de demostración locales y un selector de escenarios (activo, a punto de vencer, vencido, pendiente de aprobación, pago fallido, programa completo, solicitud rechazada o reembolsada, no socio, junta, entre otros).
+- **Tema claro y oscuro**, **inglés y español**.
 
 ---
 
 <h2 id="tecnologia">⚙️ Tecnología</h2>
 
-- **Arquitectura**: Clean Architecture
-- **Gestor de estados**: BLoC/Cubit
-- **Navegación**: GoRouter (nested navigation)
-- **Autenticación**: Firebase Auth (Google Sign-In)
-- **Backend**: Cloud Firestore para agenda y participación
-- **Offline/local**: Sembast (IO/Web) para persistencia
-- **Networking/HTTP**: **Dio** + caché (`dio_cache_interceptor` + Hive store)
+- **Arquitectura**: Clean Architecture, organizada por features (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
+- **Gestor de estados**: BLoC/Cubit (`SafeCubit`, estados con freezed)
+- **Navegación**: GoRouter (shell con estado y una rama por pestaña)
+- **Autenticación**: Firebase Auth (Google Sign-In) en Android e iOS; Google IAP en la versión web
+- **Backend**: la API de socios de Multitec (`server/`, FastAPI), con pagos mediante Stripe
+- **Red**: Dio (`NetworkService`) con interceptores de autenticación e idioma
+- **Almacenamiento local**: Sembast (IO/Web) y SharedPreferences
 - **Inyección de dependencias**: `get_it`
-- **Localización y tema**: `gen_l10n` (EN/ES) + claro/oscuro
+- **Errores**: `Result` de `multiple_result` con un `Failure` sellado
+- **Localización y tema**: `gen_l10n` (EN/ES) + tema claro/oscuro
 - **Plataformas**: Android · iOS · Web
 
 ---
 
 <h2 id="arquitectura">🏛️ Arquitectura</h2>
 
-🔸**Clean Architecture** + **BLoC**: separación de responsabilidades, bajo acoplamiento y alta testabilidad.
+🔸 **Clean Architecture** + **BLoC**: cada feature tiene sus propias capas `data/`, `domain/` y `presentation/`. Las reglas escritas, con ejemplos del código y la lista de revisión, están en **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** (en inglés).
 
 ### Estructura por capas
-
-🔹 **Data** — `datasources • dtos • repository implementations`  
-🔹 **Domain** — `entities • usecases • repositories`  
-🔹 **Presentation** — `cubits • screens • widgets`
+🔹 **Data** — `datasources (remoto + mock) • dtos • implementaciones de repositorios`  
+🔹 **Domain** — `entidades • repositorios (contratos) • casos de uso`  
+🔹 **Presentation** — `cubits • pantallas • widgets`
 
 ```text
 feature/
 ├── data/
-│   ├── datasources/
-│   ├── dtos/
-│   └── repositories/
+│   ├── datasources/   # XRemoteDataSource (Dio) + XMockDataSource (demo)
+│   ├── dtos/          # freezed + json_serializable, toDomain()
+│   └── repositories/  # XRepositoryImpl, envuelto en guardAsync
 │
 ├── domain/
-│   ├── entities/
-│   ├── repositories/
+│   ├── entities/      # freezed, sin JSON
+│   ├── repositories/  # contratos que devuelven Result<T, Failure>
 │   └── usecases/
 │
 └── presentation/
-    ├── cubits/
+    ├── cubits/        # SafeCubit + estado freezed
     ├── screens/
     └── widgets/
 ```
@@ -81,81 +99,87 @@ feature/
 ```text
 lib/
   core/
-    constants/        # API/base URLs
+    config/           # Funciones del servidor (qué puede hacer la API)
+    constants/        # Environment (dart-defines, URL base de la API)
     database/         # Sembast (IO/Web)
     di/               # Inyección de dependencias (get_it)
-    events/           # event bus
-    exceptions/       # Failures, excepciones, reporting y guard clauses
+    exceptions/       # Failure, AppException, FailureMapper, guards
     l10n/             # ARB + gen_l10n
-    network/          # Dio clients, cache, interceptors
+    network/          # NetworkService (Dio), cliente de la API de socios, interceptores
     preferences/      # SharedPreferences
-    router/           # GoRouter + nested shell
-    ui/               # Design system, theming, componentes reutilizables
-    utils/            # Helpers y extensiones comunes
+    router/           # GoRouter, shell de pestañas, grupos de rutas
+    ui/               # Sistema de diseño, temas y componentes reutilizables
+    utils/            # SafeCubit, reloj, formato
 
   features/
-    auth/
-    home/
-    schedule/
-    user/
-    profile/
-    settings/
+    announcements/    # Avisos
+    app/              # Widget raíz y providers de toda la app
+    auth/             # Inicio y cierre de sesión, sesión
+    events/           # Agenda
+    junta/            # Pestaña de la junta
+    links/            # Enlaces rápidos
+    me/               # Pestaña Yo
+    notifications/
+    services/         # Servicios y el servidor de Minecraft
+    settings/         # Tema e idioma
+    subscriptions/    # Cuota, plazas de Claude, Planes, escenarios demo
 
   bootstrap.dart
   main_development.dart
   main_staging.dart
   main_production.dart
+  main_web.dart       # Versión web detrás de Google IAP
 ```
 
 ---
 
 <h2 id="dependencias">🧩 Dependencias</h2>
 
-**Gestión de estados**
+**Gestión de estado**
 
 - `bloc` + `flutter_bloc`
 
-**Routing**
+**Navegación**
 
 - `go_router`
 
 **Persistencia**
 
 - `sembast` + `sembast_web`
-- `shared_preferences`
+- `shared_preferences`, `path_provider`, `path`
 
 **Firebase**
 
-- `firebase_core`, `firebase_auth`, `cloud_firestore`
+- `firebase_core`, `firebase_auth`
 
-**DI**
+**Inyección de dependencias**
 
 - `get_it`
 
 **Serialización / Modelado**
 
-- `freezed`, `freezed_annotation`, `json_serializable`
+- `freezed`, `freezed_annotation`, `json_serializable`, `json_annotation`
 
-**Red / Caché**
+**Red**
 
 - `dio`
-- `dio_cache_interceptor` + `dio_cache_interceptor_hive_store`
 
 **Utilidades**
 
 - `multiple_result`
-- `event_bus`
-- `flutter_localizations`
+- `flutter_localizations`, `intl`
 - `url_launcher`
+- `qr_flutter`
 
-**Testing & Code Quality**
+**Testing y calidad de código**
 
 - `bloc_test`
 - `mocktail`
 - `very_good_analysis`
 
-**Automatización & productividad**
+**Automatización y productividad**
 
+- `build_runner`
 - `husky`, `commitlint_cli`
 - `mason_cli`
 
@@ -163,10 +187,10 @@ lib/
 
 <h2 id="roadmap">🗺️ Roadmap</h2>
 
-- [ ] Integración con tarjeta **NFC** para acceder al local de la asociación
-- [ ] Sistema de votación online para elecciones de la junta directiva
-- [ ] Notificaciones push para avisos y recordatorios de eventos
-- [ ] Chat interno para actividades o eventos de larga duración
+- [ ] Carné de socio NFC para acceder al local de la asociación
+- [ ] Sistema de votación online para elecciones de la junta
+- [ ] Notificaciones push para anuncios y recordatorios de eventos
+- [ ] Chat para actividades o eventos de larga duración
 - [ ] Módulo de buzón de sugerencias
 
 ---
@@ -182,63 +206,106 @@ Clona el repositorio del proyecto (elige una opción):
 git clone git@github.com:Multitec-UA/multitec-app.git
 ```
 
-or
+o
 
 ```sh
 # Usando HTTPS
 git clone https://github.com/Multitec-UA/multitec-app.git
 ```
 
-Luego, navega hasta la carpeta del proyecto:
+Después, entra en la carpeta del proyecto:
 
 ```sh
 cd multitec-app
 ```
 
-Instala **FVM** (Flutter Version Management) de forma global para gestionar fácilmente las versiones del SDK de Flutter:
+Instala **FVM** (Flutter Version Management) de forma global para gestionar las versiones del SDK de Flutter:
 
-(Instalación ejemplo con Homebrew, para más información [FVM official site](https://fvm.app/documentation/getting-started/installation))
+(Instalación con Homebrew como ejemplo, más opciones en la [web oficial de FVM](https://fvm.app/documentation/getting-started/installation))
 
 ```sh
 brew install fvm
 ```
 
-Usa FVM para instalar la versión de Flutter especificada en el archivo .fvmrc (esto instala Flutter localmente para el proyecto):
+Usa FVM para instalar la versión de Flutter indicada en `.fvmrc` (Flutter 3.44.0, instalada de forma local en el proyecto):
 
 ```sh
 fvm install
 ```
 
-> ⚠️ Después de ejecutar fvm install, puede ser necesario reiniciar VSCode o al menos su terminal para que los cambios surtan efecto y se use correctamente la versión de Flutter instalada con FVM.
+> ⚠️ Después de ejecutar `fvm install`, probablemente tengas que reiniciar VSCode, o al menos su terminal, para que use la versión de Flutter instalada con FVM.
 
-### Descarga e instalación de dependencias ✨
+### Instalación de dependencias del proyecto ✨
 
-Obtén todos los paquetes del proyecto:
+Descarga todos los paquetes:
 
 ```sh
 fvm flutter pub get
 ```
 
-Finalmente, instala los git hooks de Husky:
+El código generado (`*.freezed.dart`, `*.g.dart`, `lib/core/l10n/gen`) está en el repositorio. Vuelve a generarlo después de cambiar una clase freezed o JSON o un archivo ARB:
+
+```sh
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm flutter gen-l10n
+```
+
+Por último, instala los hooks de Git con Husky:
 
 ```sh
 fvm dart run husky install
 ```
 
+### Ejecutar la aplicación ▶️
+
+Hay tres flavors (`development`, `staging`, `production`), cada uno con su punto de entrada:
+
+```sh
+# Con datos de demostración (sin Firebase ni API): la forma más rápida de ver la app
+fvm flutter run --flavor development -t lib/main_development.dart --dart-define=MT_DEMO=true
+
+# Contra una API de socios
+fvm flutter run --flavor development -t lib/main_development.dart --dart-define=MT_API_BASE_URL=https://api.example.com/api
+```
+
+| `--dart-define` | Efecto |
+|---|---|
+| `MT_DEMO=true` | Datos de demostración y selector de escenarios, con sesión de un socio de demostración |
+| `MT_API_BASE_URL=...` | La API de socios que se usa. En Android e iOS, por defecto `https://api.multitecua.com/api`; la versión web sin este valor usa datos de demostración |
+| `MT_WEB_IAP=true` | La versión web detrás de Google IAP (`/api` en el mismo origen), compilada desde `lib/main_web.dart` |
+| `MT_CLOUD=true` | Muestra las aplicaciones Cloud en Servicios |
+
+La versión web de producción (la que ejecuta el `Dockerfile` de la raíz):
+
+```sh
+fvm flutter build web --release -t lib/main_web.dart --dart-define=MT_WEB_IAP=true
+```
+
+### Comprobaciones ✅
+
+```sh
+fvm flutter analyze
+fvm flutter test
+```
+
+El contrato de la capa de datos está fijado con un golden (`test/core/network/data_contract`). Para aceptar un cambio intencionado, ejecuta `UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract`.
+
 ### Uso de bricks con Mason 🧱
 
-Este proyecto utiliza [Mason](https://pub.dev/packages/mason_cli) para generar carpetas de features dentro de `lib/features` siguiendo la estructura estándar.
+Este proyecto utiliza [Mason](https://pub.dev/packages/mason_cli) para generar nuevas features dentro de `lib/features` (con sus tests en `test/features`) siguiendo [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Instala la CLI de Mason:
+Instala la CLI de Mason y descarga los bricks:
 
 ```sh
 dart pub global activate mason_cli
+mason get
 ```
 
 Para generar una nueva feature, ejecuta:
 
 ```sh
-mason make feature
+mason make feature --name mi_feature
+fvm dart run build_runner build --delete-conflicting-outputs
 ```
 
 ---
