@@ -39,7 +39,7 @@ Multitec App ofrece a los miembros de Multitec UA una forma sencilla de seguir l
 - **Autenticación**: Firebase Auth (Google Sign-In)
 - **Backend**: Cloud Firestore para agenda y participación
 - **Offline/local**: Sembast (IO/Web) para persistencia
-- **Networking/HTTP**: **Dio** + caché (`dio_cache_interceptor` + Hive store)
+- **Networking/HTTP**: **Dio** + caché (`dio_cache_interceptor` + sembast store)
 - **Inyección de dependencias**: `get_it`
 - **Localización y tema**: `gen_l10n` (EN/ES) + claro/oscuro
 - **Plataformas**: Android · iOS · Web
@@ -139,7 +139,7 @@ lib/
 **Red / Caché**
 
 - `dio`
-- `dio_cache_interceptor` + `dio_cache_interceptor_hive_store`
+- `dio_cache_interceptor` + `http_cache_sembast_store`
 
 **Utilidades**
 
