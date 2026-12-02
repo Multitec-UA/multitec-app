@@ -7,14 +7,14 @@ abstract class NetworkService {
     List<Interceptor> interceptors = const [],
     Duration timeout = const Duration(seconds: 15),
   }) : _dio = Dio(
-          BaseOptions(
-            baseUrl: baseUrl,
-            connectTimeout: timeout,
-            receiveTimeout: timeout,
-            sendTimeout: timeout,
-            headers: headers,
-          ),
-        ) {
+         BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: timeout,
+           receiveTimeout: timeout,
+           sendTimeout: timeout,
+           headers: headers,
+         ),
+       ) {
     _dio.interceptors.addAll(interceptors);
   }
 

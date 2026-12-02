@@ -1,37 +1,89 @@
-name: app
-
-# The gates of the Flutter app on every push and pull request: analyze (no
-# errors, no warnings), the whole test suite, and the production web build
-# that the root Dockerfile ships to app.multitecua.com. Android and iOS builds
-# have their own workflows (android.yml, ios.yml).
+# The gates of the Flutter app on every push and pull request to main and
+# development, on the Very Good Workflows: pull request title, formatting,
+# analysis, Bloc lint, the whole test suite with a coverage floor, and
+# spelling. The `web` job adds what only this app needs: the production web
+# build that the root Dockerfile ships to app.multitecua.com. Android and iOS
+# builds have their own workflows (android.yml, ios.yml).
 #
-# Replaces the old template workflow, whose `spell-check` job had no `uses:`
-# and made every run fail in 0 s.
-
-on:
-  push:
-    branches: [main, development]
-  pull_request:
-    branches: [main, development]
-  workflow_dispatch:
-
-concurrency:
-  group: app-${{ github.ref }}
-  cancel-in-progress: true
+# The job names are the status checks that the branch rules of main and
+# development require (read-version, build, semantic-pull-request,
+# spell-check): renaming a job blocks every pull request.
+#
+# Pinned rather than tracking @main, which changes without warning.
+# v1.21.0 activates very_good_cli 1.4.0, which wants Dart ^3.12.0. Flutter
+# 3.44.0 ships 3.12.0, so they fit. RAISE THIS TAG WHEN FLUTTER IS RAISED:
+# a newer Dart makes newer tags usable, and this one will eventually be the
+# thing holding the toolchain back.
+name: multitec-app
 
 permissions:
   contents: read
+  pull-requests: read
 
-env:
-  # Same Flutter as the web image and the mobile workflows.
-  FLUTTER_VERSION: "3.44.0"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  pull_request:
+    branches:
+      - main
+      - development
+  # To run the gates by hand on any branch.
+  workflow_dispatch:
 
 jobs:
-  gates:
+  semantic-pull-request:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v1.21.0
+
+  # The Flutter version lives in one place, .fvmrc: the same one FVM gives
+  # every developer.
+  read-version:
+    runs-on: ubuntu-latest
+    outputs:
+      flutter_version: ${{ steps.read_version.outputs.flutter_version }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - id: read_version
+        name: Parse Flutter version from .fvmrc
+        # -e fails the step when the key is missing, instead of handing
+        # "null" to the jobs below.
+        run: |
+          version=$(jq -er '.flutter' .fvmrc)
+          echo "flutter_version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: read-version
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1.21.0
+    with:
+      flutter_version: ${{ needs.read-version.outputs.flutter_version }}
+      # A floor under today's coverage (66 %), so it cannot drop unnoticed.
+      min_coverage: 60
+
+  # Only the English README: the rest of the documentation is written in
+  # Spanish, which the dictionaries of this check do not cover.
+  spell-check:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1.21.0
+    with:
+      includes: |
+        README.md
+      modified_files_only: false
+
+  # After `build`, as before: no web build for a commit that fails the gates.
+  web:
+    needs: [read-version, build]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      FLUTTER_VERSION: ${{ needs.read-version.outputs.flutter_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
@@ -48,14 +100,6 @@ jobs:
 
       - run: flutter --version
       - run: flutter pub get
-
-      # Infos are old style hints in the first app's code; errors and
-      # warnings fail the job.
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        run: flutter test
 
       - name: Web build (production, behind IAP)
         run: >

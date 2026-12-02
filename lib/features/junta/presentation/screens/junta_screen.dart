@@ -486,8 +486,7 @@ class _Figure extends StatelessWidget {
                       // Dark: Gris 4 itself, as in mockup 05 (2.09 : 1);
                       // sunkenFill read as a faint smudge (R6-desktop 3).
                       child: ColoredBox(
-                        color:
-                            Theme.of(context).brightness == Brightness.dark
+                        color: Theme.of(context).brightness == Brightness.dark
                             ? MtPalette.gris4
                             : c.sunkenFill,
                       ),

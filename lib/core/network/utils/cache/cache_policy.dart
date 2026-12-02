@@ -1,7 +1,1 @@
-enum CachePolicy {
-  forceCache,
-  refreshForceCache,
-  noCache,
-  refresh,
-  request,
-}
+enum CachePolicy { forceCache, refreshForceCache, noCache, refresh, request }

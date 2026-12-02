@@ -179,9 +179,7 @@ void main() {
         tester,
       ) async {
         await pumpRail(tester, theme);
-        final mouse = await tester.createGesture(
-          kind: PointerDeviceKind.mouse,
-        );
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
         addTearDown(mouse.removePointer);
         await mouse.addPointer(location: Offset.zero);
         // A rail item that is not the current one.

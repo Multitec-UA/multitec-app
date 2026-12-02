@@ -14,13 +14,15 @@ const _uploadKeySha1 = 'bdf17c396f8f13576a1c51c94c9880a805d36e46';
 const _oldMapsDebugKeyPrefix = 'AIzaSyCwZb';
 
 void main() {
-  final json = jsonDecode(
-    File('android/app/google-services.json').readAsStringSync(),
-  ) as Map<String, dynamic>;
+  final json =
+      jsonDecode(File('android/app/google-services.json').readAsStringSync())
+          as Map<String, dynamic>;
   final client = (json['client'] as List).cast<Map<String, dynamic>>().single;
   final info = client['client_info'] as Map<String, dynamic>;
-  final key = ((client['api_key'] as List).single
-      as Map<String, dynamic>)['current_key'] as String;
+  final key =
+      ((client['api_key'] as List).single
+              as Map<String, dynamic>)['current_key']
+          as String;
 
   test('google-services.json and DefaultFirebaseOptions.android agree', () {
     const android = DefaultFirebaseOptions.android;

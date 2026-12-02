@@ -33,16 +33,18 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # Same Flutter as the web image (ghcr.io/cirruslabs/flutter:stable) on 2026-11-29.
-  FLUTTER_VERSION: "3.44.0"
-
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      # The Flutter version lives in one place, .fvmrc.
+      - name: Read Flutter version from .fvmrc
+        run: |
+          version=$(jq -er '.flutter' .fvmrc)
+          echo "FLUTTER_VERSION=$version" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
