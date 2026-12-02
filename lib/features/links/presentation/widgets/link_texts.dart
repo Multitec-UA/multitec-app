@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 
 IconData linkIcon(QuickLink l) => switch (l.id) {
@@ -36,51 +34,4 @@ IconData linkIcon(QuickLink l) => switch (l.id) {
     'claude-board' => (l10n.svClaudeBoardTitle, l10n.svClaudeBoardSub),
     _ => (l.title, l.description),
   };
-}
-
-/// A directory row: icon, title, description, favourite star and the
-/// "opens outside the app" mark.
-class LinkTile extends StatelessWidget {
-  const LinkTile({
-    required this.link,
-    required this.onOpen,
-    this.onFavourite,
-    super.key,
-  });
-
-  final QuickLink link;
-  final VoidCallback onOpen;
-  final VoidCallback? onFavourite;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    final (title, subtitle) = linkTexts(context, link);
-    return Row(
-      children: [
-        Expanded(
-          child: MtActionTile(
-            icon: linkIcon(link),
-            title: title,
-            subtitle: subtitle,
-            external: true,
-            trailing: onFavourite == null,
-            onTap: onOpen,
-          ),
-        ),
-        if (onFavourite != null)
-          IconButton(
-            tooltip: link.favourite
-                ? context.l10n.linkUnfavourite
-                : context.l10n.linkFavourite,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: onFavourite,
-            icon: Icon(
-              link.favourite ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: link.favourite ? c.accent : c.textDim,
-            ),
-          ),
-      ],
-    );
-  }
 }

@@ -8,17 +8,17 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:multitec_app/features/auth/domain/repositories/device_data_repository.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
-import 'package:multitec_app/features/schedule/domain/repositories/schedule_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
-class MockScheduleRepository extends Mock implements ScheduleRepository {}
+class MockDeviceDataRepository extends Mock implements DeviceDataRepository {}
 
 void main() {
   group('SignOutUseCase', () {
     late AuthRepository authRepository;
-    late ScheduleRepository scheduleRepository;
+    late DeviceDataRepository deviceData;
     late SignOutUseCase useCase;
 
     const tFailure = GenericFailure(
@@ -28,14 +28,12 @@ void main() {
 
     setUp(() {
       authRepository = MockAuthRepository();
-      scheduleRepository = MockScheduleRepository();
-      useCase = SignOutUseCase(authRepository, scheduleRepository);
+      deviceData = MockDeviceDataRepository();
+      useCase = SignOutUseCase(authRepository, deviceData);
     });
 
-    test('clears schedule cache and signs out successfully', () async {
-      when(
-        () => scheduleRepository.clearJoinedScheduleLocal(),
-      ).thenAnswer((_) async => const Success(unit));
+    test('clears the device data and signs out', () async {
+      when(() => deviceData.clear()).thenAnswer((_) async {});
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Success(unit));
@@ -43,14 +41,12 @@ void main() {
       final result = await useCase();
 
       expect(result.isSuccess(), true);
-      verify(() => scheduleRepository.clearJoinedScheduleLocal()).called(1);
+      verify(() => deviceData.clear()).called(1);
       verify(() => authRepository.signOut()).called(1);
     });
 
-    test('clears cache even if it fails, then signs out', () async {
-      when(
-        () => scheduleRepository.clearJoinedScheduleLocal(),
-      ).thenAnswer((_) async => const Error(tFailure));
+    test('signs out even if clearing the device data fails', () async {
+      when(() => deviceData.clear()).thenThrow(StateError('disk'));
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Success(unit));
@@ -58,14 +54,12 @@ void main() {
       final result = await useCase();
 
       expect(result.isSuccess(), true);
-      verify(() => scheduleRepository.clearJoinedScheduleLocal()).called(1);
+      verify(() => deviceData.clear()).called(1);
       verify(() => authRepository.signOut()).called(1);
     });
 
     test('returns failure when sign out fails', () async {
-      when(
-        () => scheduleRepository.clearJoinedScheduleLocal(),
-      ).thenAnswer((_) async => const Success(unit));
+      when(() => deviceData.clear()).thenAnswer((_) async {});
       when(
         () => authRepository.signOut(),
       ).thenAnswer((_) async => const Error(tFailure));
@@ -80,8 +74,8 @@ void main() {
     });
   });
 
-  // R2-functional 1: on the IAP web build the schedule repository cannot be
-  // built (no Firebase), and that used to stop "Cerrar sesión" cold.
+  // R2-functional 1: the IAP web build keeps nothing on the device, and a
+  // cleanup it cannot build used to stop "Cerrar sesión" cold.
   group('sign out on the IAP web build', () {
     late GetIt l;
     late List<Uri> opened;
@@ -99,37 +93,31 @@ void main() {
             ),
           ),
         )
-        ..registerLazySingleton<ScheduleRepository>(
+        ..registerLazySingleton<DeviceDataRepository>(
           () => throw StateError('FirebaseFirestore.instance: no app'),
         );
     });
 
-    test(
-      'never builds the schedule repository and opens IAP sign out',
-      () async {
-        final result = await buildSignOutUseCase(l, webIap: true)();
-        expect(result.isSuccess(), isTrue);
-        expect(opened, hasLength(1));
-        expect(opened.single.path, Environment.iapSignOutPath);
-      },
-    );
+    test('never builds the device data and opens IAP sign out', () async {
+      final result = await buildSignOutUseCase(l, webIap: true)();
+      expect(result.isSuccess(), isTrue);
+      expect(opened, hasLength(1));
+      expect(opened.single.path, Environment.iapSignOutPath);
+    });
 
-    test('the other builds still clear the schedule cache', () {
-      // Every other build (the default here) resolves the schedule cache.
+    test('the other builds still clear the device data', () {
+      // Every other build (the default here) resolves the device data.
       expect(() => buildSignOutUseCase(l), throwsStateError);
     });
 
-    test(
-      'a schedule cleanup that throws does not block the sign out',
-      () async {
-        final schedule = MockScheduleRepository();
-        when(schedule.clearJoinedScheduleLocal).thenThrow(StateError('boom'));
-        final auth = MockAuthRepository();
-        when(auth.signOut).thenAnswer((_) async => const Success(unit));
-        final result = await SignOutUseCase(auth, schedule)();
-        expect(result.isSuccess(), isTrue);
-        verify(auth.signOut).called(1);
-      },
-    );
+    test('a cleanup that throws does not block the sign out', () async {
+      final deviceData = MockDeviceDataRepository();
+      when(deviceData.clear).thenThrow(StateError('boom'));
+      final auth = MockAuthRepository();
+      when(auth.signOut).thenAnswer((_) async => const Success(unit));
+      final result = await SignOutUseCase(auth, deviceData)();
+      expect(result.isSuccess(), isTrue);
+      verify(auth.signOut).called(1);
+    });
   });
 }

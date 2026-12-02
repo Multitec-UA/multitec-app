@@ -25,6 +25,7 @@ import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart'
 import 'package:multitec_app/features/links/data/repositories/demo_links_repository.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
+import 'package:multitec_app/features/links/presentation/widgets/link_texts.dart';
 import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
@@ -35,7 +36,6 @@ import 'package:multitec_app/features/services/presentation/cubits/minecraft_cub
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
-import 'package:multitec_app/features/services/presentation/widgets/link_tile.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
@@ -398,7 +398,11 @@ void main() {
     );
     await tester.pumpMt(
       Scaffold(
-        body: LinkTile(link: cms, onOpen: () {}),
+        body: Builder(
+          builder: (context) => Row(
+            children: [Icon(linkIcon(cms)), Text(linkTexts(context, cms).$1)],
+          ),
+        ),
       ),
     );
     expect(find.text('Gestor de la web'), findsOneWidget);

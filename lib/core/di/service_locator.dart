@@ -7,10 +7,7 @@ import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
-import 'package:multitec_app/core/network/apis/google_maps/google_maps_api_client.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
-import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
-import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -21,7 +18,9 @@ import 'package:multitec_app/features/auth/data/datasources/firebase_auth_dataso
 import 'package:multitec_app/features/auth/data/datasources/iap_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/datasources/mock_auth_datasource.dart';
 import 'package:multitec_app/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:multitec_app/features/auth/data/repositories/device_data_repository_impl.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:multitec_app/features/auth/domain/repositories/device_data_repository.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
@@ -41,11 +40,6 @@ import 'package:multitec_app/features/notifications/data/repositories/demo_notif
 import 'package:multitec_app/features/notifications/data/repositories/http_notifications_repository.dart';
 import 'package:multitec_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
-import 'package:multitec_app/features/schedule/data/datasources/schedule_local_datasource.dart';
-import 'package:multitec_app/features/schedule/data/datasources/schedule_mock_datasource.dart';
-import 'package:multitec_app/features/schedule/data/datasources/schedule_remote_datasource.dart';
-import 'package:multitec_app/features/schedule/data/repositories/schedule_repository_impl.dart';
-import 'package:multitec_app/features/schedule/domain/repositories/schedule_repository.dart';
 import 'package:multitec_app/features/services/data/repositories/demo_services_repository.dart';
 import 'package:multitec_app/features/services/data/repositories/http_services_repository.dart';
 import 'package:multitec_app/features/services/domain/repositories/services_repository.dart';
@@ -82,16 +76,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 final locator = GetIt.instance;
 const useMocks = false;
 
-/// The sign out of this build. The IAP web build has no schedule feature and
-/// no Firebase: building the schedule repository there threw before IAP's
-/// sign-out page could open (R2-functional 1), so it is never resolved.
+/// The sign out of this build. The IAP web build keeps nothing on the device
+/// and has no local database to open before IAP's sign-out page
+/// (R2-functional 1), so it clears nothing.
 @visibleForTesting
 SignOutUseCase buildSignOutUseCase(
   GetIt l, {
   bool webIap = Environment.webIap,
 }) => SignOutUseCase(
   l<AuthRepository>(),
-  webIap ? null : l<ScheduleRepository>(),
+  webIap ? null : l<DeviceDataRepository>(),
 );
 
 Future<void> serviceLocatorSetUp() async {
@@ -115,16 +109,6 @@ Future<void> serviceLocatorSetUp() async {
       () => SembastDatabase(opener: SembastIoOpener()),
     );
   }
-
-  /// Network ///
-  locator.registerSingletonAsync<NetworkService>(
-    GoogleMapsApiClient.create,
-    instanceName: 'GoogleMapsApi',
-  );
-  locator.registerSingletonAsync<NetworkService>(
-    MultitecApiClient.create,
-    instanceName: 'MultitecApi',
-  );
 
   /// App Settings ///
   /// DataSource
@@ -182,25 +166,9 @@ Future<void> serviceLocatorSetUp() async {
     () => UserCubit(locator<UserRepository>(), locator<AuthService>()),
   );
 
-  /// Schedule cache ///
-  // No screen shows the schedule any more; the repository stays because the
-  // sign out clears what an older version of the app kept on the device.
-  // Datasources
-  locator.registerLazySingleton<ScheduleRemoteDataSource>(
-    () => useMocks || Environment.demoMode
-        ? ScheduleMockDataSource()
-        : ScheduleRemoteDataSource(),
-  );
-  locator.registerLazySingleton<ScheduleLocalDataSource>(
-    () => ScheduleLocalDataSource(locator<LocalDatabase>()),
-  );
-
-  // Repository
-  locator.registerLazySingleton<ScheduleRepository>(
-    () => ScheduleRepositoryImpl(
-      locator<ScheduleRemoteDataSource>(),
-      locator<ScheduleLocalDataSource>(),
-    ),
+  /// Device data ///
+  locator.registerLazySingleton<DeviceDataRepository>(
+    () => DeviceDataRepositoryImpl(locator<LocalDatabase>()),
   );
 
   /// Clock ///
