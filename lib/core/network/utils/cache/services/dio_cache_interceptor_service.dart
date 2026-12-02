@@ -47,11 +47,8 @@ class DioCacheInterceptorService implements CacheService {
         priority: transformPriority(options.priority),
       ),
     );
-    final scope = _keyScope;
     return HttpCache(
-      interceptor: scope == null
-          ? interceptor
-          : _ScopedCache(interceptor, scope),
+      interceptor: _GuardedCache(interceptor, _keyScope),
       clear: store.clean,
     );
   }
@@ -113,26 +110,37 @@ class DioCacheInterceptorService implements CacheService {
   }
 }
 
-/// Lets the cache see an answer only while the scope that asked for it is
-/// still the current one. An answer that lands after the member left (or
-/// that nobody signed in asked for) is neither kept nor replaced by a kept
-/// one, so nothing is ever stored for the signed-out scope.
-class _ScopedCache extends Interceptor {
-  _ScopedCache(this._cache, this._scope);
+/// Decides what the cache may see.
+///
+/// With a scope, an answer reaches the cache only while the scope that asked
+/// for it is still the current one. An answer that lands after the member
+/// left (or that nobody signed in asked for) is neither kept nor replaced by
+/// a kept one, so nothing is ever stored for the signed-out scope.
+///
+/// A failure of a request marked [CacheService.noFallbackKey] never reaches
+/// the cache, so it is never replaced by a kept answer.
+class _GuardedCache extends Interceptor {
+  _GuardedCache(this._cache, this._scope);
 
   final Interceptor _cache;
-  final String? Function() _scope;
+  final String? Function()? _scope;
 
   static const _askedBy = 'cache_scope';
 
   bool _stillTheirs(RequestOptions request) {
-    final now = _scope();
+    final scope = _scope;
+    if (scope == null) return true;
+    final now = scope();
     return now != null && now == request.extra[_askedBy];
   }
 
+  bool _mayFallBack(RequestOptions request) =>
+      request.extra[CacheService.noFallbackKey] != true;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.extra[_askedBy] = _scope();
+    final scope = _scope;
+    if (scope != null) options.extra[_askedBy] = scope();
     _cache.onRequest(options, handler);
   }
 
@@ -146,7 +154,7 @@ class _ScopedCache extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) =>
-      _stillTheirs(err.requestOptions)
+      _stillTheirs(err.requestOptions) && _mayFallBack(err.requestOptions)
       ? _cache.onError(err, handler)
       : handler.next(err);
 }

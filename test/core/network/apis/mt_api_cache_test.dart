@@ -265,6 +265,43 @@ void main() {
     });
   });
 
+  group('a failure marked as not to be replaced', () {
+    Future<Response<String>> marked() => client.get<String>(
+      '/v1/me',
+      options: Options(extra: {CacheService.noFallbackKey: true}),
+    );
+
+    test('reaches the caller on a connection failure', () async {
+      api
+        ..answer(200, 'first')
+        ..failConnection();
+
+      await me();
+
+      await expectLater(marked(), throwsA(isA<DioException>()));
+    });
+
+    test('reaches the caller on a 503', () async {
+      api
+        ..answer(200, 'first')
+        ..answer(503, 'down');
+
+      await me();
+
+      await expectLater(marked(), failsWithStatus(503));
+    });
+
+    test('still gets and keeps a good answer', () async {
+      api
+        ..answer(200, 'first')
+        ..failConnection();
+
+      expect((await marked()).data, 'first');
+
+      expect((await me()).data, 'first');
+    });
+  });
+
   group('a call marked networkOnly', () {
     Future<Response<String>> fresh() =>
         client.get<String>('/v1/me', options: cache.networkOnly);

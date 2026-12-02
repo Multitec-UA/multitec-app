@@ -18,6 +18,11 @@ class HttpCache {
 }
 
 abstract class CacheService {
+  /// Request `extra` key. A request that carries `true` here is asked on the
+  /// network as usual, but its failure always reaches the caller: no kept
+  /// answer replaces it.
+  static const noFallbackKey = 'cache_no_fallback';
+
   // ==== Common Method to Get Cache Directory ===============================
   static Future<String> getCacheDir() async {
     if (kIsWeb) {
