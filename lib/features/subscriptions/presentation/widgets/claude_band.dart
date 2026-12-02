@@ -152,7 +152,8 @@ class ClaudeBandActions extends StatelessWidget {
       onPressed: offline ? null : nav.manage,
       expand: true,
     );
-    final canAdd = claude.canAdd && serverAllows(ServerFeature.seatRequest);
+    final canAdd =
+        claude.canAdd && context.serverAllows(ServerFeature.seatRequest);
     if (canAdd) {
       final add = MtBtn(
         label: l10n.clAdd,
@@ -282,7 +283,7 @@ class ClaudeSell extends StatelessWidget {
         );
     if (full || noWorkspace) {
       final waitlist =
-          nav.waitlist != null && serverAllows(ServerFeature.waitlist);
+          nav.waitlist != null && context.serverAllows(ServerFeature.waitlist);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -319,7 +320,7 @@ class ClaudeSell extends StatelessWidget {
         const SizedBox(height: 12),
         ...rows,
         const SizedBox(height: 12),
-        if (isMember && serverAllows(ServerFeature.seatRequest))
+        if (isMember && context.serverAllows(ServerFeature.seatRequest))
           MtBtn(
             label: l10n.clChoose,
             onPressed: offline ? null : nav.choose,
@@ -541,7 +542,7 @@ class ClaudeFailedAlarm extends StatelessWidget {
           a.paymentFailedAt == null ? '' : context.dayMonth(a.paymentFailedAt!),
         ),
       ),
-      action: serverAllows(ServerFeature.seatPortal)
+      action: context.serverAllows(ServerFeature.seatPortal)
           ? MtBtn(
               label: l10n.clChangeCard,
               onPressed: onChangeCard,

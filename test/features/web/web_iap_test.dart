@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
@@ -39,12 +38,6 @@ MockNetworkService api(Map<String, Object> routes) {
 }
 
 void main() {
-  tearDown(() async {
-    if (GetIt.instance.isRegistered<ServerFeatures>()) {
-      await GetIt.instance.reset();
-    }
-  });
-
   group('ServerFeatures', () {
     test('reads the wire names and treats missing keys as off', () {
       final f = ServerFeatures.none()
@@ -61,13 +54,41 @@ void main() {
       expect(f.allows(ServerFeature.portal), isFalse);
     });
 
-    test('without a store everything is allowed (demo and old tests)', () {
-      expect(serverAllows(ServerFeature.waitlist), isTrue);
+    Future<bool> allows(
+      WidgetTester tester,
+      ServerFeature f, {
+      ServerFeatures? features,
+    }) async {
+      late bool allowed;
+      final probe = Builder(
+        builder: (context) {
+          allowed = context.serverAllows(f);
+          return const SizedBox.shrink();
+        },
+      );
+      await tester.pumpWidget(
+        features == null
+            ? probe
+            : ServerFeaturesScope(features: features, child: probe),
+      );
+      return allowed;
+    }
+
+    testWidgets('without a store everything is allowed (demo and old tests)', (
+      tester,
+    ) async {
+      expect(await allows(tester, ServerFeature.waitlist), isTrue);
     });
 
-    test('the real API starts with nothing allowed', () {
-      GetIt.instance.registerSingleton(ServerFeatures.none());
-      expect(serverAllows(ServerFeature.cancel), isFalse);
+    testWidgets('the real API starts with nothing allowed', (tester) async {
+      expect(
+        await allows(
+          tester,
+          ServerFeature.cancel,
+          features: ServerFeatures.none(),
+        ),
+        isFalse,
+      );
     });
 
     test('/v1/me updates the store', () async {
@@ -251,17 +272,19 @@ void main() {
     testWidgets('fee card: no "Actualizar tarjeta" without the portal', (
       tester,
     ) async {
-      GetIt.instance.registerSingleton(ServerFeatures.none());
       final kit = TestKit(DemoScenario.feePaymentFailed);
       addTearDown(kit.dispose);
       final m = (await kit.repo.getMembership()).tryGetSuccess()!;
       await tester.pumpMt(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: FeeSubscriptionCard(
-              membership: m,
-              now: testNow,
-              nav: PlanesNavigation.none(),
+        ServerFeaturesScope(
+          features: ServerFeatures.none(),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: FeeSubscriptionCard(
+                membership: m,
+                now: testNow,
+                nav: PlanesNavigation.none(),
+              ),
             ),
           ),
         ),
@@ -272,7 +295,6 @@ void main() {
     testWidgets('event: no RSVP without sign-up; generic link label', (
       tester,
     ) async {
-      GetIt.instance.registerSingleton(ServerFeatures.none());
       MtEvent ev({Uri? url}) => MtEvent(
         id: 'e',
         title: 'E',
@@ -281,16 +303,23 @@ void main() {
         signupUrl: url,
       );
       await tester.pumpMt(
-        Scaffold(
-          body: Column(
-            children: [
-              EventRsvpButton(event: ev(), onToggle: () {}, onExternal: (_) {}),
-              EventRsvpButton(
-                event: ev(url: Uri.parse('https://example.org/e')),
-                onToggle: () {},
-                onExternal: (_) {},
-              ),
-            ],
+        ServerFeaturesScope(
+          features: ServerFeatures.none(),
+          child: Scaffold(
+            body: Column(
+              children: [
+                EventRsvpButton(
+                  event: ev(),
+                  onToggle: () {},
+                  onExternal: (_) {},
+                ),
+                EventRsvpButton(
+                  event: ev(url: Uri.parse('https://example.org/e')),
+                  onToggle: () {},
+                  onExternal: (_) {},
+                ),
+              ],
+            ),
           ),
         ),
       );

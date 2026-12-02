@@ -14,15 +14,22 @@ import 'package:multitec_app/features/notifications/presentation/cubits/notifica
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_waitlist_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/open_claude_account_portal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 // ignore: depend_on_referenced_packages
@@ -50,6 +57,19 @@ AgendaCubit demoAgendaCubit() =>
 AnnouncementsCubit demoAnnouncementsCubit() => AnnouncementsCubit(
   GetAnnouncementsUseCase(DemoAnnouncementsRepository(testClock)),
 );
+
+/// The Claude account actions on [repo], as the /seat routes provide them.
+ClaudeAccountsCubit claudeAccountsCubit(SubscriptionsRepository repo) {
+  final cubit = ClaudeAccountsCubit(
+    add: AddClaudeAccountUseCase(repo),
+    cancel: CancelClaudeAccountUseCase(repo),
+    resume: ResumeClaudeAccountUseCase(repo),
+    portal: OpenClaudeAccountPortalUseCase(repo),
+    waitlist: JoinClaudeWaitlistUseCase(repo),
+  );
+  addTearDown(cubit.close);
+  return cubit;
+}
 
 /// In-memory device storage.
 class MemoryStorage implements LocalStorageService {
@@ -101,6 +121,8 @@ class TestKit {
 
   RenewalCubit renewal() =>
       RenewalCubit(QuoteRenewalUseCase(repo), StartRenewalUseCase(repo));
+
+  ClaudeAccountsCubit claudeAccounts() => claudeAccountsCubit(repo);
 
   CancellationCubit cancellation() => CancellationCubit(
     PreviewCancellationUseCase(repo),

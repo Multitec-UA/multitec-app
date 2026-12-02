@@ -83,7 +83,7 @@ class FeeSubscriptionCard extends StatelessWidget {
 
     // An action the server cannot do yet has no button at all.
     MtCardAction? act(String label, VoidCallback f, [ServerFeature? needs]) =>
-        needs != null && !serverAllows(needs)
+        needs != null && !context.serverAllows(needs)
         ? null
         : MtCardAction(label: label, onPressed: offline ? null : f);
 

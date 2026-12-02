@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/config/server_features.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
-import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
-import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
@@ -20,9 +17,7 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_
 /// Every amount and day comes from the server's `first_charge` for the
 /// espacio the new account goes to; nothing is computed here.
 class ClaudeChooseScreen extends StatefulWidget {
-  const ClaudeChooseScreen({this.repository, this.onJoin, super.key});
-
-  final SubscriptionsRepository? repository;
+  const ClaudeChooseScreen({this.onJoin, super.key});
 
   /// "Únete a Multitec" when the account is not a member's (R3-2).
   final VoidCallback? onJoin;
@@ -33,10 +28,6 @@ class ClaudeChooseScreen extends StatefulWidget {
 
 class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
   ClaudeTier? _tier;
-  bool _busy = false;
-
-  SubscriptionsRepository get _repo =>
-      widget.repository ?? locator<SubscriptionsRepository>();
 
   @override
   void initState() {
@@ -45,27 +36,14 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
     if (cubit.state.status.isInitial) cubit.load();
   }
 
-  Future<void> _pay(ClaudeTier tier) async {
-    final l10n = context.l10n;
-    setState(() => _busy = true);
-    final r = await _repo.addClaudeAccount(tier);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    final messenger = ScaffoldMessenger.of(context);
-    final uri = r.tryGetSuccess();
-    if (uri == null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(r.tryGetError().toLocalizedMessage(context))),
-      );
-      return;
-    }
-    await openExternal(context, uri);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.clCheckoutOpened)));
-  }
+  void _pay(ClaudeTier tier) => context.read<ClaudeAccountsCubit>().add(tier);
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final busy = context.select(
+      (ClaudeAccountsCubit c) => c.state.status.isLoading,
+    );
     return BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
       builder: (context, state) {
         final c = state.claude;
@@ -97,7 +75,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
             ws != null &&
             first != null &&
             (c.tiers[tier]?.available ?? false) &&
-            serverAllows(ServerFeature.seatRequest);
+            context.serverAllows(ServerFeature.seatRequest);
         final children = <Widget>[
           MtPageTitle(
             adding ? l10n.clAddTitle : l10n.clChooseTitle,
@@ -183,7 +161,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                     trailingIcon: Icons.open_in_new,
                     large: true,
                     expand: true,
-                    onPressed: _busy ? null : () => _pay(tier),
+                    onPressed: busy ? null : () => _pay(tier),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -207,7 +185,17 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
               )
             : null;
         if (context.isDesktop) {
-          return _desktop(context, c, tier, can, price, first, ws, adding);
+          return _desktop(
+            context,
+            c,
+            tier,
+            can,
+            price,
+            first,
+            ws,
+            adding,
+            busy: busy,
+          );
         }
         return MtScreen(
           title: l10n.clScreenTitle,
@@ -229,8 +217,9 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
     int? price,
     ClaudeFirstCharge? first,
     ClaudeWorkspace? ws,
-    bool adding,
-  ) {
+    bool adding, {
+    required bool busy,
+  }) {
     final l10n = context.l10n;
     final dim = TextStyle(
       fontSize: MtFontSize.sm,
@@ -302,7 +291,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
                 large: true,
                 expand: true,
                 fillOnDesktop: true,
-                onPressed: _busy ? null : () => _pay(tier),
+                onPressed: busy ? null : () => _pay(tier),
               ),
               const SizedBox(height: 8),
               Text(

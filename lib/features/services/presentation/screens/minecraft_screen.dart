@@ -32,7 +32,7 @@ class MinecraftScreen extends StatelessWidget {
     final c = context.mtColors;
     final cubit = context.read<MinecraftCubit>();
     // Without the allowlist API the addresses are managed on its own page.
-    final canWrite = serverAllows(ServerFeature.minecraftAllow);
+    final canWrite = context.serverAllows(ServerFeature.minecraftAllow);
     // A visitor has no access to manage (R3-1); unknown counts as a member.
     final role = _role(context);
     final visitor = role.member == false;

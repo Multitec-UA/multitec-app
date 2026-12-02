@@ -40,7 +40,7 @@ class RenewScreen extends StatelessWidget {
           if (!m.state.canRenew) return _auto(context, m);
           // Only the member's renewal link keeps the paid days; without it
           // the screen promises nothing about them.
-          final keepsDays = serverAllows(ServerFeature.renewKeepsDays);
+          final keepsDays = context.serverAllows(ServerFeature.renewKeepsDays);
           return [
             const SizedBox(height: 8),
             MtHexStepper(

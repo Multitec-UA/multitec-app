@@ -27,6 +27,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/member_role.
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_choose_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_manage_screen.dart';
@@ -75,6 +76,13 @@ Future<SubscriptionsCubit> _visitorCubit({bool load = true}) async {
   addTearDown(cubit.close);
   if (load) await cubit.load();
   return cubit;
+}
+
+/// The Claude account actions on the same visitor repository.
+ClaudeAccountsCubit _visitorActions() {
+  final repo = _WebVisitor();
+  addTearDown(repo.dispose);
+  return claudeAccountsCubit(repo);
 }
 
 /// The member's Minecraft answer when they have no row in the access feed.
@@ -265,7 +273,10 @@ void main() {
       var joined = 0;
       await tester.pumpMt(
         ClaudeChooseScreen(onJoin: () => joined++),
-        providers: [BlocProvider.value(value: subs)],
+        providers: [
+          BlocProvider.value(value: subs),
+          BlocProvider.value(value: _visitorActions()),
+        ],
       );
       await tester.pump();
       expect(find.textContaining('No se puede pedir una cuenta.'), findsOne);
@@ -290,7 +301,10 @@ void main() {
           onChoose: () {},
           onJoin: () => joined++,
         ),
-        providers: [BlocProvider.value(value: subs)],
+        providers: [
+          BlocProvider.value(value: subs),
+          BlocProvider.value(value: _visitorActions()),
+        ],
       );
       await tester.pump();
       expect(

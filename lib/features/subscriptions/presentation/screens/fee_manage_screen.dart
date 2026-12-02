@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/actions/external_launcher.dart';
@@ -9,7 +10,7 @@ import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/membership_subscription.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
 
@@ -46,14 +47,16 @@ class FeeManageScreen extends StatelessWidget {
             const SizedBox(height: 32),
             MtEmptyState(
               title: l10n.feeSentNone,
-              actionLabel: serverAllows(ServerFeature.join)
+              actionLabel: context.serverAllows(ServerFeature.join)
                   ? l10n.feeActJoin
                   : null,
-              onAction: serverAllows(ServerFeature.join) ? onJoin : null,
+              onAction: context.serverAllows(ServerFeature.join)
+                  ? onJoin
+                  : null,
             ),
           ];
         }
-        final open = onOpenPortal ?? openBillingPortal;
+        final open = onOpenPortal ?? _openBillingPortal;
         if (context.isDesktop) {
           return _desktop(context, m, now, open, onRenew, onCancel);
         }
@@ -65,7 +68,8 @@ class FeeManageScreen extends StatelessWidget {
             manage: true,
           ),
           const SizedBox(height: 16),
-          if (m.state.canRenew && serverAllows(ServerFeature.renew)) ...[
+          if (m.state.canRenew &&
+              context.serverAllows(ServerFeature.renew)) ...[
             FilledButton(
               onPressed: onRenew,
               child: Text(
@@ -76,7 +80,7 @@ class FeeManageScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
-          if (m.autoRenew && serverAllows(ServerFeature.cancel)) ...[
+          if (m.autoRenew && context.serverAllows(ServerFeature.cancel)) ...[
             OutlinedButton(onPressed: onCancel, child: Text(l10n.feeCancelBtn)),
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -91,7 +95,8 @@ class FeeManageScreen extends StatelessWidget {
             ),
           ],
           MtSectionTitle(l10n.feeCardSection, top: 16),
-          if (serverAllows(ServerFeature.portal)) _cardRow(context, open),
+          if (context.serverAllows(ServerFeature.portal))
+            _cardRow(context, open),
           const SizedBox(height: 12),
           Text(
             l10n.feeCardNote,
@@ -134,7 +139,7 @@ List<Widget> _desktop(
       nav: PlanesNavigation.none(),
       manage: true,
     ),
-    if (m.state.canRenew && serverAllows(ServerFeature.renew)) ...[
+    if (m.state.canRenew && context.serverAllows(ServerFeature.renew)) ...[
       const SizedBox(height: 16),
       MtBtn(
         label: m.state == MembershipState.expired
@@ -151,7 +156,8 @@ List<Widget> _desktop(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MtSectionTitle(l10n.feeCardSection, top: 0),
-            if (serverAllows(ServerFeature.portal)) _cardRow(context, open),
+            if (context.serverAllows(ServerFeature.portal))
+              _cardRow(context, open),
             const SizedBox(height: 12),
             Text(l10n.feeCardNote, style: note),
           ],
@@ -165,7 +171,7 @@ List<Widget> _desktop(
         ),
       ],
     ),
-    if (m.autoRenew && serverAllows(ServerFeature.cancel)) ...[
+    if (m.autoRenew && context.serverAllows(ServerFeature.cancel)) ...[
       const SizedBox(height: 32),
       MtSectionTitle(l10n.feeCancelBtn, top: 0),
       // 16 like every other card, so the text edges line up, and the bold
@@ -329,3 +335,7 @@ class _InvoiceRow extends StatelessWidget {
     );
   }
 }
+
+/// Card and invoices live in the Stripe billing portal; the route opens it.
+Future<void> _openBillingPortal(BuildContext context) =>
+    context.read<MembershipActionsCubit>().openBillingPortal();

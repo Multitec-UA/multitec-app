@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_btn.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
@@ -26,21 +25,14 @@ class _Repo implements AuthRepository {
 void main() {
   late _Repo repo;
 
-  setUp(() {
-    repo = _Repo();
-    locator
-      ..allowReassignment = true
-      ..registerFactory<SignOutUseCase>(() => SignOutUseCase(repo));
-  });
-
-  tearDown(() => locator.unregister<SignOutUseCase>());
+  setUp(() => repo = _Repo());
 
   Future<void> open(WidgetTester tester) async {
     await tester.pumpMt(
       Scaffold(
         body: Builder(
           builder: (context) => TextButton(
-            onPressed: () => confirmSignOut(context),
+            onPressed: () => confirmSignOut(context, SignOutUseCase(repo)),
             child: const Text('open'),
           ),
         ),

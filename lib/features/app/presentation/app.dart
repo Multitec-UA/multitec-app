@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
@@ -35,6 +36,9 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => locator<NotificationPrefsCubit>()..init()),
         BlocProvider(create: (_) => locator<ThemeCubit>()..init()),
         BlocProvider(create: (_) => locator<LocaleCubit>()..init()),
+        RepositoryProvider<ServerFeatures>(
+          create: (_) => locator<ServerFeatures>(),
+        ),
       ],
       // The server's own texts follow the app language: ask again when the
       // member switches it.
@@ -54,25 +58,30 @@ class App extends StatelessWidget {
             final themeMode = context.select((ThemeCubit c) => c.state);
             final locale = context.select((LocaleCubit c) => c.state);
 
-            return MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              routerConfig: goRouter,
-              // A laptop browser shows one centred column, not a stretched
-              // phone.
-              builder: (context, child) =>
-                  MtWideFrame(child: child ?? const SizedBox.shrink()),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              // Spanish first; English when the member chose it in Settings.
-              locale: locale ?? const Locale('es'),
-              theme: themeLight,
-              darkTheme: themeDark,
-              // Demo only: `?theme=dark` in the address, for screenshots.
-              themeMode:
-                  Environment.demoMode &&
-                      Uri.base.queryParameters['theme'] == 'dark'
-                  ? ThemeMode.dark
-                  : themeMode,
+            // What the server can do today, read by every screen through
+            // `context.serverAllows`.
+            return ServerFeaturesScope(
+              features: context.read<ServerFeatures>(),
+              child: MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                routerConfig: goRouter,
+                // A laptop browser shows one centred column, not a stretched
+                // phone.
+                builder: (context, child) =>
+                    MtWideFrame(child: child ?? const SizedBox.shrink()),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                // Spanish first; English when the member chose it in Settings.
+                locale: locale ?? const Locale('es'),
+                theme: themeLight,
+                darkTheme: themeDark,
+                // Demo only: `?theme=dark` in the address, for screenshots.
+                themeMode:
+                    Environment.demoMode &&
+                        Uri.base.queryParameters['theme'] == 'dark'
+                    ? ThemeMode.dark
+                    : themeMode,
+              ),
             );
           },
         ),

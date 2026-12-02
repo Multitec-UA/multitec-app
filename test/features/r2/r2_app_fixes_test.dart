@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/config/server_features.dart';
@@ -109,12 +108,6 @@ Future<void> _withContext(
 }
 
 void main() {
-  tearDown(() async {
-    if (GetIt.instance.isRegistered<ServerFeatures>()) {
-      await GetIt.instance.reset();
-    }
-  });
-
   // R2-3 / R2-functional 2: calendar days, never "hoy" for a later date.
   group('Avisos dates', () {
     AppNotification notice(String id, DateTime at) => AppNotification(
@@ -357,17 +350,19 @@ void main() {
     );
 
     testWidgets('waitlist off: no notice promised, no button', (tester) async {
-      GetIt.instance.registerSingleton(ServerFeatures.none());
       await tester.pumpMt(
-        Scaffold(
-          body: ClaudeSell(
-            claude: full,
-            nav: ClaudeNav(
-              manage: () {},
-              choose: () {},
-              add: () {},
-              portal: (_) {},
-              waitlist: () {},
+        ServerFeaturesScope(
+          features: ServerFeatures.none(),
+          child: Scaffold(
+            body: ClaudeSell(
+              claude: full,
+              nav: ClaudeNav(
+                manage: () {},
+                choose: () {},
+                add: () {},
+                portal: (_) {},
+                waitlist: () {},
+              ),
             ),
           ),
         ),

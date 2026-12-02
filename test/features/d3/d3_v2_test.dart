@@ -21,6 +21,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/claude_
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 
 import '../../helpers/pump_mt.dart';
@@ -366,8 +367,13 @@ void main() {
       kit.repo.claudeDemo.kind = kind;
       await kit.subscriptions.load();
       await tester.pumpMt(
-        ClaudeManageScreen(onAdd: () {}, onChoose: () {}, repository: kit.repo),
-        providers: [BlocProvider.value(value: kit.subscriptions)],
+        ClaudeAccountsEffects(
+          child: ClaudeManageScreen(onAdd: () {}, onChoose: () {}),
+        ),
+        providers: [
+          BlocProvider.value(value: kit.subscriptions),
+          BlocProvider.value(value: kit.claudeAccounts()),
+        ],
       );
       return kit;
     }

@@ -56,6 +56,8 @@ import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart
 import 'package:multitec_app/features/subscriptions/data/demo/demo_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/http_subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/cancel_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
@@ -63,11 +65,15 @@ import 'package:multitec_app/features/subscriptions/domain/usecases/get_membersh
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_waitlist_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/open_claude_account_portal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/preview_cancellation_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/quote_renewal_usecase.dart';
+import 'package:multitec_app/features/subscriptions/domain/usecases/resume_claude_account_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/resume_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/start_renewal_usecase.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/user/data/repositories/user_repository_impl.dart';
@@ -244,6 +250,18 @@ Future<void> serviceLocatorSetUp() async {
     () => JoinClaudeWaitlistUseCase(locator<SubscriptionsRepository>()),
   );
   locator.registerFactory(
+    () => AddClaudeAccountUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => CancelClaudeAccountUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => ResumeClaudeAccountUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
+    () => OpenClaudeAccountPortalUseCase(locator<SubscriptionsRepository>()),
+  );
+  locator.registerFactory(
     () => SubscriptionsCubit(
       getProfile: locator<GetProfileUseCase>(),
       getMembership: locator<GetMembershipUseCase>(),
@@ -262,6 +280,21 @@ Future<void> serviceLocatorSetUp() async {
       locator<PreviewCancellationUseCase>(),
       locator<CancelMembershipUseCase>(),
       locator<ResumeMembershipUseCase>(),
+    ),
+  );
+  locator.registerFactory(
+    () => ClaudeAccountsCubit(
+      add: locator<AddClaudeAccountUseCase>(),
+      cancel: locator<CancelClaudeAccountUseCase>(),
+      resume: locator<ResumeClaudeAccountUseCase>(),
+      portal: locator<OpenClaudeAccountPortalUseCase>(),
+      waitlist: locator<JoinClaudeWaitlistUseCase>(),
+    ),
+  );
+  locator.registerFactory(
+    () => MembershipActionsCubit(
+      billingPortal: locator<OpenBillingPortalUseCase>(),
+      joinUrl: locator<GetJoinUrlUseCase>(),
     ),
   );
 

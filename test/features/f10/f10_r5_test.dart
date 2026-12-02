@@ -34,6 +34,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_accou
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_choose_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/fee_manage_screen.dart';
@@ -91,6 +92,13 @@ Future<SubscriptionsCubit> seatsCubit(ClaudeAddBlocked? why) async {
   addTearDown(cubit.close);
   await cubit.load();
   return cubit;
+}
+
+/// The Claude account actions on the same seats repository.
+ClaudeAccountsCubit seatsActions(ClaudeAddBlocked? why) {
+  final repo = _Seats(why);
+  addTearDown(repo.dispose);
+  return claudeAccountsCubit(repo);
 }
 
 void main() {
@@ -200,8 +208,11 @@ void main() {
           final subs = await seatsCubit(why);
           size(tester, w, 1200);
           await tester.pumpWidget(
-            BlocProvider.value(
-              value: subs,
+            MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: subs),
+                BlocProvider.value(value: seatsActions(why)),
+              ],
               child: app(const ClaudeChooseScreen()),
             ),
           );
@@ -215,8 +226,11 @@ void main() {
         final subs = await seatsCubit(null);
         size(tester, w, 1200);
         await tester.pumpWidget(
-          BlocProvider.value(
-            value: subs,
+          MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: subs),
+              BlocProvider.value(value: seatsActions(null)),
+            ],
             child: app(const ClaudeChooseScreen()),
           ),
         );

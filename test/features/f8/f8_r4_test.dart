@@ -22,6 +22,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_accou
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_claude_accounts_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_membership_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_profile_usecase.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/claude_choose_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
@@ -80,6 +81,13 @@ Future<SubscriptionsCubit> blockedCubit(ClaudeAddBlocked why) async {
   addTearDown(cubit.close);
   await cubit.load();
   return cubit;
+}
+
+/// The Claude account actions on the same blocked repository.
+ClaudeAccountsCubit blockedActions(ClaudeAddBlocked why) {
+  final repo = _Blocked(why);
+  addTearDown(repo.dispose);
+  return claudeAccountsCubit(repo);
 }
 
 void main() {
@@ -158,7 +166,10 @@ void main() {
         final subs = await blockedCubit(why);
         await tester.pumpMt(
           const ClaudeChooseScreen(),
-          providers: [BlocProvider.value(value: subs)],
+          providers: [
+            BlocProvider.value(value: subs),
+            BlocProvider.value(value: blockedActions(why)),
+          ],
         );
         await tester.pump();
         expect(find.textContaining('No se puede añadir'), findsOneWidget);
@@ -172,7 +183,10 @@ void main() {
     final subs = await blockedCubit(ClaudeAddBlocked.noWorkspace);
     await tester.pumpMt(
       const ClaudeChooseScreen(),
-      providers: [BlocProvider.value(value: subs)],
+      providers: [
+        BlocProvider.value(value: subs),
+        BlocProvider.value(value: blockedActions(ClaudeAddBlocked.noWorkspace)),
+      ],
     );
     await tester.pump();
     expect(

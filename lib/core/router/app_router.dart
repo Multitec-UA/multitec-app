@@ -3,19 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
-import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
-import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
 import 'package:multitec_app/features/announcements/presentation/screens/announcement_detail_screen.dart';
 import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
+import 'package:multitec_app/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/agenda_screen.dart';
 import 'package:multitec_app/features/events/presentation/screens/event_detail_screen.dart';
@@ -27,8 +26,9 @@ import 'package:multitec_app/features/notifications/presentation/screens/notific
 import 'package:multitec_app/features/services/presentation/cubits/minecraft_cubit.dart';
 import 'package:multitec_app/features/services/presentation/screens/minecraft_screen.dart';
 import 'package:multitec_app/features/services/presentation/screens/services_screen.dart';
-import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/renewal_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/application_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
@@ -95,26 +95,29 @@ PlanesNavigation _planesNavigation(BuildContext context) => PlanesNavigation(
 
 /// Where the Claude band's buttons lead (S-6). No "Únete" here: Planes and
 /// Servicios show the fee next to the band; /seat and /seat/request add it.
+/// [context] must sit under [_claudeActions].
 ClaudeNav _claudeNav(BuildContext context) => ClaudeNav(
   manage: () => context.push(AppRoute.seat.path),
   choose: () => context.push(AppRoute.seatRequest.path),
   add: () => context.push(AppRoute.seatRequest.path),
-  portal: (id) => openClaudePortal(context, id),
-  waitlist: () => joinWaitlist(context),
+  // Card and receipts of one Claude account: its own Stripe portal.
+  portal: (id) => context.read<ClaudeAccountsCubit>().openPortal(id),
+  waitlist: () => context.read<ClaudeAccountsCubit>().joinWaitlist(),
 );
 
-/// Card and receipts of one Claude account: its own Stripe portal.
-Future<void> openClaudePortal(BuildContext context, String id) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final r = await locator<SubscriptionsRepository>().claudeAccountPortal(id);
-  if (!context.mounted) return;
-  r.when(
-    (uri) => openExternal(context, uri),
-    (f) => messenger.showSnackBar(
-      SnackBar(content: Text(f.toLocalizedMessage(context))),
-    ),
-  );
-}
+/// The Claude accounts' actions for the page [build] makes, with what each
+/// result does on screen (the page to open, the snackbar).
+Widget _claudeActions(WidgetBuilder build) => BlocProvider(
+  create: (_) => locator<ClaudeAccountsCubit>(),
+  child: ClaudeAccountsEffects(child: Builder(builder: build)),
+);
+
+/// The fee's Stripe pages (billing portal, a visitor's checkout) for
+/// [child], opened when they arrive.
+Widget _membershipActions(Widget child) => BlocProvider(
+  create: (_) => locator<MembershipActionsCubit>(),
+  child: MembershipActionsEffects(child: child),
+);
 
 Clock get _clock => locator<Clock>();
 
@@ -258,15 +261,17 @@ final goRouter = GoRouter(
               name: AppRoute.planes.name,
               path: AppRoute.planes.path,
               pageBuilder: (context, state) => NoTransitionPage(
-                child: PlanesScreen(
-                  nav: _planesNavigation(context),
-                  // The band's buttons on the home tab lead to the same
-                  // places as in Servicios (R4-functional 1).
-                  claudeNav: _claudeNav(context),
-                  clock: _clock,
-                  onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
-                  onAnnouncement: (a) =>
-                      context.push(AppRoute.notice.path, extra: a),
+                child: _claudeActions(
+                  (context) => PlanesScreen(
+                    nav: _planesNavigation(context),
+                    // The band's buttons on the home tab lead to the same
+                    // places as in Servicios (R4-functional 1).
+                    claudeNav: _claudeNav(context),
+                    clock: _clock,
+                    onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
+                    onAnnouncement: (a) =>
+                        context.push(AppRoute.notice.path, extra: a),
+                  ),
                 ),
               ),
             ),
@@ -304,11 +309,13 @@ final goRouter = GoRouter(
               name: AppRoute.services.name,
               path: AppRoute.services.path,
               pageBuilder: (context, state) => NoTransitionPage(
-                child: ServicesScreen(
-                  clock: _clock,
-                  claudeNav: _claudeNav(context),
-                  onFee: () => context.push(AppRoute.fee.path),
-                  onMinecraft: () => context.push(AppRoute.minecraft.path),
+                child: _claudeActions(
+                  (context) => ServicesScreen(
+                    clock: _clock,
+                    claudeNav: _claudeNav(context),
+                    onFee: () => context.push(AppRoute.fee.path),
+                    onMinecraft: () => context.push(AppRoute.minecraft.path),
+                  ),
                 ),
               ),
             ),
@@ -321,16 +328,25 @@ final goRouter = GoRouter(
               name: AppRoute.me.name,
               path: AppRoute.me.path,
               pageBuilder: (context, state) => NoTransitionPage(
-                child: YoScreen(
-                  clock: _clock,
-                  nav: YoNavigation(
-                    fee: () => context.push(AppRoute.fee.path),
-                    application: () => context.push(AppRoute.application.path),
-                    notifications: () =>
-                        context.push(AppRoute.notifications.path),
-                    help: () => showHelpSheet(context),
-                    leave: () => context.push(AppRoute.feeCancel.path),
-                    signOut: () => confirmSignOut(context),
+                child: RepositoryProvider<SignOutUseCase>(
+                  create: (_) => locator<SignOutUseCase>(),
+                  child: Builder(
+                    builder: (context) => YoScreen(
+                      clock: _clock,
+                      nav: YoNavigation(
+                        fee: () => context.push(AppRoute.fee.path),
+                        application: () =>
+                            context.push(AppRoute.application.path),
+                        notifications: () =>
+                            context.push(AppRoute.notifications.path),
+                        help: () => showHelpSheet(context),
+                        leave: () => context.push(AppRoute.feeCancel.path),
+                        signOut: () => confirmSignOut(
+                          context,
+                          context.read<SignOutUseCase>(),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -353,11 +369,13 @@ final goRouter = GoRouter(
     // Subscription flows: full screen, above the tab bar.
     _page(
       AppRoute.fee,
-      (context) => FeeManageScreen(
-        clock: _clock,
-        onCancel: () => context.push(AppRoute.feeCancel.path),
-        onRenew: () => context.push(AppRoute.feeRenew.path),
-        onJoin: () => context.push(AppRoute.join.path),
+      (context) => _membershipActions(
+        FeeManageScreen(
+          clock: _clock,
+          onCancel: () => context.push(AppRoute.feeCancel.path),
+          onRenew: () => context.push(AppRoute.feeRenew.path),
+          onJoin: () => context.push(AppRoute.join.path),
+        ),
       ),
     ),
     _page(
@@ -370,7 +388,7 @@ final goRouter = GoRouter(
     ),
     _page(
       AppRoute.feePayments,
-      (context) => const PaymentsScreen(),
+      (context) => _membershipActions(const PaymentsScreen()),
       between: _underFee,
     ),
     GoRoute(
@@ -399,7 +417,7 @@ final goRouter = GoRouter(
       AppRoute.join,
       (context) => VisitorsOnly(
         onMember: () => context.pushReplacement(AppRoute.fee.path),
-        child: const JoinScreen(),
+        child: _membershipActions(const JoinScreen()),
       ),
     ),
     _page(
@@ -412,16 +430,20 @@ final goRouter = GoRouter(
     ),
     _page(
       AppRoute.seat,
-      (context) => ClaudeManageScreen(
-        onAdd: () => context.push(AppRoute.seatRequest.path),
-        onChoose: () => context.push(AppRoute.seatRequest.path),
-        onJoin: () => context.push(AppRoute.join.path),
+      (context) => _claudeActions(
+        (_) => ClaudeManageScreen(
+          onAdd: () => context.push(AppRoute.seatRequest.path),
+          onChoose: () => context.push(AppRoute.seatRequest.path),
+          onJoin: () => context.push(AppRoute.join.path),
+        ),
       ),
     ),
     _page(
       AppRoute.seatRequest,
-      (context) =>
-          ClaudeChooseScreen(onJoin: () => context.push(AppRoute.join.path)),
+      (context) => _claudeActions(
+        (_) =>
+            ClaudeChooseScreen(onJoin: () => context.push(AppRoute.join.path)),
+      ),
       between: [((c) => 'Claude', AppRoute.seat.path)],
     ),
     // The old single-seat cancel flow: each account now cancels on its own
