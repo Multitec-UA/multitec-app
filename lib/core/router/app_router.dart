@@ -9,6 +9,7 @@ import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
@@ -39,7 +40,6 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/payment
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';

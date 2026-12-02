@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_profile.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Google's page where the member changes the photo (S-10).
 final Uri googlePhotoPage = Uri.parse(

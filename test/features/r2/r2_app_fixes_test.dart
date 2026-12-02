@@ -16,6 +16,7 @@ import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/network/network_service.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/auth/presentation/widgets/privacy_policy_text.dart';
@@ -50,7 +51,6 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/cancella
 import 'package:multitec_app/features/subscriptions/presentation/screens/cancel_fee_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';
 

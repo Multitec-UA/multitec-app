@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/get_join_url_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/join_claude_waitlist_usecase.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/open_billing_portal_usecase.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Opens the Stripe billing portal (card and invoices live there).
 Future<void> openBillingPortal(BuildContext context) async {

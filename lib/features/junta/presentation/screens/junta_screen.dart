@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -10,8 +12,6 @@ import 'package:multitec_app/features/junta/presentation/cubits/junta_cubit.dart
 import 'package:multitec_app/features/links/presentation/widgets/link_texts.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// Mockup 15: how is the association. Aggregates, pending approvals, house
 /// services and the board's links.

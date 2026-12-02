@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Result of a cancel or resume that the member finishes in Stripe: the
 /// server could not make the change itself and answered with a Stripe page.

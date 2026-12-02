@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -21,7 +22,6 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// First tab (v2 mockups 01 to 06 and 13): the fee, the Claude band, the
 /// upcoming charges, the next event and the latest notice. Two columns from

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -14,8 +16,6 @@ import 'package:multitec_app/features/subscriptions/domain/entities/membership_s
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// The sections of Servicios (S-5). "Tus suscripciones" is always first and
 /// "Junta" (board only) always last; the chips filter the three long ones.

@@ -4,6 +4,7 @@ import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
@@ -14,7 +15,6 @@ import 'package:multitec_app/features/subscriptions/presentation/cubits/subscrip
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Choose the first Claude account (mockup 08) or add another (mockup 09).
 /// Every amount and day comes from the server's `first_charge` for the

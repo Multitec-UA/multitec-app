@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
+import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
 import 'package:multitec_app/features/notifications/presentation/cubits/notifications_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
 
 /// Mockup 17: the inbox. One title (the app bar), filters, rows.
 class NotificationsScreen extends StatefulWidget {

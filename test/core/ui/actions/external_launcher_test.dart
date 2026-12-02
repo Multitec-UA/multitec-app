@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 // ignore: depend_on_referenced_packages
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,7 +11,7 @@ import 'package:url_launcher_platform_interface/link.dart';
 // ignore: depend_on_referenced_packages
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-import '../../../../helpers/pump_mt.dart';
+import '../../../helpers/pump_mt.dart';
 
 class _FakeLauncher extends UrlLauncherPlatform
     with MockPlatformInterfaceMixin {
