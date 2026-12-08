@@ -49,10 +49,14 @@ lib/features/<feature>/
 | DTO | `@Freezed(toJson: false)` + `json_serializable`, `fromJson`, and a one-way `toDomain()`. `@JsonKey` names the wire fields. Add `toJson` only when a request sends it. | `announcements/data/dtos/announcement_dto.dart` |
 | `XRepositoryImpl` | Calls the datasource, maps with `toDomain()`, and wraps each method in `guardAsync(..., hint: 'XRepository.method')`. No `try/catch`, no business rules. | `announcements/data/repositories/announcements_repository_impl.dart` |
 | Expected refusals | A datasource that must say "no" with a known code throws `ApiRefusal('code')` (for example `not_available`). It becomes an `AppFailure` and is not reported as an error. | `core/exceptions/app_exception.dart` |
+| Plugin seams | A class that calls a platform plugin (Firebase, `path_provider`, `url_launcher`, ...) receives it through an optional constructor parameter whose default is the real plugin, so its test runs without a platform channel. | `SembastIoOpener({documentsDirectory})` in `core/database/openers/sembast_io_opener.dart`, `AuthRemoteDataSource({firebaseAuth})`, `IapAuthDataSource({openSelf})` |
+| Shared in-flight reads | When callers that run together need the same request, the repository keeps the running `Future` and hands it to every caller until it ends; nothing is kept after that. | `_me()` (`/v1/me`) in `subscriptions/data/repositories/subscriptions_repository_impl.dart` |
 
 JSON helpers for the member API (`getJson`, `getList`) are in `core/network/apis/mt_api/mt_api_json.dart`; readers for odd fields (`readUri`) in `core/network/json_readers.dart`.
 
 Every member API GET goes through `MtApiCache` (`core/network/apis/mt_api/mt_api_cache.dart`): network first, and the last good answer only on a connection failure or a 500/502/503/504, never after a 401/403. Answers are kept per member and `DeviceDataRepository.clear()` deletes them when the session ends. A read that must never come from the device receives `MtApiCache.networkOnly` through its datasource constructor (`readOptions` in `SubscriptionsRemoteDataSource`); the wiring lives in `service_locator.dart`.
+
+**Parse errors carry no personal data.** A malformed answer can hold a member's name, email, payment data or token. An error built from it says what went wrong and where (message, field names, types), never the value that failed to parse. `ErrorReporter` passes every error through `reportableError` (`core/exceptions/reportable_error.dart`), which drops a `FormatException`'s source (for a body Dio could not decode, the whole body), an `ArgumentError`'s value and a `DioException`'s response, so `guardAsync` reports and logs are safe by default. Do not put a payload value in an exception message, a `debugMessage` or a log line yourself.
 
 ## Domain layer
 
@@ -80,6 +84,7 @@ When in doubt, add the use case.
 | Cubits extend `SafeCubit` | It drops `emit` after `close`. Cubits receive use cases through the constructor. | `announcements/presentation/cubits/announcements_cubit.dart` |
 | State in its own file | `@freezed`, with `RequestStatus status` and `Failure? failure`, plus the data. Derived values are getters on the state. | `announcements/presentation/cubits/announcements_state.dart` |
 | Keep the last good data | A refresh that fails keeps the previous items and sets `failure`. | `AnnouncementsCubit.load` |
+| The newest load wins | A `load` that can overlap another (pull to refresh, a reload after a language switch, a refresh after an action) takes `final run = startRun();` first and returns without emitting when `!isLatestRun(run)` after its awaits. `SafeCubit` keeps the counter. | `ServicesCubit.load`, `SubscriptionsCubit.load` |
 | One-shot effects | Snackbars, opening a page, navigation after an action: a `BlocListener` with `listenWhen`, usually in an effects widget wrapping the screen. Never from `build`. | `MembershipActionsEffects` in `subscriptions/presentation/widgets/subscription_actions.dart` |
 | App-wide cubits | `App` provides the cubits every screen may read (`SubscriptionsCubit`, theme, locale, notification switches) above the router. Screens read them without a fallback; a test that pumps such a screen provides them (helpers in `test/helpers/pump_mt.dart`). | `features/app/presentation/app.dart`, `services/presentation/screens/minecraft_screen.dart` |
 | No service locator in widgets | Widgets read cubits with `context.read`/`watch`/`BlocBuilder`. The route or `App` creates them. | `core/router/routes/route_pages.dart` |
@@ -114,15 +119,25 @@ All registration lives in `lib/core/di/service_locator.dart`. Nothing else calls
 | Screen and tab cubits | `registerFactory`, provided with `BlocProvider(create: ...)` |
 | App-wide cubits (`ThemeCubit`, `LocaleCubit`) | `registerLazySingleton`, provided with `BlocProvider.value` so the widget tree never closes them |
 
-Remote or mock is chosen once, at registration, from `Environment.hasMtApi` (the subscriptions datasource uses this form; the other features group the same choice in one `if (Environment.hasMtApi) ... else ...` block):
+Remote or mock is chosen once, at registration, **per area**. `serviceLocatorSetUp` computes `final mocks = buildMockAreas();`, a `Set<MockArea>` (`core/config/mock_areas.dart`), and each datasource asks for its own area:
 
 ```dart
-locator.registerLazySingleton<AnnouncementsRemoteDataSource>(
-  () => Environment.hasMtApi
-      ? AnnouncementsRemoteDataSource(locator<MtApiClient>())
-      : AnnouncementsMockDataSource(locator<Clock>()),
-);
+..registerLazySingleton<AnnouncementsRemoteDataSource>(
+  () => mocked(MockArea.announcements)
+      ? AnnouncementsMockDataSource(l<Clock>())
+      : AnnouncementsRemoteDataSource(l<MtApiClient>()),
+)
 ```
+
+| Build | Mocked areas |
+|---|---|
+| Web behind IAP (`MT_WEB_IAP=true`) | none |
+| Demo (`MT_DEMO=true`) | every area, sign-in included, in any build mode |
+| No member API (plain web build without `MT_API_BASE_URL`) | every data area; sign-in stays real |
+| Release with a member API | none: `MT_MOCKS` is ignored, so a partial mock can never ship |
+| Debug or profile with a member API | the areas in `--dart-define MT_MOCKS=events,links` (`all` for every one); an unknown name fails at start-up |
+
+`registerContentDataSources(locator, mocks)` holds the choice for events, announcements, links, services, notifications and the board, and is tested on its own. A mocked area never reaches into a real one: demo notifications build from demo events and announcements even when those areas are real.
 
 Classes never read `Environment` or `locator` to decide what to do; they receive what they need through the constructor.
 
@@ -136,6 +151,7 @@ Classes never read `Environment` or `locator` to decide what to do; they receive
 | Composition roots | `core/router` and `features/app/presentation/app.dart` may import feature screens and cubits and read `locator`: they wire the app. Nothing else in `core` imports a feature. |
 | `core/network` never imports a feature | It depends on ports such as `TokenSource`, which `AuthService` implements. |
 | Paths | Add the path to the `AppRoute` enum; old paths stay as redirects. |
+| Restricted screens are shown in place | A screen the current user may reach but not use renders a "not for you" screen in place of its content (the route stays, so Back and deep links keep working) instead of redirecting from the router. Multitec has no guest mode today: signed out, every path redirects to sign-in, and role limits are already handled in place by the screens (`VisitorsOnly`, `JuntaScreen` loads nothing for a non-board member). If a guest mode is added, guard its user-only routes this way. Example in the sister app Movenqo: `_guestGuarded(const ProfileScreen())` in its `core/router/app_router.dart` renders `GuestRestrictedScreen` for a guest. |
 
 ## Testing
 
@@ -148,6 +164,9 @@ Classes never read `Environment` or `locator` to decide what to do; they receive
 | Shared helpers | `test/helpers` (`pump_mt.dart`, `mt_api_mock.dart`, `demo_repositories.dart`, ...). Reuse them before writing new fakes. |
 | Data contract golden | `test/core/network/data_contract` records every repository's answer to the same fixtures. A diff fails the test; accept an intended change with `UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract` and commit the golden. |
 | Time | Inject `Clock`; never call `DateTime.now()` in code under test. |
+| Plugins | Test through the plugin seam (a fake `FirebaseAuth`, a temporary folder); never call a plugin's platform channel. |
+| Concurrency | A guard comes with a test that overlaps two calls with `Completer`s: the shared read hits the datasource once, the stale load is dropped. |
+| Privacy | A parse or error-path change comes with a malformed payload holding a personal value, asserting the value is absent from the report and the `Failure` (`test/core/exceptions/guard_test.dart`). |
 
 ## File size
 
@@ -179,7 +198,11 @@ Pull requests are reviewed against this list (also in `.github/PULL_REQUEST_TEMP
 - [ ] Cubits extend `SafeCubit`; state is freezed in its own file with `RequestStatus` and `Failure?`.
 - [ ] One-shot effects use `BlocListener` + `listenWhen`; widgets do not call `locator`; `setState` only for local selection.
 - [ ] Exceptions become failures only in `FailureMapper`; failures reach the screen through `toLocalizedMessage`.
-- [ ] Registration only in `service_locator.dart`, with the right lifetime and remote/mock by `Environment.hasMtApi`.
+- [ ] Registration only in `service_locator.dart`, with the right lifetime and remote/mock chosen per `MockArea`; release builds honour no partial mock.
+- [ ] Platform plugins are reached through a constructor seam with the real plugin as default, and tests use the seam.
+- [ ] Calls that can overlap are guarded: shared in-flight reads in repositories, `startRun`/`isLatestRun` in cubit loads, each with a concurrency test.
+- [ ] No personal or payment value reaches an exception message, `debugMessage`, log or report; parse errors name fields and types only.
+- [ ] A screen a user may reach but not use renders a restricted screen in place rather than redirecting.
 - [ ] `core` imports no feature outside the composition roots (`core/router`, `app.dart`).
 - [ ] Tests mirror `lib/`, cover the change, and the data-contract golden is updated only on purpose.
 - [ ] New strings are in both ARB files; no hand-written file over ~400 lines.
