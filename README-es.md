@@ -272,7 +272,7 @@ fvm flutter run --flavor development -t lib/main_development.dart --dart-define=
 | `--dart-define` | Efecto |
 |---|---|
 | `MT_DEMO=true` | Datos de demostración y selector de escenarios, con sesión de un socio de demostración |
-| `MT_API_BASE_URL=...` | La API de socios que se usa. En Android e iOS, por defecto `https://api.multitecua.com/api`; la versión web sin este valor usa datos de demostración |
+| `MT_API_BASE_URL=...` | La API de socios que se usa. En Android e iOS, por defecto la API de socios de producción; la versión web sin este valor usa datos de demostración |
 | `MT_WEB_IAP=true` | La versión web detrás de Google IAP (`/api` en el mismo origen), compilada desde `lib/main_web.dart` |
 | `MT_CLOUD=true` | Muestra las aplicaciones Cloud en Servicios |
 

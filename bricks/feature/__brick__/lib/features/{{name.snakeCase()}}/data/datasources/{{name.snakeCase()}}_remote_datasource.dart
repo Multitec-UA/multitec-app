@@ -10,6 +10,8 @@ class {{name.pascalCase()}}RemoteDataSource {
   final NetworkService _api;
 
   Future<List<{{name.pascalCase()}}Dto>> get{{name.pascalCase()}}() async => [
+    // The member API wraps lists in an object: `{"{{name.snakeCase()}}": [...]}`.
+    // The second argument is that key; change it if the endpoint uses another.
     for (final json in await _api.getList(
       '/v1/{{name.paramCase()}}',
       '{{name.snakeCase()}}',

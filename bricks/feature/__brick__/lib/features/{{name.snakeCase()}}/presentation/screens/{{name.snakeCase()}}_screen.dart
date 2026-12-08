@@ -8,13 +8,21 @@ import 'package:multitec_app/features/{{name.snakeCase()}}/presentation/cubits/{
 /// The route provides [{{name.pascalCase()}}Cubit] (`BlocProvider(create: (_) =>
 /// locator<{{name.pascalCase()}}Cubit>()..load())`); this widget never reads
 /// the service locator.
+///
+/// A failed first load shows the error in place; a failed refresh keeps the
+/// last items on screen and says so in a snackbar.
 class {{name.pascalCase()}}Screen extends StatelessWidget {
   const {{name.pascalCase()}}Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: move the title to lib/core/l10n/arb (EN and ES).
-    return BlocBuilder<{{name.pascalCase()}}Cubit, {{name.pascalCase()}}State>(
+    // Before shipping, move the title to lib/core/l10n/arb (EN and ES).
+    return BlocConsumer<{{name.pascalCase()}}Cubit, {{name.pascalCase()}}State>(
+      listenWhen: (a, b) =>
+          !a.status.isFailure && b.status.isFailure && b.items.isNotEmpty,
+      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(state.failure.toLocalizedMessage(context))),
+      ),
       builder: (context, state) => MtScreen(
         title: '{{name.sentenceCase()}}',
         onRefresh: context.read<{{name.pascalCase()}}Cubit>().load,

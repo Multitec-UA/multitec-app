@@ -5,7 +5,7 @@ description: >-
   a freezed entity, a Result contract, a use case, a SafeCubit with a freezed
   state, a screen, and the mirrored repository and cubit tests.
 
-version: 0.2.0+1
+version: 0.2.1+1
 
 environment:
   mason: ^0.1.1
@@ -13,6 +13,9 @@ environment:
 vars:
   name:
     type: string
-    description: The name of the feature (snake_case, for example quick_polls)
+    description: >-
+      The feature name in snake_case, for example quick_poll. The entity, DTO,
+      repository, use case and cubit all take this name; rename the entity
+      after generating if it should differ from the feature.
     default: example_feature
     prompt: What is the name of the feature?

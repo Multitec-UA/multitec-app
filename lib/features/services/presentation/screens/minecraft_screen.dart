@@ -16,6 +16,9 @@ import 'package:multitec_app/features/services/presentation/widgets/minecraft/mi
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
 /// Mockup 13: can I play. Status, addresses, my access, allowed IPs.
+///
+/// Reads the app-wide [SubscriptionsCubit] that `App` provides; it has no
+/// fallback of its own (see docs/ARCHITECTURE.md, "App-wide cubits").
 class MinecraftScreen extends StatelessWidget {
   const MinecraftScreen({this.clock = DateTime.now, this.onJoin, super.key});
 

@@ -65,7 +65,13 @@ Pure Dart: no Flutter, no Dio, no Firebase, no JSON.
 | Use case | One action per class. No base class, a `const` constructor, a single `call()`. | `subscriptions/domain/usecases/cancel_membership_usecase.dart` |
 | Ports | When `core` or the domain needs something a feature provides, the domain names an interface and the data layer fills it. | `core/network/token_source.dart`, `auth/domain/repositories/device_data_repository.dart` |
 
-**Use cases.** Every write (create, change, delete, pay, RSVP) goes through a use case. Reads go through a use case too; the generated brick always makes one. A cubit may call a repository read directly only when the use case would be a plain pass-through and the cubit performs no writes. When in doubt, add the use case.
+**Use cases.**
+
+- Writes (create, change, delete, pay, RSVP): always through a use case. No exceptions.
+- Reads: through a use case by default; the brick generates one.
+- The only exception: a cubit that performs no writes at all may call a repository read directly, when the use case would just forward the call.
+
+When in doubt, add the use case.
 
 ## Presentation layer
 
@@ -75,6 +81,7 @@ Pure Dart: no Flutter, no Dio, no Firebase, no JSON.
 | State in its own file | `@freezed`, with `RequestStatus status` and `Failure? failure`, plus the data. Derived values are getters on the state. | `announcements/presentation/cubits/announcements_state.dart` |
 | Keep the last good data | A refresh that fails keeps the previous items and sets `failure`. | `AnnouncementsCubit.load` |
 | One-shot effects | Snackbars, opening a page, navigation after an action: a `BlocListener` with `listenWhen`, usually in an effects widget wrapping the screen. Never from `build`. | `MembershipActionsEffects` in `subscriptions/presentation/widgets/subscription_actions.dart` |
+| App-wide cubits | `App` provides the cubits every screen may read (`SubscriptionsCubit`, theme, locale, notification switches) above the router. Screens read them without a fallback; a test that pumps such a screen provides them (helpers in `test/helpers/pump_mt.dart`). | `features/app/presentation/app.dart`, `services/presentation/screens/minecraft_screen.dart` |
 | No service locator in widgets | Widgets read cubits with `context.read`/`watch`/`BlocBuilder`. The route or `App` creates them. | `core/router/routes/route_pages.dart` |
 | Server capabilities | Hide actions the server cannot do with `context.serverAllows(ServerFeature.x)`. | `events/presentation/widgets/event_actions.dart` |
 | `setState` | Only for local UI selection (hover, the selected item). Never for loaded data or results of actions. | `_picked` in `events/presentation/screens/agenda_screen.dart` |

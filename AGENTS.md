@@ -19,6 +19,7 @@ fvm dart format lib test
 fvm flutter analyze
 fvm flutter test
 UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract   # only to accept an intended data-contract change
+tool/verify_brick.sh                                            # after changing bricks/: generates a sample feature in a temporary copy, analyzes and tests it
 ```
 
 Run on demo data: `fvm flutter run --flavor development -t lib/main_development.dart --dart-define=MT_DEMO=true`.
