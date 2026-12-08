@@ -108,8 +108,22 @@ const _seats = {
 
 const _notMember = Answer({'code': 'not_member'}, status: 403);
 
-final _out = StringBuffer();
-void w(String s) => _out.writeln(s);
+// Each test writes its own section; the golden joins them in declaration
+// order, so it does not depend on the order the runner picks (CI shuffles it).
+final _order = <String>[];
+final _sections = <String, StringBuffer>{};
+String? _current;
+void w(String s) => _sections[_current]!.writeln(s);
+String get _out => _order.map((name) => '${_sections[name]}').join();
+
+void contract(String name, Future<void> Function() body) {
+  _order.add(name);
+  _sections[name] = StringBuffer();
+  test(name, () async {
+    _current = name;
+    await body();
+  });
+}
 
 /// Every repository's answer to the same fixtures, as text: the HTTP
 /// contract, the parsing and the demo behaviour the data layer rewrite kept.
@@ -121,13 +135,13 @@ void main() {
       'test/core/network/data_contract/data_contract.golden.txt',
     );
     if (Platform.environment['UPDATE_CONTRACT'] == '1') {
-      golden.writeAsStringSync('$_out');
+      golden.writeAsStringSync(_out);
       return;
     }
-    expect('$_out', golden.readAsStringSync());
+    expect(_out, golden.readAsStringSync());
   });
 
-  test('live subscriptions', () async {
+  contract('live subscriptions', () async {
     for (final (name, routes) in <(String, Map<String, Answer>)>[
       (
         'member',
@@ -265,7 +279,7 @@ void main() {
     }
   });
 
-  test('live others', () async {
+  contract('live others', () async {
     final api = FakeApi({
       '/v1/events?include=tentative': const Answer({
         'events': [
@@ -443,7 +457,7 @@ void main() {
     );
   });
 
-  test('demo subscriptions', () async {
+  contract('demo subscriptions', () async {
     for (final sc in DemoScenario.values) {
       final store = DemoScenarioStore(initial: sc);
       final r = demoSubs(store, _clock);
@@ -489,7 +503,7 @@ void main() {
     );
   });
 
-  test('demo others', () async {
+  contract('demo others', () async {
     final a = demoAgenda(_clock);
     w('== demo events ${d(await a.events.getEvents())}');
     w('attend ${d(await a.events.setAttending('ev-ia', attending: true))}');
