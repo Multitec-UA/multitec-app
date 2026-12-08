@@ -26,8 +26,10 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
     this._clock, {
     ServerFeatures? features,
     String? Function()? devicePhoto,
+    Options? readOptions,
   }) : _features = features,
-       _devicePhoto = devicePhoto;
+       _devicePhoto = devicePhoto,
+       _readOptions = readOptions;
 
   final NetworkService _api;
   final Clock _clock;
@@ -35,6 +37,12 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
 
   /// The phone's Google photo (Firebase `photoURL`); null on the web.
   final String? Function()? _devicePhoto;
+
+  /// Sent with every GET. The app passes the "network only" options here:
+  /// the fee, the seats and what the member may do are read again after each
+  /// write, and an old answer shown as the current one would say the write
+  /// did nothing. A read that fails must fail.
+  final Options? _readOptions;
 
   /// `/v1/me`, which also says which actions the server can do.
   ///
@@ -90,7 +98,7 @@ class HttpSubscriptionsRepository implements SubscriptionsRepository {
   }
 
   Future<Map<String, dynamic>> _get(String path) async =>
-      _map(await _api.get<dynamic>(path));
+      _map(await _api.get<dynamic>(path, options: _readOptions));
 
   /// A write that is usually done at once. When the server cannot do it
   /// itself it answers `{action: "redirect", url}`: the member finishes in

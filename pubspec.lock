@@ -277,18 +277,10 @@ packages:
     dependency: "direct main"
     description:
       name: dio_cache_interceptor
-      sha256: "1346705a2057c265014d7696e3e2318b560bfb00b484dac7f9b01e2ceaebb07d"
+      sha256: "7582bfc18170401b031deaee65f60ab7d6719aee03c281e9a0a95696ffba9687"
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.1"
-  dio_cache_interceptor_hive_store:
-    dependency: "direct main"
-    description:
-      name: dio_cache_interceptor_hive_store
-      sha256: "127cda24a485f5b6469172edd8b81fac819147318bedd654be167527c498bf55"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.0.0"
+    version: "4.1.0"
   dio_web_adapter:
     dependency: transitive
     description:
@@ -533,14 +525,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.2"
-  hive_ce:
-    dependency: transitive
-    description:
-      name: hive_ce
-      sha256: "708bb39050998707c5d422752159f91944d3c81ab42d80e1bd0ee37d8e130658"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.11.3"
   html:
     dependency: transitive
     description:
@@ -557,6 +541,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
+  http_cache_core:
+    dependency: transitive
+    description:
+      name: http_cache_core
+      sha256: c5cc07bf83ea9447943961dac59d799e7382e3f6936207fa83a6425a8b67cb12
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.0"
+  http_cache_sembast_store:
+    dependency: "direct main"
+    description:
+      name: http_cache_sembast_store
+      sha256: "04555634662dd9755d011c87739f227b4a9034a269389cf3a6d291fed99dc031"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   http_multi_server:
     dependency: transitive
     description:
@@ -605,14 +605,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.4"
-  isolate_channel:
-    dependency: transitive
-    description:
-      name: isolate_channel
-      sha256: f3d36f783b301e6b312c3450eeb2656b0e7d1db81331af2a151d9083a3f6b18d
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.2.2+1"
   json_annotation:
     dependency: "direct main"
     description:

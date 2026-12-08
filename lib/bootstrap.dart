@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:multitec_app/core/config/app_config.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/error_reporter.dart';
@@ -28,7 +29,10 @@ class AppBlocObserver extends BlocObserver {
   }
 }
 
-Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
+Future<void> bootstrap(
+  FutureOr<Widget> Function() builder, {
+  AppConfig config = const AppConfig(),
+}) async {
   FlutterError.onError = (details) {
     if (kDebugMode) FlutterError.presentError(details);
     ErrorReporter().report(
@@ -77,7 +81,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
         );
       }
 
-      await serviceLocatorSetUp();
+      await serviceLocatorSetUp(config);
       if (!Environment.hasMtApi) {
         final store = locator<DemoScenarioStore>();
         await store.init();

@@ -5,6 +5,7 @@ import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/router/app_routes.dart';
 import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
@@ -44,40 +45,9 @@ import 'package:multitec_app/features/subscriptions/presentation/widgets/subscri
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';
 
-enum AppRoute {
-  login('/login'),
-  home('/home'),
-  planes('/planes'),
-  agenda('/agenda'),
-  services('/services'),
-  me('/me'),
-  board('/board'),
-  fee('/fee'),
-  feeRenew('/fee/renew'),
-  feePayments('/fee/payments'),
-  feeCancel('/fee/cancel'),
-  join('/join'),
-  application('/application'),
-  event('/event'),
-  notice('/notice'),
-  minecraft('/minecraft'),
-  notifications('/notifications'),
-  seat('/seat'),
-  seatRequest('/seat/request'),
-  seatCancel('/seat/cancel'),
-
-  // Screens of the first app, gone in v2. The paths stay as redirects so old
-  // links and bookmarks still land somewhere useful.
-  schedule('/schedule'),
-  scheduleDetail('/detail'),
-  joinedSchedules('/joinedschedules'),
-  profile('/profile'),
-  settings('/settings'),
-  helpAndFeedback('/help-feedback');
-
-  const AppRoute(this.path);
-  final String path;
-}
+// Files that only need route names import `app_routes.dart` directly; this
+// export keeps the ones that already import the router working.
+export 'package:multitec_app/core/router/app_routes.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellKeys = List.generate(

@@ -1,16 +1,17 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, kReleaseMode, visibleForTesting;
 import 'package:get_it/get_it.dart';
+import 'package:multitec_app/core/config/app_config.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
-import 'package:multitec_app/core/network/apis/google_maps/google_maps_api_client.dart';
+import 'package:multitec_app/core/l10n/locale_provider.dart';
+import 'package:multitec_app/core/network/apis/mt_api/mt_api_cache.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
-import 'package:multitec_app/core/network/apis/multitec/multitec_api_client.dart';
-import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -80,7 +81,6 @@ import 'package:multitec_app/features/user/presentation/cubits/user_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final locator = GetIt.instance;
-const useMocks = false;
 
 /// The sign out of this build. The IAP web build has no schedule feature and
 /// no Firebase: building the schedule repository there threw before IAP's
@@ -94,7 +94,15 @@ SignOutUseCase buildSignOutUseCase(
   webIap ? null : l<ScheduleRepository>(),
 );
 
-Future<void> serviceLocatorSetUp() async {
+Future<void> serviceLocatorSetUp([AppConfig config = const AppConfig()]) async {
+  // Release builds never mock a single source, whatever the entrypoint asked.
+  // `MT_DEMO` is a whole-app mode and mocks every source on its own.
+  final mocks = config.activeMocks(releaseMode: kReleaseMode);
+  bool mocked(MockTarget target) =>
+      Environment.demoMode || mocks.contains(target);
+
+  locator.registerSingleton<AppConfig>(config);
+
   /// Preferences ///
   locator.registerSingletonAsync<SharedPreferences>(
     SharedPreferences.getInstance,
@@ -117,14 +125,18 @@ Future<void> serviceLocatorSetUp() async {
   }
 
   /// Network ///
-  locator.registerSingletonAsync<NetworkService>(
-    GoogleMapsApiClient.create,
-    instanceName: 'GoogleMapsApi',
+  locator.registerSingletonAsync<MtApiCache>(
+    () => MtApiCache.create(
+      // Read on each request: answers are kept per member.
+      member: () => locator<FirebaseAuthDataSource>().getCurrentUser()?.id,
+    ),
   );
-  locator.registerSingletonAsync<NetworkService>(
-    MultitecApiClient.create,
-    instanceName: 'MultitecApi',
-  );
+
+  /// Locale ///
+  // One instance behind two types: the app writes the member's language,
+  // the network layer only reads it.
+  locator.registerLazySingleton<AppLocaleProvider>(AppLocaleProvider.new);
+  locator.registerLazySingleton<LocaleProvider>(locator.get<AppLocaleProvider>);
 
   /// App Settings ///
   /// DataSource
@@ -150,7 +162,7 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerLazySingleton<FirebaseAuthDataSource>(
     () => Environment.webIap
         ? IapAuthDataSource()
-        : useMocks || Environment.demoMode
+        : mocked(MockTarget.auth)
         ? MockAuthDataSource()
         : FirebaseAuthDataSource(),
   );
@@ -162,7 +174,12 @@ Future<void> serviceLocatorSetUp() async {
 
   // Services
   locator.registerLazySingleton<AuthService>(
-    () => AuthService(locator<FirebaseAuthDataSource>()),
+    () => AuthService(
+      locator<FirebaseAuthDataSource>(),
+      // No answer kept for one member may be served to the next one. Waits
+      // for the cache when the session ends before it is ready.
+      onSignedOut: () async => (await locator.getAsync<MtApiCache>()).clear(),
+    ),
   );
 
   // UseCases
@@ -187,7 +204,7 @@ Future<void> serviceLocatorSetUp() async {
   // sign out clears what an older version of the app kept on the device.
   // Datasources
   locator.registerLazySingleton<ScheduleRemoteDataSource>(
-    () => useMocks || Environment.demoMode
+    () => mocked(MockTarget.schedule)
         ? ScheduleMockDataSource()
         : ScheduleRemoteDataSource(),
   );
@@ -217,7 +234,14 @@ Future<void> serviceLocatorSetUp() async {
     () => Environment.hasMtApi ? ServerFeatures.none() : ServerFeatures.all(),
   );
   locator.registerLazySingleton<MtApiClient>(
-    () => MtApiClient(authService: locator<AuthService>()),
+    () => MtApiClient(
+      // Read on each request, so the service is resolved only when a
+      // call needs a token (never behind IAP).
+      tokenProvider: ({forceRefresh = false}) =>
+          locator<AuthService>().freshToken(forceRefresh: forceRefresh),
+      localeProvider: locator<LocaleProvider>(),
+      cache: locator<MtApiCache>().interceptor,
+    ),
   );
   if (Environment.hasMtApi) {
     locator.registerLazySingleton<SubscriptionsRepository>(
@@ -225,6 +249,8 @@ Future<void> serviceLocatorSetUp() async {
         locator<MtApiClient>(),
         locator<Clock>(),
         features: locator<ServerFeatures>(),
+        // Money and seats are never answered from the device.
+        readOptions: locator<MtApiCache>().networkOnly,
         // The phone shows its own Google photo (Firebase `photoURL`); the web
         // build uses the server's same-origin copy (S-10).
         devicePhoto: kIsWeb || Environment.webIap

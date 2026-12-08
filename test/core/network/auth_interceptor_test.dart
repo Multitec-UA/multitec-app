@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
+import 'package:multitec_app/core/network/utils/cache/cache.dart';
 import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
 import 'package:multitec_app/features/user/data/dtos/user_dto.dart';
@@ -77,7 +78,7 @@ void main() {
     final retry = Dio()..httpClientAdapter = api;
     return Dio(BaseOptions(baseUrl: 'https://api.example.test/api'))
       ..httpClientAdapter = api
-      ..interceptors.add(AuthInterceptor(auth, retryClient: retry));
+      ..interceptors.add(AuthInterceptor(auth.freshToken, retryClient: retry));
   }
 
   setUp(() {
@@ -135,4 +136,133 @@ void main() {
     await dio.get<dynamic>('/v1/me');
     expect(api.seen, ['Bearer tok-1', 'Bearer tok-1']);
   });
+
+  group('a retry that fails', () {
+    /// The interceptor, then one placed after it, as the cache is.
+    ({Dio dio, List<DioException> later}) clientWithRetry(
+      HttpClientAdapter retryApi,
+    ) {
+      final later = <DioException>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test/api'))
+        ..httpClientAdapter = FakeApi({})
+        ..interceptors.add(
+          AuthInterceptor(
+            auth.freshToken,
+            retryClient: Dio()..httpClientAdapter = retryApi,
+          ),
+        )
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onError: (e, handler) {
+              later.add(e);
+              handler.next(e);
+            },
+          ),
+        );
+      return (dio: dio, later: later);
+    }
+
+    test('without an answer reaches the caller as that failure', () async {
+      final c = clientWithRetry(_Offline());
+
+      await expectLater(
+        c.dio.get<dynamic>('/v1/me'),
+        throwsA(
+          isA<DioException>()
+              .having((e) => e.type, 'type', DioExceptionType.connectionError)
+              .having((e) => e.response, 'response', isNull),
+        ),
+      );
+    });
+
+    for (final status in [403, 404, 422, 503]) {
+      test('with a $status reaches the caller as that $status', () async {
+        final c = clientWithRetry(_Answers(status));
+
+        await expectLater(
+          c.dio.get<dynamic>('/v1/me'),
+          throwsA(
+            isA<DioException>().having(
+              (e) => e.response?.statusCode,
+              'status',
+              status,
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final retryApi in [_Offline(), _Answers(503), _Answers(403)]) {
+      test('is marked so no kept answer replaces it ($retryApi)', () async {
+        final c = clientWithRetry(retryApi);
+
+        await expectLater(
+          c.dio.get<dynamic>('/v1/me'),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(
+          c.later.single.requestOptions.extra[CacheService.noFallbackKey],
+          isTrue,
+        );
+      });
+    }
+
+    test('an ordinary failure is not marked', () async {
+      tokens.signedIn = false;
+      final c = clientWithRetry(_Offline());
+
+      await expectLater(
+        c.dio.get<dynamic>('/v1/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(
+        c.later.single.requestOptions.extra[CacheService.noFallbackKey],
+        isNull,
+      );
+    });
+  });
+}
+
+class _Offline implements HttpClientAdapter {
+  @override
+  String toString() => 'no answer';
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => throw DioException.connectionError(
+    requestOptions: options,
+    reason: 'offline',
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _Answers implements HttpClientAdapter {
+  _Answers(this.status);
+  final int status;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode({'code': 'no'}),
+    status,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  String toString() => 'a $status';
 }
