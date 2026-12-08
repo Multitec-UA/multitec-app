@@ -35,6 +35,13 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /srv
+# Debian security fixes the base tag does not carry yet (vulnfix 6bfd0,
+# 2026-12-08: OpenSSL 3.5.9 -> 3.5.10, QUIC and AES-GCM-SIV CVEs). Upgrades
+# only the packages already installed; drop it when python:3.12-slim ships them.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade \
+      libssl3t64 openssl openssl-provider-legacy \
+ && rm -rf /var/lib/apt/lists/*
 COPY server/requirements.txt /srv/requirements.txt
 # pip is not needed after this step: it leaves the image (smaller, and one
 # tool less inside a container on the internet).
