@@ -146,16 +146,22 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 ],
                 // Events that are over: muted, at the end, no action.
                 if (past.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  MtSectionHeader(l10n.agendaPastTitle),
-                  const SizedBox(height: 4),
-                  for (final e in past)
-                    MtActionTile(
-                      title: e.title,
-                      subtitle: MtFormat.date(context, e.startsAt),
-                      icon: Icons.history,
-                      onTap: () => widget.onOpenEvent(e.id),
+                  MtSectionTitle(l10n.agendaPastTitle, top: 16),
+                  MtBox(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < past.length; i++)
+                          MtListRow(
+                            leading: const MtHexIcon(Icons.history),
+                            title: past[i].title,
+                            subtitle: MtFormat.date(context, past[i].startsAt),
+                            last: i == past.length - 1,
+                            onTap: () => widget.onOpenEvent(past[i].id),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ],
               UpdatedAt(lastUpdated: state.lastUpdated, now: now),

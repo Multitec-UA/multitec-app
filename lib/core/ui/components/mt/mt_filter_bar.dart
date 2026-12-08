@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
-/// Horizontal row of filters, 44 px tall, scrolls when the labels do not fit.
+/// One row of filter chips that scrolls when the labels do not fit. Each
+/// chip looks like one of `MtChips`: 36 px in a 44 px tap area, radius 5,
+/// selected = text-colour fill.
 class MtFilterBar<T> extends StatelessWidget {
   const MtFilterBar({
     required this.options,
@@ -26,7 +28,7 @@ class MtFilterBar<T> extends StatelessWidget {
         stops: [0, 0.92, 1],
       ).createShader(rect),
       child: SizedBox(
-        height: 48,
+        height: 44,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: options.length,
@@ -42,24 +44,24 @@ class MtFilterBar<T> extends StatelessWidget {
               child: InkWell(
                 onTap: () => onSelected(value),
                 borderRadius: context.mtShape.radius,
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minWidth: 64,
-                    minHeight: 44,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: on ? c.accent : c.inkRaised,
-                    borderRadius: context.mtShape.radius,
-                    border: Border.all(color: on ? c.accent : c.line),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: MtFontSize.base,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                      color: on ? c.onAccent : c.textDim,
+                child: Center(
+                  widthFactor: 1,
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: on ? c.text : c.inkRaised,
+                      borderRadius: context.mtShape.radius,
+                      border: Border.all(color: on ? c.text : c.line),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: MtFontSize.sm,
+                        fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                        color: on ? c.ink : c.text,
+                      ),
                     ),
                   ),
                 ),

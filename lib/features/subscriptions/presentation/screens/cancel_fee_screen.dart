@@ -209,9 +209,7 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              MtSectionHeader(l10n.cancelReasonHeader),
-              const SizedBox(height: 8),
+              MtSectionTitle(l10n.cancelReasonHeader, top: 24),
               for (var i = 0; i < reasons.length; i++) ...[
                 _ReasonTile(
                   label: reasons[i],
@@ -376,7 +374,7 @@ class _Group extends StatelessWidget {
                     MtHexDot(
                       color: c.stateOff,
                       size: 24,
-                      child: Icon(icon, size: 15, color: c.onAccent),
+                      child: Icon(icon, size: 15, color: c.onStateOff),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

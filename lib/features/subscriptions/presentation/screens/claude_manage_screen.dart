@@ -433,7 +433,7 @@ class _AccountCard extends StatelessWidget {
               const SizedBox(height: 8),
               MtBtn(
                 label: l10n.clCancelThis,
-                kind: MtBtnKind.ghost,
+                kind: MtBtnKind.danger,
                 onPressed: busy ? null : onCancel,
                 expand: true,
               ),
@@ -474,7 +474,6 @@ class _AddCard extends StatelessWidget {
         : blockedNote;
     final dim = onAdd == null;
     return MtBox(
-      dashed: true,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: MtListRow(
         leading: Container(

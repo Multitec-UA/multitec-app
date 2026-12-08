@@ -21,6 +21,11 @@ abstract final class MtPalette {
   /// hue. A darker red (Rojo 3, Rojo 4) under that dark label drops the
   /// contrast to 3.6 and 1.3 (R4-desktop 1); this one keeps it at 6.7.
   static const Color rojo1Tint = Color(0xFFFF696F);
+
+  /// Card fill of the dark theme: Gris 5 with 20 % Gris 4, a tint of two
+  /// brand greys, not a new hue. One step above the page (Gris 5), so a
+  /// card is a surface and not only an outline.
+  static const Color gris5Raised = Color(0xFF282B2B);
 }
 
 /// Semantic colours of the app, light and dark (03-design-language 12.1).
@@ -38,6 +43,7 @@ class MtColors extends ThemeExtension<MtColors> {
     required this.accentHover,
     required this.warnText,
     required this.stateOff,
+    required this.onStateOff,
     required this.darkBand,
     required this.darkBandAccent,
   });
@@ -53,6 +59,10 @@ class MtColors extends ThemeExtension<MtColors> {
   final Color accentHover;
   final Color warnText;
   final Color stateOff;
+
+  /// An icon or letter on a `stateOff` fill (the grey hexagon of something
+  /// that ended). Not `onAccent`: in dark that is Rojo 5, made for red.
+  final Color onStateOff;
   final Color darkBand;
   final Color darkBandAccent;
 
@@ -68,13 +78,14 @@ class MtColors extends ThemeExtension<MtColors> {
     accentHover: MtPalette.rojo4,
     warnText: MtPalette.rojo,
     stateOff: MtPalette.gris3,
+    onStateOff: MtPalette.blanco,
     darkBand: MtPalette.gris5,
     darkBandAccent: MtPalette.rojo1,
   );
 
   static const MtColors dark = MtColors(
     ink: MtPalette.gris5,
-    inkRaised: MtPalette.gris5,
+    inkRaised: MtPalette.gris5Raised,
     inkSunken: MtPalette.gris5,
     line: MtPalette.gris4,
     text: MtPalette.gris1,
@@ -84,17 +95,18 @@ class MtColors extends ThemeExtension<MtColors> {
     accentHover: MtPalette.rojo1Tint,
     warnText: MtPalette.rojo1,
     stateOff: MtPalette.gris3,
+    onStateOff: MtPalette.gris5,
     darkBand: MtPalette.gris5,
     darkBandAccent: MtPalette.rojo1,
   );
 
   /// A sunken fill that always differs from a card: a bar track, the hover
   /// of a line button, a photo still loading. In dark `inkSunken` is the
-  /// card colour (Gris 5), so those three vanished (R5-desktop 1); there it
-  /// is Gris 4 at 40 % over the card, the row hover of DESKTOP.md §9, made
-  /// opaque. `inkSunken` itself keeps its value: Material's containers and
-  /// the phone screens read it.
-  Color get sunkenFill => inkSunken == inkRaised
+  /// page colour (Gris 5), one faint step under a card, so those three
+  /// all but vanished (R5-desktop 1); there it is Gris 4 at 40 % over the
+  /// card, the row hover of DESKTOP.md §9, made opaque. `inkSunken` itself
+  /// keeps its value: Material's containers and the phone screens read it.
+  Color get sunkenFill => inkRaised.computeLuminance() < 0.5
       ? Color.alphaBlend(MtPalette.gris4.withValues(alpha: 0.4), inkRaised)
       : inkSunken;
 
@@ -114,6 +126,7 @@ class MtColors extends ThemeExtension<MtColors> {
     Color? accentHover,
     Color? warnText,
     Color? stateOff,
+    Color? onStateOff,
     Color? darkBand,
     Color? darkBandAccent,
   }) {
@@ -129,6 +142,7 @@ class MtColors extends ThemeExtension<MtColors> {
       accentHover: accentHover ?? this.accentHover,
       warnText: warnText ?? this.warnText,
       stateOff: stateOff ?? this.stateOff,
+      onStateOff: onStateOff ?? this.onStateOff,
       darkBand: darkBand ?? this.darkBand,
       darkBandAccent: darkBandAccent ?? this.darkBandAccent,
     );
@@ -150,6 +164,7 @@ class MtColors extends ThemeExtension<MtColors> {
       accentHover: mix(accentHover, other.accentHover),
       warnText: mix(warnText, other.warnText),
       stateOff: mix(stateOff, other.stateOff),
+      onStateOff: mix(onStateOff, other.onStateOff),
       darkBand: mix(darkBand, other.darkBand),
       darkBandAccent: mix(darkBandAccent, other.darkBandAccent),
     );

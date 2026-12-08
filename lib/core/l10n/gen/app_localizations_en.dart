@@ -200,9 +200,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That is not a Multitec account. Try again and pick your @multitecua.com account.';
 
   @override
-  String get signInEyebrow => 'Multitec UA association';
-
-  @override
   String get reportSentSuccess => 'Report sent successfully';
 
   @override
@@ -1962,9 +1959,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFoundTitle => 'Page not found';
-
-  @override
-  String get notFoundHeading => 'The page was not found';
 
   @override
   String get notFoundBody =>

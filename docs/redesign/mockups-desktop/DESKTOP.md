@@ -262,7 +262,7 @@ Widget change in `planes_screen.dart`: replace the desktop `ListView` + `Align.t
 
 Selection lives in the URL (`/agenda?e=<id>`), first upcoming event selected by default; `/event/:id`
 still opens the full detail page (inside the shell, reading width). Filter: `MtChips` in the head
-(the v2 chip; Agenda still uses the older `MtFilterBar` with a red filled "Todo", DK1-13).
+(the v2 chip; on a phone Agenda uses `MtFilterBar`, the same chip in one scrolling row).
 Widget change: new `EventRow` and `EventDetailPanel` (reuse `EventRsvpButton`, `eventCardWhen`);
 `EventCard` (148 px banner) stays for phone only (DK1-8: at 1920 the banner is 1640 x 148, 11:1).
 

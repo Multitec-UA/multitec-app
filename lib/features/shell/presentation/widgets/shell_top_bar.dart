@@ -36,24 +36,7 @@ class ShellTopBar extends StatelessWidget {
         height: 56,
         child: Row(
           children: [
-            Container(
-              width: 24,
-              height: 22,
-              decoration: ShapeDecoration(
-                shape: const MtHexagon(),
-                color: c.accent,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'MULTITEC',
-              style: TextStyle(
-                fontSize: MtFontSize.base,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 3,
-                color: c.text,
-              ),
-            ),
+            const MtBrand(),
             const Spacer(),
             Semantics(
               button: true,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/ui/components/mt/mt_btn.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/screens/sign_in_screen.dart';
@@ -79,6 +80,20 @@ void main() {
     await tester.tap(find.byKey(const Key('sign-in-google')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sign-in-error')), findsNothing);
+  });
+
+  testWidgets('the help link explains the account and closes', (tester) async {
+    await tester.pumpMt(const SignInScreen());
+    await tester.ensureVisible(find.text('¿Necesitas ayuda?'));
+    await tester.tap(find.text('¿Necesitas ayuda?'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.textContaining('direccion@multitecua.com'), findsOneWidget);
+    expect(repo.calls, 0);
+
+    await tester.tap(find.widgetWithText(MtBtn, 'Entendido'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('dark theme renders', (tester) async {

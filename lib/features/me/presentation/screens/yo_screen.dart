@@ -130,6 +130,7 @@ class YoScreen extends StatelessWidget {
               ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
               : const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            MtPageTitle(l10n.navMe),
             if (profile != null && m != null)
               MemberCard(profile: profile, membership: m)
             // `/me` failed: say so where the card goes, instead of nothing.

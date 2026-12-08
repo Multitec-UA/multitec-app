@@ -90,7 +90,7 @@ class ApplicationScreen extends StatelessWidget {
       child: MtHexDot(
         color: c.stateOff,
         size: 96,
-        child: Icon(icon, size: 44, color: c.onAccent),
+        child: Icon(icon, size: 44, color: c.onStateOff),
       ),
     ),
     const SizedBox(height: 24),

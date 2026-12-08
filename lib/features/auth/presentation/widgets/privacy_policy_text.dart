@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/ui/design/theme/theme.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Multitec's privacy page. None is published yet (M-11: not on
@@ -20,30 +20,27 @@ class PrivacyPolicyText extends StatelessWidget {
   Widget build(BuildContext context) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme != 'https') return const SizedBox.shrink();
+    final c = context.mtColors;
+    final dim = TextStyle(
+      fontSize: MtFontSize.sm,
+      height: 1.4,
+      color: c.textDim,
+    );
     return RichText(
       text: TextSpan(
         children: [
-          TextSpan(
-            text: context.l10n.privacyPolicyPrefix,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
+          TextSpan(text: context.l10n.privacyPolicyPrefix, style: dim),
           TextSpan(
             text: context.l10n.privacyPolicyLinkText,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.primaryBase,
+            style: dim.copyWith(
+              color: c.accent,
               decoration: TextDecoration.underline,
+              decorationColor: c.accent,
             ),
             recognizer: TapGestureRecognizer()
               ..onTap = () => openExternal(context, uri),
           ),
-          TextSpan(
-            text: context.l10n.privacyPolicySuffix,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
+          TextSpan(text: context.l10n.privacyPolicySuffix, style: dim),
         ],
       ),
       textAlign: TextAlign.center,

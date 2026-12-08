@@ -25,13 +25,18 @@ class JoinScreen extends StatelessWidget {
       l10n.joinPerk5,
     ];
     return SubscriptionsScaffold(
-      title: l10n.joinTitle,
+      // Phone: the bar names the area and the heading says "Únete a
+      // Multitec" once. Desktop: the page head keeps the short title.
+      title: context.isDesktop ? l10n.joinTitle : l10n.feeKicker,
       showUpdated: false,
       children: (context, state) {
         final m = state.membership!;
         final price = MtFormat.moneyShort(context, m.amountCents, m.currency);
         return [
-          MtPageTitle(l10n.joinHeading, kicker: l10n.feeKicker),
+          MtPageTitle(
+            l10n.joinHeading,
+            kicker: context.isDesktop ? l10n.feeKicker : null,
+          ),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
@@ -91,7 +96,7 @@ class JoinScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: c.inkRaised,
-              borderRadius: context.mtShape.radiusLg,
+              borderRadius: context.mtShape.radiusXl,
               border: Border.all(color: c.line),
             ),
             child: Column(
@@ -100,9 +105,9 @@ class JoinScreen extends StatelessWidget {
                 Text(
                   l10n.joinRefundTitle.toUpperCase(),
                   style: TextStyle(
-                    fontSize: MtFontSize.base,
+                    fontSize: MtFontSize.sm,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.4,
+                    letterSpacing: 1.3,
                     color: c.text,
                   ),
                 ),
@@ -114,31 +119,43 @@ class JoinScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          MtSectionHeader(l10n.joinIncludes),
-          for (final p in perks) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                children: [
-                  MtHexDot(
-                    color: c.accent,
-                    size: 24,
-                    child: Icon(
-                      Icons.check_rounded,
-                      size: 15,
-                      color: c.onAccent,
+          MtSectionTitle(l10n.joinIncludes, top: 24),
+          MtBox(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                for (var i = 0; i < perks.length; i++)
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      border: i == perks.length - 1
+                          ? null
+                          : Border(bottom: BorderSide(color: c.line)),
+                    ),
+                    child: Row(
+                      children: [
+                        MtHexDot(
+                          color: c.accent,
+                          size: 24,
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 15,
+                            color: c.onAccent,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            perks[i],
+                            style: TextStyle(color: c.text),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(p, style: TextStyle(color: c.text)),
-                  ),
-                ],
-              ),
+              ],
             ),
-            Divider(height: 1, color: c.line),
-          ],
+          ),
         ];
       },
       bottom: (context, state) {

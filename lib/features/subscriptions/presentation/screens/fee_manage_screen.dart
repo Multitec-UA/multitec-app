@@ -79,63 +79,30 @@ class FeeManageScreen extends StatelessWidget {
           if (m.autoRenew && serverAllows(ServerFeature.cancel)) ...[
             OutlinedButton(onPressed: onCancel, child: Text(l10n.feeCancelBtn)),
             Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 16),
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
                 l10n.feeCancelNote,
                 style: TextStyle(
-                  fontSize: MtFontSize.base,
-                  height: 1.4,
+                  fontSize: MtFontSize.sm,
+                  height: 1.45,
                   color: c.textDim,
                 ),
               ),
             ),
           ],
-          MtSectionHeader(l10n.feeCardSection),
-          const SizedBox(height: 4),
-          if (serverAllows(ServerFeature.portal))
-            MtActionTile(
-              icon: Icons.credit_card,
-              title: l10n.feeCardChange,
-              subtitle: l10n.commonOpensStripe,
-              external: true,
-              onTap: () => open(context),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              l10n.feeCardNote,
-              style: TextStyle(
-                fontSize: MtFontSize.base,
-                height: 1.4,
-                color: c.textDim,
-              ),
+          MtSectionTitle(l10n.feeCardSection, top: 16),
+          if (serverAllows(ServerFeature.portal)) _cardRow(context, open),
+          const SizedBox(height: 12),
+          Text(
+            l10n.feeCardNote,
+            style: TextStyle(
+              fontSize: MtFontSize.sm,
+              height: 1.45,
+              color: c.textDim,
             ),
           ),
-          MtSectionHeader(l10n.feePaymentsSection),
-          const SizedBox(height: 4),
-          // Unknown is not the same as none: a money screen never claims
-          // zero receipts when it could not read them.
-          if (m.invoicesUnavailable || m.invoices.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                m.invoicesUnavailable
-                    ? l10n.feePaymentsUnavailable
-                    : l10n.feeNoPayments,
-                style: TextStyle(color: c.textDim, height: 1.4),
-              ),
-            ),
-          for (final inv in m.invoices) ...[
-            _InvoiceRow(
-              date: MtFormat.date(context, inv.issuedAt),
-              label: l10n.feeAnnual,
-              amount: MtFormat.money(context, inv.amountCents, inv.currency),
-              onDownload: inv.pdfUrl == null
-                  ? null
-                  : () => openExternal(context, inv.pdfUrl!),
-            ),
-            Divider(color: c.line),
-          ],
+          MtSectionTitle(l10n.feePaymentsSection),
+          _paymentsCard(context, m),
         ];
       },
     );
@@ -184,18 +151,7 @@ List<Widget> _desktop(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MtSectionTitle(l10n.feeCardSection, top: 0),
-            if (serverAllows(ServerFeature.portal))
-              MtBox(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: MtListRow(
-                  leading: const MtHexIcon(Icons.credit_card),
-                  title: l10n.feeCardChange,
-                  subtitle: l10n.commonOpensStripe,
-                  trail: MtRowTrail.external,
-                  last: true,
-                  onTap: () => open(context),
-                ),
-              ),
+            if (serverAllows(ServerFeature.portal)) _cardRow(context, open),
             const SizedBox(height: 12),
             Text(l10n.feeCardNote, style: note),
           ],
@@ -204,51 +160,7 @@ List<Widget> _desktop(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MtSectionTitle(l10n.feePaymentsSection, top: 0),
-            MtBox(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: m.invoicesUnavailable || m.invoices.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        m.invoicesUnavailable
-                            ? l10n.feePaymentsUnavailable
-                            : l10n.feeNoPayments,
-                        style: note,
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        for (var i = 0; i < m.invoices.length; i++)
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              border: i == m.invoices.length - 1
-                                  ? null
-                                  : Border(bottom: BorderSide(color: c.line)),
-                            ),
-                            child: _InvoiceRow(
-                              date: MtFormat.date(
-                                context,
-                                m.invoices[i].issuedAt,
-                              ),
-                              label: l10n.feeAnnual,
-                              amount: MtFormat.money(
-                                context,
-                                m.invoices[i].amountCents,
-                                m.invoices[i].currency,
-                              ),
-                              compact: true,
-                              onDownload: m.invoices[i].pdfUrl == null
-                                  ? null
-                                  : () => openExternal(
-                                      context,
-                                      m.invoices[i].pdfUrl!,
-                                    ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
+            _paymentsCard(context, m),
           ],
         ),
       ],
@@ -280,22 +192,86 @@ List<Widget> _desktop(
   ];
 }
 
+/// "Cambiar tarjeta" in its card: it opens Stripe outside the app.
+Widget _cardRow(
+  BuildContext context,
+  Future<void> Function(BuildContext) open,
+) {
+  final l10n = context.l10n;
+  return MtBox(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: MtListRow(
+      leading: const MtHexIcon(Icons.credit_card),
+      title: l10n.feeCardChange,
+      subtitle: l10n.commonOpensStripe,
+      trail: MtRowTrail.external,
+      last: true,
+      onTap: () => open(context),
+    ),
+  );
+}
+
+/// The receipts in a card. Unknown is not the same as none: a money screen
+/// never claims zero receipts when it could not read them.
+Widget _paymentsCard(BuildContext context, MembershipSubscription m) {
+  final l10n = context.l10n;
+  final c = context.mtColors;
+  return MtBox(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: m.invoicesUnavailable || m.invoices.isEmpty
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              m.invoicesUnavailable
+                  ? l10n.feePaymentsUnavailable
+                  : l10n.feeNoPayments,
+              style: TextStyle(
+                fontSize: MtFontSize.sm,
+                height: 1.45,
+                color: c.textDim,
+              ),
+            ),
+          )
+        : Column(
+            children: [
+              for (var i = 0; i < m.invoices.length; i++)
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    border: i == m.invoices.length - 1
+                        ? null
+                        : Border(bottom: BorderSide(color: c.line)),
+                  ),
+                  child: _InvoiceRow(
+                    date: MtFormat.date(context, m.invoices[i].issuedAt),
+                    label: l10n.feeAnnual,
+                    amount: MtFormat.money(
+                      context,
+                      m.invoices[i].amountCents,
+                      m.invoices[i].currency,
+                    ),
+                    onDownload: m.invoices[i].pdfUrl == null
+                        ? null
+                        : () => openExternal(context, m.invoices[i].pdfUrl!),
+                  ),
+                ),
+            ],
+          ),
+  );
+}
+
 class _InvoiceRow extends StatelessWidget {
   const _InvoiceRow({
     required this.date,
     required this.label,
     required this.amount,
     this.onDownload,
-    this.compact = false,
   });
 
   final String date;
   final String label;
   final String amount;
   final VoidCallback? onDownload;
-
-  /// Desktop card: 16 px figures.
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -309,19 +285,22 @@ class _InvoiceRow extends StatelessWidget {
               Text(
                 date,
                 style: TextStyle(
-                  fontSize: compact ? MtFontSize.base : MtFontSize.md,
+                  fontSize: MtFontSize.base,
                   fontWeight: FontWeight.w700,
                   color: c.text,
                 ),
               ),
-              Text(label, style: TextStyle(color: c.textDim)),
+              Text(
+                label,
+                style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
+              ),
             ],
           ),
         ),
         Text(
           amount,
           style: TextStyle(
-            fontSize: compact ? MtFontSize.base : MtFontSize.md,
+            fontSize: MtFontSize.base,
             fontWeight: FontWeight.w700,
             color: c.text,
             fontFamily: MtTypography.mono,

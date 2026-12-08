@@ -22,6 +22,7 @@ class MtScreen extends StatelessWidget {
     this.width = MtPageWidth.reading,
     this.kicker,
     this.lede,
+    this.barTitle,
     super.key,
   });
 
@@ -39,6 +40,11 @@ class MtScreen extends StatelessWidget {
   /// Desktop head only: a red kicker over the title and a lede under it.
   final String? kicker;
   final String? lede;
+
+  /// The phone bar's title when the page opens with a heading of its own
+  /// that says [title]: the bar then names the area ("Claude"), so the
+  /// same words are not read twice.
+  final String? barTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,7 @@ class MtScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          title.toUpperCase(),
+          (barTitle ?? title).toUpperCase(),
           style: TextStyle(
             fontSize: MtFontSize.base,
             fontWeight: FontWeight.w700,

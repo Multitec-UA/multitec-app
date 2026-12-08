@@ -1,6 +1,8 @@
 export 'mt_action_tile.dart';
 export 'mt_avatar.dart';
+export 'mt_brand.dart';
 export 'mt_btn.dart';
+export 'mt_dialog.dart';
 export 'mt_empty_state.dart';
 export 'mt_filter_bar.dart';
 export 'mt_hex_dot.dart';
@@ -13,7 +15,6 @@ export 'mt_price_card.dart';
 export 'mt_qr_mark.dart';
 export 'mt_screen.dart';
 export 'mt_search_field.dart';
-export 'mt_section_header.dart';
 export 'mt_side_rail.dart';
 export 'mt_skeleton.dart';
 export 'mt_status_pill.dart';

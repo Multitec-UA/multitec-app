@@ -327,6 +327,7 @@ class _ClaudeChooseScreenState extends State<ClaudeChooseScreen> {
         : null;
     return MtScreen(
       title: adding ? l10n.clAddTitle : l10n.clChooseTitle,
+      barTitle: l10n.clScreenTitle,
       kicker: l10n.clKicker,
       lede: ledeText,
       // No summary card (nothing to pay): the reading column, not the left

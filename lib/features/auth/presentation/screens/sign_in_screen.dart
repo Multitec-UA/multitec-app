@@ -4,6 +4,7 @@ import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/components/mt/mt_brand.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
@@ -61,32 +62,13 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// The logo inside the association's hexagon, as on the other v2 screens.
+/// The association's icon, from the brand assets.
 class _Mark extends StatelessWidget {
   const _Mark();
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    return Center(
-      child: Container(
-        width: 120,
-        height: 110,
-        alignment: Alignment.center,
-        decoration: ShapeDecoration(
-          color: c.inkRaised,
-          shape: MtHexagon(side: BorderSide(color: c.accent, width: 3)),
-        ),
-        child: Image.asset(
-          'assets/pngs/multitec_logo.png',
-          width: 64,
-          height: 64,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Center(child: MtBrandIcon(height: 96));
 }
 
 class _Intro extends StatelessWidget {
@@ -98,17 +80,6 @@ class _Intro extends StatelessWidget {
     final l10n = context.l10n;
     return Column(
       children: [
-        Text(
-          l10n.signInEyebrow.toUpperCase(),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: MtFontSize.sm,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.2,
-            color: c.accent,
-          ),
-        ),
-        SizedBox(height: context.mtSpacing.s2),
         Semantics(
           header: true,
           child: Text(
