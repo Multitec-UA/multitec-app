@@ -27,6 +27,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     STATIC_DIR=/srv/web \
     PORT=8080
+# Debian security fixes newer than the base tag (e.g. OpenSSL 3.5.10 for
+# CVE-2026-124709 and friends, 2026-12-08): the upstream image lags behind
+# trixie-security, so upgrade what it already holds. Nothing new installed.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /srv
 COPY server/requirements.txt /srv/requirements.txt
