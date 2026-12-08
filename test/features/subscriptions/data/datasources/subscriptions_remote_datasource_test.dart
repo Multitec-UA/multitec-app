@@ -106,6 +106,26 @@ void main() {
       expect((await ds.getMembership()).cancelAtPeriodEnd, isTrue);
     });
 
+    test('every read carries the options given for reads', () async {
+      final fresh = Options(extra: {'fresh': true});
+      ds = SubscriptionsRemoteDataSource(api, () => now, readOptions: fresh);
+      when(() => api.get<dynamic>('/v1/me', options: fresh)).thenAnswer(
+        (_) async =>
+            ok({'role': 'socio', 'member_until': '2026-12-10'}, '/v1/me'),
+      );
+      when(() => api.get<dynamic>('/v1/membership', options: fresh)).thenAnswer(
+        (_) async => ok({'cancel_at_period_end': true}, '/v1/membership'),
+      );
+
+      await ds.getMe();
+      expect((await ds.getMembership()).cancelAtPeriodEnd, isTrue);
+
+      verify(() => api.get<dynamic>('/v1/me', options: fresh)).called(1);
+      verify(
+        () => api.get<dynamic>('/v1/membership', options: fresh),
+      ).called(1);
+    });
+
     test('a non-object answer is a format error', () async {
       answerGet('/v1/membership', <Object>[]);
       await expectLater(ds.getMembership(), throwsFormatException);

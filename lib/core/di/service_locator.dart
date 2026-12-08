@@ -6,6 +6,7 @@ import 'package:multitec_app/core/database/local_database.dart';
 import 'package:multitec_app/core/database/openers/sembast_io_opener.dart';
 import 'package:multitec_app/core/database/openers/sembast_web_opener.dart';
 import 'package:multitec_app/core/database/sembast_database.dart';
+import 'package:multitec_app/core/network/apis/mt_api/mt_api_cache.dart';
 import 'package:multitec_app/core/network/apis/mt_api/mt_api_client.dart';
 import 'package:multitec_app/core/preferences/local_storage.dart';
 import 'package:multitec_app/core/preferences/shared_preferences.dart';
@@ -145,6 +146,15 @@ Future<void> serviceLocatorSetUp() async {
     );
   }
 
+  /// Member API cache ///
+  // What the app shows when the member API cannot be reached. Answers are
+  // kept per member: the key holds the signed-in member, read on each request.
+  locator.registerSingletonAsync<MtApiCache>(
+    () => MtApiCache.create(
+      member: () => locator<AuthRemoteDataSource>().currentUser()?.id,
+    ),
+  );
+
   /// App Settings ///
   /// DataSource
   locator.registerLazySingleton<SettingsLocalDataSource>(
@@ -181,7 +191,12 @@ Future<void> serviceLocatorSetUp() async {
 
   // Services
   locator.registerLazySingleton<AuthService>(
-    () => AuthService(locator<AuthRepository>()),
+    () => AuthService(
+      locator<AuthRepository>(),
+      // No answer kept for one member may be served to the next one, whoever
+      // ends the session. The IAP web build keeps nothing on the device.
+      deviceData: Environment.webIap ? null : locator<DeviceDataRepository>(),
+    ),
   );
 
   // UseCases
@@ -197,7 +212,11 @@ Future<void> serviceLocatorSetUp() async {
 
   /// Device data ///
   locator.registerLazySingleton<DeviceDataRepository>(
-    () => DeviceDataRepositoryImpl(locator<LocalDatabase>()),
+    () => DeviceDataRepositoryImpl(
+      locator<LocalDatabase>(),
+      // Waits for the cache when the session ends before it is ready.
+      clearApiCache: () async => (await locator.getAsync<MtApiCache>()).clear(),
+    ),
   );
 
   /// Clock ///
@@ -222,6 +241,7 @@ Future<void> serviceLocatorSetUp() async {
     () => MtApiClient(
       tokens: locator<AuthService>(),
       languageCode: () => apiLanguageCode(locator<SettingsRepository>()),
+      cache: locator<MtApiCache>().interceptor,
     ),
   );
   // Datasources: the real mt-app-api, or the demo scenarios without it.
@@ -231,6 +251,8 @@ Future<void> serviceLocatorSetUp() async {
             locator<MtApiClient>(),
             locator<Clock>(),
             features: locator<ServerFeatures>(),
+            // Money and seats are never answered from the device.
+            readOptions: locator<MtApiCache>().networkOnly,
           )
         : SubscriptionsMockDataSource(
             locator<DemoScenarioStore>(),

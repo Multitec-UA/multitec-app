@@ -52,4 +52,35 @@ void main() {
     // Only GETs carry `?lang=`.
     expect(api.seen[2].queryParameters.containsKey('lang'), isFalse);
   });
+
+  group('next to the request', () {
+    late _Recorder api;
+    late Dio dio;
+
+    setUp(() {
+      api = _Recorder();
+      dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = api
+        ..interceptors.add(LanguageInterceptor(() => 'es'));
+    });
+
+    test(
+      'a GET carries Accept-Language and ?lang, next to its query',
+      () async {
+        await dio.get<dynamic>('/v1/links', queryParameters: {'q': 'x'});
+
+        final request = api.seen.single;
+        expect(request.headers['Accept-Language'], 'es');
+        expect(request.queryParameters, {'q': 'x', 'lang': 'es'});
+      },
+    );
+
+    test('a POST carries the header only', () async {
+      await dio.post<dynamic>('/v1/seat', data: {'a': 1});
+
+      final request = api.seen.single;
+      expect(request.headers['Accept-Language'], 'es');
+      expect(request.queryParameters, isEmpty);
+    });
+  });
 }

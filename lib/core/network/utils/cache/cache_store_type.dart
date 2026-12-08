@@ -1,0 +1,1 @@
+enum CacheStoreType { sembast, memory }

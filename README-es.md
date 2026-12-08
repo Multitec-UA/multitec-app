@@ -56,7 +56,7 @@ La aplicación tiene cuatro pestañas (**Planes**, **Agenda**, **Servicios**, **
 - **Navegación**: GoRouter (shell con estado y una rama por pestaña)
 - **Autenticación**: Firebase Auth (Google Sign-In) en Android e iOS; Google IAP en la versión web
 - **Backend**: la API de socios de Multitec (`server/`, FastAPI), con pagos mediante Stripe
-- **Red**: Dio (`NetworkService`) con interceptores de autenticación e idioma
+- **Red**: Dio (`NetworkService`) con interceptores de autenticación e idioma, y una caché HTTP en la API de socios: cada GET pregunta primero a la red, y se muestra la última respuesta buena cuando no se llega a la API (sin conexión, o un 500/502/503/504), nunca tras un 401 o 403. Las respuestas se guardan por socio y se borran al cerrar la sesión; la versión web solo las guarda en memoria
 - **Almacenamiento local**: Sembast (IO/Web) y SharedPreferences
 - **Inyección de dependencias**: `get_it`
 - **Errores**: `Result` de `multiple_result` con un `Failure` sellado
@@ -163,6 +163,7 @@ lib/
 **Red**
 
 - `dio`
+- `dio_cache_interceptor` + `http_cache_sembast_store`
 
 **Utilidades**
 

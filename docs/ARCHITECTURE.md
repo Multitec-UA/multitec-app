@@ -52,6 +52,8 @@ lib/features/<feature>/
 
 JSON helpers for the member API (`getJson`, `getList`) are in `core/network/apis/mt_api/mt_api_json.dart`; readers for odd fields (`readUri`) in `core/network/json_readers.dart`.
 
+Every member API GET goes through `MtApiCache` (`core/network/apis/mt_api/mt_api_cache.dart`): network first, and the last good answer only on a connection failure or a 500/502/503/504, never after a 401/403. Answers are kept per member and `DeviceDataRepository.clear()` deletes them when the session ends. A read that must never come from the device receives `MtApiCache.networkOnly` through its datasource constructor (`readOptions` in `SubscriptionsRemoteDataSource`); the wiring lives in `service_locator.dart`.
+
 ## Domain layer
 
 Pure Dart: no Flutter, no Dio, no Firebase, no JSON.

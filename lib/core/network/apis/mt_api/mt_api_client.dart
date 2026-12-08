@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
 import 'package:multitec_app/core/network/interceptors/language_interceptor.dart';
@@ -11,7 +12,10 @@ class MtApiClient extends NetworkService {
   MtApiClient({
     required TokenSource tokens,
     required String Function() languageCode,
+    Interceptor? cache,
     String? baseUrl,
+    // Tests answer the requests themselves.
+    super.httpClientAdapter,
   }) : super(
          baseUrl: baseUrl ?? Environment.apiBaseUrl,
          timeout: const Duration(seconds: 12),
@@ -23,6 +27,8 @@ class MtApiClient extends NetworkService {
          interceptors: [
            LanguageInterceptor(languageCode),
            if (!Environment.webIap) AuthInterceptor(tokens),
+           // Last, so its key holds the `?lang` the language interceptor adds.
+           ?cache,
          ],
        );
 }

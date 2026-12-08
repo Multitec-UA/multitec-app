@@ -225,6 +225,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.7.0"
+  dio_cache_interceptor:
+    dependency: "direct main"
+    description:
+      name: dio_cache_interceptor
+      sha256: "7582bfc18170401b031deaee65f60ab7d6719aee03c281e9a0a95696ffba9687"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.0"
   dio_web_adapter:
     dependency: transitive
     description:
@@ -405,6 +413,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
+  http_cache_core:
+    dependency: transitive
+    description:
+      name: http_cache_core
+      sha256: c5cc07bf83ea9447943961dac59d799e7382e3f6936207fa83a6425a8b67cb12
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.0"
+  http_cache_sembast_store:
+    dependency: "direct main"
+    description:
+      name: http_cache_sembast_store
+      sha256: "04555634662dd9755d011c87739f227b4a9034a269389cf3a6d291fed99dc031"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   http_multi_server:
     dependency: transitive
     description:
@@ -986,6 +1010,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.4"
+  uuid:
+    dependency: transitive
+    description:
+      name: uuid
+      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.6.0"
   vector_math:
     dependency: transitive
     description:

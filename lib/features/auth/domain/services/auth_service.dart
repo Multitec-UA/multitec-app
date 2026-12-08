@@ -3,15 +3,26 @@ import 'dart:async';
 import 'package:multitec_app/core/network/token_source.dart';
 import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
 import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:multitec_app/features/auth/domain/repositories/device_data_repository.dart';
 
 /// Who is signed in, for the router and the API client.
 ///
 /// Pure Dart: it follows [AuthRepository]'s streams and exposes the status
 /// as a stream; the router adapts it to a `Listenable` in `core/router`.
+///
+/// Each time the session ends, whoever ended it (the member, or the provider
+/// after a revoked or deleted account), [DeviceDataRepository.clear] runs so
+/// no answer kept for one member is served to the next one. Its result never
+/// changes the auth state: the member is signed out either way, and a failed
+/// cleanup is reported by the repository.
 class AuthService implements TokenSource {
-  AuthService(this._repository);
+  AuthService(this._repository, {DeviceDataRepository? deviceData})
+    : _deviceData = deviceData;
 
   final AuthRepository _repository;
+
+  /// Null in the web build behind IAP: it keeps nothing on the device.
+  final DeviceDataRepository? _deviceData;
 
   // Sync, so listeners see a change as soon as it happens, as the
   // `ValueNotifier` this replaces did.
@@ -67,6 +78,8 @@ class AuthService implements TokenSource {
       } else {
         _token = null;
         _setStatus(AuthenticationStatus.unauthenticated);
+        final deviceData = _deviceData;
+        if (deviceData != null) unawaited(deviceData.clear());
       }
     });
 

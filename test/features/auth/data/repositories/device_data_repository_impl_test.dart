@@ -26,4 +26,42 @@ void main() {
     final result = await DeviceDataRepositoryImpl(db).clear();
     expect(result.isError(), isTrue);
   });
+
+  test('clearing the device data empties the member API cache too', () async {
+    final db = _MockDb();
+    when(() => db.clear(any())).thenAnswer((_) async {});
+    var cleared = 0;
+    final result = await DeviceDataRepositoryImpl(
+      db,
+      clearApiCache: () async => cleared++,
+    ).clear();
+    expect(result.isSuccess(), isTrue);
+    expect(cleared, 1);
+  });
+
+  test('a cache that cannot be cleared is a failure, the stores are still '
+      'cleared', () async {
+    final db = _MockDb();
+    when(() => db.clear(any())).thenAnswer((_) async {});
+    final result = await DeviceDataRepositoryImpl(
+      db,
+      clearApiCache: () => throw StateError('store is gone'),
+    ).clear();
+    expect(result.isError(), isTrue);
+    for (final store in DbStores.all) {
+      verify(() => db.clear(store)).called(1);
+    }
+  });
+
+  test('a store that cannot be cleared still clears the cache', () async {
+    final db = _MockDb();
+    when(() => db.clear(any())).thenThrow(const FileSystemException('disk'));
+    var cleared = 0;
+    final result = await DeviceDataRepositoryImpl(
+      db,
+      clearApiCache: () async => cleared++,
+    ).clear();
+    expect(result.isError(), isTrue);
+    expect(cleared, 1);
+  });
 }

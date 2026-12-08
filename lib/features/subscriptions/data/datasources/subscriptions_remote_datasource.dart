@@ -18,11 +18,19 @@ class SubscriptionsRemoteDataSource {
     this._api,
     this._clock, {
     ServerFeatures? features,
-  }) : _features = features;
+    Options? readOptions,
+  }) : _features = features,
+       _readOptions = readOptions;
 
   final NetworkService _api;
   final Clock _clock;
   final ServerFeatures? _features;
+
+  /// Sent with every GET. The app passes the "network only" options here:
+  /// the fee, the seats and what the member may do are read again after each
+  /// write, and an old answer shown as the current one would say the write
+  /// did nothing. A read that fails must fail.
+  final Options? _readOptions;
 
   /// What `/v1/me` stands for when the server answers `not_member`. No
   /// `features`: the server does nothing more for this account, so every
@@ -61,7 +69,7 @@ class SubscriptionsRemoteDataSource {
   }
 
   Future<Map<String, dynamic>> _get(String path) async =>
-      _map(await _api.get<dynamic>(path));
+      _map(await _api.get<dynamic>(path, options: _readOptions));
 
   Future<Response<dynamic>> _write(String path, Map<String, dynamic>? body) =>
       _api.post<dynamic>(

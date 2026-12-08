@@ -59,7 +59,7 @@ The app has four tabs (**Plans**, **Agenda**, **Services**, **Me**) plus **Board
 - **Navigation**: GoRouter (stateful shell with one branch per tab)
 - **Authentication**: Firebase Auth (Google Sign-In) on Android and iOS; Google IAP on the web build
 - **Backend**: the Multitec member API (`server/`, FastAPI), with payments through Stripe
-- **Networking**: Dio (`NetworkService`) with auth and language interceptors
+- **Networking**: Dio (`NetworkService`) with auth and language interceptors, and an HTTP cache on the member API: every GET asks the network first, and the last good answer is shown when the API cannot be reached (no connection, or a 500/502/503/504), never after a 401 or 403. Answers are kept per member and deleted when the session ends; the web build keeps them in memory only
 - **Local storage**: Sembast (IO/Web) and SharedPreferences
 - **Dependency injection**: `get_it`
 - **Errors**: `Result` from `multiple_result` with a sealed `Failure`
@@ -157,6 +157,7 @@ lib/
 
 **Networking**
 - `dio`
+- `dio_cache_interceptor` + `http_cache_sembast_store`
 
 **Utilities**
 - `multiple_result` 
