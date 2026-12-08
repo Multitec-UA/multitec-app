@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, kReleaseMode, visibleForTesting;
 import 'package:get_it/get_it.dart';
+import 'package:multitec_app/core/config/mock_areas.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/database/local_database.dart';
@@ -124,7 +126,76 @@ SignOutUseCase buildSignOutUseCase(
   webIap ? null : l<DeviceDataRepository>(),
 );
 
+/// The areas this build backs with demo data (see [resolveMockAreas]).
+/// Release builds never honour `MT_MOCKS`, so a partial mock can never ship.
+@visibleForTesting
+Set<MockArea> buildMockAreas({
+  bool release = kReleaseMode,
+  bool webIap = Environment.webIap,
+  bool demo = Environment.demoMode,
+  bool? hasApi,
+  String requested = requestedMockAreas,
+}) => resolveMockAreas(
+  release: release,
+  webIap: webIap,
+  demo: demo,
+  hasApi: hasApi ?? Environment.hasMtApi,
+  requested: requested,
+);
+
+/// Events, announcements, links, services, notifications and the board:
+/// each area's datasource is its demo version when [mocks] names it, the
+/// member API otherwise.
+@visibleForTesting
+void registerContentDataSources(GetIt l, Set<MockArea> mocks) {
+  bool mocked(MockArea a) => mocks.contains(a);
+  l
+    ..registerLazySingleton<EventsRemoteDataSource>(
+      () => mocked(MockArea.events)
+          ? EventsMockDataSource(l<Clock>())
+          : EventsRemoteDataSource(l<MtApiClient>()),
+    )
+    ..registerLazySingleton<AnnouncementsRemoteDataSource>(
+      () => mocked(MockArea.announcements)
+          ? AnnouncementsMockDataSource(l<Clock>())
+          : AnnouncementsRemoteDataSource(l<MtApiClient>()),
+    )
+    ..registerLazySingleton<LinksRemoteDataSource>(
+      () => mocked(MockArea.links)
+          ? LinksMockDataSource()
+          : LinksRemoteDataSource(l<MtApiClient>()),
+    )
+    ..registerLazySingleton<ServicesRemoteDataSource>(
+      () => mocked(MockArea.services)
+          ? ServicesMockDataSource(l<Clock>())
+          : ServicesRemoteDataSource(l<MtApiClient>()),
+    )
+    ..registerLazySingleton<NotificationsRemoteDataSource>(
+      () => mocked(MockArea.notifications)
+          // Demo notices come from demo events and announcements: the shared
+          // ones when those areas are mocked too, their own otherwise.
+          ? NotificationsMockDataSource(
+              l<Clock>(),
+              mocked(MockArea.events)
+                  ? l<EventsRemoteDataSource>()
+                  : EventsMockDataSource(l<Clock>()),
+              mocked(MockArea.announcements)
+                  ? l<AnnouncementsRemoteDataSource>()
+                  : AnnouncementsMockDataSource(l<Clock>()),
+            )
+          : NotificationsRemoteDataSource(l<MtApiClient>()),
+    )
+    ..registerLazySingleton<JuntaRemoteDataSource>(
+      () => mocked(MockArea.junta)
+          ? JuntaMockDataSource()
+          : JuntaRemoteDataSource(l<MtApiClient>()),
+    );
+}
+
 Future<void> serviceLocatorSetUp() async {
+  // Chosen once: which areas run on demo data in this build.
+  final mocks = buildMockAreas();
+
   /// Preferences ///
   locator.registerSingletonAsync<SharedPreferences>(
     SharedPreferences.getInstance,
@@ -179,7 +250,7 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerLazySingleton<AuthRemoteDataSource>(
     () => Environment.webIap
         ? IapAuthDataSource()
-        : Environment.demoMode
+        : mocks.contains(MockArea.auth)
         ? AuthMockDataSource()
         : AuthRemoteDataSource(),
   );
@@ -223,8 +294,8 @@ Future<void> serviceLocatorSetUp() async {
   locator.registerLazySingleton<Clock>(() => DateTime.now);
 
   /// Subscriptions Feature ///
-  // Demo data is the default; `--dart-define MT_API_BASE_URL=...` switches to
-  // the real mt-app-api.
+  // Demo data when the area is mocked (`MT_DEMO`, no member API, or
+  // `MT_MOCKS=subscriptions` in a development build).
   locator
     ..registerLazySingleton<DemoScenarioStore>(
       () => DemoScenarioStore(storage: locator<LocalStorageService>()),
@@ -246,7 +317,7 @@ Future<void> serviceLocatorSetUp() async {
   );
   // Datasources: the real mt-app-api, or the demo scenarios without it.
   locator.registerLazySingleton<SubscriptionsRemoteDataSource>(
-    () => Environment.hasMtApi
+    () => !mocks.contains(MockArea.subscriptions)
         ? SubscriptionsRemoteDataSource(
             locator<MtApiClient>(),
             locator<Clock>(),
@@ -268,7 +339,8 @@ Future<void> serviceLocatorSetUp() async {
       // The phone shows its own Google photo (Firebase `photoURL`); the web
       // build uses the server's same-origin copy (S-10), and the demo its
       // own picture.
-      devicePhoto: !Environment.hasMtApi || kIsWeb || Environment.webIap
+      devicePhoto:
+          mocks.contains(MockArea.subscriptions) || kIsWeb || Environment.webIap
           ? null
           : () => locator<AuthRemoteDataSource>().devicePhoto(),
     ),
@@ -356,58 +428,18 @@ Future<void> serviceLocatorSetUp() async {
   );
 
   /// Events, announcements, links, services and board ///
-  // Datasources: the member API when there is one; demo data otherwise. The
-  // production build never registers a demo datasource.
-  if (Environment.hasMtApi) {
-    locator
-      ..registerLazySingleton<EventsRemoteDataSource>(
-        () => EventsRemoteDataSource(locator<MtApiClient>()),
-      )
-      ..registerLazySingleton<AnnouncementsRemoteDataSource>(
-        () => AnnouncementsRemoteDataSource(locator<MtApiClient>()),
-      )
-      ..registerLazySingleton<LinksRemoteDataSource>(
-        () => LinksRemoteDataSource(locator<MtApiClient>()),
-      )
-      ..registerLazySingleton<ServicesRemoteDataSource>(
-        () => ServicesRemoteDataSource(locator<MtApiClient>()),
-      )
-      ..registerLazySingleton<NotificationsRemoteDataSource>(
-        () => NotificationsRemoteDataSource(locator<MtApiClient>()),
-      )
-      ..registerLazySingleton<JuntaRemoteDataSource>(
-        () => JuntaRemoteDataSource(locator<MtApiClient>()),
-      );
-  } else {
-    locator
-      ..registerLazySingleton<EventsRemoteDataSource>(
-        () => EventsMockDataSource(locator<Clock>()),
-      )
-      ..registerLazySingleton<AnnouncementsRemoteDataSource>(
-        () => AnnouncementsMockDataSource(locator<Clock>()),
-      )
-      ..registerLazySingleton<LinksRemoteDataSource>(LinksMockDataSource.new)
-      ..registerLazySingleton<ServicesRemoteDataSource>(
-        () => ServicesMockDataSource(locator<Clock>()),
-      )
-      ..registerLazySingleton<NotificationsRemoteDataSource>(
-        () => NotificationsMockDataSource(
-          locator<Clock>(),
-          locator<EventsRemoteDataSource>(),
-          locator<AnnouncementsRemoteDataSource>(),
-        ),
-      )
-      ..registerLazySingleton<JuntaRemoteDataSource>(JuntaMockDataSource.new);
-  }
+  // Datasources: the member API, or demo data for each mocked area. A
+  // release build mocks only when it has no member API at all.
+  registerContentDataSources(locator, mocks);
   // Repositories
   locator
     ..registerLazySingleton<EventsRepository>(
       () => EventsRepositoryImpl(
         locator<EventsRemoteDataSource>(),
         // Relative image addresses are served by the member API itself.
-        apiBase: Environment.hasMtApi
-            ? Uri.parse(Environment.apiBaseUrl)
-            : null,
+        apiBase: mocks.contains(MockArea.events)
+            ? null
+            : Uri.parse(Environment.apiBaseUrl),
       ),
     )
     ..registerLazySingleton<AnnouncementsRepository>(
