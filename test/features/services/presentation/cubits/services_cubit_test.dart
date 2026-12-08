@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -145,4 +146,27 @@ void main() {
     act: (c) => c.setQuery('drive'),
     expect: () => [const ServicesState(query: 'drive')],
   );
+
+  test('a load that ends after a newer one is dropped '
+      '(a reload after a language switch)', () async {
+    final answers = <Completer<Result<List<QuickLink>, Failure>>>[];
+    when(getLinks.call).thenAnswer((_) {
+      final c = Completer<Result<List<QuickLink>, Failure>>();
+      answers.add(c);
+      return c.future;
+    });
+    final cubit = build();
+
+    final first = cubit.load();
+    final second = cubit.load();
+    answers[1].complete(Success(links));
+    await second;
+    answers[0].complete(const Error(failure));
+    await first;
+
+    expect(cubit.state.status, RequestStatus.success);
+    expect(cubit.state.links, links);
+    expect(cubit.state.failure, isNull);
+    await cubit.close();
+  });
 }
