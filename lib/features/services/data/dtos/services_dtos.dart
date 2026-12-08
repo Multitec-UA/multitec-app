@@ -68,7 +68,7 @@ abstract class AllowedIpDto with _$AllowedIpDto {
     id: id,
     label: label,
     maskedIp: maskedIp,
-    addedAt: addedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+    addedAt: addedAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
   );
 }
 

@@ -121,7 +121,7 @@ abstract class InvoiceDto with _$InvoiceDto {
 
   Invoice toDomain() => Invoice(
     id: id,
-    issuedAt: issuedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+    issuedAt: issuedAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     amountCents: amountCents,
     currency: currency,
     paid: paid,

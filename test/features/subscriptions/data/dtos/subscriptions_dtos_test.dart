@@ -119,7 +119,10 @@ void main() {
       expect(dto.currency, 'EUR');
       final invoice = dto.toDomain(me: me, now: now).invoices.single;
       expect(invoice.id, '');
-      expect(invoice.issuedAt, DateTime.fromMillisecondsSinceEpoch(0));
+      expect(
+        invoice.issuedAt,
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      );
       expect(invoice.paid, isTrue);
       expect(invoice.pdfUrl, isNull);
     });

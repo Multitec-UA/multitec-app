@@ -8,7 +8,9 @@ import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.
 import 'contract_dump.dart';
 import 'contract_factory.dart';
 
-final _now = DateTime(2026, 12, 2, 10, 30);
+// UTC, so the clock-derived values (idempotency keys, demo ids) and the
+// golden are the same in every timezone (UTC in CI, UTC+1 on a laptop).
+final _now = DateTime.utc(2026, 12, 2, 10, 30);
 DateTime _clock() => _now;
 
 const _meMember = {
