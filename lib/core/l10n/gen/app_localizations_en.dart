@@ -1839,6 +1839,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yoNotifyClaudeSub => 'New, cancelled and changed accounts.';
 
   @override
+  String get yoNotifySaveFailed => 'Couldn\'t save the notice. Try again.';
+
+  @override
   String get yoAppearance => 'Appearance';
 
   @override

@@ -762,6 +762,7 @@
   "yoNotifyChargesSub": "Antes de cada cobro y si un pago falla.",
   "yoNotifyEventsSub": "Cuando se publica un evento en la agenda.",
   "yoNotifyClaudeSub": "Altas, bajas y cambios de tus cuentas.",
+  "yoNotifySaveFailed": "No se pudo guardar el aviso. Inténtalo de nuevo.",
   "yoAppearance": "Apariencia",
   "yoLanguage": "Idioma",
   "yoAccountSection": "Tu cuenta",

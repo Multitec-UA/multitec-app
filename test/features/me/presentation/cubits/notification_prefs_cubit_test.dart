@@ -73,17 +73,39 @@ void main() {
   );
 
   blocTest<NotificationPrefsCubit, NotificationPrefsState>(
-    'a failed save keeps the switch and records the failure',
+    'a failed save puts the switch back and records the save failure',
     build: build,
     setUp: () =>
         when(() => save(any())).thenAnswer((_) async => const Error(failure)),
     act: (c) => c.set(charges: false),
     expect: () => [
       const NotificationPrefsState(prefs: NotificationPrefs(charges: false)),
-      const NotificationPrefsState(
-        prefs: NotificationPrefs(charges: false),
-        failure: failure,
-      ),
+      const NotificationPrefsState(saveFailure: failure),
     ],
+  );
+
+  blocTest<NotificationPrefsCubit, NotificationPrefsState>(
+    'a second failed save is recorded again',
+    build: build,
+    setUp: () =>
+        when(() => save(any())).thenAnswer((_) async => const Error(failure)),
+    act: (c) async {
+      await c.set(charges: false);
+      await c.set(charges: false);
+    },
+    expect: () => [
+      const NotificationPrefsState(prefs: NotificationPrefs(charges: false)),
+      const NotificationPrefsState(saveFailure: failure),
+      const NotificationPrefsState(prefs: NotificationPrefs(charges: false)),
+      const NotificationPrefsState(saveFailure: failure),
+    ],
+  );
+
+  blocTest<NotificationPrefsCubit, NotificationPrefsState>(
+    'a failed read does not count as a failed save',
+    build: build,
+    setUp: () => when(get.call).thenAnswer((_) async => const Error(failure)),
+    act: (c) => c.init(),
+    verify: (c) => expect(c.state.saveFailure, isNull),
   );
 }

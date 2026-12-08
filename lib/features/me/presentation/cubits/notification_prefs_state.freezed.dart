@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 mixin _$NotificationPrefsState {
 
 /// Status of reading the saved switches.
- RequestStatus get status; NotificationPrefs get prefs; Failure? get failure;
+ RequestStatus get status; NotificationPrefs get prefs; Failure? get failure;/// Why the last change could not be saved; the switch went back.
+ Failure? get saveFailure;
 /// Create a copy of NotificationPrefsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $NotificationPrefsStateCopyWith<NotificationPrefsState> get copyWith => _$Notifi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,prefs,failure);
+int get hashCode => Object.hash(runtimeType,status,prefs,failure,saveFailure);
 
 @override
 String toString() {
-  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure)';
+  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure, saveFailure: $saveFailure)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $NotificationPrefsStateCopyWith<$Res>  {
   factory $NotificationPrefsStateCopyWith(NotificationPrefsState value, $Res Function(NotificationPrefsState) _then) = _$NotificationPrefsStateCopyWithImpl;
 @useResult
 $Res call({
- RequestStatus status, NotificationPrefs prefs, Failure? failure
+ RequestStatus status, NotificationPrefs prefs, Failure? failure, Failure? saveFailure
 });
 
 
@@ -63,11 +64,12 @@ class _$NotificationPrefsStateCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPrefsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? prefs = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? prefs = null,Object? failure = freezed,Object? saveFailure = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,prefs: null == prefs ? _self.prefs : prefs // ignore: cast_nullable_to_non_nullable
 as NotificationPrefs,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure,  Failure? saveFailure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationPrefsState() when $default != null:
-return $default(_that.status,_that.prefs,_that.failure);case _:
+return $default(_that.status,_that.prefs,_that.failure,_that.saveFailure);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.status,_that.prefs,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure,  Failure? saveFailure)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPrefsState():
-return $default(_that.status,_that.prefs,_that.failure);case _:
+return $default(_that.status,_that.prefs,_that.failure,_that.saveFailure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.status,_that.prefs,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestStatus status,  NotificationPrefs prefs,  Failure? failure,  Failure? saveFailure)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPrefsState() when $default != null:
-return $default(_that.status,_that.prefs,_that.failure);case _:
+return $default(_that.status,_that.prefs,_that.failure,_that.saveFailure);case _:
   return null;
 
 }
@@ -218,13 +220,15 @@ return $default(_that.status,_that.prefs,_that.failure);case _:
 
 
 class _NotificationPrefsState extends NotificationPrefsState {
-  const _NotificationPrefsState({this.status = RequestStatus.initial, this.prefs = const NotificationPrefs(), this.failure}): super._();
+  const _NotificationPrefsState({this.status = RequestStatus.initial, this.prefs = const NotificationPrefs(), this.failure, this.saveFailure}): super._();
   
 
 /// Status of reading the saved switches.
 @override@JsonKey() final  RequestStatus status;
 @override@JsonKey() final  NotificationPrefs prefs;
 @override final  Failure? failure;
+/// Why the last change could not be saved; the switch went back.
+@override final  Failure? saveFailure;
 
 /// Create a copy of NotificationPrefsState
 /// with the given fields replaced by the non-null parameter values.
@@ -236,16 +240,16 @@ _$NotificationPrefsStateCopyWith<_NotificationPrefsState> get copyWith => __$Not
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,prefs,failure);
+int get hashCode => Object.hash(runtimeType,status,prefs,failure,saveFailure);
 
 @override
 String toString() {
-  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure)';
+  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure, saveFailure: $saveFailure)';
 }
 
 
@@ -256,7 +260,7 @@ abstract mixin class _$NotificationPrefsStateCopyWith<$Res> implements $Notifica
   factory _$NotificationPrefsStateCopyWith(_NotificationPrefsState value, $Res Function(_NotificationPrefsState) _then) = __$NotificationPrefsStateCopyWithImpl;
 @override @useResult
 $Res call({
- RequestStatus status, NotificationPrefs prefs, Failure? failure
+ RequestStatus status, NotificationPrefs prefs, Failure? failure, Failure? saveFailure
 });
 
 
@@ -273,11 +277,12 @@ class __$NotificationPrefsStateCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPrefsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? prefs = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? prefs = null,Object? failure = freezed,Object? saveFailure = freezed,}) {
   return _then(_NotificationPrefsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,prefs: null == prefs ? _self.prefs : prefs // ignore: cast_nullable_to_non_nullable
 as NotificationPrefs,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as Failure?,saveFailure: freezed == saveFailure ? _self.saveFailure : saveFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }

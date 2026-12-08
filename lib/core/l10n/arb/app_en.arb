@@ -1203,6 +1203,7 @@
   "yoNotifyChargesSub": "Before each charge and if a payment fails.",
   "yoNotifyEventsSub": "When an event is added to the agenda.",
   "yoNotifyClaudeSub": "New, cancelled and changed accounts.",
+  "yoNotifySaveFailed": "Couldn't save the notice. Try again.",
   "yoAppearance": "Appearance",
   "yoLanguage": "Language",
   "yoAccountSection": "Your account",

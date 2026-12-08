@@ -7,6 +7,7 @@ import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/me/presentation/cubits/notification_prefs_cubit.dart';
+import 'package:multitec_app/features/me/presentation/widgets/notification_prefs_effects.dart';
 import 'package:multitec_app/features/me/presentation/widgets/photo_sheet.dart';
 import 'package:multitec_app/features/me/presentation/widgets/yo/member_card.dart';
 import 'package:multitec_app/features/me/presentation/widgets/yo/yo_desktop.dart';
@@ -116,115 +117,122 @@ class YoScreen extends StatelessWidget {
       ),
     ];
     if (context.isDesktop) {
-      return YoDesktop(rows: rows, onLeave: nav.leave);
+      return NotificationPrefsEffects(
+        child: YoDesktop(rows: rows, onLeave: nav.leave),
+      );
     }
-    return Align(
-      alignment: Alignment.topLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: width >= mtRailBreakpoint ? 680 : double.infinity,
-        ),
-        child: ListView(
-          padding: width >= mtRailBreakpoint
-              ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
-              : const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            MtPageTitle(l10n.navMe),
-            if (profile != null && m != null)
-              MemberCard(profile: profile, membership: m)
-            // `/me` failed: say so where the card goes, instead of nothing.
-            else if (subs.isError)
-              MtEmptyState(
-                title: l10n.errorCardTitle,
-                body: l10n.errorCardBody,
-                icon: Icons.cloud_off_rounded,
-                actionLabel: l10n.retry,
-                onAction: context.read<SubscriptionsCubit>().load,
-              )
-            else if (subs.isLoading || subs.status.isInitial)
-              const MtSkeleton(height: 180, radius: 14),
-            MtSectionTitle(l10n.yoNotices),
-            MtBox(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  MtSettingRow(
-                    title: l10n.yoNotifyCharges,
-                    description: l10n.yoNotifyChargesSub,
-                    value: prefs.state.charges,
-                    onChanged: (v) => prefs.set(charges: v),
-                  ),
-                  MtSettingRow(
-                    title: l10n.yoNotifyEvents,
-                    description: l10n.yoNotifyEventsSub,
-                    value: prefs.state.events,
-                    onChanged: (v) => prefs.set(events: v),
-                  ),
-                  MtSettingRow(
-                    title: l10n.yoNotifyClaude,
-                    description: l10n.yoNotifyClaudeSub,
-                    value: prefs.state.claude,
-                    onChanged: (v) => prefs.set(claude: v),
-                    last: true,
-                  ),
-                ],
-              ),
-            ),
-            MtSectionTitle(l10n.yoAppearance),
-            MtSegmented<ThemeMode>(
-              options: [
-                (ThemeMode.system, l10n.yoThemeSystem, Icons.palette),
-                (ThemeMode.light, l10n.yoThemeLight, Icons.light_mode),
-                (ThemeMode.dark, l10n.yoThemeDark, Icons.dark_mode),
-              ],
-              selected: theme,
-              onSelected: context.read<ThemeCubit>().setThemeMode,
-            ),
-            MtSectionTitle(l10n.yoLanguage),
-            MtSegmented<String>(
-              options: const [('es', 'Español', null), ('en', 'English', null)],
-              selected: locale?.languageCode ?? 'es',
-              onSelected: (v) =>
-                  context.read<LocaleCubit>().setLocale(Locale(v)),
-            ),
-            MtSectionTitle(l10n.yoAccountSection),
-            MtBox(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  for (var i = 0; i < rows.length; i++)
-                    MtListRow(
-                      leading: MtHexIcon(rows[i].$1),
-                      title: rows[i].$2,
-                      subtitle: rows[i].$3,
-                      trail: rows[i].$4,
-                      onTap: rows[i].$5,
-                      last: i == rows.length - 1,
+    return NotificationPrefsEffects(
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: width >= mtRailBreakpoint ? 680 : double.infinity,
+          ),
+          child: ListView(
+            padding: width >= mtRailBreakpoint
+                ? const EdgeInsets.fromLTRB(32, 24, 32, 48)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              MtPageTitle(l10n.navMe),
+              if (profile != null && m != null)
+                MemberCard(profile: profile, membership: m)
+              // `/me` failed: say so where the card goes, instead of nothing.
+              else if (subs.isError)
+                MtEmptyState(
+                  title: l10n.errorCardTitle,
+                  body: l10n.errorCardBody,
+                  icon: Icons.cloud_off_rounded,
+                  actionLabel: l10n.retry,
+                  onAction: context.read<SubscriptionsCubit>().load,
+                )
+              else if (subs.isLoading || subs.status.isInitial)
+                const MtSkeleton(height: 180, radius: 14),
+              MtSectionTitle(l10n.yoNotices),
+              MtBox(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    MtSettingRow(
+                      title: l10n.yoNotifyCharges,
+                      description: l10n.yoNotifyChargesSub,
+                      value: prefs.state.charges,
+                      onChanged: (v) => prefs.set(charges: v),
                     ),
-                ],
-              ),
-            ),
-            if (isMember) ...[
-              const SizedBox(height: 24),
-              MtBtn(
-                label: l10n.yoLeave,
-                kind: MtBtnKind.danger,
-                onPressed: nav.leave,
-                expand: true,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.yoLeaveNote2,
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    height: 1.4,
-                    color: c.textDim,
-                  ),
+                    MtSettingRow(
+                      title: l10n.yoNotifyEvents,
+                      description: l10n.yoNotifyEventsSub,
+                      value: prefs.state.events,
+                      onChanged: (v) => prefs.set(events: v),
+                    ),
+                    MtSettingRow(
+                      title: l10n.yoNotifyClaude,
+                      description: l10n.yoNotifyClaudeSub,
+                      value: prefs.state.claude,
+                      onChanged: (v) => prefs.set(claude: v),
+                      last: true,
+                    ),
+                  ],
                 ),
               ),
+              MtSectionTitle(l10n.yoAppearance),
+              MtSegmented<ThemeMode>(
+                options: [
+                  (ThemeMode.system, l10n.yoThemeSystem, Icons.palette),
+                  (ThemeMode.light, l10n.yoThemeLight, Icons.light_mode),
+                  (ThemeMode.dark, l10n.yoThemeDark, Icons.dark_mode),
+                ],
+                selected: theme,
+                onSelected: context.read<ThemeCubit>().setThemeMode,
+              ),
+              MtSectionTitle(l10n.yoLanguage),
+              MtSegmented<String>(
+                options: const [
+                  ('es', 'Español', null),
+                  ('en', 'English', null),
+                ],
+                selected: locale?.languageCode ?? 'es',
+                onSelected: (v) =>
+                    context.read<LocaleCubit>().setLocale(Locale(v)),
+              ),
+              MtSectionTitle(l10n.yoAccountSection),
+              MtBox(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < rows.length; i++)
+                      MtListRow(
+                        leading: MtHexIcon(rows[i].$1),
+                        title: rows[i].$2,
+                        subtitle: rows[i].$3,
+                        trail: rows[i].$4,
+                        onTap: rows[i].$5,
+                        last: i == rows.length - 1,
+                      ),
+                  ],
+                ),
+              ),
+              if (isMember) ...[
+                const SizedBox(height: 24),
+                MtBtn(
+                  label: l10n.yoLeave,
+                  kind: MtBtnKind.danger,
+                  onPressed: nav.leave,
+                  expand: true,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.yoLeaveNote2,
+                    style: TextStyle(
+                      fontSize: MtFontSize.sm,
+                      height: 1.4,
+                      color: c.textDim,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -1838,6 +1838,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get yoNotifyClaudeSub => 'Altas, bajas y cambios de tus cuentas.';
 
   @override
+  String get yoNotifySaveFailed =>
+      'No se pudo guardar el aviso. Inténtalo de nuevo.';
+
+  @override
   String get yoAppearance => 'Apariencia';
 
   @override

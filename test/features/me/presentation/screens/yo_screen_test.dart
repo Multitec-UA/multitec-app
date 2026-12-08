@@ -112,12 +112,13 @@ void main() {
       WidgetTester tester,
       DemoScenario s, {
       YoNavigation? nav,
+      MemoryStorage? store,
     }) async {
       final kit = TestKit(s);
       addTearDown(kit.dispose);
       await kit.subscriptions.load();
       final settings = FakeSettingsRepository();
-      final storage = MemoryStorage();
+      final storage = store ?? MemoryStorage();
       final notifications = demoNotificationsCubit();
       addTearDown(notifications.close);
       await notifications.load();
@@ -171,6 +172,28 @@ void main() {
       await tester.tap(find.byType(MtSwitch).last);
       await tester.pumpAndSettle();
       expect(storage.data[LocalStorageKeys.notifyClaude], '1');
+    });
+
+    testWidgets('a toggle that cannot be saved goes back and says so', (
+      tester,
+    ) async {
+      final (_, _, storage) = await pumpYo(
+        tester,
+        DemoScenario.active,
+        store: _FailingStorage(),
+      );
+      await tester.scrollTo(find.text('Avisos de Claude'));
+      await tester.tap(find.byType(MtSwitch).last);
+      await tester.pumpAndSettle();
+      expect(storage.data[LocalStorageKeys.notifyClaude], isNull);
+      expect(
+        tester.widget<MtSwitch>(find.byType(MtSwitch).last).value,
+        isFalse,
+      );
+      expect(
+        find.text('No se pudo guardar el aviso. Inténtalo de nuevo.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('leave and sign out call their routes', (tester) async {
@@ -278,4 +301,11 @@ void main() {
       expect(helpGuidesUrl.toString(), 'https://info.multitecua.com/');
     });
   });
+}
+
+/// Device storage that cannot write.
+class _FailingStorage extends MemoryStorage {
+  @override
+  Future<void> saveData(String key, String value) async =>
+      throw Exception('disk full');
 }

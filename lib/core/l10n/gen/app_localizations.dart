@@ -3128,6 +3128,12 @@ abstract class AppLocalizations {
   /// **'New, cancelled and changed accounts.'**
   String get yoNotifyClaudeSub;
 
+  /// No description provided for @yoNotifySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the notice. Try again.'**
+  String get yoNotifySaveFailed;
+
   /// No description provided for @yoAppearance.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,9 @@ abstract class NotificationPrefsState with _$NotificationPrefsState {
     @Default(RequestStatus.initial) RequestStatus status,
     @Default(NotificationPrefs()) NotificationPrefs prefs,
     Failure? failure,
+
+    /// Why the last change could not be saved; the switch went back.
+    Failure? saveFailure,
   }) = _NotificationPrefsState;
 
   const NotificationPrefsState._();

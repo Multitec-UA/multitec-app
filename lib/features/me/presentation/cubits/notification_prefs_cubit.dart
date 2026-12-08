@@ -31,15 +31,19 @@ class NotificationPrefsCubit extends SafeCubit<NotificationPrefsState> {
     );
   }
 
-  /// Shows the switch at once, then saves all three.
+  /// Shows the switch at once, then saves all three. When the save fails
+  /// the switch goes back and [NotificationPrefsState.saveFailure] says why.
   Future<void> set({bool? charges, bool? events, bool? claude}) async {
-    final next = state.prefs.copyWith(
+    final before = state.prefs;
+    final next = before.copyWith(
       charges: charges ?? state.charges,
       events: events ?? state.events,
       claude: claude ?? state.claude,
     );
-    emit(state.copyWith(prefs: next, failure: null));
+    emit(state.copyWith(prefs: next, saveFailure: null));
     final r = await _savePrefs(next);
-    if (r.tryGetError() case final f?) emit(state.copyWith(failure: f));
+    if (r.tryGetError() case final f?) {
+      emit(state.copyWith(prefs: before, saveFailure: f));
+    }
   }
 }
