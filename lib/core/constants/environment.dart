@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class Environment {
-
   /// Base URL of the member API (`--dart-define MT_API_BASE_URL=...`).
   /// Optional: see [resolveApiBaseUrl] for what an empty value means.
   static const String mtApiBaseUrl = String.fromEnvironment('MT_API_BASE_URL');
