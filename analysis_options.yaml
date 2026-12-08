@@ -9,3 +9,5 @@ linter:
 analyzer:
   exclude:
     - bricks/**
+    # iOS builds with Swift Package Manager check plugin sources out here.
+    - build/**
