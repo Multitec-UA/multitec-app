@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:get_it/get_it.dart';
+import 'package:flutter/widgets.dart';
 
 /// Actions the server can do for real today. The server sends them in
 /// `/v1/me` as `features: {renew: true, ...}`; a missing key means the
@@ -60,10 +60,22 @@ class ServerFeatures extends ChangeNotifier {
   }
 }
 
-/// True when the action may be shown. Without a registered store (widget
-/// tests that build screens directly) everything is allowed, like demo data.
-bool serverAllows(ServerFeature f) {
-  final getIt = GetIt.instance;
-  if (!getIt.isRegistered<ServerFeatures>()) return true;
-  return getIt<ServerFeatures>().allows(f);
+/// Hands the app's [ServerFeatures] to the widgets below; they rebuild when
+/// `/v1/me` changes it. Put once at the app root.
+class ServerFeaturesScope extends InheritedNotifier<ServerFeatures> {
+  const ServerFeaturesScope({
+    required ServerFeatures features,
+    required super.child,
+    super.key,
+  }) : super(notifier: features);
+}
+
+extension ServerFeaturesContext on BuildContext {
+  /// True when the action may be shown. Without a [ServerFeaturesScope]
+  /// above (widget tests that build screens directly) everything is allowed,
+  /// like demo data.
+  bool serverAllows(ServerFeature f) {
+    final scope = dependOnInheritedWidgetOfExactType<ServerFeaturesScope>();
+    return scope?.notifier?.allows(f) ?? true;
+  }
 }

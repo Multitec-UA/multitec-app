@@ -20,4 +20,9 @@ void main() {
       expect(DateTime(2026, 6, 15).plusOneYear(), DateTime(2027, 6, 15));
     });
   });
+
+  test('Clock helper counts calendar days', () {
+    // The feed's 2027-08-23 against 29 Nov 2026 at 14:00: 267, not 266.
+    expect(DateTime(2027, 8, 23).daysSince(DateTime(2026, 11, 29, 14)), 267);
+  });
 }

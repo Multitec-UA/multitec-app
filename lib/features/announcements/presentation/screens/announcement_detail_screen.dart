@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// A notice from the board: title, date, summary and the link when there is
 /// one.

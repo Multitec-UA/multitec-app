@@ -48,3 +48,17 @@ abstract final class MtFormat {
 
   static String _nbsp(String s) => s.replaceAll(' ', ' ');
 }
+
+/// "1.329" in Spanish, "1,329" in English.
+abstract final class MtFormatNumbers {
+  static String grouped(Locale locale, int n) {
+    final sep = locale.languageCode == 'es' ? '.' : ',';
+    final s = n.toString();
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write(sep);
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
+}

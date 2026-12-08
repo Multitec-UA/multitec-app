@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:multitec_app/core/constants/environment.dart';
-import 'package:multitec_app/core/l10n/locale_provider.dart';
 import 'package:multitec_app/core/network/interceptors/auth_interceptor.dart';
 import 'package:multitec_app/core/network/interceptors/language_interceptor.dart';
 import 'package:multitec_app/core/network/network_service.dart';
+import 'package:multitec_app/core/network/token_source.dart';
 
 /// Client of the member API. In the web build behind IAP the API is the same
 /// origin and the browser sends the IAP cookie, so no token is added; in the
 /// native apps every request carries the Firebase ID token.
 class MtApiClient extends NetworkService {
   MtApiClient({
-    required AuthTokenProvider tokenProvider,
-    required LocaleProvider localeProvider,
+    required TokenSource tokens,
+    required String Function() languageCode,
     Interceptor? cache,
     String? baseUrl,
     // Tests answer the requests themselves.
@@ -25,8 +25,8 @@ class MtApiClient extends NetworkService {
              ? const {'X-Requested-With': 'XMLHttpRequest'}
              : null,
          interceptors: [
-           LanguageInterceptor(localeProvider),
-           if (!Environment.webIap) AuthInterceptor(tokenProvider),
+           LanguageInterceptor(languageCode),
+           if (!Environment.webIap) AuthInterceptor(tokens),
            // Last, so its key holds the `?lang` the language interceptor adds.
            ?cache,
          ],

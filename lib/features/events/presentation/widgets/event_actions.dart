@@ -50,7 +50,9 @@ class EventRsvpButton extends StatelessWidget {
       );
     }
     // No sign-up page and no sign-up in the app yet: no button.
-    if (!serverAllows(ServerFeature.rsvp)) return const SizedBox.shrink();
+    if (!context.serverAllows(ServerFeature.rsvp)) {
+      return const SizedBox.shrink();
+    }
     if (event.attending) {
       return OutlinedButton.icon(
         style: style,
@@ -85,7 +87,9 @@ class EventRsvpButton extends StatelessWidget {
         onPressed: () => onExternal(url),
       );
     }
-    if (!serverAllows(ServerFeature.rsvp)) return const SizedBox.shrink();
+    if (!context.serverAllows(ServerFeature.rsvp)) {
+      return const SizedBox.shrink();
+    }
     if (event.attending) {
       return MtBtn(
         label: compact ? l10n.eventGoingShort : l10n.eventGoingRemove,

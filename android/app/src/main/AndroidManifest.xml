@@ -29,10 +29,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Google Maps meta-data. -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
     </application>
     <!-- Links leave the app for the phone's own apps (S-9). Android 11+ only
          lets the app see the apps that handle these intents when they are

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/services.dart';
 import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 
@@ -34,21 +33,11 @@ class FailureMapper {
       return const GenericFailure(code: 'format_error');
     }
 
-    if (error is PlatformException) {
-      final code = error.code.toLowerCase();
-      if (code.contains('denied') || code.contains('permission')) {
-        return const PermissionFailure(code: 'permission_denied');
-      }
-      if (code.contains('location') || code.contains('gps')) {
-        return const LocationFailure(code: 'location_unavailable');
-      }
-    }
-
     if (error is FileSystemException) {
       return const GenericFailure(code: 'filesystem_error');
     }
 
-    if (error is AuthDomainNotAllowedException) {
+    if (error is AppException) {
       return AppFailure(code: error.code, debugMessage: error.message);
     }
 
@@ -111,20 +100,14 @@ class FailureMapper {
       case 'web-context-cancelled':
       case 'popup-closed-by-user':
         return const GenericFailure(code: 'sign_in_cancelled');
-      case 'email-already-in-use':
-        return const EmailAlreadyInUseFailure(code: 'email_already_in_use');
       case 'invalid-credential':
       case 'invalid-email':
       case 'missing-password':
       case 'user-disabled':
       case 'operation-not-allowed':
         return const InvalidCredentialsFailure(code: 'invalid_credentials');
-      case 'weak-password':
-        return const WeakPasswordFailure(code: 'weak_password');
       case 'user-not-found':
         return const UserNotFoundFailure(code: 'user_not_found');
-      case 'wrong-password':
-        return const WrongPasswordFailure(code: 'wrong_password');
       default:
         return GenericFailure(
           code: 'firebase_auth_error_${e.code}',

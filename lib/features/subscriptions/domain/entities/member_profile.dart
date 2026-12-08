@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart' show immutable;
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 
 /// The member as the app shows them: names, number, e-mail domain and the

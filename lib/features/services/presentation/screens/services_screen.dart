@@ -3,57 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+import 'package:multitec_app/core/ui/components/updated_at.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/core/utils/mt_format.dart';
+import 'package:multitec_app/core/utils/fold_accents.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
 import 'package:multitec_app/features/services/presentation/cubits/services_cubit.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/membership_state.dart';
+import 'package:multitec_app/features/services/presentation/cubits/services_state.dart';
+import 'package:multitec_app/features/services/presentation/widgets/services/cloud_apps_sheet.dart';
+import 'package:multitec_app/features/services/presentation/widgets/services/service_catalogue.dart';
+import 'package:multitec_app/features/services/presentation/widgets/services/services_desktop_grid.dart';
+import 'package:multitec_app/features/services/presentation/widgets/services/services_head.dart';
+import 'package:multitec_app/features/services/presentation/widgets/services/services_subscriptions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/updated_at.dart';
-
-/// The sections of Servicios (S-5). "Tus suscripciones" is always first and
-/// "Junta" (board only) always last; the chips filter the three long ones.
-enum ServiceGroup { multitec, google, community, board }
-
-/// One service the app knows: its section, icon and whether it opens a
-/// screen of the app. Names and descriptions are the app's own (ARB), so a
-/// Spanish UI never shows an English text from the server; the server only
-/// says which ids exist, their URLs and live status.
-class ServiceSpec {
-  const ServiceSpec(this.id, this.group, this.icon, {this.insideApp = false});
-
-  final String id;
-  final ServiceGroup group;
-  final IconData icon;
-  final bool insideApp;
-}
-
-const List<ServiceSpec> serviceCatalogue = [
-  ServiceSpec(
-    'minecraft',
-    ServiceGroup.multitec,
-    Icons.view_in_ar_outlined,
-    insideApp: true,
-  ),
-  ServiceSpec('books', ServiceGroup.multitec, Icons.menu_book),
-  ServiceSpec('info', ServiceGroup.multitec, Icons.description),
-  ServiceSpec('portal', ServiceGroup.multitec, Icons.space_dashboard_outlined),
-  ServiceSpec('mail', ServiceGroup.google, Icons.mail),
-  ServiceSpec('calendar', ServiceGroup.google, Icons.calendar_month),
-  ServiceSpec('drive', ServiceGroup.google, Icons.add_to_drive),
-  ServiceSpec('chat', ServiceGroup.google, Icons.chat),
-  ServiceSpec('directory', ServiceGroup.google, Icons.contact_page),
-  ServiceSpec('discord', ServiceGroup.community, Icons.sports_esports),
-  ServiceSpec('web', ServiceGroup.community, Icons.public),
-  ServiceSpec('claude-board', ServiceGroup.board, Icons.table_chart),
-  ServiceSpec('cms', ServiceGroup.board, Icons.edit),
-];
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({
@@ -96,48 +61,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     AppLocalizations l10n,
     ServicesState s,
     String id,
-  ) {
-    final mc = s.minecraft;
-    final books = s.highlights?.libraryBooks ?? 0;
-    final discord = s.highlights?.discordOnline ?? 0;
-    return switch (id) {
-      'minecraft' => (
-        'Minecraft',
-        mc == null
-            ? l10n.svMinecraftSub
-            : mc.online
-            ? l10n.svMinecraftOnline('${mc.playersOnline}')
-            : l10n.svMinecraftOffline,
-        mc != null,
-      ),
-      'books' => (
-        l10n.svLibraryTitle,
-        books > 0
-            ? l10n.svBooksCount(
-                MtFormatNumbers.grouped(Localizations.localeOf(context), books),
-              )
-            : l10n.svBooksSub,
-        false,
-      ),
-      'info' => (l10n.svInfoTitle, l10n.svInfoSub, false),
-      'portal' => (l10n.svPortalTitle, l10n.svPortalSub, false),
-      'mail' => (l10n.svMailTitle, l10n.svMailSub, false),
-      'calendar' => (l10n.svCalendarTitle, l10n.svCalendarSub, false),
-      'drive' => (l10n.svDriveTitle, l10n.svDriveSub, false),
-      'chat' => (l10n.svChatTitle, l10n.svChatSub, false),
-      'directory' => (l10n.svDirectoryTitle, l10n.svDirectorySub, false),
-      // A live count only above zero (D1 finding 19).
-      'discord' => (
-        'Discord',
-        discord > 0 ? l10n.svDiscordOnline('$discord') : l10n.svDiscordSub,
-        discord > 0,
-      ),
-      'web' => ('multitecua.com', l10n.svWebSub, false),
-      'claude-board' => (l10n.svClaudeBoardTitle, l10n.svClaudeBoardSub, false),
-      'cms' => (l10n.svCmsTitle, l10n.svCmsSub, false),
-      _ => (id, null, false),
-    };
-  }
+  ) => serviceTexts(context, l10n, s, id);
 
   /// Every service this member can see: in-app ones always, the rest only
   /// when the server sent its link (so no dead row), the board only for the
@@ -152,13 +76,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
     ];
   }
 
-  static String _fold(String s) => s
-      .toLowerCase()
-      .replaceAll(RegExp('[áà]'), 'a')
-      .replaceAll(RegExp('[éè]'), 'e')
-      .replaceAll(RegExp('[íì]'), 'i')
-      .replaceAll(RegExp('[óò]'), 'o')
-      .replaceAll(RegExp('[úùü]'), 'u');
+  /// The service's title and subtitle, as the search compares them.
+  String _searchText(AppLocalizations l10n, ServicesState s, String id) {
+    final (title, sub, _) = _texts(l10n, s, id);
+    return foldAccents('$title ${sub ?? ''}');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,14 +94,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
         final now = widget.clock();
         final isBoard = subs.profile?.role.isBoard ?? false;
         final visible = _visible(s, isBoard);
-        final q = _fold(s.query.trim());
+        final q = foldAccents(s.query.trim());
         final items = [
           for (final (spec, link) in visible)
-            if (q.isEmpty ||
-                _fold(
-                  '${_texts(l10n, s, spec.id).$1} '
-                  '${_texts(l10n, s, spec.id).$2 ?? ''}',
-                ).contains(q))
+            if (q.isEmpty || _searchText(l10n, s, spec.id).contains(q))
               (spec, link),
         ];
         // The count is only known once the list is in (R2-7).
@@ -211,7 +129,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   title: 'Cloud',
                   subtitle: l10n.servicesCloudApps(s.apps.length),
                   last: true,
-                  onTap: () => _showApps(context, s),
+                  onTap: () => showCloudApps(context, s),
                 ),
             ],
           );
@@ -238,8 +156,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
             : null;
         final subscriptions = q.isEmpty
             ? (desktop
-                  ? _desktopSubscriptions(context, subs, now)
-                  : _subscriptions(context, subs, now))
+                  ? ServicesDesktopSubscriptions(
+                      subs: subs,
+                      claudeNav: widget.claudeNav,
+                      onFee: widget.onFee,
+                    )
+                  : ServicesSubscriptions(
+                      subs: subs,
+                      claudeNav: widget.claudeNav,
+                      onFee: widget.onFee,
+                    ))
             : const SizedBox.shrink();
         int count(ServiceGroup g) =>
             visible.where((e) => e.$1.group == g).length;
@@ -288,7 +214,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ?community,
             ?board,
           ] else
-            _desktopGrid(
+            ServicesDesktopGrid(
               wide: wide,
               subscriptions: subscriptions,
               multitec: multitec,
@@ -316,7 +242,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Expanded(child: _Head(l10n.svTitle, l10n.svLede)),
+                  Expanded(child: ServicesHead(l10n.svTitle, l10n.svLede)),
                   if (!s.isError) ...[
                     const SizedBox(width: 24),
                     SizedBox(width: 360, child: search),
@@ -326,7 +252,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Head(l10n.svTitle, null),
+                  ServicesHead(l10n.svTitle, null),
                   // Nothing to search or filter in a list that failed.
                   if (!s.isError) ...[search, const SizedBox(height: 4), chips],
                 ],
@@ -364,191 +290,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
     );
   }
 
-  /// Desktop groups (DESKTOP.md §7, mockup 02): three columns from 1440
-  /// (Multitec | Google | Comunidad + Junta), two below (Multitec + Comunidad
-  /// | Google + Junta), 32 under "Tus suscripciones".
-  Widget _desktopGrid({
-    required bool wide,
-    required Widget subscriptions,
-    Widget? multitec,
-    Widget? google,
-    Widget? community,
-    Widget? board,
-  }) {
-    Widget col(List<Widget?> w) {
-      final kids = [for (final x in w) ?x];
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < kids.length; i++) ...[
-            if (i > 0) const SizedBox(height: 24),
-            kids[i],
-          ],
-        ],
-      );
-    }
-
-    final cols = wide
-        ? [
-            col([multitec]),
-            col([google]),
-            col([community, board]),
-          ]
-        : [
-            col([multitec, community]),
-            col([google, board]),
-          ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        subscriptions,
-        const SizedBox(height: 32),
-        MtGrid(spans: wide ? const [4, 4, 4] : const [6, 6], children: cols),
-      ],
-    );
-  }
-
-  /// "Tus suscripciones" on a desktop: the Claude band (8 columns) and the
-  /// fee card (4) in one row.
-  Widget _desktopSubscriptions(
-    BuildContext context,
-    SubscriptionsState subs,
-    DateTime now,
-  ) {
-    final l10n = context.l10n;
-    final c = context.mtColors;
-    final m = subs.membership;
-    final isMember = subs.profile?.role.isMember ?? true;
-    final active =
-        m != null &&
-        m.paidUntil != null &&
-        (m.state == MembershipState.active ||
-            m.state == MembershipState.noAutoRenew ||
-            m.state == MembershipState.expiring);
-    final fee = MtBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.plFeeTitle.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: MtFontSize.sm,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.82,
-                    color: c.accent,
-                  ),
-                ),
-              ),
-              if (active) MtStatusWord(l10n.clStateActive),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            active
-                ? l10n.svFeeSub(MtFormat.date(context, m.paidUntil!))
-                : (isMember ? l10n.plFeeTitle : l10n.svFeeSubNone),
-            style: TextStyle(
-              fontSize: MtFontSize.md,
-              fontWeight: FontWeight.w700,
-              height: 1.3,
-              color: c.text,
-            ),
-          ),
-          const SizedBox(height: 24),
-          // The row shares one height: the button sits on the card's
-          // bottom edge, like the band's (mockup 02).
-          const Spacer(),
-          MtBtn(
-            label: isMember ? l10n.feeActManage : l10n.svFeeSubNone,
-            kind: MtBtnKind.line,
-            onPressed: widget.onFee,
-          ),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MtSectionTitle(l10n.svGroupSubs, top: 0),
-        MtGrid(
-          spans: const [8, 4],
-          // DESKTOP.md §5: this row is equal height (R4-desktop 7).
-          equalHeight: true,
-          children: [
-            ClaudeServiceBand(
-              claude: subs.claude,
-              nav: widget.claudeNav,
-              isMember: isMember,
-              failed: subs.claudeMissing,
-              onRetry: context.read<SubscriptionsCubit>().load,
-            ),
-            fee,
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _subscriptions(
-    BuildContext context,
-    SubscriptionsState subs,
-    DateTime now,
-  ) {
-    final l10n = context.l10n;
-    final m = subs.membership;
-    final isMember = subs.profile?.role.isMember ?? true;
-    final active =
-        m != null &&
-        m.paidUntil != null &&
-        (m.state == MembershipState.active ||
-            m.state == MembershipState.noAutoRenew ||
-            m.state == MembershipState.expiring);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.svGroupSubs.toUpperCase(),
-              style: TextStyle(
-                fontSize: MtFontSize.sm,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.3,
-                color: context.mtColors.text,
-              ),
-            ),
-          ),
-        ),
-        ClaudeServiceBand(
-          claude: subs.claude,
-          nav: widget.claudeNav,
-          isMember: isMember,
-          failed: subs.claudeMissing,
-          onRetry: context.read<SubscriptionsCubit>().load,
-        ),
-        const SizedBox(height: 12),
-        MtBox(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: MtListRow(
-            leading: const MtHexIcon(Icons.euro),
-            title: l10n.plFeeTitle,
-            subtitle: active
-                ? l10n.svFeeSub(MtFormat.date(context, m.paidUntil!))
-                : (isMember ? null : l10n.svFeeSubNone),
-            status: active ? MtStatusWord(l10n.clStateActive) : null,
-            onTap: widget.onFee,
-            last: true,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _row(
     BuildContext context,
     ServicesState s,
@@ -572,96 +313,5 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ? null
           : () => openExternal(context, link.url),
     );
-  }
-}
-
-void _showApps(BuildContext context, ServicesState s) {
-  final l10n = context.l10n;
-  List<Widget> rows(BuildContext ctx) => [
-    if (s.apps.isEmpty) Text(l10n.servicesCloudNone),
-    for (var i = 0; i < s.apps.length; i++)
-      MtListRow(
-        leading: const MtHexIcon(Icons.cloud_outlined),
-        title: s.apps[i].name,
-        trail: MtRowTrail.external,
-        last: i == s.apps.length - 1,
-        onTap: () => openExternal(ctx, s.apps[i].url),
-      ),
-  ];
-  // Phone: the bottom sheet as before; desktop: a centred dialog (DK1-11).
-  showMtSheet<void>(
-    context,
-    width: 560,
-    builder: (ctx) => context.isDesktop
-        ? MtDialogBody(
-            title: l10n.servicesCloudTitle,
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: rows(ctx),
-            ),
-          )
-        : SafeArea(
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              children: [
-                MtSectionTitle(l10n.servicesCloudTitle, top: 0),
-                ...rows(ctx),
-              ],
-            ),
-          ),
-  );
-}
-
-class _Head extends StatelessWidget {
-  const _Head(this.title, this.lede);
-  final String title;
-  final String? lede;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mtColors;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title.toUpperCase(),
-              style: TextStyle(
-                fontSize: MtFontSize.lg,
-                fontWeight: FontWeight.w700,
-                height: 1.15,
-                letterSpacing: 0.5,
-                color: c.text,
-              ),
-            ),
-          ),
-          if (lede != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              lede!,
-              style: TextStyle(fontSize: MtFontSize.sm, color: c.textDim),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// "1.329" in Spanish, "1,329" in English.
-abstract final class MtFormatNumbers {
-  static String grouped(Locale locale, int n) {
-    final sep = locale.languageCode == 'es' ? '.' : ',';
-    final s = n.toString();
-    final b = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) b.write(sep);
-      b.write(s[i]);
-    }
-    return b.toString();
   }
 }

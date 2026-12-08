@@ -1,108 +1,98 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
-import 'package:multitec_app/core/exceptions/error_reporter.dart';
-import 'package:multitec_app/features/auth/data/datasources/firebase_auth_datasource.dart';
-import 'package:multitec_app/features/auth/domain/enums/autentication_status.dart';
 
-class AuthService {
-  AuthService(
-    this._authRemoteDataSource, {
-    Future<void> Function()? onSignedOut,
-    ErrorReporter? reporter,
-  }) : _onSignedOut = onSignedOut,
-       _reporter = reporter ?? ErrorReporter();
+import 'package:multitec_app/core/network/token_source.dart';
+import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
+import 'package:multitec_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:multitec_app/features/auth/domain/repositories/device_data_repository.dart';
 
-  final FirebaseAuthDataSource _authRemoteDataSource;
+/// Who is signed in, for the router and the API client.
+///
+/// Pure Dart: it follows [AuthRepository]'s streams and exposes the status
+/// as a stream; the router adapts it to a `Listenable` in `core/router`.
+///
+/// Each time the session ends, whoever ended it (the member, or the provider
+/// after a revoked or deleted account), [DeviceDataRepository.clear] runs so
+/// no answer kept for one member is served to the next one. Its result never
+/// changes the auth state: the member is signed out either way, and a failed
+/// cleanup is reported by the repository.
+class AuthService implements TokenSource {
+  AuthService(this._repository, {DeviceDataRepository? deviceData})
+    : _deviceData = deviceData;
 
-  /// Runs each time the session ends, whoever ended it (the member, or
-  /// Firebase after a revoked or deleted account).
-  final Future<void> Function()? _onSignedOut;
-  final ErrorReporter _reporter;
+  final AuthRepository _repository;
 
-  final ValueNotifier<AuthenticationStatus> _statusNotifier = ValueNotifier(
-    AuthenticationStatus.unknown,
-  );
+  /// Null in the web build behind IAP: it keeps nothing on the device.
+  final DeviceDataRepository? _deviceData;
+
+  // Sync, so listeners see a change as soon as it happens, as the
+  // `ValueNotifier` this replaces did.
+  final StreamController<AuthenticationStatus> _statusChanges =
+      StreamController<AuthenticationStatus>.broadcast(sync: true);
+  AuthenticationStatus _status = AuthenticationStatus.unknown;
   String? _token;
   StreamSubscription<String?>? _tokenSub;
-  StreamSubscription<dynamic>? _authSub;
+  StreamSubscription<bool>? _authSub;
 
-  // Getters
-  AuthenticationStatus get status => _statusNotifier.value;
+  AuthenticationStatus get status => _status;
+
+  /// Each status change, once (a repeated value is not emitted).
+  Stream<AuthenticationStatus> get statusChanges => _statusChanges.stream;
+
   String? get token => _token;
-  ValueListenable<AuthenticationStatus> get statusListenable => _statusNotifier;
-  bool get isAuthenticated =>
-      _statusNotifier.value == AuthenticationStatus.authenticated;
+  bool get isAuthenticated => _status == AuthenticationStatus.authenticated;
 
   /// A valid ID token for the member API, or null when signed out.
   ///
-  /// Asks Firebase every time: `getIdToken()` hands back the cached token
-  /// while it is valid and refreshes it when it has expired (1 h), so a
-  /// request never leaves with a stale token. [forceRefresh] skips the cache
-  /// (after the server answered 401). Falls back to the last token seen when
-  /// the call itself fails (no network for the refresh).
+  /// Asks the provider every time: it hands back the cached token while it
+  /// is valid and refreshes it when it has expired (1 h), so a request never
+  /// leaves with a stale token. [forceRefresh] skips the cache (after the
+  /// server answered 401). Falls back to the last token seen when the call
+  /// itself fails (no network for the refresh).
+  @override
   Future<String?> freshToken({bool forceRefresh = false}) async {
-    try {
-      final fresh = await _authRemoteDataSource.getIdTokenOnce(
-        forceRefresh: forceRefresh,
-      );
+    final result = await _repository.idToken(forceRefresh: forceRefresh);
+    return result.when((fresh) {
       if (fresh != null) _token = fresh;
       return fresh;
-    } on Object {
-      return forceRefresh ? null : _token;
-    }
+    }, (_) => forceRefresh ? null : _token);
   }
 
-  // Setter to update authentication status reactively
-  set status(AuthenticationStatus value) {
-    _statusNotifier.value = value;
+  void _setStatus(AuthenticationStatus value) {
+    if (value == _status) return;
+    _status = value;
+    _statusChanges.add(value);
   }
 
   Future<void> initialize() async {
-    // Determine initial status using FirebaseAuth
-    final currentUser = _authRemoteDataSource.getCurrentUser();
-    if (currentUser != null) {
-      status = AuthenticationStatus.authenticated;
-    } else {
-      status = AuthenticationStatus.unauthenticated;
-    }
+    _setStatus(
+      _repository.isSignedIn
+          ? AuthenticationStatus.authenticated
+          : AuthenticationStatus.unauthenticated,
+    );
 
-    // Subscribe to auth state changes to keep status updated
+    // Keep the status in step with sign in and sign out.
     await _authSub?.cancel();
-    _authSub = _authRemoteDataSource.authStateChanges().listen((user) {
-      if (user != null) {
-        status = AuthenticationStatus.authenticated;
+    _authSub = _repository.signedInChanges().listen((signedIn) {
+      if (signedIn) {
+        _setStatus(AuthenticationStatus.authenticated);
       } else {
         _token = null;
-        status = AuthenticationStatus.unauthenticated;
-        unawaited(_runSignedOut());
+        _setStatus(AuthenticationStatus.unauthenticated);
+        final deviceData = _deviceData;
+        if (deviceData != null) unawaited(deviceData.clear());
       }
     });
 
-    // Subscribe to ID token changes to maintain a fresh token in memory
+    // Keep the last token in memory.
     await _tokenSub?.cancel();
-    _tokenSub = _authRemoteDataSource.idTokenChanges().listen((freshToken) {
-      _token = freshToken;
+    _tokenSub = _repository.idTokenChanges().listen((fresh) {
+      _token = fresh;
     });
-  }
-
-  /// A cleanup that fails, in any way, must not break the auth state: the
-  /// member is signed out either way. The failure is reported, because what
-  /// the cleanup was to remove may still be on the device.
-  Future<void> _runSignedOut() async {
-    try {
-      await _onSignedOut?.call();
-    } on Object catch (error, stackTrace) {
-      _reporter.report(
-        error,
-        stackTrace: stackTrace,
-        hint: 'AuthService: cleanup after the session ended',
-      );
-    }
   }
 
   void dispose() {
     _tokenSub?.cancel();
     _authSub?.cancel();
-    _statusNotifier.dispose();
+    _statusChanges.close();
   }
 }

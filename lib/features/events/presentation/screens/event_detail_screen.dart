@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/features/events/presentation/cubits/agenda_cubit.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_state.dart';
 import 'package:multitec_app/features/events/presentation/widgets/agenda_desktop.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_actions.dart';
 import 'package:multitec_app/features/events/presentation/widgets/event_ui.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// One event: photo, when and where, RSVP, add to calendar.
 class EventDetailScreen extends StatefulWidget {

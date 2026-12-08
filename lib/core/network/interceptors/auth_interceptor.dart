@@ -1,12 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:multitec_app/core/network/token_source.dart';
 import 'package:multitec_app/core/network/utils/cache/cache.dart';
-
-/// Hands out the current ID token, or null while signed out. [forceRefresh]
-/// skips any cached token (the server said the last one was not valid).
-///
-/// A function instead of the auth service keeps the network layer free of
-/// the auth feature.
-typedef AuthTokenProvider = Future<String?> Function({bool forceRefresh});
 
 /// Adds `Authorization: Bearer <Firebase ID token>` to every member API call
 /// of the Android and iOS apps (never used behind IAP on the web).
@@ -18,10 +12,10 @@ typedef AuthTokenProvider = Future<String?> Function({bool forceRefresh});
 /// network), marked so that no kept answer replaces it: the server has not
 /// accepted this session yet. The token is never logged.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._freshToken, {Dio? retryClient})
+  AuthInterceptor(this._tokens, {Dio? retryClient})
     : _retryClient = retryClient;
 
-  final AuthTokenProvider _freshToken;
+  final TokenSource _tokens;
   final Dio? _retryClient;
 
   static const _retried = 'mt_auth_retried';
@@ -31,7 +25,7 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await _freshToken();
+    final token = await _tokens.freshToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
@@ -47,7 +41,7 @@ class AuthInterceptor extends Interceptor {
     if (err.response?.statusCode != 401 || request.extra[_retried] == true) {
       return handler.next(err);
     }
-    final token = await _freshToken(forceRefresh: true);
+    final token = await _tokens.freshToken(forceRefresh: true);
     if (token == null || token.isEmpty) return handler.next(err);
 
     request

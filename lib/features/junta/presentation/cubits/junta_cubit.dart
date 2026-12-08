@@ -2,69 +2,46 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/safe_cubit.dart';
-import 'package:multitec_app/features/junta/domain/entities/junta_summary.dart';
-import 'package:multitec_app/features/junta/domain/entities/pending_approval.dart';
-import 'package:multitec_app/features/junta/domain/repositories/junta_repository.dart';
+import 'package:multitec_app/features/junta/domain/usecases/decide_approval_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_junta_summary_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_pending_approvals_usecase.dart';
+import 'package:multitec_app/features/junta/domain/usecases/get_service_health_usecase.dart';
+import 'package:multitec_app/features/junta/presentation/cubits/junta_state.dart';
 import 'package:multitec_app/features/links/domain/entities/quick_link.dart';
-import 'package:multitec_app/features/links/domain/repositories/links_repository.dart';
+import 'package:multitec_app/features/links/domain/usecases/get_links_usecase.dart';
 
-class JuntaState {
-  const JuntaState({
-    this.status = RequestStatus.initial,
-    this.summary,
-    this.approvals = const [],
-    this.health = const [],
-    this.links = const [],
-    this.lastUpdated,
-    this.failure,
-  });
-
-  final RequestStatus status;
-  final JuntaSummary? summary;
-  final List<PendingApproval> approvals;
-  final List<ServiceHealth> health;
-  final List<QuickLink> links;
-  final DateTime? lastUpdated;
-  final Failure? failure;
-
-  bool get hasData => summary != null;
-  bool get isError => !hasData && status.isFailure;
-
-  JuntaState copyWith({
-    RequestStatus? status,
-    JuntaSummary? summary,
-    List<PendingApproval>? approvals,
-    List<ServiceHealth>? health,
-    List<QuickLink>? links,
-    DateTime? lastUpdated,
-    Object? failure = _keep,
-  }) => JuntaState(
-    status: status ?? this.status,
-    summary: summary ?? this.summary,
-    approvals: approvals ?? this.approvals,
-    health: health ?? this.health,
-    links: links ?? this.links,
-    lastUpdated: lastUpdated ?? this.lastUpdated,
-    failure: identical(failure, _keep) ? this.failure : failure as Failure?,
-  );
-}
-
-const Object _keep = Object();
-
+/// The board tab: aggregates, pending applications, house services and the
+/// board's links. Each part that arrives is kept even when another fails.
 class JuntaCubit extends SafeCubit<JuntaState> {
-  JuntaCubit(this._repo, this._links, this._clock) : super(const JuntaState());
+  JuntaCubit({
+    required GetJuntaSummaryUseCase getSummary,
+    required GetPendingApprovalsUseCase getApprovals,
+    required GetServiceHealthUseCase getHealth,
+    required GetLinksUseCase getLinks,
+    required DecideApprovalUseCase decide,
+    required Clock clock,
+  }) : _getSummary = getSummary,
+       _getApprovals = getApprovals,
+       _getHealth = getHealth,
+       _getLinks = getLinks,
+       _decide = decide,
+       _clock = clock,
+       super(const JuntaState());
 
-  final JuntaRepository _repo;
-  final LinksRepository _links;
+  final GetJuntaSummaryUseCase _getSummary;
+  final GetPendingApprovalsUseCase _getApprovals;
+  final GetServiceHealthUseCase _getHealth;
+  final GetLinksUseCase _getLinks;
+  final DecideApprovalUseCase _decide;
   final Clock _clock;
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final (summary, approvals, health, links) = await (
-      _repo.getSummary(),
-      _repo.getPendingApprovals(),
-      _repo.getServiceHealth(),
-      _links.getLinks(),
+      _getSummary(),
+      _getApprovals(),
+      _getHealth(),
+      _getLinks(category: QuickLinkCategory.board),
     ).wait;
     var next = state;
     Failure? failure;
@@ -74,12 +51,7 @@ class JuntaCubit extends SafeCubit<JuntaState> {
       (f) => failure ??= f,
     );
     health.when((v) => next = next.copyWith(health: v), (f) => failure ??= f);
-    links.when(
-      (v) => next = next.copyWith(
-        links: v.where((l) => l.category == QuickLinkCategory.board).toList(),
-      ),
-      (f) => failure ??= f,
-    );
+    links.when((v) => next = next.copyWith(links: v), (f) => failure ??= f);
     emit(
       failure == null
           ? next.copyWith(
@@ -92,7 +64,7 @@ class JuntaCubit extends SafeCubit<JuntaState> {
   }
 
   Future<void> decide(String id, {required bool approve}) async {
-    final r = await _repo.decide(id, approve: approve);
+    final r = await _decide(id, approve: approve);
     await r.when((_) => load(), (f) async => emit(state.copyWith(failure: f)));
   }
 }

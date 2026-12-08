@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 
 /// Mockup 05: where the card goes. One idea: Stripe opens in the browser.
 class PaymentsScreen extends StatelessWidget {
@@ -12,7 +13,7 @@ class PaymentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final open = onOpenPortal ?? openBillingPortal;
+    final open = onOpenPortal ?? _openBillingPortal;
     return MtScreen(
       title: l10n.payTitle,
       bottom: SizedBox(
@@ -37,3 +38,7 @@ class PaymentsScreen extends StatelessWidget {
     );
   }
 }
+
+/// Card and invoices live in the Stripe billing portal; the route opens it.
+Future<void> _openBillingPortal(BuildContext context) =>
+    context.read<MembershipActionsCubit>().openBillingPortal();

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/membership_actions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscriptions_scaffold.dart';
 
 /// Mockup 07: a visitor joins. Price, three steps, refund box, perks.
@@ -165,7 +166,7 @@ class JoinScreen extends StatelessWidget {
         return MtBottomButtons(
           buttons: [
             FilledButton(
-              onPressed: () => (onPay ?? startJoin)(context),
+              onPressed: () => (onPay ?? _startJoin)(context),
               child: Text(
                 l10n.joinPay(
                   MtFormat.moneyShort(context, m.amountCents, m.currency),
@@ -184,3 +185,7 @@ class JoinScreen extends StatelessWidget {
     );
   }
 }
+
+/// Asks for the checkout page of a visitor; the route opens it.
+Future<void> _startJoin(BuildContext context) =>
+    context.read<MembershipActionsCubit>().join();

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_brand.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
-import 'package:multitec_app/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:multitec_app/features/auth/presentation/cubits/sign_in_cubit.dart';
 import 'package:multitec_app/features/auth/presentation/widgets/privacy_policy_text.dart';
 import 'package:multitec_app/features/auth/presentation/widgets/sign_in_form.dart';
@@ -14,7 +12,8 @@ import 'package:multitec_app/features/auth/presentation/widgets/sign_in_form.dar
 /// The Android and iOS apps' front door (the web build is signed in by IAP
 /// and never shows it). One way in: Google, with the @multitecua.com account.
 /// The server checks the domain again on every call; this screen only says
-/// it clearly and explains a refused account in place.
+/// it clearly and explains a refused account in place. Needs a [SignInCubit]
+/// above it (the route provides one).
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
 
@@ -22,10 +21,7 @@ class SignInScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.mtColors.ink,
-      body: BlocProvider(
-        create: (_) => SignInCubit(locator<SignInWithGoogleUseCase>()),
-        child: const SafeArea(child: _Body()),
-      ),
+      body: const SafeArea(child: _Body()),
     );
   }
 }

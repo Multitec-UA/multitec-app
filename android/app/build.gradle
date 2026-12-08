@@ -25,20 +25,6 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
-// Flutter hands --dart-define / --dart-define-from-file values to Gradle as a
-// comma separated list of base64 encoded KEY=VALUE pairs. The Maps key is read
-// here, so it never reaches Dart code.
-def dartDefines = [:]
-if (project.hasProperty('dart-defines')) {
-    project.property('dart-defines').split(',').each { entry ->
-        def pair = new String(entry.decodeBase64(), 'UTF-8').split('=', 2)
-        if (pair.length == 2) {
-            dartDefines[pair[0]] = pair[1]
-        }
-    }
-}
-def mapsApiKey = dartDefines['MAPS_API_KEY_ANDROID'] ?: ''
-
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
 if (keystorePropertiesFile.exists()) {
@@ -71,7 +57,6 @@ android {
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
-        manifestPlaceholders += [MAPS_API_KEY: mapsApiKey]
     }
 
     // Release signing, first match wins:
@@ -145,20 +130,4 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.20"
-}
-
-// No screen draws a map yet, so a build without the key only warns (the Cloud
-// Build of the Android app passes no dart-defines). When the map feature lands,
-// turn this into a GradleException: a missing key would ship a blank map. The
-// check runs at task time so that IDE syncs, which pass no dart-defines, work.
-tasks.configureEach { task ->
-    if (task.name.startsWith('process') && task.name.endsWith('MainManifest')) {
-        task.doFirst {
-            if (!mapsApiKey) {
-                logger.warn(
-                    'MAPS_API_KEY_ANDROID is missing: Google Maps will not load. Add it to ' +
-                    'environment/<flavor>_key.json and build with --dart-define-from-file.')
-            }
-        }
-    }
 }

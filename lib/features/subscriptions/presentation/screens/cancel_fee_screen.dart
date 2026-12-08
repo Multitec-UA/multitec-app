@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
@@ -10,19 +11,7 @@ import 'package:multitec_app/features/subscriptions/domain/entities/cancellation
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/cancellation_state.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/in_stripe_done.dart';
-
-String benefitLabel(BuildContext context, MembershipBenefit b) {
-  final l = context.l10n;
-  return switch (b) {
-    MembershipBenefit.memberAccess => l.subBenefitMemberAccess,
-    MembershipBenefit.workspaceAccount => l.subBenefitWorkspace,
-    MembershipBenefit.driveFiles => l.subBenefitDrive,
-    MembershipBenefit.events => l.subBenefitEvents,
-    MembershipBenefit.claudeSeat => l.subBenefitClaudeSeat,
-  };
-}
 
 /// Mockups 06, 06b, 06c: cancel the fee in two steps, then the result.
 class CancelFeeScreen extends StatefulWidget {
@@ -48,7 +37,6 @@ class CancelFeeScreen extends StatefulWidget {
 
 class _CancelFeeScreenState extends State<CancelFeeScreen> {
   late int _step = widget.initialStep;
-  int? _reason;
 
   @override
   Widget build(BuildContext context) {
@@ -213,13 +201,12 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
               for (var i = 0; i < reasons.length; i++) ...[
                 _ReasonTile(
                   label: reasons[i],
-                  selected: _reason == i,
-                  onTap: () {
-                    setState(() => _reason = _reason == i ? null : i);
-                    context.read<CancellationCubit>().reason = _reason == null
+                  selected: s.reason == CancelReason.values[i],
+                  onTap: () => context.read<CancellationCubit>().setReason(
+                    s.reason == CancelReason.values[i]
                         ? null
-                        : CancelReason.values[_reason!];
-                  },
+                        : CancelReason.values[i],
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],

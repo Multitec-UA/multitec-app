@@ -1,12 +1,18 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/exceptions/failure_mapper.dart';
+
+import '../../helpers/not_member_api.dart';
+import '../../helpers/pump_mt.dart';
 
 void main() {
   group('FailureMapper', () {
@@ -91,13 +97,18 @@ void main() {
     });
 
     group('FirebaseAuthException mapping', () {
-      test('maps email-already-in-use to EmailAlreadyInUseFailure', () {
-        final exception = FirebaseAuthException(code: 'email-already-in-use');
+      test('password-account codes are generic Firebase failures', () {
+        // Google sign-in never produces them: no failure type of their own.
+        for (final code in [
+          'email-already-in-use',
+          'weak-password',
+          'wrong-password',
+        ]) {
+          final result = mapper.map(FirebaseAuthException(code: code));
 
-        final result = mapper.map(exception);
-
-        expect(result, isA<EmailAlreadyInUseFailure>());
-        expect(result.code, 'email_already_in_use');
+          expect(result, isA<GenericFailure>());
+          expect(result.code, 'firebase_auth_error_$code');
+        }
       });
 
       test('maps invalid credentials to InvalidCredentialsFailure', () {
@@ -112,15 +123,6 @@ void main() {
         }
       });
 
-      test('maps weak-password to WeakPasswordFailure', () {
-        final exception = FirebaseAuthException(code: 'weak-password');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<WeakPasswordFailure>());
-        expect(result.code, 'weak_password');
-      });
-
       test('maps user-not-found to UserNotFoundFailure', () {
         final exception = FirebaseAuthException(code: 'user-not-found');
 
@@ -128,15 +130,6 @@ void main() {
 
         expect(result, isA<UserNotFoundFailure>());
         expect(result.code, 'user_not_found');
-      });
-
-      test('maps wrong-password to WrongPasswordFailure', () {
-        final exception = FirebaseAuthException(code: 'wrong-password');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<WrongPasswordFailure>());
-        expect(result.code, 'wrong_password');
       });
     });
 
@@ -161,22 +154,14 @@ void main() {
     });
 
     group('PlatformException mapping', () {
-      test('maps permission denied to PermissionFailure', () {
-        final exception = PlatformException(code: 'PERMISSION_DENIED');
+      test('maps a platform error to UnknownFailure', () {
+        // The app asks for no permission or location: no type for them.
+        for (final code in ['PERMISSION_DENIED', 'LOCATION_UNAVAILABLE']) {
+          final result = mapper.map(PlatformException(code: code));
 
-        final result = mapper.map(exception);
-
-        expect(result, isA<PermissionFailure>());
-        expect(result.code, 'permission_denied');
-      });
-
-      test('maps location error to LocationFailure', () {
-        final exception = PlatformException(code: 'LOCATION_UNAVAILABLE');
-
-        final result = mapper.map(exception);
-
-        expect(result, isA<LocationFailure>());
-        expect(result.code, 'location_unavailable');
+          expect(result, isA<UnknownFailure>());
+          expect(result.code, 'unknown');
+        }
       });
     });
 
@@ -209,6 +194,50 @@ void main() {
         expect(result, isA<UnknownFailure>());
         expect(result.code, 'unknown');
       });
+    });
+  });
+
+  // Other personal paths (events, links...) keep their error card; it says
+  // what is going on instead of "Prohibido".
+  testWidgets('the error card explains not_member', (tester) async {
+    final failure = const FailureMapper().map(refused('/v1/events'));
+    expect(failure, isA<GenericFailure>());
+    expect(failure.code, 'http_403:not_member');
+    late String es;
+    late String en;
+    Widget probe(void Function(String) out, [Failure? f]) => Builder(
+      builder: (context) {
+        out((f ?? failure).toLocalizedMessage(context));
+        return const SizedBox();
+      },
+    );
+    await tester.pumpMt(probe((s) => es = s));
+    await tester.pumpMt(probe((s) => en = s), locale: const Locale('en'));
+    expect(es, startsWith('Tu cuenta todavía no figura como socia'));
+    expect(en, startsWith("Your account is not on Multitec's member list"));
+    final other = const FailureMapper().map(
+      refused('/v1/events', code: 'forbidden'),
+    );
+    late String plain;
+    await tester.pumpMt(probe((s) => plain = s, other));
+    expect(plain, 'Prohibido.');
+  });
+
+  group('server error codes', () {
+    test('ride after the status', () {
+      final f = const FailureMapper().map(
+        DioException(
+          type: DioExceptionType.badResponse,
+          requestOptions: RequestOptions(path: '/v1/membership/renew'),
+          response: Response<dynamic>(
+            statusCode: 409,
+            data: {'code': 'resume_instead'},
+            requestOptions: RequestOptions(path: '/v1/membership/renew'),
+          ),
+        ),
+      );
+      expect(f, isA<GenericFailure>());
+      expect(f.code, 'http_409:resume_instead');
     });
   });
 }

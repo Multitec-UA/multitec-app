@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 
@@ -15,7 +16,7 @@ void main() {
     const tLocaleEs = Locale('es');
 
     setUpAll(() {
-      registerFallbackValue(const Locale('en'));
+      registerFallbackValue(const LanguagePreference('en'));
     });
 
     setUp(() {
@@ -37,14 +38,14 @@ void main() {
         'emits saved locale when repository returns a locale',
         build: () {
           when(
-            () => settingsRepository.getLocale(),
-          ).thenAnswer((_) async => tLocaleEn);
+            () => settingsRepository.getLanguage(),
+          ).thenAnswer((_) async => const LanguagePreference('en'));
           return createCubit();
         },
         act: (cubit) => cubit.init(),
         expect: () => [tLocaleEn],
         verify: (_) {
-          verify(() => settingsRepository.getLocale()).called(1);
+          verify(() => settingsRepository.getLanguage()).called(1);
         },
       );
 
@@ -52,14 +53,14 @@ void main() {
         'emits null when repository returns null',
         build: () {
           when(
-            () => settingsRepository.getLocale(),
+            () => settingsRepository.getLanguage(),
           ).thenAnswer((_) async => null);
           return createCubit();
         },
         act: (cubit) => cubit.init(),
         expect: () => [null],
         verify: (_) {
-          verify(() => settingsRepository.getLocale()).called(1);
+          verify(() => settingsRepository.getLanguage()).called(1);
         },
       );
     });
@@ -69,14 +70,17 @@ void main() {
         'emits new locale and saves to repository',
         build: () {
           when(
-            () => settingsRepository.saveLocale(any()),
+            () => settingsRepository.saveLanguage(any()),
           ).thenAnswer((_) async => {});
           return createCubit();
         },
         act: (cubit) => cubit.setLocale(tLocaleEs),
         expect: () => [tLocaleEs],
         verify: (_) {
-          verify(() => settingsRepository.saveLocale(tLocaleEs)).called(1);
+          verify(
+            () =>
+                settingsRepository.saveLanguage(const LanguagePreference('es')),
+          ).called(1);
         },
       );
     });

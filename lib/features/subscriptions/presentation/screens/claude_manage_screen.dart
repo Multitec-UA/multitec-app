@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:multitec_app/core/config/server_features.dart';
-import 'package:multitec_app/core/di/service_locator.dart';
-import 'package:multitec_app/core/exceptions/failure_localization.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -10,12 +8,16 @@ import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 import 'package:multitec_app/core/utils/mt_format.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
-import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
+import 'package:multitec_app/features/subscriptions/presentation/cubits/claude_accounts_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_actions.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_band_surface.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_seat_rows.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_tier_option.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_words.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_band.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/claude_parts.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/external_launcher.dart';
 
 /// Manage every Claude account (mockups 07 and 07b): one card per account
 /// with its espacio, day and its own actions. Nothing here depends on data
@@ -25,7 +27,6 @@ class ClaudeManageScreen extends StatefulWidget {
     required this.onAdd,
     required this.onChoose,
     this.onJoin,
-    this.repository,
     super.key,
   });
 
@@ -34,35 +35,17 @@ class ClaudeManageScreen extends StatefulWidget {
 
   /// "Únete a Multitec" for a visitor (R3-2).
   final VoidCallback? onJoin;
-  final SubscriptionsRepository? repository;
 
   @override
   State<ClaudeManageScreen> createState() => _ClaudeManageScreenState();
 }
 
 class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
-  /// The account whose action is running; its buttons are off meanwhile.
-  String? _busy;
-
-  SubscriptionsRepository get _repo =>
-      widget.repository ?? locator<SubscriptionsRepository>();
-
   @override
   void initState() {
     super.initState();
     final cubit = context.read<SubscriptionsCubit>();
     if (cubit.state.status.isInitial) cubit.load();
-  }
-
-  Future<void> _portal(ClaudeAccount a) async {
-    setState(() => _busy = a.id);
-    final r = await _repo.claudeAccountPortal(a.id);
-    if (!mounted) return;
-    setState(() => _busy = null);
-    r.when(
-      (uri) => openExternal(context, uri),
-      (f) => _error(f.toLocalizedMessage(context)),
-    );
   }
 
   Future<void> _cancel(ClaudeAccount a) async {
@@ -105,44 +88,8 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
             ),
           );
     if (ok != true || !mounted) return;
-    setState(() => _busy = a.id);
-    final r = await _repo.cancelClaudeAccount(a.id);
-    if (!mounted) return;
-    setState(() => _busy = null);
-    r.when((redirect) async {
-      if (redirect != null) {
-        await openExternal(context, redirect);
-      } else {
-        _info(
-          until == null
-              ? l10n.clCancelledSnackNoDate
-              : l10n.clCancelledSnack(MtFormat.date(context, until)),
-        );
-      }
-      if (mounted) await context.read<SubscriptionsCubit>().load();
-    }, (f) => _error(f.toLocalizedMessage(context)));
+    await context.read<ClaudeAccountsCubit>().cancel(a.id);
   }
-
-  Future<void> _resume(ClaudeAccount a) async {
-    final l10n = context.l10n;
-    setState(() => _busy = a.id);
-    final r = await _repo.resumeClaudeAccount(a.id);
-    if (!mounted) return;
-    setState(() => _busy = null);
-    r.when((redirect) async {
-      if (redirect != null) {
-        await openExternal(context, redirect);
-      } else {
-        _info(l10n.clResumedSnack);
-      }
-      if (mounted) await context.read<SubscriptionsCubit>().load();
-    }, (f) => _error(f.toLocalizedMessage(context)));
-  }
-
-  void _info(String m) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-
-  void _error(String m) => _info(m);
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +139,12 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
 
   List<Widget> _accounts(BuildContext context, ClaudeAccounts c) {
     final l10n = context.l10n;
+    final actions = context.read<ClaudeAccountsCubit>();
+    // While any account action runs, every account waits: the cubit runs one
+    // action at a time.
+    final busy = context.select(
+      (ClaudeAccountsCubit cubit) => cubit.state.status.isLoading,
+    );
     final one = c.count == 1;
     final summary = claudeSummary(context, c);
     final note = [
@@ -232,10 +185,10 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
             for (final a in c.accounts)
               _AccountCard(
                 account: a,
-                busy: _busy == a.id,
-                onPortal: () => _portal(a),
+                busy: busy,
+                onPortal: () => actions.openPortal(a.id),
                 onCancel: () => _cancel(a),
-                onResume: () => _resume(a),
+                onResume: () => actions.resume(a.id),
               ),
           ],
         ),
@@ -244,17 +197,17 @@ class _ClaudeManageScreenState extends State<ClaudeManageScreen> {
         for (final a in c.accounts) ...[
           _AccountCard(
             account: a,
-            busy: _busy == a.id,
-            onPortal: () => _portal(a),
+            busy: busy,
+            onPortal: () => actions.openPortal(a.id),
             onCancel: () => _cancel(a),
-            onResume: () => _resume(a),
+            onResume: () => actions.resume(a.id),
           ),
           const SizedBox(height: 12),
         ],
       _AddCard(
         claude: c,
         blockedNote: addNote,
-        onAdd: c.canAdd && serverAllows(ServerFeature.seatRequest)
+        onAdd: c.canAdd && context.serverAllows(ServerFeature.seatRequest)
             ? widget.onAdd
             : null,
       ),
@@ -341,9 +294,9 @@ class _AccountCard extends StatelessWidget {
           wordValue: true,
         ),
     ];
-    final portalOk = serverAllows(ServerFeature.seatPortal);
-    final cancelOk = serverAllows(ServerFeature.seatCancel);
-    final resumeOk = serverAllows(ServerFeature.seatResume);
+    final portalOk = context.serverAllows(ServerFeature.seatPortal);
+    final cancelOk = context.serverAllows(ServerFeature.seatCancel);
+    final resumeOk = context.serverAllows(ServerFeature.seatResume);
     return MtBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

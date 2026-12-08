@@ -1,71 +1,29 @@
-import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/core/utils/safe_cubit.dart';
 import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
-import 'package:multitec_app/features/events/domain/repositories/events_repository.dart';
-
-class AgendaState {
-  const AgendaState({
-    this.status = RequestStatus.initial,
-    this.events = const [],
-    this.filter,
-    this.lastUpdated,
-    this.failure,
-    this.busyId,
-  });
-
-  final RequestStatus status;
-  final List<MtEvent> events;
-
-  /// Null shows every category.
-  final EventCategory? filter;
-  final DateTime? lastUpdated;
-  final Failure? failure;
-
-  /// Event whose RSVP is being saved.
-  final String? busyId;
-
-  List<MtEvent> get visible => filter == null
-      ? events
-      : events.where((e) => e.category == filter).toList();
-
-  bool get hasData => lastUpdated != null;
-  bool get isLoading => status.isLoading && !hasData;
-  bool get isError => status.isFailure && !hasData;
-  bool get isStale => status.isFailure && hasData;
-
-  MtEvent? byId(String id) => events.where((e) => e.id == id).firstOrNull;
-
-  AgendaState copyWith({
-    RequestStatus? status,
-    List<MtEvent>? events,
-    Object? filter = _keep,
-    DateTime? lastUpdated,
-    Object? failure = _keep,
-    Object? busyId = _keep,
-  }) => AgendaState(
-    status: status ?? this.status,
-    events: events ?? this.events,
-    filter: identical(filter, _keep) ? this.filter : filter as EventCategory?,
-    lastUpdated: lastUpdated ?? this.lastUpdated,
-    failure: identical(failure, _keep) ? this.failure : failure as Failure?,
-    busyId: identical(busyId, _keep) ? this.busyId : busyId as String?,
-  );
-}
-
-const Object _keep = Object();
+import 'package:multitec_app/features/events/domain/usecases/get_events_usecase.dart';
+import 'package:multitec_app/features/events/domain/usecases/set_attending_usecase.dart';
+import 'package:multitec_app/features/events/presentation/cubits/agenda_state.dart';
 
 /// Events of the Agenda tab: filter, RSVP, last good data kept on failure.
 class AgendaCubit extends SafeCubit<AgendaState> {
-  AgendaCubit(this._repo, this._clock) : super(const AgendaState());
+  AgendaCubit({
+    required GetEventsUseCase getEvents,
+    required SetAttendingUseCase setAttending,
+    required Clock clock,
+  }) : _getEvents = getEvents,
+       _setAttending = setAttending,
+       _clock = clock,
+       super(const AgendaState());
 
-  final EventsRepository _repo;
+  final GetEventsUseCase _getEvents;
+  final SetAttendingUseCase _setAttending;
   final Clock _clock;
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
-    final result = await _repo.getEvents();
+    final result = await _getEvents();
     result.when(
       (list) => emit(
         state.copyWith(
@@ -86,7 +44,7 @@ class AgendaCubit extends SafeCubit<AgendaState> {
     final event = state.byId(id);
     if (event == null || state.busyId != null) return;
     emit(state.copyWith(busyId: id));
-    final result = await _repo.setAttending(id, attending: !event.attending);
+    final result = await _setAttending(id, attending: !event.attending);
     result.when(
       (updated) => emit(
         state.copyWith(

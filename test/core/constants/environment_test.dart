@@ -58,4 +58,9 @@ void main() {
       expect(Environment.apiBaseUrl, Environment.nativeApiBaseUrl);
     });
   });
+
+  test('the demo switch only exists in demo mode', () {
+    // Tests run without --dart-define=MT_DEMO, so release behaviour applies.
+    expect(const bool.fromEnvironment('MT_DEMO'), isFalse);
+  });
 }

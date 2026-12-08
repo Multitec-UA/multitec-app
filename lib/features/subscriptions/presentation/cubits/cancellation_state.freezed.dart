@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CancellationState {
 
- CancellationPhase get phase; CancellationPreview? get preview; Uri? get portalUrl; Failure? get failure;
+ CancellationPhase get phase; CancellationPreview? get preview; Uri? get portalUrl; Failure? get failure;/// Optional reason, sent with the cancellation and stored without a name.
+ CancelReason? get reason;
 /// Create a copy of CancellationState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $CancellationStateCopyWith<CancellationState> get copyWith => _$CancellationStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure);
+int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure,reason);
 
 @override
 String toString() {
-  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure)';
+  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure, reason: $reason)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $CancellationStateCopyWith<$Res>  {
   factory $CancellationStateCopyWith(CancellationState value, $Res Function(CancellationState) _then) = _$CancellationStateCopyWithImpl;
 @useResult
 $Res call({
- CancellationPhase phase, CancellationPreview? preview, Uri? portalUrl, Failure? failure
+ CancellationPhase phase, CancellationPreview? preview, Uri? portalUrl, Failure? failure, CancelReason? reason
 });
 
 
@@ -62,13 +63,14 @@ class _$CancellationStateCopyWithImpl<$Res>
 
 /// Create a copy of CancellationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? preview = freezed,Object? portalUrl = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? preview = freezed,Object? portalUrl = freezed,Object? failure = freezed,Object? reason = freezed,}) {
   return _then(_self.copyWith(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CancellationPhase,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as CancellationPreview?,portalUrl: freezed == portalUrl ? _self.portalUrl : portalUrl // ignore: cast_nullable_to_non_nullable
 as Uri?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as CancelReason?,
   ));
 }
 /// Create a copy of CancellationState
@@ -165,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure,  CancelReason? reason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CancellationState() when $default != null:
-return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
+return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure,_that.reason);case _:
   return orElse();
 
 }
@@ -186,10 +188,10 @@ return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure,  CancelReason? reason)  $default,) {final _that = this;
 switch (_that) {
 case _CancellationState():
-return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
+return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure,_that.reason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +208,10 @@ return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CancellationPhase phase,  CancellationPreview? preview,  Uri? portalUrl,  Failure? failure,  CancelReason? reason)?  $default,) {final _that = this;
 switch (_that) {
 case _CancellationState() when $default != null:
-return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
+return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure,_that.reason);case _:
   return null;
 
 }
@@ -221,13 +223,15 @@ return $default(_that.phase,_that.preview,_that.portalUrl,_that.failure);case _:
 
 
 class _CancellationState implements CancellationState {
-  const _CancellationState({this.phase = CancellationPhase.initial, this.preview, this.portalUrl, this.failure});
+  const _CancellationState({this.phase = CancellationPhase.initial, this.preview, this.portalUrl, this.failure, this.reason});
   
 
 @override@JsonKey() final  CancellationPhase phase;
 @override final  CancellationPreview? preview;
 @override final  Uri? portalUrl;
 @override final  Failure? failure;
+/// Optional reason, sent with the cancellation and stored without a name.
+@override final  CancelReason? reason;
 
 /// Create a copy of CancellationState
 /// with the given fields replaced by the non-null parameter values.
@@ -239,16 +243,16 @@ _$CancellationStateCopyWith<_CancellationState> get copyWith => __$CancellationS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure);
+int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure,reason);
 
 @override
 String toString() {
-  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure)';
+  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure, reason: $reason)';
 }
 
 
@@ -259,7 +263,7 @@ abstract mixin class _$CancellationStateCopyWith<$Res> implements $CancellationS
   factory _$CancellationStateCopyWith(_CancellationState value, $Res Function(_CancellationState) _then) = __$CancellationStateCopyWithImpl;
 @override @useResult
 $Res call({
- CancellationPhase phase, CancellationPreview? preview, Uri? portalUrl, Failure? failure
+ CancellationPhase phase, CancellationPreview? preview, Uri? portalUrl, Failure? failure, CancelReason? reason
 });
 
 
@@ -276,13 +280,14 @@ class __$CancellationStateCopyWithImpl<$Res>
 
 /// Create a copy of CancellationState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? preview = freezed,Object? portalUrl = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? preview = freezed,Object? portalUrl = freezed,Object? failure = freezed,Object? reason = freezed,}) {
   return _then(_CancellationState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CancellationPhase,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as CancellationPreview?,portalUrl: freezed == portalUrl ? _self.portalUrl : portalUrl // ignore: cast_nullable_to_non_nullable
 as Uri?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as CancelReason?,
   ));
 }
 
