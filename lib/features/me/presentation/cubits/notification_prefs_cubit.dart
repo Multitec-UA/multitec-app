@@ -43,7 +43,10 @@ class NotificationPrefsCubit extends SafeCubit<NotificationPrefsState> {
     emit(state.copyWith(prefs: next, saveFailure: null));
     final r = await _savePrefs(next);
     if (r.tryGetError() case final f?) {
-      emit(state.copyWith(prefs: before, saveFailure: f));
+      // A newer change already replaced this one (and saves all three), so
+      // only put the switch back when nothing changed meanwhile.
+      final current = state.prefs == next ? before : state.prefs;
+      emit(state.copyWith(prefs: current, saveFailure: f));
     }
   }
 }

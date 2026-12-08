@@ -85,6 +85,34 @@ void main() {
   );
 
   blocTest<NotificationPrefsCubit, NotificationPrefsState>(
+    'a failed save does not undo a newer change made meanwhile',
+    build: build,
+    setUp: () {
+      var calls = 0;
+      when(() => save(any())).thenAnswer((_) async {
+        calls++;
+        if (calls == 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          return const Error(failure);
+        }
+        return const Success(unit);
+      });
+    },
+    act: (c) async {
+      final first = c.set(charges: false);
+      await c.set(claude: true);
+      await first;
+    },
+    verify: (c) {
+      expect(
+        c.state.prefs,
+        const NotificationPrefs(charges: false, claude: true),
+      );
+      expect(c.state.saveFailure, failure);
+    },
+  );
+
+  blocTest<NotificationPrefsCubit, NotificationPrefsState>(
     'a second failed save is recorded again',
     build: build,
     setUp: () =>
