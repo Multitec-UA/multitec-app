@@ -72,7 +72,7 @@ jobs:
           echo "Built: $app"
           ditto -c -k --sequesterRsrc --keepParent "$app" build/ios/multitec-ios-production-unsigned.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: multitec-ios-production-unsigned-app
           path: build/ios/multitec-ios-production-unsigned.zip
