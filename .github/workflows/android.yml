@@ -102,13 +102,13 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: multitec-android-production-apk-${{ steps.keystore.outputs.signing }}-signed
           path: build/app/outputs/flutter-apk/app-production-release.apk
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: multitec-android-production-aab-${{ steps.keystore.outputs.signing }}-signed
           path: build/app/outputs/bundle/productionRelease/app-production-release.aab
