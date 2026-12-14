@@ -43,6 +43,15 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
             children: [
               if (state.status.isInitial || state.status.isLoading)
                 const MtSkeleton(height: 120, radius: 8)
+              // A failed load is not a missing notice.
+              else if (state.status.isFailure)
+                MtEmptyState(
+                  title: l10n.errorCardTitle,
+                  body: l10n.errorCardBody,
+                  icon: Icons.cloud_off_rounded,
+                  actionLabel: l10n.retry,
+                  onAction: context.read<AnnouncementsCubit>().load,
+                )
               else
                 MtEmptyState(
                   title: l10n.notFoundTitle,
