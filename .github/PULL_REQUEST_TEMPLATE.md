@@ -35,7 +35,7 @@ See [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md#review-checklist).
 - [ ] Cubits extend `SafeCubit`; state is freezed in its own file with `RequestStatus` and `Failure?`.
 - [ ] One-shot effects use `BlocListener` + `listenWhen`; widgets do not call `locator`; `setState` only for local selection.
 - [ ] Exceptions become failures only in `FailureMapper`; failures reach the screen through `toLocalizedMessage`.
-- [ ] Registration only in `service_locator.dart`, with the right lifetime and remote/mock chosen per `MockArea`; release builds honour no partial mock.
+- [ ] Registration only under `lib/core/di/` (the area's `*_registrations.dart`), with the right lifetime and remote/mock chosen per `MockArea`; release builds honour no partial mock.
 - [ ] Platform plugins are reached through a constructor seam with the real plugin as default, and tests use the seam.
 - [ ] Calls that can overlap are guarded: shared in-flight reads in repositories, `startRun`/`isLatestRun` in cubit loads, each with a concurrency test.
 - [ ] No personal or payment value reaches an exception message, `debugMessage`, log or report; parse errors name fields and types only.
