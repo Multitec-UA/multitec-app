@@ -110,7 +110,7 @@ datasource throws ──▶ guardAsync ──▶ FailureMapper ──▶ Result.
 
 ## Dependency injection
 
-All registration lives in `lib/core/di/service_locator.dart`. Nothing else calls `locator.register*`.
+All registration lives in `lib/core/di/`, one file per area: `core_registrations.dart` (preferences, local database, API cache, clock, member API client), `settings_registrations.dart`, `auth_registrations.dart`, `subscriptions_registrations.dart` and `content_registrations.dart` (events, announcements, links, services, notifications, board). `serviceLocatorSetUp` in `service_locator.dart` chooses the mocked areas once and calls each `register*` function in order. Nothing outside `lib/core/di/` calls `locator.register*`.
 
 | What | Lifetime |
 |---|---|
