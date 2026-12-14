@@ -104,7 +104,7 @@ void main() {
     setUp(() {
       storage = MemoryStorage();
       settings = SettingsRepositoryImpl(SettingsLocalDataSource(storage));
-      locale = LocaleCubit(settings);
+      locale = localeCubitOn(settings);
     });
 
     tearDown(() => locale.close());

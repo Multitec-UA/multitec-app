@@ -41,8 +41,14 @@ import 'package:multitec_app/features/settings/domain/entities/language_preferen
 import 'package:multitec_app/features/settings/domain/entities/notification_prefs.dart';
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_language_usecase.dart';
 import 'package:multitec_app/features/settings/domain/usecases/get_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_theme_mode_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_language_usecase.dart';
 import 'package:multitec_app/features/settings/domain/usecases/save_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_theme_mode_usecase.dart';
+import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
+import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/subscriptions_repository.dart';
 import 'package:multitec_app/features/subscriptions/domain/usecases/add_claude_account_usecase.dart';
@@ -172,6 +178,18 @@ NotificationPrefsCubit notificationPrefsCubitOn([
   );
 }
 
+/// The app's theme, read from and saved to [settings].
+ThemeCubit themeCubitOn(SettingsRepository settings) => ThemeCubit(
+  getThemeMode: GetThemeModeUseCase(settings),
+  saveThemeMode: SaveThemeModeUseCase(settings),
+);
+
+/// The app's language, read from and saved to [settings].
+LocaleCubit localeCubitOn(SettingsRepository settings) => LocaleCubit(
+  getLanguage: GetLanguageUseCase(settings),
+  saveLanguage: SaveLanguageUseCase(settings),
+);
+
 /// In-memory device storage.
 class MemoryStorage implements LocalStorageService {
   final Map<String, String> data = {};
@@ -191,9 +209,11 @@ class FakeSettingsRepository implements SettingsRepository {
   Locale? locale;
 
   @override
-  Future<LanguagePreference?> getLanguage() async {
+  Future<Result<LanguagePreference?, Failure>> getLanguage() async {
     final l = locale;
-    return l == null ? null : LanguagePreference(l.languageCode, l.countryCode);
+    return Success(
+      l == null ? null : LanguagePreference(l.languageCode, l.countryCode),
+    );
   }
 
   @override
@@ -203,16 +223,20 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<ThemePreference> getThemeMode() async =>
-      ThemePreference.values.byName(mode.name);
+  Future<Result<ThemePreference, Failure>> getThemeMode() async =>
+      Success(ThemePreference.values.byName(mode.name));
 
   @override
-  Future<void> saveLanguage(LanguagePreference? l) async =>
-      locale = l == null ? null : Locale(l.languageCode, l.countryCode);
+  Future<Result<Unit, Failure>> saveLanguage(LanguagePreference? l) async {
+    locale = l == null ? null : Locale(l.languageCode, l.countryCode);
+    return const Success(unit);
+  }
 
   @override
-  Future<void> saveThemeMode(ThemePreference m) async =>
-      mode = ThemeMode.values.byName(m.name);
+  Future<Result<Unit, Failure>> saveThemeMode(ThemePreference m) async {
+    mode = ThemeMode.values.byName(m.name);
+    return const Success(unit);
+  }
 
   NotificationPrefs prefs = const NotificationPrefs();
 

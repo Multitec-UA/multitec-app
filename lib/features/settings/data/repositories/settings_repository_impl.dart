@@ -16,45 +16,56 @@ class SettingsRepositoryImpl implements SettingsRepository {
   LanguagePreference? get currentLanguage => _language;
 
   @override
-  Future<ThemePreference> getThemeMode() async {
-    final rawThemeMode = await _local.getThemeMode();
-    switch (rawThemeMode) {
-      case 'light':
-        return ThemePreference.light;
-      case 'dark':
-        return ThemePreference.dark;
-      case 'system':
-      default:
-        return ThemePreference.system;
-    }
-  }
+  Future<Result<ThemePreference, Failure>> getThemeMode() =>
+      guardAsync(() async {
+        final rawThemeMode = await _local.getThemeMode();
+        switch (rawThemeMode) {
+          case 'light':
+            return ThemePreference.light;
+          case 'dark':
+            return ThemePreference.dark;
+          case 'system':
+          default:
+            return ThemePreference.system;
+        }
+      }, hint: 'SettingsRepository.getThemeMode');
 
   @override
-  Future<void> saveThemeMode(ThemePreference mode) async {
-    return _local.saveThemeMode(mode.name);
-  }
+  Future<Result<Unit, Failure>> saveThemeMode(ThemePreference mode) =>
+      guardAsync(() async {
+        await _local.saveThemeMode(mode.name);
+        return unit;
+      }, hint: 'SettingsRepository.saveThemeMode');
 
   @override
-  Future<LanguagePreference?> getLanguage() async {
-    final rawLocale = await _local.getLocale();
-    if (rawLocale == null || rawLocale.isEmpty) return _language = null;
+  Future<Result<LanguagePreference?, Failure>> getLanguage() =>
+      guardAsync(() async {
+        final rawLocale = await _local.getLocale();
+        if (rawLocale == null || rawLocale.isEmpty) return _language = null;
 
-    final parts = rawLocale.split('_');
-    return _language = parts.length == 2
-        ? LanguagePreference(parts[0], parts[1])
-        : LanguagePreference(parts[0]);
-  }
+        final parts = rawLocale.split('_');
+        return _language = parts.length == 2
+            ? LanguagePreference(parts[0], parts[1])
+            : LanguagePreference(parts[0]);
+      }, hint: 'SettingsRepository.getLanguage');
 
   @override
-  Future<void> saveLanguage(LanguagePreference? language) {
+  Future<Result<Unit, Failure>> saveLanguage(LanguagePreference? language) {
+    // Shown in [currentLanguage] before the write completes.
     _language = language;
-    if (language == null) return _local.saveLocale(null);
+    return guardAsync(() async {
+      if (language == null) {
+        await _local.saveLocale(null);
+        return unit;
+      }
 
-    final value = (language.countryCode?.isNotEmpty ?? false)
-        ? '${language.languageCode}_${language.countryCode}'
-        : language.languageCode;
+      final value = (language.countryCode?.isNotEmpty ?? false)
+          ? '${language.languageCode}_${language.countryCode}'
+          : language.languageCode;
 
-    return _local.saveLocale(value);
+      await _local.saveLocale(value);
+      return unit;
+    }, hint: 'SettingsRepository.saveLanguage');
   }
 
   @override

@@ -73,8 +73,12 @@ import 'package:multitec_app/features/services/presentation/cubits/services_cubi
 import 'package:multitec_app/features/settings/data/datasources/settings_local_datasource.dart';
 import 'package:multitec_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_language_usecase.dart';
 import 'package:multitec_app/features/settings/domain/usecases/get_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_theme_mode_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_language_usecase.dart';
 import 'package:multitec_app/features/settings/domain/usecases/save_notification_prefs_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_theme_mode_usecase.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_mock_datasource.dart';
@@ -239,10 +243,16 @@ Future<void> serviceLocatorSetUp() async {
 
   // Cubits: one for the whole app, read once when first used.
   locator.registerLazySingleton<ThemeCubit>(
-    () => ThemeCubit(locator<SettingsRepository>())..init(),
+    () => ThemeCubit(
+      getThemeMode: locator<GetThemeModeUseCase>(),
+      saveThemeMode: locator<SaveThemeModeUseCase>(),
+    )..init(),
   );
   locator.registerLazySingleton<LocaleCubit>(
-    () => LocaleCubit(locator<SettingsRepository>())..init(),
+    () => LocaleCubit(
+      getLanguage: locator<GetLanguageUseCase>(),
+      saveLanguage: locator<SaveLanguageUseCase>(),
+    )..init(),
   );
 
   /// Auth Feature ///
@@ -542,6 +552,10 @@ Future<void> serviceLocatorSetUp() async {
       ),
     );
   locator
+    ..registerFactory(() => GetThemeModeUseCase(locator<SettingsRepository>()))
+    ..registerFactory(() => SaveThemeModeUseCase(locator<SettingsRepository>()))
+    ..registerFactory(() => GetLanguageUseCase(locator<SettingsRepository>()))
+    ..registerFactory(() => SaveLanguageUseCase(locator<SettingsRepository>()))
     ..registerFactory(
       () => GetNotificationPrefsUseCase(locator<SettingsRepository>()),
     )

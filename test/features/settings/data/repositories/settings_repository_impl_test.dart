@@ -18,28 +18,63 @@ void main() {
   });
 
   test('theme: saved by name, unknown or missing reads as system', () async {
-    expect(await repo.getThemeMode(), ThemePreference.system);
-    await repo.saveThemeMode(ThemePreference.dark);
+    expect((await repo.getThemeMode()).tryGetSuccess(), ThemePreference.system);
+    final saved = await repo.saveThemeMode(ThemePreference.dark);
+    expect(saved.isSuccess(), isTrue);
     expect(storage.data[LocalStorageKeys.themeMode], 'dark');
-    expect(await repo.getThemeMode(), ThemePreference.dark);
+    expect((await repo.getThemeMode()).tryGetSuccess(), ThemePreference.dark);
     storage.data[LocalStorageKeys.themeMode] = 'sepia';
-    expect(await repo.getThemeMode(), ThemePreference.system);
+    expect((await repo.getThemeMode()).tryGetSuccess(), ThemePreference.system);
   });
 
   test('language: saved as `en` or `es_ES`, null removes it', () async {
-    expect(await repo.getLanguage(), isNull);
+    final none = await repo.getLanguage();
+    expect(none.isSuccess(), isTrue);
+    expect(none.tryGetSuccess(), isNull);
 
-    await repo.saveLanguage(const LanguagePreference('en'));
+    expect(
+      (await repo.saveLanguage(const LanguagePreference('en'))).isSuccess(),
+      isTrue,
+    );
     expect(storage.data[LocalStorageKeys.locale], 'en');
-    expect(await repo.getLanguage(), const LanguagePreference('en'));
+    expect(
+      (await repo.getLanguage()).tryGetSuccess(),
+      const LanguagePreference('en'),
+    );
 
     await repo.saveLanguage(const LanguagePreference('es', 'ES'));
     expect(storage.data[LocalStorageKeys.locale], 'es_ES');
-    expect(await repo.getLanguage(), const LanguagePreference('es', 'ES'));
+    expect(
+      (await repo.getLanguage()).tryGetSuccess(),
+      const LanguagePreference('es', 'ES'),
+    );
 
-    await repo.saveLanguage(null);
+    expect((await repo.saveLanguage(null)).isSuccess(), isTrue);
     expect(storage.data.containsKey(LocalStorageKeys.locale), isFalse);
-    expect(await repo.getLanguage(), isNull);
+    expect((await repo.getLanguage()).tryGetSuccess(), isNull);
+  });
+
+  test('theme and language: a storage error is a failure', () async {
+    final broken = SettingsRepositoryImpl(
+      SettingsLocalDataSource(_BrokenStorage()),
+    );
+    expect((await broken.getThemeMode()).isError(), isTrue);
+    expect(
+      (await broken.saveThemeMode(ThemePreference.dark)).isError(),
+      isTrue,
+    );
+    expect((await broken.getLanguage()).isError(), isTrue);
+    expect(
+      (await broken.saveLanguage(const LanguagePreference('en'))).isError(),
+      isTrue,
+    );
+    expect((await broken.saveLanguage(null)).isError(), isTrue);
+  });
+
+  test('language: shows a save at once, before it completes', () {
+    // Not awaited: the API client reads it for the next request.
+    repo.saveLanguage(const LanguagePreference('en'));
+    expect(repo.currentLanguage, const LanguagePreference('en'));
   });
 
   test('notification switches: defaults, then saved as 1 or 0', () async {
@@ -79,4 +114,7 @@ class _BrokenStorage extends MemoryStorage {
   @override
   Future<void> saveData(String key, String value) async =>
       throw StateError('disk');
+
+  @override
+  Future<void> removeData(String key) async => throw StateError('disk');
 }
