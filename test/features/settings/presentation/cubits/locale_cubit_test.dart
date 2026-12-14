@@ -2,15 +2,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multiple_result/multiple_result.dart';
+import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
-import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:multitec_app/features/settings/domain/usecases/get_language_usecase.dart';
+import 'package:multitec_app/features/settings/domain/usecases/save_language_usecase.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
 
-class MockSettingsRepository extends Mock implements SettingsRepository {}
+class MockGetLanguageUseCase extends Mock implements GetLanguageUseCase {}
+
+class MockSaveLanguageUseCase extends Mock implements SaveLanguageUseCase {}
 
 void main() {
   group('LocaleCubit', () {
-    late SettingsRepository settingsRepository;
+    late MockGetLanguageUseCase getLanguage;
+    late MockSaveLanguageUseCase saveLanguage;
+    const failure = GenericFailure();
 
     const tLocaleEn = Locale('en');
     const tLocaleEs = Locale('es');
@@ -20,10 +27,12 @@ void main() {
     });
 
     setUp(() {
-      settingsRepository = MockSettingsRepository();
+      getLanguage = MockGetLanguageUseCase();
+      saveLanguage = MockSaveLanguageUseCase();
     });
 
-    LocaleCubit createCubit() => LocaleCubit(settingsRepository);
+    LocaleCubit createCubit() =>
+        LocaleCubit(getLanguage: getLanguage, saveLanguage: saveLanguage);
 
     test('initial state is null', () {
       final cubit = createCubit();
@@ -35,53 +44,88 @@ void main() {
 
     group('init', () {
       blocTest<LocaleCubit, Locale?>(
-        'emits saved locale when repository returns a locale',
+        'emits the saved locale',
         build: () {
           when(
-            () => settingsRepository.getLanguage(),
-          ).thenAnswer((_) async => const LanguagePreference('en'));
+            () => getLanguage(),
+          ).thenAnswer((_) async => const Success(LanguagePreference('en')));
           return createCubit();
         },
         act: (cubit) => cubit.init(),
         expect: () => [tLocaleEn],
         verify: (_) {
-          verify(() => settingsRepository.getLanguage()).called(1);
+          verify(() => getLanguage()).called(1);
         },
       );
 
       blocTest<LocaleCubit, Locale?>(
-        'emits null when repository returns null',
+        'emits the saved locale with its country',
+        build: () {
+          when(() => getLanguage()).thenAnswer(
+            (_) async => const Success(LanguagePreference('es', 'ES')),
+          );
+          return createCubit();
+        },
+        act: (cubit) => cubit.init(),
+        expect: () => [const Locale('es', 'ES')],
+      );
+
+      blocTest<LocaleCubit, Locale?>(
+        'emits null when following the phone',
         build: () {
           when(
-            () => settingsRepository.getLanguage(),
-          ).thenAnswer((_) async => null);
+            () => getLanguage(),
+          ).thenAnswer((_) async => const Success(null));
           return createCubit();
         },
         act: (cubit) => cubit.init(),
         expect: () => [null],
         verify: (_) {
-          verify(() => settingsRepository.getLanguage()).called(1);
+          verify(() => getLanguage()).called(1);
         },
+      );
+
+      blocTest<LocaleCubit, Locale?>(
+        'keeps following the phone when the saved language cannot be read',
+        build: () {
+          when(
+            () => getLanguage(),
+          ).thenAnswer((_) async => const Error(failure));
+          return createCubit();
+        },
+        act: (cubit) => cubit.init(),
+        expect: () => <Locale?>[],
+        verify: (cubit) => expect(cubit.state, isNull),
       );
     });
 
     group('setLocale', () {
       blocTest<LocaleCubit, Locale?>(
-        'emits new locale and saves to repository',
+        'emits the new locale and saves it',
         build: () {
           when(
-            () => settingsRepository.saveLanguage(any()),
-          ).thenAnswer((_) async => {});
+            () => saveLanguage(any()),
+          ).thenAnswer((_) async => const Success(unit));
           return createCubit();
         },
         act: (cubit) => cubit.setLocale(tLocaleEs),
         expect: () => [tLocaleEs],
         verify: (_) {
-          verify(
-            () =>
-                settingsRepository.saveLanguage(const LanguagePreference('es')),
-          ).called(1);
+          verify(() => saveLanguage(const LanguagePreference('es'))).called(1);
         },
+      );
+
+      blocTest<LocaleCubit, Locale?>(
+        'keeps the chosen locale on screen when the save fails',
+        build: () {
+          when(
+            () => saveLanguage(any()),
+          ).thenAnswer((_) async => const Error(failure));
+          return createCubit();
+        },
+        act: (cubit) => cubit.setLocale(tLocaleEs),
+        expect: () => [tLocaleEs],
+        verify: (cubit) => expect(cubit.state, tLocaleEs),
       );
     });
 

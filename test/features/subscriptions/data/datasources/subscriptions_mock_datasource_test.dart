@@ -75,6 +75,32 @@ void main() {
       expect(c.byId('sub_demoE2')?.state, ClaudeAccountState.active);
     });
 
+    test('a Claude state asked for at start-up wins over the scenario', () {
+      final forced = SubscriptionsMockDataSource(
+        store,
+        () => now,
+        claude: DemoClaude.oneEnds,
+      );
+      addTearDown(forced.dispose);
+      expect(forced.claudeDemo.kind, DemoClaude.oneEnds);
+      store.value = DemoScenario.programmeFull;
+      expect(forced.claudeDemo.kind, DemoClaude.oneEnds);
+    });
+
+    test('the demo picture shows unless start-up asked for none', () async {
+      final none = SubscriptionsMockDataSource(
+        store,
+        () => now,
+        showPhoto: false,
+      );
+      addTearDown(none.dispose);
+      expect((await none.getMe()).photoUrl, isNull);
+      expect(
+        (await repo.dataSource.getMe()).photoUrl,
+        'asset:assets/pngs/avatar_demo.png',
+      );
+    });
+
     test('the Claude state follows the scenario', () async {
       store.value = DemoScenario.programmeFull;
       expect(repo.claudeDemo.kind, DemoClaude.full);

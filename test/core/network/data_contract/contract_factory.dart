@@ -70,7 +70,15 @@ demoAgenda(Clock clock) {
     events: EventsRepositoryImpl(ev),
     ann: AnnouncementsRepositoryImpl(an),
     notifs: NotificationsRepositoryImpl(
-      NotificationsMockDataSource(clock, ev, an),
+      NotificationsMockDataSource(
+        clock,
+        events: () async => [
+          for (final e in await ev.getEvents()) e.toDomain(),
+        ],
+        announcements: () async => [
+          for (final a in await an.getAnnouncements()) a.toDomain(),
+        ],
+      ),
     ),
   );
 }

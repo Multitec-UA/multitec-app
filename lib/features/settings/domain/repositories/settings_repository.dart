@@ -5,16 +5,17 @@ import 'package:multitec_app/features/settings/domain/entities/notification_pref
 import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 
 abstract class SettingsRepository {
-  Future<ThemePreference> getThemeMode();
-  Future<void> saveThemeMode(ThemePreference mode);
+  /// The saved theme; system when none was saved.
+  Future<Result<ThemePreference, Failure>> getThemeMode();
+  Future<Result<Unit, Failure>> saveThemeMode(ThemePreference mode);
 
   /// Null: follow the phone's language.
-  Future<LanguagePreference?> getLanguage();
+  Future<Result<LanguagePreference?, Failure>> getLanguage();
 
   /// The language last read or saved, without waiting: null until then, or
   /// when following the phone. A save shows here before it completes.
   LanguagePreference? get currentLanguage;
-  Future<void> saveLanguage(LanguagePreference? language);
+  Future<Result<Unit, Failure>> saveLanguage(LanguagePreference? language);
 
   /// The notification switches of Yo; the defaults when none were saved.
   Future<Result<NotificationPrefs, Failure>> getNotificationPrefs();

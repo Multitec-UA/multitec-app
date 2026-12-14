@@ -1,4 +1,3 @@
-import 'package:multitec_app/features/subscriptions/data/demo/demo_query.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 
@@ -17,9 +16,6 @@ enum DemoClaude {
 
   static DemoClaude? fromName(String? name) =>
       DemoClaude.values.where((v) => v.name == name).firstOrNull;
-
-  /// The one `?claude=<name>` asks for in the demo web build.
-  static DemoClaude? fromQuery() => fromName(demoQuery('claude'));
 }
 
 /// Builds the member's Claude accounts the way `GET /v1/claude/seats`

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/config/demo_options.dart';
 import 'package:multitec_app/core/config/server_features.dart';
-import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_wide_frame.dart';
@@ -19,10 +19,22 @@ import 'package:multitec_app/features/subscriptions/domain/repositories/demo_sce
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 
 class App extends StatelessWidget {
-  const App({required this.router, super.key});
+  const App({
+    required this.router,
+    this.demo = DemoOptions.off,
+    this.demoScenarios,
+    super.key,
+  });
 
   /// Built in `bootstrap` with its dependencies (`createAppRouter`).
   final GoRouter router;
+
+  /// The demo build's address options, read in `bootstrap`.
+  final DemoOptions demo;
+
+  /// Demo data only: the scenario switch and `?offline=1`. Null in a build
+  /// with the real API.
+  final DemoScenarioRepository? demoScenarios;
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +54,9 @@ class App extends StatelessWidget {
           create: (_) => locator<ServerFeatures>(),
         ),
         // Demo data only: the hidden scenario switch and `?offline=1`.
-        if (!Environment.hasMtApi)
-          RepositoryProvider<DemoScenarioRepository>(
-            create: (_) => locator<DemoScenarioRepository>(),
-          ),
+        // `create`, not `.value`: the store behind it is a Listenable.
+        if (demoScenarios case final scenarios?)
+          RepositoryProvider<DemoScenarioRepository>(create: (_) => scenarios),
       ],
       // The server's own texts follow the app language (the API client reads
       // it from the settings on each request): ask again when the member
@@ -83,11 +94,7 @@ class App extends StatelessWidget {
                 theme: themeLight,
                 darkTheme: themeDark,
                 // Demo only: `?theme=dark` in the address, for screenshots.
-                themeMode:
-                    Environment.demoMode &&
-                        Uri.base.queryParameters['theme'] == 'dark'
-                    ? ThemeMode.dark
-                    : themeMode,
+                themeMode: demo.darkTheme ? ThemeMode.dark : themeMode,
               ),
             );
           },

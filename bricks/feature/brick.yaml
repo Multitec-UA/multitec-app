@@ -3,9 +3,9 @@ description: >-
   A Multitec App feature following docs/ARCHITECTURE.md: remote and mock
   datasources, a freezed DTO with toDomain, a repository wrapped in guardAsync,
   a freezed entity, a Result contract, a use case, a SafeCubit with a freezed
-  state, a screen, and the mirrored repository and cubit tests.
+  state, a screen, and the mirrored DTO, use case, repository and cubit tests.
 
-version: 0.2.1+1
+version: 0.3.0+1
 
 environment:
   mason: ^0.1.1

@@ -23,11 +23,16 @@ void main() {
     when(() => auth.signOut()).thenAnswer((_) async {});
   });
 
-  void signInAs(String email) {
+  UserCredential credentialFor(String email) {
     final user = _MockUser();
     when(() => user.email).thenReturn(email);
     final cred = _MockCredential();
     when(() => cred.user).thenReturn(user);
+    return cred;
+  }
+
+  void signInAs(String email) {
+    final cred = credentialFor(email);
     when(() => auth.signInWithProvider(any())).thenAnswer((_) async => cred);
   }
 
@@ -47,5 +52,56 @@ void main() {
       throwsA(isA<AuthDomainNotAllowedException>()),
     );
     verify(() => auth.signOut()).called(1);
+  });
+
+  test('signs in with a popup only on the web', () {
+    expect(source.signsInWithPopup, isFalse);
+    expect(
+      AuthRemoteDataSource(firebaseAuth: auth, isWeb: true).signsInWithPopup,
+      isTrue,
+    );
+  });
+
+  group('popup', () {
+    test('a club account stays signed in', () async {
+      final cred = credentialFor('ana@multitecua.com');
+      when(() => auth.signInWithPopup(any())).thenAnswer((_) async => cred);
+
+      await source.signInWithGooglePopup();
+
+      verifyNever(() => auth.signOut());
+      verifyNever(() => auth.signInWithRedirect(any()));
+    });
+
+    test('any other account is signed out and the refusal is thrown', () async {
+      final cred = credentialFor('ana@gmail.com');
+      when(() => auth.signInWithPopup(any())).thenAnswer((_) async => cred);
+
+      await expectLater(
+        source.signInWithGooglePopup(),
+        throwsA(isA<AuthDomainNotAllowedException>()),
+      );
+      verify(() => auth.signOut()).called(1);
+      verifyNever(() => auth.signInWithRedirect(any()));
+    });
+
+    test('a popup that fails is thrown, not caught', () async {
+      when(
+        () => auth.signInWithPopup(any()),
+      ).thenAnswer((_) async => throw StateError('popup blocked'));
+
+      await expectLater(source.signInWithGooglePopup(), throwsStateError);
+      verifyNever(() => auth.signInWithRedirect(any()));
+    });
+  });
+
+  test('redirect hands the Google provider to Firebase', () async {
+    when(() => auth.signInWithRedirect(any())).thenAnswer((_) async {});
+
+    await source.signInWithGoogleRedirect();
+
+    verify(
+      () => auth.signInWithRedirect(any(that: isA<GoogleAuthProvider>())),
+    ).called(1);
   });
 }

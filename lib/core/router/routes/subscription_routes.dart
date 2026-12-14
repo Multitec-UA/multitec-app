@@ -1,7 +1,8 @@
 part of '../app_router.dart';
 
-/// Subscription flows: full screen, above the tab bar.
-List<RouteBase> _subscriptionRoutes(Clock clock) => [
+/// Subscription flows: full screen, above the tab bar. [demo] opens the
+/// cancellation at a step (`?step=`) in the demo build only.
+List<RouteBase> _subscriptionRoutes(Clock clock, DemoOptions demo) => [
   _page(
     AppRoute.fee,
     (context) => _membershipActions(
@@ -31,7 +32,7 @@ List<RouteBase> _subscriptionRoutes(Clock clock) => [
     path: AppRoute.feeCancel.path,
     parentNavigatorKey: _rootNavigatorKey,
     pageBuilder: (context, state) {
-      final step = Environment.demoMode ? _demoStep(state) : null;
+      final step = demo.stepOf(state.uri);
       return _detail(
         state,
         tab: RailTab.planes,

@@ -31,17 +31,14 @@ List<RouteBase> _detailRoutes(Clock clock) => [
   ),
   GoRoute(
     name: AppRoute.notice.name,
-    path: AppRoute.notice.path,
+    path: '${AppRoute.notice.path}/:id',
     parentNavigatorKey: _rootNavigatorKey,
-    pageBuilder: (context, state) {
-      final a = state.extra as Announcement?;
-      return _detail(
-        state,
-        tab: RailTab.notices,
-        child: a == null
-            ? const NotFoundScreen()
-            : AnnouncementDetailScreen(announcement: a),
-      );
-    },
+    pageBuilder: (context, state) => _detail(
+      state,
+      tab: RailTab.notices,
+      child: AnnouncementDetailScreen(
+        announcementId: state.pathParameters['id']!,
+      ),
+    ),
   ),
 ];

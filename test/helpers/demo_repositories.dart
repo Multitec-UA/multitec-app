@@ -29,8 +29,16 @@ class DemoNotificationsRepo extends NotificationsRepositoryImpl {
     : super(
         NotificationsMockDataSource(
           clock,
-          EventsMockDataSource(clock),
-          AnnouncementsMockDataSource(clock),
+          events: () async => [
+            for (final e in await EventsMockDataSource(clock).getEvents())
+              e.toDomain(),
+          ],
+          announcements: () async => [
+            for (final a in await AnnouncementsMockDataSource(
+              clock,
+            ).getAnnouncements())
+              a.toDomain(),
+          ],
         ),
       );
 }

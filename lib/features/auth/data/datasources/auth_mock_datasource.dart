@@ -13,10 +13,20 @@ class AuthMockDataSource implements AuthRemoteDataSource {
     photoUrl: 'https://via.placeholder.com/150',
   );
 
+  /// The demo signs in the same way on every platform.
+  @override
+  bool get signsInWithPopup => false;
+
   @override
   Future<void> signInWithGoogle() async {
     await Future<void>.delayed(const Duration(seconds: 2));
   }
+
+  @override
+  Future<void> signInWithGooglePopup() => signInWithGoogle();
+
+  @override
+  Future<void> signInWithGoogleRedirect() => signInWithGoogle();
 
   @override
   Future<void> signOut() async {

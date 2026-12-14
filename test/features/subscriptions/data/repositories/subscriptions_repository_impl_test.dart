@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multiple_result/multiple_result.dart' show Result;
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/exceptions/failure_mapper.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/cancel_info_dto.dart';
@@ -259,6 +261,100 @@ void main() {
     });
   });
 
+  // The data source lets the api host's `403 not_member` through; the
+  // repository turns it into the visitor answers.
+  group('not_member from the data source', () {
+    late MockDataSource ds;
+    late SubscriptionsRepositoryImpl repo;
+
+    setUp(() {
+      ds = MockDataSource();
+      repo = SubscriptionsRepositoryImpl(ds, () => now);
+    });
+
+    test('getMe: the profile is a visitor of multitecua.com', () async {
+      when(ds.getMe).thenAnswer((_) async => throw refused('/v1/me'));
+      final p = (await repo.getProfile()).tryGetSuccess();
+      expect(p, isNotNull);
+      expect(p!.role, MemberRole.visitor);
+    });
+
+    test('getMe: a visitor reads the application, refused too: no '
+        'application', () async {
+      when(ds.getMe).thenAnswer((_) async => throw refused('/v1/me'));
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw refused('/v1/membership/application'));
+      final m = (await repo.getMembership()).tryGetSuccess();
+      expect(m, isNotNull);
+      expect(m!.state, MembershipState.notMember);
+      expect(m.application, isNull);
+      verifyNever(ds.getMembership);
+    });
+
+    test('getClaudeAccounts: none, blocked because not a member', () async {
+      when(
+        ds.getClaudeAccounts,
+      ).thenAnswer((_) async => throw refused('/v1/claude/seats'));
+      final c = (await repo.getClaudeAccounts()).tryGetSuccess();
+      expect(c, isNotNull);
+      expect(c!.accounts, isEmpty);
+      expect(c.canAdd, isFalse);
+      expect(c.addBlocked, ClaudeAddBlocked.notMember);
+    });
+
+    test('a shared /v1/me refused with not_member is a visitor for every '
+        'waiting reader', () async {
+      final me = Completer<MeDto>();
+      when(ds.getMe).thenAnswer((_) => me.future);
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => const MembershipApplicationDto());
+
+      final profile = repo.getProfile();
+      final membership = repo.getMembership();
+      me.completeError(refused('/v1/me'));
+
+      expect((await profile).tryGetSuccess()?.role, MemberRole.visitor);
+      expect(
+        (await membership).tryGetSuccess()?.state,
+        MembershipState.notMember,
+      );
+      verify(ds.getMe).called(1);
+    });
+
+    test('any other 403 is the same failure as before', () async {
+      final forbidden = refused('/v1/me', code: 'forbidden');
+      final expected = const FailureMapper().map(forbidden);
+      when(ds.getMe).thenAnswer((_) async => throw forbidden);
+      when(ds.getClaudeAccounts).thenAnswer((_) async => throw forbidden);
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw forbidden);
+
+      for (final r in [
+        await repo.getProfile(),
+        await repo.getMembership(),
+        await repo.getClaudeAccounts(),
+      ]) {
+        expect(r.tryGetError().runtimeType, expected.runtimeType);
+        expect(r.tryGetError()?.code, expected.code);
+      }
+    });
+
+    test('a visitor whose application read fails with another error keeps '
+        'that failure', () async {
+      when(
+        ds.getMe,
+      ).thenAnswer((_) async => const MeDto(role: MemberRole.visitor));
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw const SocketException('offline'));
+      final r = await repo.getMembership();
+      expect(r.tryGetError(), isA<NetworkFailure>());
+    });
+  });
+
   group('over HTTP', () {
     late MockNetworkService api;
     late SubscriptionsRepositoryImpl repo;
@@ -443,6 +539,154 @@ void main() {
         SubscriptionsRemoteDataSource.isNotMember(StateError('x')),
         isFalse,
       );
+    });
+  });
+
+  // Every error but `403 not_member` keeps its own failure, on every read,
+  // whether one reader asks or several share the same /v1/me.
+  group('errors other than not_member over HTTP', () {
+    DioException badResponse(String path, int status, Object? body) {
+      final options = RequestOptions(path: path);
+      return DioException(
+        requestOptions: options,
+        type: DioExceptionType.badResponse,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: status,
+          data: body,
+        ),
+      );
+    }
+
+    final errors = <String, Object Function(String path)>{
+      '403 without a body': (p) => badResponse(p, 403, null),
+      '401 with the not_member code': (p) =>
+          badResponse(p, 401, {'code': 'not_member'}),
+      '500': (p) => badResponse(p, 500, {'code': 'boom'}),
+      'a lost connection': (p) => DioException(
+        requestOptions: RequestOptions(path: p),
+        type: DioExceptionType.connectionError,
+      ),
+      'a timeout': (p) => DioException(
+        requestOptions: RequestOptions(path: p),
+        type: DioExceptionType.receiveTimeout,
+      ),
+      'a bug': (p) => StateError('bad state on $p'),
+    };
+
+    Matcher sameFailureAs(Object error) {
+      final expected = const FailureMapper().map(error);
+      return isA<Failure>()
+          .having((f) => f.runtimeType, 'type', expected.runtimeType)
+          .having((f) => f.code, 'code', expected.code);
+    }
+
+    for (final MapEntry(key: kind, value: error) in errors.entries) {
+      test('$kind fails every read with its own failure and switches no '
+          'feature on', () async {
+        final api = MockNetworkService();
+        when(() => api.get<dynamic>(any())).thenAnswer(
+          (i) async => Error.throwWithStackTrace(
+            error(i.positionalArguments[0] as String),
+            StackTrace.current,
+          ),
+        );
+        final features = ServerFeatures.none();
+        final repo = httpSubscriptionsRepository(
+          api,
+          () => now,
+          features: features,
+        );
+
+        final reads = <String, Future<Result<Object?, Failure>> Function()>{
+          'getProfile': repo.getProfile,
+          'getMembership': repo.getMembership,
+          'quoteRenewal': repo.quoteRenewal,
+          'getClaudeAccounts': repo.getClaudeAccounts,
+          'previewCancellation': repo.previewCancellation,
+        };
+        for (final MapEntry(key: name, value: read) in reads.entries) {
+          expect(
+            (await read()).tryGetError(),
+            sameFailureAs(error('/v1/me')),
+            reason: name,
+          );
+        }
+        expect(ServerFeature.values.where(features.allows), isEmpty);
+      });
+
+      test('$kind reaches every reader waiting on one /v1/me, and a later '
+          'read asks again', () async {
+        final api = MockNetworkService();
+        final gate = Completer<void>();
+        when(() => api.get<dynamic>(any())).thenAnswer((i) async {
+          await gate.future;
+          Error.throwWithStackTrace(
+            error(i.positionalArguments[0] as String),
+            StackTrace.current,
+          );
+        });
+        final repo = httpSubscriptionsRepository(api, () => now);
+
+        final waiting = [
+          repo.getProfile(),
+          repo.getProfile(),
+          repo.getMembership(),
+        ];
+        gate.complete();
+        for (final r in await Future.wait(waiting)) {
+          expect(r.tryGetError(), sameFailureAs(error('/v1/me')));
+        }
+        verify(() => api.get<dynamic>('/v1/me')).called(1);
+
+        when(
+          () => api.get<dynamic>('/v1/me'),
+        ).thenAnswer((_) async => ok({'role': 'socio'}, '/v1/me'));
+        expect((await repo.getProfile()).isSuccess(), isTrue);
+        verify(() => api.get<dynamic>('/v1/me')).called(1);
+      });
+    }
+
+    test("not_member: the renewal quote is the visitor's, the cancellation "
+        'preview stays an error', () async {
+      final repo = httpSubscriptionsRepository(notMemberApi(), () => now);
+      expect((await repo.quoteRenewal()).isSuccess(), isTrue);
+      expect(
+        (await repo.previewCancellation()).tryGetError(),
+        sameFailureAs(refused('/v1/membership/cancel-info')),
+      );
+    });
+
+    test('the server features change only on a /v1/me that answers; a later '
+        'not_member keeps them', () async {
+      final api = MockNetworkService();
+      final features = ServerFeatures.none();
+      final repo = httpSubscriptionsRepository(
+        api,
+        () => now,
+        features: features,
+      );
+      when(() => api.get<dynamic>('/v1/me')).thenAnswer(
+        (_) async => ok({
+          'role': 'socio',
+          'features': {'cancel': true},
+        }, '/v1/me'),
+      );
+      await repo.getProfile();
+      expect(ServerFeature.values.where(features.allows), [
+        ServerFeature.cancel,
+      ]);
+
+      when(
+        () => api.get<dynamic>('/v1/me'),
+      ).thenAnswer((_) async => throw refused('/v1/me'));
+      expect(
+        (await repo.getProfile()).tryGetSuccess()?.role,
+        MemberRole.visitor,
+      );
+      expect(ServerFeature.values.where(features.allows), [
+        ServerFeature.cancel,
+      ]);
     });
   });
 

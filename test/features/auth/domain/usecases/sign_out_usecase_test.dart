@@ -92,6 +92,7 @@ void main() {
         ..registerLazySingleton<AuthRepository>(
           () => AuthRepositoryImpl(
             IapAuthDataSource(
+              signOutUrl: Uri.base.resolve(Environment.iapSignOutPath),
               openSelf: (u) async {
                 opened.add(u);
                 return true;
