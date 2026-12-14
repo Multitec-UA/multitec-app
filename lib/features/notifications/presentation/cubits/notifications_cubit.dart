@@ -22,8 +22,12 @@ class NotificationsCubit extends SafeCubit<NotificationsState> {
   final Clock _clock;
 
   Future<void> load() async {
+    final run = startRun();
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final r = await _getNotifications();
+    // A newer load (language switch, pull to refresh) started meanwhile: its
+    // answer wins.
+    if (!isLatestRun(run)) return;
     r.when(
       (list) => emit(
         state.copyWith(

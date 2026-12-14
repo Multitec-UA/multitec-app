@@ -26,9 +26,19 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
   /// The phone's Google photo (Firebase `photoURL`); null on the web.
   final String? Function()? _devicePhoto;
 
+  /// The `/v1/me` request running now, if any.
+  Future<MeDto>? _meInFlight;
+
+  /// `/v1/me`, once for every caller that asks while it runs: the profile
+  /// and the membership load together and both need it. Nothing is kept
+  /// after it ends, so the next read asks the server again.
+  Future<MeDto> _me() => _meInFlight ??= _dataSource.getMe().whenComplete(
+    () => _meInFlight = null,
+  );
+
   @override
   Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(() async {
-    final me = await _dataSource.getMe();
+    final me = await _me();
     final device = _devicePhoto?.call();
     return me.toDomain(
       devicePhoto: device != null && device.startsWith('https://')
@@ -39,7 +49,7 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
 
   /// A member reads the fee; a visitor only has an application.
   Future<({MeDto me, MembershipSubscription membership})> _membership() async {
-    final me = await _dataSource.getMe();
+    final me = await _me();
     final dto = me.role.isMember
         ? await _dataSource.getMembership()
         : (await _dataSource.getMembershipApplication()).toMembership();
@@ -79,7 +89,7 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
   Future<Result<CancellationPreview, Failure>> previewCancellation() =>
       guardAsync(() async {
         final info = await _dataSource.getCancelInfo();
-        final me = await _dataSource.getMe();
+        final me = await _me();
         return info.toDomain(memberUntil: me.memberUntil, now: _clock());
       }, hint: 'SubscriptionsRepository.previewCancellation');
 

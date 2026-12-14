@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -163,4 +164,26 @@ void main() {
     expect: () => [loaded.copyWith(failure: failure)],
     verify: (_) => verifyNever(() => summary()),
   );
+
+  test('a load that ends after a newer one is dropped '
+      '(a reload after a language switch)', () async {
+    answerAll();
+    final answers = <Completer<Result<JuntaSummary, Failure>>>[];
+    when(() => summary()).thenAnswer((_) {
+      final c = Completer<Result<JuntaSummary, Failure>>();
+      answers.add(c);
+      return c.future;
+    });
+    final cubit = build();
+
+    final first = cubit.load();
+    final second = cubit.load();
+    answers[1].complete(const Success(aggregates));
+    await second;
+    answers[0].complete(const Error(failure));
+    await first;
+
+    expect(cubit.state, loaded);
+    await cubit.close();
+  });
 }
