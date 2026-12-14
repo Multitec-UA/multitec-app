@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/config/demo_options.dart';
 import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
@@ -40,6 +41,7 @@ import 'package:multitec_app/features/subscriptions/presentation/screens/payment
 import 'package:multitec_app/features/subscriptions/presentation/screens/planes_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/screens/renew_screen.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/claude/claude_nav.dart';
+import 'package:multitec_app/features/subscriptions/presentation/widgets/demo_scenario_sheet.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_actions.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/subscription_cards.dart';
 import 'package:multitec_app/features/subscriptions/presentation/widgets/visitors_only.dart';
@@ -131,11 +133,13 @@ String? normalizeLocation(Uri uri, {String? legacyHash}) {
 }
 
 /// The app's router. [authService] decides the sign-in redirects and
-/// re-runs them on each change; [clock] is the time the screens show.
+/// re-runs them on each change; [clock] is the time the screens show;
+/// [demo] holds the demo build's address options (off in a real build).
 /// Built once, in `bootstrap`.
 GoRouter createAppRouter({
   required AuthService authService,
   required Clock clock,
+  DemoOptions demo = DemoOptions.off,
 }) => GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoute.login.path,
@@ -186,8 +190,11 @@ GoRouter createAppRouter({
       redirect: (_, _) => AppRoute.planes.path,
     ),
     StatefulShellRoute.indexedStack(
-      builder: (_, _, shell) =>
-          ScaffoldWithNestedNavigation(navigationShell: shell),
+      builder: (_, _, shell) => ScaffoldWithNestedNavigation(
+        navigationShell: shell,
+        onAvatarLongPress: demo.enabled ? showDemoScenarioSheet : null,
+        simulateOffline: demo.offline,
+      ),
       branches: [
         StatefulShellBranch(
           navigatorKey: _shellKeys[0],
@@ -301,7 +308,7 @@ GoRouter createAppRouter({
         ),
       ],
     ),
-    ..._subscriptionRoutes(clock),
+    ..._subscriptionRoutes(clock, demo),
     ..._claudeRoutes(),
     ..._detailRoutes(clock),
     ..._legacyRoutes(),

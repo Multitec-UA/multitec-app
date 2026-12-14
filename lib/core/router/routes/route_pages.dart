@@ -34,10 +34,6 @@ Widget _membershipActions(Widget child) => BlocProvider(
   child: MembershipActionsEffects(child: child),
 );
 
-/// Demo only: `?step=2` or `?step=done` in the address opens a flow at that
-/// point (screenshots, reviews).
-String? _demoStep(GoRouterState state) => state.uri.queryParameters['step'];
-
 /// A detail page over the tabs. On a phone it covers the screen as always;
 /// on a desktop the rail stays beside it with [tab] lit (DK1-3).
 GoRoute _page(

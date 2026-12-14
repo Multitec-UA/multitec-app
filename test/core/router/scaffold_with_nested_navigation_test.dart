@@ -6,10 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:multitec_app/core/l10n/gen/app_localizations.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
+import 'package:multitec_app/core/router/widgets/shell_top_bar.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/design/theme/app_theme.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 
 import '../../helpers/pump_mt.dart';
 import '../../helpers/sized_app.dart';
@@ -308,4 +310,114 @@ void main() {
       expect(find.text('Junta'), findsNothing);
     });
   });
+
+  // S3: the shell runs no demo logic of its own; bootstrap decides and the
+  // router passes the values in.
+  group('demo values', () {
+    Future<TestKit> pumpShell(
+      WidgetTester tester, {
+      void Function(BuildContext)? onAvatarLongPress,
+      bool simulateOffline = false,
+    }) async {
+      tester.usePhoneSurface();
+      final kit = TestKit(DemoScenario.active);
+      addTearDown(kit.dispose);
+      final router = GoRouter(
+        initialLocation: '/a',
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => ScaffoldWithNestedNavigation(
+              navigationShell: shell,
+              onAvatarLongPress: onAvatarLongPress,
+              simulateOffline: simulateOffline,
+            ),
+            branches: [
+              for (final p in ['a', 'b', 'c', 'd', 'e'])
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/$p',
+                      builder: (_, _) => Center(child: Text('page-$p')),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      final notifications = demoNotificationsCubit();
+      addTearDown(notifications.close);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: kit.subscriptions),
+            BlocProvider.value(value: notifications),
+            RepositoryProvider<DemoScenarioRepository>(
+              create: (_) => _DemoScenarios(kit.store),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: themeLight,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return kit;
+    }
+
+    testWidgets('no long-press callback: the avatar has no demo switch', (
+      tester,
+    ) async {
+      await pumpShell(tester);
+      final bar = tester.widget<ShellTopBar>(find.byType(ShellTopBar));
+      expect(bar.onAvatarLongPress, isNull);
+    });
+
+    testWidgets('a long-press callback runs on the avatar long-press', (
+      tester,
+    ) async {
+      var pressed = 0;
+      await pumpShell(tester, onAvatarLongPress: (_) => pressed++);
+      final bar = tester.widget<ShellTopBar>(find.byType(ShellTopBar));
+      expect(bar.onAvatarLongPress, isNotNull);
+      bar.onAvatarLongPress!();
+      expect(pressed, 1);
+    });
+
+    testWidgets('simulateOffline: reads fail after the first load', (
+      tester,
+    ) async {
+      final kit = await pumpShell(tester, simulateOffline: true);
+      expect(kit.store.isOffline, isTrue);
+    });
+
+    testWidgets('without simulateOffline the demo stays online', (
+      tester,
+    ) async {
+      final kit = await pumpShell(tester);
+      expect(kit.store.isOffline, isFalse);
+    });
+  });
+}
+
+/// The demo store seen only through its domain interface: the store itself
+/// is a Listenable, which a plain provider refuses in debug.
+class _DemoScenarios implements DemoScenarioRepository {
+  _DemoScenarios(this._store);
+
+  final DemoScenarioStore _store;
+
+  @override
+  DemoScenario get scenario => _store.scenario;
+
+  @override
+  Future<void> select(DemoScenario scenario) => _store.select(scenario);
+
+  @override
+  void simulateOffline() => _store.simulateOffline();
 }
