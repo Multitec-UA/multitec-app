@@ -9,9 +9,7 @@ import 'package:multitec_app/core/router/location_hash.dart'
     if (dart.library.js_interop) 'package:multitec_app/core/router/location_hash_web.dart';
 import 'package:multitec_app/core/router/router_refresh.dart';
 import 'package:multitec_app/core/router/scaffold_with_nested_navigation.dart';
-import 'package:multitec_app/core/ui/screens/not_found_screen.dart';
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
 import 'package:multitec_app/features/announcements/presentation/screens/announcement_detail_screen.dart';
 import 'package:multitec_app/features/auth/domain/enums/authentication_status.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
@@ -207,7 +205,7 @@ GoRouter createAppRouter({
                     clock: clock,
                     onEvent: (id) => context.push('${AppRoute.event.path}/$id'),
                     onAnnouncement: (a) =>
-                        context.push(AppRoute.notice.path, extra: a),
+                        context.push('${AppRoute.notice.path}/${a.id}'),
                   ),
                 ),
               ),
