@@ -3,7 +3,6 @@ import 'dart:io' show SocketException;
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
-import 'package:multitec_app/features/subscriptions/data/demo/demo_query.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/cancel_info_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
@@ -21,20 +20,32 @@ const int _feeCents = 1200;
 /// by the [DemoScenarioStore]. Dates are relative to the injected clock, so
 /// the same scenario always looks the same. What the member does (cancel,
 /// resume, Claude accounts) lasts until the scenario changes.
+///
+/// `claude` fixes the Claude accounts shown (`?claude=<DemoClaude>` in the
+/// demo web build) and `showPhoto` false shows the silhouette (`?photo=0`);
+/// the service locator reads both from the address once.
 class SubscriptionsMockDataSource implements SubscriptionsRemoteDataSource {
-  SubscriptionsMockDataSource(this._scenario, this._clock) {
+  SubscriptionsMockDataSource(
+    this._scenario,
+    this._clock, {
+    DemoClaude? claude,
+    bool showPhoto = true,
+  }) : _forcedClaude = claude,
+       _showPhoto = showPhoto {
     _scenario.addListener(_reset);
   }
 
   final DemoScenarioStore _scenario;
   final Clock _clock;
+  final DemoClaude? _forcedClaude;
+  final bool _showPhoto;
 
   // Actions the user took in this demo session, undone when the scenario
   // changes.
   bool _membershipCancelled = false;
 
-  /// The Claude accounts shown (S-6): `?claude=<DemoClaude>` in the demo web
-  /// build, else derived from the scenario.
+  /// The Claude accounts shown (S-6): the one asked for at start-up, else
+  /// derived from the scenario.
   late final DemoClaudeAccounts _claude = DemoClaudeAccounts(_claudeKind());
 
   /// Tests and the demo pick the Claude state here.
@@ -46,7 +57,7 @@ class SubscriptionsMockDataSource implements SubscriptionsRemoteDataSource {
   bool waitlisted = false;
 
   DemoClaude _claudeKind() =>
-      DemoClaude.fromQuery() ??
+      _forcedClaude ??
       switch (_s) {
         DemoScenario.seatPaymentFailed => DemoClaude.failed,
         DemoScenario.programmeFull => DemoClaude.full,
@@ -126,10 +137,7 @@ class SubscriptionsMockDataSource implements SubscriptionsRemoteDataSource {
       emailDomain: _visitor ? 'gmail.com' : 'multitecua.com',
       number: _visitor ? null : 1042,
       name: 'Lucía Martín',
-      // `?photo=0` shows the silhouette.
-      photoUrl: demoQuery('photo') == '0'
-          ? null
-          : 'asset:assets/pngs/avatar_demo.png',
+      photoUrl: _showPhoto ? 'asset:assets/pngs/avatar_demo.png' : null,
       changePhotoUrl: 'https://myaccount.google.com/personal-info',
     );
   }

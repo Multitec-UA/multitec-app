@@ -107,9 +107,9 @@ const Map<String, String> _aliases = {
 String? _legacyHash;
 
 /// Reads an old `/#/fee` link before Flutter rewrites the address. Called
-/// first thing in `main_web.dart`.
+/// first thing in `main_web.dart`, only in the web build behind IAP.
 void rememberLegacyHashLink() {
-  if (Environment.webIap) _legacyHash = _hashLocation(locationHash());
+  _legacyHash = _hashLocation(locationHash());
 }
 
 String? _hashLocation(String hash) {
@@ -254,6 +254,9 @@ GoRouter createAppRouter({
                 child: _claudeActions(
                   (context) => ServicesScreen(
                     clock: clock,
+                    // A compile-time constant: a release build without
+                    // `MT_CLOUD` drops the Cloud row entirely.
+                    showCloud: Environment.cloudEnabled,
                     claudeNav: _claudeNav(context),
                     onFee: () => context.push(AppRoute.fee.path),
                     onMinecraft: () => context.push(AppRoute.minecraft.path),

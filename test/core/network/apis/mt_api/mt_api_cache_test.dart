@@ -86,6 +86,7 @@ void main() {
       languageCode: () => language,
       cache: cache.interceptor,
       baseUrl: 'https://example.test',
+      webIap: false,
       httpClientAdapter: api,
     );
   });

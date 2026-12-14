@@ -83,6 +83,7 @@ import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_mock_datasource.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/data/repositories/subscriptions_repository_impl.dart';
 import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
@@ -273,7 +274,9 @@ Future<void> serviceLocatorSetUp() async {
   // Datasources
   locator.registerLazySingleton<AuthRemoteDataSource>(
     () => Environment.webIap
-        ? IapAuthDataSource()
+        ? IapAuthDataSource(
+            signOutUrl: Uri.base.resolve(Environment.iapSignOutPath),
+          )
         : mocks.contains(MockArea.auth)
         ? AuthMockDataSource()
         : AuthRemoteDataSource(),
@@ -336,6 +339,8 @@ Future<void> serviceLocatorSetUp() async {
     () => MtApiClient(
       tokens: locator<AuthService>(),
       languageCode: () => apiLanguageCode(locator<SettingsRepository>()),
+      baseUrl: Environment.apiBaseUrl,
+      webIap: Environment.webIap,
       cache: locator<MtApiCache>().interceptor,
     ),
   );
@@ -352,6 +357,9 @@ Future<void> serviceLocatorSetUp() async {
         : SubscriptionsMockDataSource(
             locator<DemoScenarioStore>(),
             locator<Clock>(),
+            // Demo web build address options: `?claude=two`, `?photo=0`.
+            claude: DemoClaude.fromName(Uri.base.queryParameters['claude']),
+            showPhoto: Uri.base.queryParameters['photo'] != '0',
           ),
   );
 
@@ -524,6 +532,7 @@ Future<void> serviceLocatorSetUp() async {
         getHighlights: locator<GetServiceHighlightsUseCase>(),
         getLinks: locator<GetLinksUseCase>(),
         clock: locator<Clock>(),
+        cloud: Environment.cloudEnabled,
       ),
     )
     ..registerFactory(
