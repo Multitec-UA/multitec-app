@@ -1,6 +1,6 @@
 import 'package:multitec_app/core/utils/clock.dart';
-import 'package:multitec_app/features/announcements/data/datasources/announcements_remote_datasource.dart';
-import 'package:multitec_app/features/events/data/datasources/events_remote_datasource.dart';
+import 'package:multitec_app/features/announcements/domain/entities/announcement.dart';
+import 'package:multitec_app/features/events/domain/entities/mt_event.dart';
 import 'package:multitec_app/features/notifications/data/datasources/notifications_remote_datasource.dart';
 import 'package:multitec_app/features/notifications/data/dtos/notification_dto.dart';
 import 'package:multitec_app/features/notifications/domain/entities/app_notification.dart';
@@ -25,11 +25,19 @@ const _months = [
 /// events, the board notices, the seat charge and the fee invoices), so every
 /// date and name appears once across the app. Built once per session.
 class NotificationsMockDataSource implements NotificationsRemoteDataSource {
-  NotificationsMockDataSource(this._clock, this._events, this._announcements);
+  /// [events] and [announcements] supply the demo events and board notices;
+  /// the composition root builds them, so this feature imports no other
+  /// feature's datasource.
+  NotificationsMockDataSource(
+    this._clock, {
+    required Future<List<MtEvent>> Function() events,
+    required Future<List<Announcement>> Function() announcements,
+  }) : _events = events,
+       _announcements = announcements;
 
   final Clock _clock;
-  final EventsRemoteDataSource _events;
-  final AnnouncementsRemoteDataSource _announcements;
+  final Future<List<MtEvent>> Function() _events;
+  final Future<List<Announcement>> Function() _announcements;
   List<NotificationDto>? _items;
 
   Future<List<NotificationDto>> _build() async {
@@ -55,7 +63,7 @@ class NotificationsMockDataSource implements NotificationsRemoteDataSource {
       ),
     );
 
-    final events = [for (final e in await _events.getEvents()) e.toDomain()];
+    final events = await _events();
     for (final e in events.where(
       (e) => e.attending && e.startsAt.isAfter(now),
     )) {
@@ -74,7 +82,7 @@ class NotificationsMockDataSource implements NotificationsRemoteDataSource {
       );
     }
 
-    final notes = await _announcements.getAnnouncements();
+    final notes = await _announcements();
     for (final a in notes.where((a) => !a.boardOnly).take(1)) {
       out.add(
         NotificationDto(

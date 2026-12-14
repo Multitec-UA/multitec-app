@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
+import 'package:multitec_app/core/exceptions/failure_mapper.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/cancel_info_dto.dart';
@@ -256,6 +257,100 @@ void main() {
       ).thenAnswer((_) async => const MeDto(role: MemberRole.socio));
       expect((await repo.getProfile()).isSuccess(), isTrue);
       verify(ds.getMe).called(1);
+    });
+  });
+
+  // The data source lets the api host's `403 not_member` through; the
+  // repository turns it into the visitor answers.
+  group('not_member from the data source', () {
+    late MockDataSource ds;
+    late SubscriptionsRepositoryImpl repo;
+
+    setUp(() {
+      ds = MockDataSource();
+      repo = SubscriptionsRepositoryImpl(ds, () => now);
+    });
+
+    test('getMe: the profile is a visitor of multitecua.com', () async {
+      when(ds.getMe).thenAnswer((_) async => throw refused('/v1/me'));
+      final p = (await repo.getProfile()).tryGetSuccess();
+      expect(p, isNotNull);
+      expect(p!.role, MemberRole.visitor);
+    });
+
+    test('getMe: a visitor reads the application, refused too: no '
+        'application', () async {
+      when(ds.getMe).thenAnswer((_) async => throw refused('/v1/me'));
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw refused('/v1/membership/application'));
+      final m = (await repo.getMembership()).tryGetSuccess();
+      expect(m, isNotNull);
+      expect(m!.state, MembershipState.notMember);
+      expect(m.application, isNull);
+      verifyNever(ds.getMembership);
+    });
+
+    test('getClaudeAccounts: none, blocked because not a member', () async {
+      when(
+        ds.getClaudeAccounts,
+      ).thenAnswer((_) async => throw refused('/v1/claude/seats'));
+      final c = (await repo.getClaudeAccounts()).tryGetSuccess();
+      expect(c, isNotNull);
+      expect(c!.accounts, isEmpty);
+      expect(c.canAdd, isFalse);
+      expect(c.addBlocked, ClaudeAddBlocked.notMember);
+    });
+
+    test('a shared /v1/me refused with not_member is a visitor for every '
+        'waiting reader', () async {
+      final me = Completer<MeDto>();
+      when(ds.getMe).thenAnswer((_) => me.future);
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => const MembershipApplicationDto());
+
+      final profile = repo.getProfile();
+      final membership = repo.getMembership();
+      me.completeError(refused('/v1/me'));
+
+      expect((await profile).tryGetSuccess()?.role, MemberRole.visitor);
+      expect(
+        (await membership).tryGetSuccess()?.state,
+        MembershipState.notMember,
+      );
+      verify(ds.getMe).called(1);
+    });
+
+    test('any other 403 is the same failure as before', () async {
+      final forbidden = refused('/v1/me', code: 'forbidden');
+      final expected = const FailureMapper().map(forbidden);
+      when(ds.getMe).thenAnswer((_) async => throw forbidden);
+      when(ds.getClaudeAccounts).thenAnswer((_) async => throw forbidden);
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw forbidden);
+
+      for (final r in [
+        await repo.getProfile(),
+        await repo.getMembership(),
+        await repo.getClaudeAccounts(),
+      ]) {
+        expect(r.tryGetError().runtimeType, expected.runtimeType);
+        expect(r.tryGetError()?.code, expected.code);
+      }
+    });
+
+    test('a visitor whose application read fails with another error keeps '
+        'that failure', () async {
+      when(
+        ds.getMe,
+      ).thenAnswer((_) async => const MeDto(role: MemberRole.visitor));
+      when(
+        ds.getMembershipApplication,
+      ).thenAnswer((_) async => throw const SocketException('offline'));
+      final r = await repo.getMembership();
+      expect(r.tryGetError(), isA<NetworkFailure>());
     });
   });
 

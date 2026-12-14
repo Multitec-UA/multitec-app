@@ -20,8 +20,18 @@ class IapAuthDataSource implements AuthRemoteDataSource {
   /// Where sign out sends the browser.
   static Uri get signOutUrl => Uri.base.resolve(Environment.iapSignOutPath);
 
+  /// IAP signed the member in already: no popup, no redirect.
+  @override
+  bool get signsInWithPopup => false;
+
   @override
   Future<void> signInWithGoogle() async {}
+
+  @override
+  Future<void> signInWithGooglePopup() async {}
+
+  @override
+  Future<void> signInWithGoogleRedirect() async {}
 
   @override
   Future<void> signOut() async {

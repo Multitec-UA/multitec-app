@@ -5,7 +5,6 @@ import 'package:multitec_app/core/config/server_features.dart';
 import 'package:multitec_app/core/network/network_service.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
-import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_tier.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/member_role.dart';
 
@@ -86,13 +85,14 @@ void main() {
       expect(features.allows(ServerFeature.cancel), isFalse);
     });
 
-    test('/v1/me not_member is a visitor and switches nothing on', () async {
+    test('/v1/me not_member is thrown and switches nothing on', () async {
       final features = ServerFeatures.none();
       ds = SubscriptionsRemoteDataSource(api, () => now, features: features);
       refuseGet('/v1/me');
-      final me = await ds.getMe();
-      expect(me.role, MemberRole.visitor);
-      expect(me.emailDomain, 'multitecua.com');
+      await expectLater(
+        ds.getMe(),
+        throwsA(predicate(SubscriptionsRemoteDataSource.isNotMember)),
+      );
       expect(ServerFeature.values.where(features.allows), isEmpty);
     });
 
@@ -136,9 +136,12 @@ void main() {
       expect((await ds.getMembershipApplication()).state, 'rejected');
     });
 
-    test('application not_member means no application', () async {
+    test('application not_member is thrown', () async {
       refuseGet('/v1/membership/application');
-      expect((await ds.getMembershipApplication()).state, isNull);
+      await expectLater(
+        ds.getMembershipApplication(),
+        throwsA(predicate(SubscriptionsRemoteDataSource.isNotMember)),
+      );
     });
 
     test('/v1/membership/cancel-info is read', () async {
@@ -156,12 +159,12 @@ void main() {
       expect((await ds.getClaudeAccounts()).canAdd, isTrue);
     });
 
-    test('/v1/claude/seats not_member: none, blocked', () async {
+    test('/v1/claude/seats not_member is thrown', () async {
       refuseGet('/v1/claude/seats');
-      final c = (await ds.getClaudeAccounts()).toDomain();
-      expect(c.accounts, isEmpty);
-      expect(c.canAdd, isFalse);
-      expect(c.addBlocked, ClaudeAddBlocked.notMember);
+      await expectLater(
+        ds.getClaudeAccounts(),
+        throwsA(predicate(SubscriptionsRemoteDataSource.isNotMember)),
+      );
     });
   });
 

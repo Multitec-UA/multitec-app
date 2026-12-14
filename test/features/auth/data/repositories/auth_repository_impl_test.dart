@@ -20,6 +20,62 @@ void main() {
     repo = AuthRepositoryImpl(source);
   });
 
+  group('signInWithGoogle', () {
+    test('on the web a popup that works opens no redirect', () async {
+      when(() => source.signsInWithPopup).thenReturn(true);
+      when(source.signInWithGooglePopup).thenAnswer((_) async {});
+
+      final result = await repo.signInWithGoogle();
+
+      expect(result.isSuccess(), isTrue);
+      verify(source.signInWithGooglePopup).called(1);
+      verifyNever(source.signInWithGoogleRedirect);
+      verifyNever(source.signInWithGoogle);
+    });
+
+    test('on the web a popup that fails falls back to the redirect', () async {
+      when(() => source.signsInWithPopup).thenReturn(true);
+      when(
+        source.signInWithGooglePopup,
+      ).thenAnswer((_) async => throw StateError('popup blocked'));
+      when(source.signInWithGoogleRedirect).thenAnswer((_) async {});
+
+      final result = await repo.signInWithGoogle();
+
+      expect(result.isSuccess(), isTrue);
+      verifyInOrder([
+        () => source.signInWithGooglePopup(),
+        () => source.signInWithGoogleRedirect(),
+      ]);
+      verifyNever(source.signInWithGoogle);
+    });
+
+    test('a redirect that fails too is a failure', () async {
+      when(() => source.signsInWithPopup).thenReturn(true);
+      when(
+        source.signInWithGooglePopup,
+      ).thenAnswer((_) async => throw StateError('popup blocked'));
+      when(
+        source.signInWithGoogleRedirect,
+      ).thenAnswer((_) async => throw TimeoutException('no network'));
+
+      final result = await repo.signInWithGoogle();
+
+      expect(result.tryGetError(), isA<TimeoutFailure>());
+    });
+
+    test('off the web it signs in with the provider only', () async {
+      when(() => source.signsInWithPopup).thenReturn(false);
+      when(source.signInWithGoogle).thenAnswer((_) async {});
+
+      final result = await repo.signInWithGoogle();
+
+      expect(result.isSuccess(), isTrue);
+      verifyNever(source.signInWithGooglePopup);
+      verifyNever(source.signInWithGoogleRedirect);
+    });
+  });
+
   group('idToken', () {
     test('hands back the provider token as a success', () async {
       when(

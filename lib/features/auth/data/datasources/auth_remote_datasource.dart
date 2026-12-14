@@ -6,26 +6,36 @@ import 'package:multitec_app/features/auth/data/dtos/auth_user_dto.dart';
 /// Google sign-in through Firebase. No Firebase type leaves this class: the
 /// account comes out as an [AuthUserDto].
 class AuthRemoteDataSource {
-  AuthRemoteDataSource({FirebaseAuth? firebaseAuth})
-    : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
+  /// [isWeb] says whether sign-in goes through a browser popup; it defaults
+  /// to the platform, so a test can choose either path.
+  AuthRemoteDataSource({FirebaseAuth? firebaseAuth, bool isWeb = kIsWeb})
+    : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
+      _isWeb = isWeb;
 
   final FirebaseAuth _firebaseAuth;
+  final bool _isWeb;
 
+  /// True on the web: sign in with [signInWithGooglePopup], and with
+  /// [signInWithGoogleRedirect] when the popup fails. Elsewhere, use
+  /// [signInWithGoogle].
+  bool get signsInWithPopup => _isWeb;
+
+  /// The platform's Google sign-in (not the web).
   Future<void> signInWithGoogle() async {
-    final provider = GoogleAuthProvider();
-    if (kIsWeb) {
-      try {
-        final cred = await _firebaseAuth.signInWithPopup(provider);
-        await _enforceAllowedDomainOrSignOut(cred.user);
-      } on Object {
-        await _firebaseAuth.signInWithRedirect(provider);
-      }
-      return;
-    }
-
-    final cred = await _firebaseAuth.signInWithProvider(provider);
+    final cred = await _firebaseAuth.signInWithProvider(GoogleAuthProvider());
     await _enforceAllowedDomainOrSignOut(cred.user);
   }
+
+  /// The web's Google popup. Throws when the popup fails or the account is
+  /// not a club account.
+  Future<void> signInWithGooglePopup() async {
+    final cred = await _firebaseAuth.signInWithPopup(GoogleAuthProvider());
+    await _enforceAllowedDomainOrSignOut(cred.user);
+  }
+
+  /// The web's full-page Google sign-in; the page leaves the app.
+  Future<void> signInWithGoogleRedirect() =>
+      _firebaseAuth.signInWithRedirect(GoogleAuthProvider());
 
   Future<void> _enforceAllowedDomainOrSignOut(User? user) async {
     final email = user?.email?.toLowerCase() ?? '';

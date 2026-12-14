@@ -32,34 +32,12 @@ class SubscriptionsRemoteDataSource {
   /// did nothing. A read that fails must fail.
   final Options? _readOptions;
 
-  /// What `/v1/me` stands for when the server answers `not_member`. No
-  /// `features`: the server does nothing more for this account, so every
-  /// action button stays hidden.
-  static const notMemberMe = <String, dynamic>{
-    'role': 'visitor',
-    'state': 'visitor',
-    'email_domain': 'multitecua.com',
-  };
-
   /// True for the api host's `403 {"code": "not_member"}`.
   static bool isNotMember(Object error) {
     if (error is! DioException) return false;
     final r = error.response;
     final body = r?.data;
     return r?.statusCode == 403 && body is Map && body['code'] == 'not_member';
-  }
-
-  /// [request], or [fallback] when the server says `not_member`.
-  static Future<T> _orIfNotMember<T>(
-    Future<T> Function() request,
-    T fallback,
-  ) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      if (!isNotMember(e)) rethrow;
-      return fallback;
-    }
   }
 
   Map<String, dynamic> _map(Response<dynamic> response) {
@@ -94,17 +72,12 @@ class SubscriptionsRemoteDataSource {
   ///
   /// On api.multitecua.com (the phone) an account that is in no member feed
   /// and not on the board list gets `403 {"code": "not_member"}` on every
-  /// personal path (server README, audit R2 security 3). For the app that
-  /// person is a visitor, as on the web: the visitor screens, not an error.
+  /// personal path (server README, audit R2 security 3). That refusal is
+  /// thrown like any other ([isNotMember] recognises it) and switches no
+  /// feature on.
   Future<MeDto> getMe() async {
-    Map<String, dynamic> json;
-    try {
-      json = await _get('/v1/me');
-      _features?.updateFromJson(json['features']);
-    } on DioException catch (e) {
-      if (!isNotMember(e)) rethrow;
-      json = notMemberMe;
-    }
+    final json = await _get('/v1/me');
+    _features?.updateFromJson(json['features']);
     return MeDto.fromJson(json);
   }
 
@@ -112,14 +85,10 @@ class SubscriptionsRemoteDataSource {
   Future<MembershipDto> getMembership() async =>
       MembershipDto.fromJson(await _get('/v1/membership'));
 
-  /// `GET /v1/membership/application`, for visitors. A `not_member` account
-  /// has no application either.
+  /// `GET /v1/membership/application`, for visitors.
   Future<MembershipApplicationDto> getMembershipApplication() async =>
       MembershipApplicationDto.fromJson(
-        await _orIfNotMember(
-          () => _get('/v1/membership/application'),
-          const <String, dynamic>{'state': null},
-        ),
+        await _get('/v1/membership/application'),
       );
 
   Future<CancelInfoDto> getCancelInfo() async =>
@@ -161,19 +130,8 @@ class SubscriptionsRemoteDataSource {
     return '/v1/claude/seats/$id/$action';
   }
 
-  /// `not_member`: no accounts, and the band says why none can be added,
-  /// the same answer the web gives a visitor.
   Future<ClaudeAccountsDto> getClaudeAccounts() async =>
-      ClaudeAccountsDto.fromJson(
-        await _orIfNotMember(
-          () => _get('/v1/claude/seats'),
-          const <String, dynamic>{
-            'seats': <Object>[],
-            'can_add': false,
-            'add_blocked': 'not_member',
-          },
-        ),
-      );
+      ClaudeAccountsDto.fromJson(await _get('/v1/claude/seats'));
 
   Future<CheckoutDto> addClaudeAccount(ClaudeTier tier) async =>
       CheckoutDto.fromJson(

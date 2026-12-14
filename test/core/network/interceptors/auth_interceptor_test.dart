@@ -32,7 +32,13 @@ class FakeTokens implements AuthRemoteDataSource {
   }
 
   @override
+  bool get signsInWithPopup => false;
+  @override
   Future<void> signInWithGoogle() async {}
+  @override
+  Future<void> signInWithGooglePopup() async {}
+  @override
+  Future<void> signInWithGoogleRedirect() async {}
   @override
   Future<void> signOut() async {}
   @override

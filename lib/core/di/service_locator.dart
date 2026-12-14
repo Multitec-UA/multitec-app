@@ -178,7 +178,7 @@ void registerContentDataSources(GetIt l, Set<MockArea> mocks) {
       () => mocked(MockArea.notifications)
           // Demo notices come from demo events and announcements: the shared
           // ones when those areas are mocked too, their own otherwise.
-          ? NotificationsMockDataSource(
+          ? _demoNotifications(
               l<Clock>(),
               mocked(MockArea.events)
                   ? l<EventsRemoteDataSource>()
@@ -195,6 +195,20 @@ void registerContentDataSources(GetIt l, Set<MockArea> mocks) {
           : JuntaRemoteDataSource(l<MtApiClient>()),
     );
 }
+
+/// The demo notices, fed with the domain events and announcements of
+/// [events] and [announcements].
+NotificationsMockDataSource _demoNotifications(
+  Clock clock,
+  EventsRemoteDataSource events,
+  AnnouncementsRemoteDataSource announcements,
+) => NotificationsMockDataSource(
+  clock,
+  events: () async => [for (final e in await events.getEvents()) e.toDomain()],
+  announcements: () async => [
+    for (final a in await announcements.getAnnouncements()) a.toDomain(),
+  ],
+);
 
 Future<void> serviceLocatorSetUp() async {
   // Chosen once: which areas run on demo data in this build.
