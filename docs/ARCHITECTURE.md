@@ -163,6 +163,7 @@ Classes never read `Environment` or `locator` to decide what to do; they receive
 | What to test per layer | DTO parsing, repository mapping and failure mapping with a mocked datasource, use cases, cubit state sequences with `blocTest`, and widgets through the public UI. |
 | Shared helpers | `test/helpers` (`pump_mt.dart`, `mt_api_mock.dart`, `demo_repositories.dart`, ...). Reuse them before writing new fakes. |
 | Data contract golden | `test/core/network/data_contract` records every repository's answer to the same fixtures. A diff fails the test; accept an intended change with `UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract` and commit the golden. |
+| Screen goldens | A screen's look is pinned by a golden test tagged `golden` (`@Tags(['golden'])`), light and dark at 390x844, on demo data and `testClock`; baselines live in `goldens/` next to the test (`goldenFile` in `test/helpers/golden.dart`). They are generated on Linux only, with `tool/goldens/update.sh`, and only on purpose; never `--update-goldens` on macOS, where they fail by design (`--exclude-tags golden`). |
 | Time | Inject `Clock`; never call `DateTime.now()` in code under test. |
 | Plugins | Test through the plugin seam (a fake `FirebaseAuth`, a temporary folder); never call a plugin's platform channel. |
 | Concurrency | A guard comes with a test that overlaps two calls with `Completer`s: the shared read hits the datasource once, the stale load is dropped. |
@@ -205,5 +206,6 @@ Pull requests are reviewed against this list (also in `.github/PULL_REQUEST_TEMP
 - [ ] A screen a user may reach but not use renders a restricted screen in place rather than redirecting.
 - [ ] `core` imports no feature outside the composition roots (`core/router`, `app.dart`).
 - [ ] Tests mirror `lib/`, cover the change, and the data-contract golden is updated only on purpose.
+- [ ] Screen goldens are regenerated on Linux (`tool/goldens/update.sh`) and only when the screen changed on purpose.
 - [ ] New strings are in both ARB files; no hand-written file over ~400 lines.
 - [ ] `fvm flutter analyze` and `fvm flutter test` pass.

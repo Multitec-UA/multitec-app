@@ -39,6 +39,9 @@
     "FastAPI",
     "Dockerfile",
     "freezed",
-    "mocktail"
+    "mocktail",
+    "goldens",
+    "colima",
+    "abiosoft"
   ]
 }
