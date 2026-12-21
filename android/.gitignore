@@ -1,4 +1,5 @@
-gradle-wrapper.jar
+# gradle-wrapper.jar is committed (Gradle 8.14.3, sha256 checked against services.gradle.org):
+# the one Flutter writes on CI runners is broken ("no main manifest attribute").
 /.gradle
 /captures/
 /local.properties

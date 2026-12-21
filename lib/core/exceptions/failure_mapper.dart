@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/services.dart';
 import 'package:multitec_app/core/exceptions/app_exception.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 
@@ -34,21 +33,11 @@ class FailureMapper {
       return const GenericFailure(code: 'format_error');
     }
 
-    if (error is PlatformException) {
-      final code = error.code.toLowerCase();
-      if (code.contains('denied') || code.contains('permission')) {
-        return const PermissionFailure(code: 'permission_denied');
-      }
-      if (code.contains('location') || code.contains('gps')) {
-        return const LocationFailure(code: 'location_unavailable');
-      }
-    }
-
     if (error is FileSystemException) {
       return const GenericFailure(code: 'filesystem_error');
     }
 
-    if (error is AuthDomainNotAllowedException) {
+    if (error is AppException) {
       return AppFailure(code: error.code, debugMessage: error.message);
     }
 
@@ -73,8 +62,14 @@ class FailureMapper {
 
       case DioExceptionType.badResponse:
         final status = e.response?.statusCode ?? 0;
+        // The member API answers `{"code": "..."}`; it rides after the status
+        // (`http_409:resume_instead`) so the error card shows both.
+        final body = e.response?.data;
+        final server = body is Map && body['code'] is String
+            ? ':${body['code']}'
+            : '';
         return GenericFailure(
-          code: 'http_$status',
+          code: 'http_$status$server',
           debugMessage: 'HTTP error with status $status',
         );
 
@@ -96,20 +91,23 @@ class FailureMapper {
 
   Failure _fromFirebaseAuth(FirebaseAuthException e) {
     switch (e.code) {
-      case 'email-already-in-use':
-        return const EmailAlreadyInUseFailure(code: 'email_already_in_use');
+      case 'network-request-failed':
+        return const NetworkFailure(code: 'network_error');
+      // The member closed the Google sheet: not an error to show.
+      case 'canceled':
+      case 'cancelled':
+      case 'web-context-canceled':
+      case 'web-context-cancelled':
+      case 'popup-closed-by-user':
+        return const GenericFailure(code: 'sign_in_cancelled');
       case 'invalid-credential':
       case 'invalid-email':
       case 'missing-password':
       case 'user-disabled':
       case 'operation-not-allowed':
         return const InvalidCredentialsFailure(code: 'invalid_credentials');
-      case 'weak-password':
-        return const WeakPasswordFailure(code: 'weak_password');
       case 'user-not-found':
         return const UserNotFoundFailure(code: 'user_not_found');
-      case 'wrong-password':
-        return const WrongPasswordFailure(code: 'wrong_password');
       default:
         return GenericFailure(
           code: 'firebase_auth_error_${e.code}',

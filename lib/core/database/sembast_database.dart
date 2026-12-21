@@ -85,6 +85,44 @@ class SembastDatabase implements LocalDatabase {
   }
 
   @override
+  Future<List<Map<String, Object?>>> search(
+    String storeName, {
+    required String searchField,
+    required String query,
+    int? limit,
+    String? sortField,
+  }) async {
+    final db = await _database;
+    final finder = Finder(
+      filter: query.isEmpty
+          ? null
+          : Filter.custom((record) {
+              final value = record[searchField];
+              return value is String && value.contains(query);
+            }),
+      limit: limit,
+      sortOrders: sortField == null ? null : [SortOrder(sortField)],
+    );
+    final records = await _store(storeName).find(db, finder: finder);
+    return records.map((e) => e.value).toList();
+  }
+
+  @override
+  Future<void> replaceAll(
+    String storeName,
+    Map<String, Map<String, Object?>> items,
+  ) async {
+    final db = await _database;
+    final store = _store(storeName);
+    await db.transaction((txn) async {
+      await store.delete(txn);
+      for (final entry in items.entries) {
+        await store.record(entry.key).put(txn, entry.value);
+      }
+    });
+  }
+
+  @override
   Future<void> delete(String storeName, String key) async {
     final db = await _database;
     await _store(storeName).record(key).delete(db);
