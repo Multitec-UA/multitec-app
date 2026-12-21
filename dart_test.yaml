@@ -1,0 +1,4 @@
+tags:
+  # Screen baselines generated on Linux (tool/goldens/update.sh). On macOS
+  # they fail by design: run the suite there with --exclude-tags golden.
+  golden:

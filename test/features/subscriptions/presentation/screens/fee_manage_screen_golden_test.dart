@@ -1,0 +1,37 @@
+@Tags(['golden'])
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
+import 'package:multitec_app/features/subscriptions/presentation/screens/fee_manage_screen.dart';
+
+import '../../../../helpers/golden.dart';
+import '../../../../helpers/pump_mt.dart';
+
+void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets('Mi cuota, active member, ${brightness.name}', (tester) async {
+      final kit = TestKit(DemoScenario.active);
+      addTearDown(kit.dispose);
+      await kit.subscriptions.load();
+      await tester.pumpMt(
+        FeeManageScreen(
+          onCancel: () {},
+          onRenew: () {},
+          onJoin: () {},
+          clock: testClock,
+        ),
+        brightness: brightness,
+        providers: [BlocProvider.value(value: kit.subscriptions)],
+      );
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile(goldenFile('fee_manage_screen', brightness)),
+      );
+    });
+  }
+}
