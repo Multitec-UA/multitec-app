@@ -102,6 +102,11 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Agent tooling artifacts
+.atl/
+.claude/
+.codegraph/
+
 # Exceptions to the above rules.
 !**/ios/**/default.mode1v3
 !**/ios/**/default.mode2v3
@@ -117,3 +122,10 @@ app.*.map.json
 
 # Environment related
 environment
+# Python (server/)
+__pycache__/
+.pytest_cache/
+
+# Mason (regenerated with absolute local paths on every `mason get`)
+.mason/
+mason-lock.json

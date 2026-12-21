@@ -1,5 +1,1 @@
-enum CachePriority {
-  low,
-  normal,
-  high,
-}
+enum CachePriority { low, normal, high }

@@ -206,6 +206,102 @@ void main() {
       });
     });
 
+    group('search', () {
+      setUp(() async {
+        await database.saveAll(storeName, {
+          'a': {'name': 'alicante', 'order': 2},
+          'b': {'name': 'elche', 'order': 1},
+          'c': {'name': 'san vicente', 'order': 3},
+          'd': {'name': 42, 'order': 4},
+        });
+      });
+
+      test('returns the records whose field contains the query', () async {
+        final result = await database.search(
+          storeName,
+          searchField: 'name',
+          query: 'ic',
+        );
+
+        expect(result.map((e) => e['name']), ['alicante', 'san vicente']);
+      });
+
+      test('matches verbatim, so casing is the caller business', () async {
+        final result = await database.search(
+          storeName,
+          searchField: 'name',
+          query: 'ALI',
+        );
+
+        expect(result, isEmpty);
+      });
+
+      test('an empty query returns every record, up to the limit', () async {
+        final all = await database.search(
+          storeName,
+          searchField: 'name',
+          query: '',
+        );
+        final capped = await database.search(
+          storeName,
+          searchField: 'name',
+          query: '',
+          limit: 2,
+        );
+
+        expect(all, hasLength(4));
+        expect(capped, hasLength(2));
+      });
+
+      test('sorts by the given field and caps after sorting', () async {
+        final result = await database.search(
+          storeName,
+          searchField: 'name',
+          query: 'e',
+          sortField: 'order',
+          limit: 2,
+        );
+
+        expect(result.map((e) => e['name']), ['elche', 'alicante']);
+      });
+    });
+
+    group('replaceAll', () {
+      test('drops the previous records and writes the new ones', () async {
+        await database.saveAll(storeName, {
+          'old1': {'v': 1},
+          'old2': {'v': 2},
+        });
+
+        await database.replaceAll(storeName, {
+          'new': {'v': 3},
+        });
+
+        expect(await database.getAll(storeName), [
+          {'v': 3},
+        ]);
+        expect(await database.exists(storeName, 'old1'), isFalse);
+      });
+
+      test('with no items it empties the store', () async {
+        await database.save(storeName, 'old', {'v': 1});
+
+        await database.replaceAll(storeName, {});
+
+        expect(await database.count(storeName), 0);
+      });
+
+      test('leaves other stores alone', () async {
+        await database.save('other', 'key', {'v': 1});
+
+        await database.replaceAll(storeName, {
+          'new': {'v': 3},
+        });
+
+        expect(await database.get('other', 'key'), {'v': 1});
+      });
+    });
+
     test('closes without errors', () async {
       await database.close();
       expect(() => database.close(), returnsNormally);

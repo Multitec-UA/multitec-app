@@ -4,10 +4,15 @@ import 'package:bloc/bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/di/service_locator.dart';
 import 'package:multitec_app/core/exceptions/error_reporter.dart';
-import 'package:multitec_app/core/ui/design/foundations/spacings.dart';
+import 'package:multitec_app/core/router/app_router.dart';
+import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/auth/domain/services/auth_service.dart';
+import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/firebase_options.dart';
 
 class AppBlocObserver extends BlocObserver {
@@ -26,7 +31,11 @@ class AppBlocObserver extends BlocObserver {
   }
 }
 
-Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
+/// Starts the app: error reporting, Firebase, the service locator, the
+/// router (built here with its dependencies) and then [builder]'s widget.
+Future<void> bootstrap(
+  FutureOr<Widget> Function(GoRouter router) builder,
+) async {
   FlutterError.onError = (details) {
     if (kDebugMode) FlutterError.presentError(details);
     ErrorReporter().report(
@@ -49,20 +58,51 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
 
   ErrorWidget.builder = errorBuilderWidget;
 
+  // Bundled fonts carry their licences (read only when someone opens them).
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, path) in const [
+      ('Ubuntu', 'assets/fonts/UFL.txt'),
+      ('Martian Mono', 'assets/fonts/OFL-MartianMono.txt'),
+      ('Roboto', 'assets/fonts/OFL-Roboto.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString(path));
+    }
+  });
+
   Bloc.observer = const AppBlocObserver();
 
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      // Behind IAP on the web the member is already signed in: no Firebase.
+      if (!Environment.demoMode && !Environment.webIap) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
 
       await serviceLocatorSetUp();
-      await locator<AuthService>().initialize();
+      if (!Environment.hasMtApi) {
+        final store = locator<DemoScenarioStore>();
+        await store.init();
+        // Demo only: `?scenario=expiring` in the address picks the state to
+        // show (screenshots, reviews).
+        final asked = Uri.base.queryParameters['scenario'];
+        if (Environment.demoMode && asked != null) {
+          store.value = DemoScenario.fromName(asked);
+        }
+      }
+      final authService = locator<AuthService>();
+      await authService.initialize();
+      final router = createAppRouter(
+        authService: authService,
+        clock: locator<Clock>(),
+      );
 
-      runApp(await builder());
+      runApp(await builder(router));
     },
     (error, stackTrace) {
       ErrorReporter().report(
@@ -84,7 +124,7 @@ Widget errorBuilderWidget(FlutterErrorDetails details) {
     child: ColoredBox(
       color: Colors.grey,
       child: Padding(
-        padding: paddings.all.s16,
+        padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(child: Text(text)),
       ),
     ),

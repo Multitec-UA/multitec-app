@@ -1,0 +1,136 @@
+/* Multitec app, desktop layout system (DK1). On top of ../mockups/tokens.css and ../mockups-v2/v2.css.
+   Only brandbook colours, the 4 px spacing set, radii 3/5/8/14. Every number here is in DESKTOP.md.
+   Breakpoints: S 1024-1279, M 1280-1599, L >= 1600. */
+:root{--rail:248px;--gutter:24px;--pad:48px;--maxw:1128px;--readw:744px;--top:40px;--title:34px}
+@media (max-width:1279px){:root{--pad:32px;--top:32px;--title:26px}}
+
+/* ---------- shell: rail pinned left, one scroll area, content column centred in it ---------- */
+.dk{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh;background:var(--ink)}
+.dk .rail{position:sticky;top:0;height:100vh;padding:var(--s5) var(--s4) var(--s4)}
+.full .dk .rail{height:auto;min-height:100vh}
+.dk .rail .brand{margin:0 var(--s2) var(--s6);min-height:32px}
+.dk .rail a.nv{position:relative}
+.dk .rail a.nv .dot{margin-left:auto;width:10px;height:10px;clip-path:var(--hex);background:var(--accent)}
+.dk .rail .me{padding:var(--s3) var(--s2) 0;margin-top:auto}
+.area{padding:var(--top) var(--pad) var(--s8);min-width:0}
+.col{max-width:var(--maxw);margin:0 auto}
+.reading{max-width:var(--readw);margin:0 auto}
+
+/* ---------- 12-column grid ---------- */
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);row-gap:var(--gutter);align-items:start}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1 / -1}
+.stretch{align-items:stretch}
+.sticky{position:sticky;top:var(--top)}
+
+/* ---------- page head: same box on every screen ---------- */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s5);min-height:72px;margin-bottom:var(--s6)}
+.phead h1{font-size:var(--title);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.15}
+.phead .lede{font-size:var(--t-base);margin-top:var(--s2);color:var(--text-dim)}
+.phead .kicker{display:block;margin-bottom:var(--s1)}
+.phead .acts{display:flex;align-items:center;gap:var(--s2);flex:none}
+.phead .search{width:360px;margin:0;min-height:48px}
+.crumb{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;font-size:var(--t-sm);font-weight:500;color:var(--text-dim);margin-bottom:var(--s2)}
+.crumb svg.ic{width:16px;height:16px}
+.crumb b{color:var(--text);font-weight:700}
+.crumb .sep{color:var(--state-off)}
+
+/* every column starts with a section title at the same height */
+.sectitle.first{margin-top:0}
+.gh.first{margin-top:0}
+
+/* ---------- buttons: never full width on desktop ---------- */
+.dk .btns{justify-content:flex-start;flex-wrap:wrap}
+.dk .btns .btn{flex:none;min-width:160px;padding:0 var(--s5)}
+.dk .btn.block{display:inline-flex;width:auto;min-width:160px}
+.dk .btns.end{justify-content:flex-end}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.line:hover{background:var(--ink-sunken);border-color:var(--state-off)}
+.focus{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- rows: hover and the selected row ---------- */
+.lrow{border-radius:0}
+.hov{background:var(--gris-1);margin:0 calc(-1 * var(--s4));padding-left:var(--s4);padding-right:var(--s4)}
+[data-theme="dark"] .hov{background:var(--gris-4)}
+
+/* ---------- Planes ---------- */
+.feecard .fee{grid-template-columns:112px 1fr}
+.updated{text-align:center;font-size:var(--t-sm);color:var(--text-dim);margin-top:var(--s6)}
+
+/* ---------- Servicios ---------- */
+.chips.dkchips{margin:calc(-1 * var(--s4)) 0 var(--s5)}
+.svc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);align-items:start}
+.svc2{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start}
+@media (max-width:1439px){.svc3{display:none}.svc2{display:grid}}
+.svc .group .lrow{min-height:64px}
+.feemini{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s3)}
+.feemini .big{font-size:var(--t-md);font-weight:700;line-height:1.25}
+.cband.wide h3{max-width:none}
+.cband .seatgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s5)}
+
+/* ---------- Agenda: list + detail ---------- */
+.evlist{padding:0}
+.evrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--s3);align-items:center;min-height:72px;padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);position:relative}
+.evrow:last-child{border-bottom:0}
+.evrow .t{font-weight:700;line-height:1.25}
+.evrow .s{font-size:var(--t-sm);color:var(--text-dim);line-height:1.35}
+.evrow .tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);border:1px solid var(--line);border-radius:var(--r-sm);padding:2px var(--s2)}
+.evrow.sel{box-shadow:inset 0 0 0 2px var(--accent);border-radius:var(--r-lg);border-bottom-color:transparent}
+.evrow.past .t,.evrow.past .datebox b{color:var(--text-dim)}
+.evrow.past .datebox span{color:var(--state-off)}
+.evdetail{padding:0;overflow:hidden}
+.evdetail .ph{aspect-ratio:16/9;max-height:360px;width:100%;background-size:cover;background-position:center}
+.evdetail .bd{padding:var(--s5)}
+.evdetail h2{font-size:var(--t-lg);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin-top:var(--s1)}
+.evdetail p{max-width:64ch;margin-top:var(--s3);line-height:1.55}
+.facts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s5);margin-top:var(--s4);padding:var(--s4) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts2 .k{font-size:var(--t-sm);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim)}
+.facts2 .v{font-weight:700;margin-top:2px}
+
+/* ---------- Yo: settings layout ---------- */
+.setrow .seg{width:360px;flex:none}
+.setrow .seg.two{width:240px}
+.memnote{margin-top:var(--s3)}
+@media (max-width:1279px){.yo .c4,.yo .c8{grid-column:1 / -1}.yo .sticky{position:static}}
+
+/* ---------- Junta ---------- */
+.kpi{background:var(--ink-raised);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s4) var(--s5)}
+.kpi .n{font-family:var(--mono);font-size:var(--t-xl);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.kpi .l{font-size:var(--t-sm);color:var(--text-dim);margin-top:var(--s1)}
+.kpi .bar{height:8px;border-radius:var(--r-sm);background:var(--line);margin-top:var(--s3);overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--accent)}
+.statrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:56px;border-bottom:1px solid var(--line)}
+.statrow:last-child{border-bottom:0}
+.statrow .t{font-weight:700}
+.empty{display:flex;align-items:center;gap:var(--s3);min-height:72px;color:var(--text-dim);font-size:var(--t-sm)}
+
+/* ---------- detail screens ---------- */
+.dk .actionrow{display:flex;align-items:center;justify-content:flex-end;gap:var(--s3);margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}
+.dk .actionrow .note{margin-right:auto}
+.summary{background:var(--ink-raised);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5)}
+.summary .btn{width:100%}
+.tiers2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}
+.tiers2 .tieropt+.tieropt{margin-top:0}
+.danger-zone{display:flex;align-items:center;justify-content:space-between;gap:var(--s5);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s4) var(--s5);background:var(--ink-raised)}
+
+/* ---------- dialog (replaces every bottom sheet from 1024 px) ---------- */
+.dscrim{position:fixed;inset:0;background:rgba(30,33,33,.62);z-index:20}
+.dialog{position:fixed;z-index:21;left:calc(50% + var(--rail) / 2);top:50%;transform:translate(-50%,-50%);width:480px;max-width:calc(100vw - 64px);background:var(--ink-raised);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5)}
+.dialog.md{width:560px}
+.dialog .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
+.dialog h2{font-size:var(--t-md);font-weight:700;line-height:1.25}
+.dialog .x{width:44px;height:44px;margin:-10px -10px 0 0;display:grid;place-items:center;color:var(--text-dim)}
+.dialog .bd{margin-top:var(--s3);font-size:var(--t-base);line-height:1.5;color:var(--text-dim)}
+.dialog .acts{display:flex;justify-content:flex-end;gap:var(--s2);margin-top:var(--s5)}
+.dialog .acts .btn{min-width:120px}
+
+/* ---------- grid overlay (sheet 00 only) ---------- */
+.ovl{position:relative}
+.ovl::before{content:"";position:absolute;inset:-16px 0 -16px;pointer-events:none;z-index:9;
+  background:repeating-linear-gradient(90deg,rgba(255,58,65,.10) 0,rgba(255,58,65,.10) calc((100% - 11 * var(--gutter)) / 12),transparent calc((100% - 11 * var(--gutter)) / 12),transparent calc((100% - 11 * var(--gutter)) / 12 + var(--gutter)))}
+.tagm{position:absolute;z-index:10;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--rojo);color:var(--blanco);padding:2px 6px;border-radius:var(--r-sm);white-space:nowrap}
+.tagm.g{background:var(--gris-5);color:var(--gris-1)}
+.measure{position:absolute;z-index:10;height:0;border-top:1px dashed var(--rojo)}
+/* 7/5 split from 1440; below it the two columns share the width (6/6) so the right column never drops under 440 */
+@media (max-width:1439px){.c7.sp{grid-column:span 6}.c5.sp{grid-column:span 6}}
+/* Yo: 5/7 below 1440 so the member card keeps one line per fact; 4/8 from 1440 */
+@media (max-width:1439px){.c4.sp2{grid-column:span 5}.c8.sp2{grid-column:span 7}.tiers2{grid-template-columns:minmax(0,1fr)}}
