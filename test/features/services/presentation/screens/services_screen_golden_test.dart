@@ -27,6 +27,7 @@ void main() {
         Scaffold(
           body: ServicesScreen(
             claudeNav: ClaudeNav.none(),
+            showCloud: false,
             onMinecraft: () {},
             clock: testClock,
           ),
