@@ -24,7 +24,7 @@ class _MtSkeletonState extends State<MtSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (MtMotion.reducedOf(context)) {
       _ctrl.stop();
     } else if (!_ctrl.isAnimating) {
       _ctrl.repeat(reverse: true);
