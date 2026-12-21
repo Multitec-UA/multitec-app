@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Hexagon progress ring: the fee is a validity period that empties.

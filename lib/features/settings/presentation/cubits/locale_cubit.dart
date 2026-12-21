@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/utils/safe_cubit.dart';
 import 'package:multitec_app/features/settings/domain/entities/language_preference.dart';
 import 'package:multitec_app/features/settings/domain/usecases/get_language_usecase.dart';

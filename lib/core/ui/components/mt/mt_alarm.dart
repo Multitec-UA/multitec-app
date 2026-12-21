@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Payment failed and the like: border 2 `warnText` all round (never a left

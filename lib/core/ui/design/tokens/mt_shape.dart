@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Radii (03-design-language 4). Blocky shapes, no pills; the hexagon is the
 /// only decorative shape (see `MtHexagon`).

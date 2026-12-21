@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
 
 /// Width of [span] columns of a 12-column grid [total] wide, gutter 24.

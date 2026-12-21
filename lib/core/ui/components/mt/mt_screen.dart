@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/desktop_detail_frame.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -125,20 +125,20 @@ class MtScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ...children,
-            if (b != null)
-              b is MtBottomButtons
-                  ? b
-                  // One button the phone draws full width: here at its own
-                  // width (160 to 360), not stretched to 360 (R4-desktop 9).
-                  : MtActionRow(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: MtLayout.buttonMin,
-                          maxWidth: MtLayout.buttonMax,
-                        ),
-                        child: IntrinsicWidth(child: b),
-                      ),
-                    ),
+            if (b is MtBottomButtons)
+              b
+            // One button the phone draws full width: here at its own
+            // width (160 to 360), not stretched to 360 (R4-desktop 9).
+            else if (b != null)
+              MtActionRow(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: MtLayout.buttonMin,
+                    maxWidth: MtLayout.buttonMax,
+                  ),
+                  child: IntrinsicWidth(child: b),
+                ),
+              ),
           ],
         ),
       ),

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
@@ -143,23 +143,24 @@ class _CancelFeeScreenState extends State<CancelFeeScreen> {
             MtPageTitle(
               _step == 0 ? l10n.cancelHeading : l10n.cancelConfirmHeading,
             ),
-            if (preview == null)
-              // A visitor has no fee to cancel: say so, not "could not
-              // load" (R2-functional 10).
-              s.phase == CancellationPhase.failure &&
-                      (s.failure?.code?.endsWith(':not_member') ?? false)
-                  ? MtEmptyState(
-                      title: l10n.subStateNotMember,
-                      body: l10n.subNotMemberSentence,
-                    )
-                  : s.phase == CancellationPhase.failure
-                  ? MtEmptyState(
-                      title: l10n.errorCardTitle,
-                      body: l10n.errorCardBody,
-                      actionLabel: l10n.retry,
-                      onAction: context.read<CancellationCubit>().loadPreview,
-                    )
-                  : const MtSkeleton(height: 200, radius: 14)
+            // A visitor has no fee to cancel: say so, not "could not
+            // load" (R2-functional 10).
+            if (preview == null &&
+                s.phase == CancellationPhase.failure &&
+                (s.failure?.code?.endsWith(':not_member') ?? false))
+              MtEmptyState(
+                title: l10n.subStateNotMember,
+                body: l10n.subNotMemberSentence,
+              )
+            else if (preview == null && s.phase == CancellationPhase.failure)
+              MtEmptyState(
+                title: l10n.errorCardTitle,
+                body: l10n.errorCardBody,
+                actionLabel: l10n.retry,
+                onAction: context.read<CancellationCubit>().loadPreview,
+              )
+            else if (preview == null)
+              const MtSkeleton(height: 200, radius: 14)
             else if (_step == 0) ...[
               _Group(
                 title: l10n.cancelHeadingKeeps,

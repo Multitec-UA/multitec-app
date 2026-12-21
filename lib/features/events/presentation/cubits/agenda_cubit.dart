@@ -52,7 +52,10 @@ class AgendaCubit extends SafeCubit<AgendaState> {
       (updated) => emit(
         state.copyWith(
           busyId: null,
-          events: [for (final e in state.events) e.id == id ? updated : e],
+          events: [
+            for (final e in state.events)
+              if (e.id == id) updated else e,
+          ],
         ),
       ),
       (f) => emit(state.copyWith(busyId: null, failure: f)),
