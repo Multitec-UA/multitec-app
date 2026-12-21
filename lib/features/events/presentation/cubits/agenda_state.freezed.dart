@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'agenda_state.dart';
@@ -9,6 +9,7 @@ part of 'agenda_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -27,16 +28,21 @@ $AgendaStateCopyWith<AgendaState> get copyWith => _$AgendaStateCopyWithImpl<Agen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgendaState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.events, events)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.busyId, busyId) || other.busyId == busyId));
+  final _this = this as AgendaState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgendaState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.events, _this.events)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.busyId, _this.busyId) || other.busyId == _this.busyId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(events),filter,lastUpdated,failure,busyId);
+int get hashCode {
+  final _this = this as AgendaState;
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.events),_this.filter,_this.lastUpdated,_this.failure,_this.busyId);
+}
 
 @override
 String toString() {
-  return 'AgendaState(status: $status, events: $events, filter: $filter, lastUpdated: $lastUpdated, failure: $failure, busyId: $busyId)';
+  final _this = this as AgendaState;
+  return 'AgendaState(status: ${_this.status}, events: ${_this.events}, filter: ${_this.filter}, lastUpdated: ${_this.lastUpdated}, failure: ${_this.failure}, busyId: ${_this.busyId})';
 }
 
 
@@ -65,7 +71,7 @@ class _$AgendaStateCopyWithImpl<$Res>
 /// Create a copy of AgendaState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? events = null,Object? filter = freezed,Object? lastUpdated = freezed,Object? failure = freezed,Object? busyId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AgendaState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
 as List<MtEvent>,filter: freezed == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.status,_that.events,_that.filter,_that.lastUpdated,_that.f
 
 
 class _AgendaState extends AgendaState {
-  const _AgendaState({this.status = RequestStatus.initial, final  List<MtEvent> events = const <MtEvent>[], this.filter, this.lastUpdated, this.failure, this.busyId}): _events = events,super._();
+  const _AgendaState({this.status = RequestStatus.initial,  List<MtEvent> events = const <MtEvent>[], this.filter, this.lastUpdated, this.failure, this.busyId}): _events = events,super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -241,16 +247,18 @@ _$AgendaStateCopyWith<_AgendaState> get copyWith => __$AgendaStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgendaState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._events, _events)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.busyId, busyId) || other.busyId == busyId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgendaState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.events, _events)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.busyId, busyId) || other.busyId == busyId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_events),filter,lastUpdated,failure,busyId);
+int get hashCode {
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_events),filter,lastUpdated,failure,busyId);
+}
 
 @override
 String toString() {
-  return 'AgendaState(status: $status, events: $events, filter: $filter, lastUpdated: $lastUpdated, failure: $failure, busyId: $busyId)';
+    return 'AgendaState(status: $status, events: $events, filter: $filter, lastUpdated: $lastUpdated, failure: $failure, busyId: $busyId)';
 }
 
 

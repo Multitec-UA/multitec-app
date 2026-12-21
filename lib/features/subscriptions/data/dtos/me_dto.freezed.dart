@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'me_dto.dart';
@@ -9,6 +9,7 @@ part of 'me_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -27,16 +28,21 @@ $MeDtoCopyWith<MeDto> get copyWith => _$MeDtoCopyWithImpl<MeDto>(this as MeDto, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeDto&&(identical(other.role, role) || other.role == role)&&(identical(other.number, number) || other.number == number)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.memberUntil, memberUntil) || other.memberUntil == memberUntil)&&(identical(other.accountActive, accountActive) || other.accountActive == accountActive)&&(identical(other.emailDomain, emailDomain) || other.emailDomain == emailDomain)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.changePhotoUrl, changePhotoUrl) || other.changePhotoUrl == changePhotoUrl));
+  final _this = this as MeDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeDto&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.memberUntil, _this.memberUntil) || other.memberUntil == _this.memberUntil)&&(identical(other.accountActive, _this.accountActive) || other.accountActive == _this.accountActive)&&(identical(other.emailDomain, _this.emailDomain) || other.emailDomain == _this.emailDomain)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.photoUrl, _this.photoUrl) || other.photoUrl == _this.photoUrl)&&(identical(other.changePhotoUrl, _this.changePhotoUrl) || other.changePhotoUrl == _this.changePhotoUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,role,number,firstName,memberUntil,accountActive,emailDomain,name,photoUrl,changePhotoUrl);
+int get hashCode {
+  final _this = this as MeDto;
+  return Object.hash(runtimeType,_this.role,_this.number,_this.firstName,_this.memberUntil,_this.accountActive,_this.emailDomain,_this.name,_this.photoUrl,_this.changePhotoUrl);
+}
 
 @override
 String toString() {
-  return 'MeDto(role: $role, number: $number, firstName: $firstName, memberUntil: $memberUntil, accountActive: $accountActive, emailDomain: $emailDomain, name: $name, photoUrl: $photoUrl, changePhotoUrl: $changePhotoUrl)';
+  final _this = this as MeDto;
+  return 'MeDto(role: ${_this.role}, number: ${_this.number}, firstName: ${_this.firstName}, memberUntil: ${_this.memberUntil}, accountActive: ${_this.accountActive}, emailDomain: ${_this.emailDomain}, name: ${_this.name}, photoUrl: ${_this.photoUrl}, changePhotoUrl: ${_this.changePhotoUrl})';
 }
 
 
@@ -65,7 +71,7 @@ class _$MeDtoCopyWithImpl<$Res>
 /// Create a copy of MeDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? role = null,Object? number = freezed,Object? firstName = freezed,Object? memberUntil = freezed,Object? accountActive = null,Object? emailDomain = freezed,Object? name = freezed,Object? photoUrl = freezed,Object? changePhotoUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MeDto(
 role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as MemberRole,number: freezed == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
 as int?,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -240,16 +246,18 @@ _$MeDtoCopyWith<_MeDto> get copyWith => __$MeDtoCopyWithImpl<_MeDto>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeDto&&(identical(other.role, role) || other.role == role)&&(identical(other.number, number) || other.number == number)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.memberUntil, memberUntil) || other.memberUntil == memberUntil)&&(identical(other.accountActive, accountActive) || other.accountActive == accountActive)&&(identical(other.emailDomain, emailDomain) || other.emailDomain == emailDomain)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.changePhotoUrl, changePhotoUrl) || other.changePhotoUrl == changePhotoUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeDto&&(identical(other.role, role) || other.role == role)&&(identical(other.number, number) || other.number == number)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.memberUntil, memberUntil) || other.memberUntil == memberUntil)&&(identical(other.accountActive, accountActive) || other.accountActive == accountActive)&&(identical(other.emailDomain, emailDomain) || other.emailDomain == emailDomain)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.changePhotoUrl, changePhotoUrl) || other.changePhotoUrl == changePhotoUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,role,number,firstName,memberUntil,accountActive,emailDomain,name,photoUrl,changePhotoUrl);
+int get hashCode {
+    return Object.hash(runtimeType,role,number,firstName,memberUntil,accountActive,emailDomain,name,photoUrl,changePhotoUrl);
+}
 
 @override
 String toString() {
-  return 'MeDto(role: $role, number: $number, firstName: $firstName, memberUntil: $memberUntil, accountActive: $accountActive, emailDomain: $emailDomain, name: $name, photoUrl: $photoUrl, changePhotoUrl: $changePhotoUrl)';
+    return 'MeDto(role: $role, number: $number, firstName: $firstName, memberUntil: $memberUntil, accountActive: $accountActive, emailDomain: $emailDomain, name: $name, photoUrl: $photoUrl, changePhotoUrl: $changePhotoUrl)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'announcements_state.dart';
@@ -9,6 +9,7 @@ part of 'announcements_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AnnouncementsStateCopyWith<AnnouncementsState> get copyWith => _$AnnouncementsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as AnnouncementsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementsState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(items),failure);
+int get hashCode {
+  final _this = this as AnnouncementsState;
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.items),_this.failure);
+}
 
 @override
 String toString() {
-  return 'AnnouncementsState(status: $status, items: $items, failure: $failure)';
+  final _this = this as AnnouncementsState;
+  return 'AnnouncementsState(status: ${_this.status}, items: ${_this.items}, failure: ${_this.failure})';
 }
 
 
@@ -63,7 +69,7 @@ class _$AnnouncementsStateCopyWithImpl<$Res>
 /// Create a copy of AnnouncementsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? items = null,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AnnouncementsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<Announcement>,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
@@ -202,7 +208,7 @@ return $default(_that.status,_that.items,_that.failure);case _:
 
 
 class _AnnouncementsState extends AnnouncementsState {
-  const _AnnouncementsState({this.status = RequestStatus.initial, final  List<Announcement> items = const <Announcement>[], this.failure}): _items = items,super._();
+  const _AnnouncementsState({this.status = RequestStatus.initial,  List<Announcement> items = const <Announcement>[], this.failure}): _items = items,super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -225,16 +231,18 @@ _$AnnouncementsStateCopyWith<_AnnouncementsState> get copyWith => __$Announcemen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_items),failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_items),failure);
+}
 
 @override
 String toString() {
-  return 'AnnouncementsState(status: $status, items: $items, failure: $failure)';
+    return 'AnnouncementsState(status: $status, items: $items, failure: $failure)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'renewal_quote.dart';
@@ -9,6 +9,7 @@ part of 'renewal_quote.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $RenewalQuoteCopyWith<RenewalQuote> get copyWith => _$RenewalQuoteCopyWithImpl<R
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenewalQuote&&(identical(other.newPaidUntil, newPaidUntil) || other.newPaidUntil == newPaidUntil)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.daysKept, daysKept) || other.daysKept == daysKept)&&(identical(other.currentPaidUntil, currentPaidUntil) || other.currentPaidUntil == currentPaidUntil));
+  final _this = this as RenewalQuote;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenewalQuote&&(identical(other.newPaidUntil, _this.newPaidUntil) || other.newPaidUntil == _this.newPaidUntil)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.daysKept, _this.daysKept) || other.daysKept == _this.daysKept)&&(identical(other.currentPaidUntil, _this.currentPaidUntil) || other.currentPaidUntil == _this.currentPaidUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,newPaidUntil,amountCents,currency,daysKept,currentPaidUntil);
+int get hashCode {
+  final _this = this as RenewalQuote;
+  return Object.hash(runtimeType,_this.newPaidUntil,_this.amountCents,_this.currency,_this.daysKept,_this.currentPaidUntil);
+}
 
 @override
 String toString() {
-  return 'RenewalQuote(newPaidUntil: $newPaidUntil, amountCents: $amountCents, currency: $currency, daysKept: $daysKept, currentPaidUntil: $currentPaidUntil)';
+  final _this = this as RenewalQuote;
+  return 'RenewalQuote(newPaidUntil: ${_this.newPaidUntil}, amountCents: ${_this.amountCents}, currency: ${_this.currency}, daysKept: ${_this.daysKept}, currentPaidUntil: ${_this.currentPaidUntil})';
 }
 
 
@@ -64,7 +70,7 @@ class _$RenewalQuoteCopyWithImpl<$Res>
 /// Create a copy of RenewalQuote
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? newPaidUntil = null,Object? amountCents = null,Object? currency = null,Object? daysKept = null,Object? currentPaidUntil = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RenewalQuote(
 newPaidUntil: null == newPaidUntil ? _self.newPaidUntil : newPaidUntil // ignore: cast_nullable_to_non_nullable
 as DateTime,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ _$RenewalQuoteCopyWith<_RenewalQuote> get copyWith => __$RenewalQuoteCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenewalQuote&&(identical(other.newPaidUntil, newPaidUntil) || other.newPaidUntil == newPaidUntil)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.daysKept, daysKept) || other.daysKept == daysKept)&&(identical(other.currentPaidUntil, currentPaidUntil) || other.currentPaidUntil == currentPaidUntil));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenewalQuote&&(identical(other.newPaidUntil, newPaidUntil) || other.newPaidUntil == newPaidUntil)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.daysKept, daysKept) || other.daysKept == daysKept)&&(identical(other.currentPaidUntil, currentPaidUntil) || other.currentPaidUntil == currentPaidUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,newPaidUntil,amountCents,currency,daysKept,currentPaidUntil);
+int get hashCode {
+    return Object.hash(runtimeType,newPaidUntil,amountCents,currency,daysKept,currentPaidUntil);
+}
 
 @override
 String toString() {
-  return 'RenewalQuote(newPaidUntil: $newPaidUntil, amountCents: $amountCents, currency: $currency, daysKept: $daysKept, currentPaidUntil: $currentPaidUntil)';
+    return 'RenewalQuote(newPaidUntil: $newPaidUntil, amountCents: $amountCents, currency: $currency, daysKept: $daysKept, currentPaidUntil: $currentPaidUntil)';
 }
 
 

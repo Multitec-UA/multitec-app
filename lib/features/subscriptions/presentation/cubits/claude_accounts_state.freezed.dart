@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'claude_accounts_state.dart';
@@ -9,6 +9,7 @@ part of 'claude_accounts_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -28,16 +29,21 @@ $ClaudeAccountsStateCopyWith<ClaudeAccountsState> get copyWith => _$ClaudeAccoun
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeAccountsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as ClaudeAccountsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeAccountsState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.redirect, _this.redirect) || other.redirect == _this.redirect)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,accountId,redirect,failure);
+int get hashCode {
+  final _this = this as ClaudeAccountsState;
+  return Object.hash(runtimeType,_this.status,_this.action,_this.accountId,_this.redirect,_this.failure);
+}
 
 @override
 String toString() {
-  return 'ClaudeAccountsState(status: $status, action: $action, accountId: $accountId, redirect: $redirect, failure: $failure)';
+  final _this = this as ClaudeAccountsState;
+  return 'ClaudeAccountsState(status: ${_this.status}, action: ${_this.action}, accountId: ${_this.accountId}, redirect: ${_this.redirect}, failure: ${_this.failure})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ClaudeAccountsStateCopyWithImpl<$Res>
 /// Create a copy of ClaudeAccountsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? action = freezed,Object? accountId = freezed,Object? redirect = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeAccountsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as ClaudeAccountAction?,accountId: freezed == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
@@ -235,16 +241,18 @@ _$ClaudeAccountsStateCopyWith<_ClaudeAccountsState> get copyWith => __$ClaudeAcc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeAccountsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeAccountsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,accountId,redirect,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,action,accountId,redirect,failure);
+}
 
 @override
 String toString() {
-  return 'ClaudeAccountsState(status: $status, action: $action, accountId: $accountId, redirect: $redirect, failure: $failure)';
+    return 'ClaudeAccountsState(status: $status, action: $action, accountId: $accountId, redirect: $redirect, failure: $failure)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'announcement_dto.dart';
@@ -9,6 +9,7 @@ part of 'announcement_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -26,16 +27,21 @@ $AnnouncementDtoCopyWith<AnnouncementDto> get copyWith => _$AnnouncementDtoCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.url, url) || other.url == url)&&(identical(other.boardOnly, boardOnly) || other.boardOnly == boardOnly));
+  final _this = this as AnnouncementDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.boardOnly, _this.boardOnly) || other.boardOnly == _this.boardOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,publishedAt,summary,url,boardOnly);
+int get hashCode {
+  final _this = this as AnnouncementDto;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.publishedAt,_this.summary,_this.url,_this.boardOnly);
+}
 
 @override
 String toString() {
-  return 'AnnouncementDto(id: $id, title: $title, publishedAt: $publishedAt, summary: $summary, url: $url, boardOnly: $boardOnly)';
+  final _this = this as AnnouncementDto;
+  return 'AnnouncementDto(id: ${_this.id}, title: ${_this.title}, publishedAt: ${_this.publishedAt}, summary: ${_this.summary}, url: ${_this.url}, boardOnly: ${_this.boardOnly})';
 }
 
 
@@ -64,7 +70,7 @@ class _$AnnouncementDtoCopyWithImpl<$Res>
 /// Create a copy of AnnouncementDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? publishedAt = null,Object? summary = null,Object? url = freezed,Object? boardOnly = null,}) {
-  return _then(_self.copyWith(
+  return _then(AnnouncementDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,publishedAt: null == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
@@ -232,16 +238,18 @@ _$AnnouncementDtoCopyWith<_AnnouncementDto> get copyWith => __$AnnouncementDtoCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.url, url) || other.url == url)&&(identical(other.boardOnly, boardOnly) || other.boardOnly == boardOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.url, url) || other.url == url)&&(identical(other.boardOnly, boardOnly) || other.boardOnly == boardOnly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,publishedAt,summary,url,boardOnly);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,publishedAt,summary,url,boardOnly);
+}
 
 @override
 String toString() {
-  return 'AnnouncementDto(id: $id, title: $title, publishedAt: $publishedAt, summary: $summary, url: $url, boardOnly: $boardOnly)';
+    return 'AnnouncementDto(id: $id, title: $title, publishedAt: $publishedAt, summary: $summary, url: $url, boardOnly: $boardOnly)';
 }
 
 

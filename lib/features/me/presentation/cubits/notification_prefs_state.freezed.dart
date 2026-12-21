@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notification_prefs_state.dart';
@@ -9,6 +9,7 @@ part of 'notification_prefs_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -27,16 +28,21 @@ $NotificationPrefsStateCopyWith<NotificationPrefsState> get copyWith => _$Notifi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
+  final _this = this as NotificationPrefsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefsState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.prefs, _this.prefs) || other.prefs == _this.prefs)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.saveFailure, _this.saveFailure) || other.saveFailure == _this.saveFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,prefs,failure,saveFailure);
+int get hashCode {
+  final _this = this as NotificationPrefsState;
+  return Object.hash(runtimeType,_this.status,_this.prefs,_this.failure,_this.saveFailure);
+}
 
 @override
 String toString() {
-  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure, saveFailure: $saveFailure)';
+  final _this = this as NotificationPrefsState;
+  return 'NotificationPrefsState(status: ${_this.status}, prefs: ${_this.prefs}, failure: ${_this.failure}, saveFailure: ${_this.saveFailure})';
 }
 
 
@@ -65,7 +71,7 @@ class _$NotificationPrefsStateCopyWithImpl<$Res>
 /// Create a copy of NotificationPrefsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? prefs = null,Object? failure = freezed,Object? saveFailure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NotificationPrefsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,prefs: null == prefs ? _self.prefs : prefs // ignore: cast_nullable_to_non_nullable
 as NotificationPrefs,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
@@ -240,16 +246,18 @@ _$NotificationPrefsStateCopyWith<_NotificationPrefsState> get copyWith => __$Not
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefsState&&(identical(other.status, status) || other.status == status)&&(identical(other.prefs, prefs) || other.prefs == prefs)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.saveFailure, saveFailure) || other.saveFailure == saveFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,prefs,failure,saveFailure);
+int get hashCode {
+    return Object.hash(runtimeType,status,prefs,failure,saveFailure);
+}
 
 @override
 String toString() {
-  return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure, saveFailure: $saveFailure)';
+    return 'NotificationPrefsState(status: $status, prefs: $prefs, failure: $failure, saveFailure: $saveFailure)';
 }
 
 

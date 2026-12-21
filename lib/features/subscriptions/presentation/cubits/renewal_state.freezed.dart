@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'renewal_state.dart';
@@ -9,6 +9,7 @@ part of 'renewal_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $RenewalStateCopyWith<RenewalState> get copyWith => _$RenewalStateCopyWithImpl<R
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenewalState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as RenewalState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenewalState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.quote, _this.quote) || other.quote == _this.quote)&&(identical(other.checkoutUrl, _this.checkoutUrl) || other.checkoutUrl == _this.checkoutUrl)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,quote,checkoutUrl,failure);
+int get hashCode {
+  final _this = this as RenewalState;
+  return Object.hash(runtimeType,_this.phase,_this.quote,_this.checkoutUrl,_this.failure);
+}
 
 @override
 String toString() {
-  return 'RenewalState(phase: $phase, quote: $quote, checkoutUrl: $checkoutUrl, failure: $failure)';
+  final _this = this as RenewalState;
+  return 'RenewalState(phase: ${_this.phase}, quote: ${_this.quote}, checkoutUrl: ${_this.checkoutUrl}, failure: ${_this.failure})';
 }
 
 
@@ -64,7 +70,7 @@ class _$RenewalStateCopyWithImpl<$Res>
 /// Create a copy of RenewalState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? quote = freezed,Object? checkoutUrl = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RenewalState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as RenewalPhase,quote: freezed == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
 as RenewalQuote?,checkoutUrl: freezed == checkoutUrl ? _self.checkoutUrl : checkoutUrl // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$RenewalStateCopyWith<_RenewalState> get copyWith => __$RenewalStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenewalState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenewalState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,quote,checkoutUrl,failure);
+int get hashCode {
+    return Object.hash(runtimeType,phase,quote,checkoutUrl,failure);
+}
 
 @override
 String toString() {
-  return 'RenewalState(phase: $phase, quote: $quote, checkoutUrl: $checkoutUrl, failure: $failure)';
+    return 'RenewalState(phase: $phase, quote: $quote, checkoutUrl: $checkoutUrl, failure: $failure)';
 }
 
 

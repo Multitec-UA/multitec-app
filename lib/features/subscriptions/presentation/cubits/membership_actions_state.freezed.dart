@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'membership_actions_state.dart';
@@ -9,6 +9,7 @@ part of 'membership_actions_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $MembershipActionsStateCopyWith<MembershipActionsState> get copyWith => _$Member
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipActionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as MembershipActionsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipActionsState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.redirect, _this.redirect) || other.redirect == _this.redirect)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,redirect,failure);
+int get hashCode {
+  final _this = this as MembershipActionsState;
+  return Object.hash(runtimeType,_this.status,_this.action,_this.redirect,_this.failure);
+}
 
 @override
 String toString() {
-  return 'MembershipActionsState(status: $status, action: $action, redirect: $redirect, failure: $failure)';
+  final _this = this as MembershipActionsState;
+  return 'MembershipActionsState(status: ${_this.status}, action: ${_this.action}, redirect: ${_this.redirect}, failure: ${_this.failure})';
 }
 
 
@@ -64,7 +70,7 @@ class _$MembershipActionsStateCopyWithImpl<$Res>
 /// Create a copy of MembershipActionsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? action = freezed,Object? redirect = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MembershipActionsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as MembershipAction?,redirect: freezed == redirect ? _self.redirect : redirect // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$MembershipActionsStateCopyWith<_MembershipActionsState> get copyWith => __$Mem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipActionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipActionsState&&(identical(other.status, status) || other.status == status)&&(identical(other.action, action) || other.action == action)&&(identical(other.redirect, redirect) || other.redirect == redirect)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,action,redirect,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,action,redirect,failure);
+}
 
 @override
 String toString() {
-  return 'MembershipActionsState(status: $status, action: $action, redirect: $redirect, failure: $failure)';
+    return 'MembershipActionsState(status: $status, action: $action, redirect: $redirect, failure: $failure)';
 }
 
 

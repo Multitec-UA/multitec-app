@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'cancel_info_dto.dart';
@@ -9,6 +9,7 @@ part of 'cancel_info_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -26,16 +27,21 @@ $CancelInfoDtoCopyWith<CancelInfoDto> get copyWith => _$CancelInfoDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelInfoDto&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other.kept, kept)&&const DeepCollectionEquality().equals(other.lost, lost)&&const DeepCollectionEquality().equals(other.unaffected, unaffected));
+  final _this = this as CancelInfoDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancelInfoDto&&(identical(other.accessUntil, _this.accessUntil) || other.accessUntil == _this.accessUntil)&&const DeepCollectionEquality().equals(other.kept, _this.kept)&&const DeepCollectionEquality().equals(other.lost, _this.lost)&&const DeepCollectionEquality().equals(other.unaffected, _this.unaffected));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(kept),const DeepCollectionEquality().hash(lost),const DeepCollectionEquality().hash(unaffected));
+int get hashCode {
+  final _this = this as CancelInfoDto;
+  return Object.hash(runtimeType,_this.accessUntil,const DeepCollectionEquality().hash(_this.kept),const DeepCollectionEquality().hash(_this.lost),const DeepCollectionEquality().hash(_this.unaffected));
+}
 
 @override
 String toString() {
-  return 'CancelInfoDto(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
+  final _this = this as CancelInfoDto;
+  return 'CancelInfoDto(accessUntil: ${_this.accessUntil}, kept: ${_this.kept}, lost: ${_this.lost}, unaffected: ${_this.unaffected})';
 }
 
 
@@ -64,7 +70,7 @@ class _$CancelInfoDtoCopyWithImpl<$Res>
 /// Create a copy of CancelInfoDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? accessUntil = freezed,Object? kept = null,Object? lost = null,Object? unaffected = null,}) {
-  return _then(_self.copyWith(
+  return _then(CancelInfoDto(
 accessUntil: freezed == accessUntil ? _self.accessUntil : accessUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,kept: null == kept ? _self.kept : kept // ignore: cast_nullable_to_non_nullable
 as List<String>,lost: null == lost ? _self.lost : lost // ignore: cast_nullable_to_non_nullable
@@ -210,7 +216,7 @@ return $default(_that.accessUntil,_that.kept,_that.lost,_that.unaffected);case _
 @JsonSerializable(createToJson: false)
 
 class _CancelInfoDto extends CancelInfoDto {
-  const _CancelInfoDto({@JsonKey(name: 'access_until', fromJson: _parseAccessUntil) this.accessUntil, @JsonKey(fromJson: _parseNames) final  List<String> kept = const <String>[], @JsonKey(fromJson: _parseNames) final  List<String> lost = const <String>[], @JsonKey(fromJson: _parseNames) final  List<String> unaffected = const <String>[]}): _kept = kept,_lost = lost,_unaffected = unaffected,super._();
+  const _CancelInfoDto({@JsonKey(name: 'access_until', fromJson: _parseAccessUntil) this.accessUntil, @JsonKey(fromJson: _parseNames)  List<String> kept = const <String>[], @JsonKey(fromJson: _parseNames)  List<String> lost = const <String>[], @JsonKey(fromJson: _parseNames)  List<String> unaffected = const <String>[]}): _kept = kept,_lost = lost,_unaffected = unaffected,super._();
   factory _CancelInfoDto.fromJson(Map<String, dynamic> json) => _$CancelInfoDtoFromJson(json);
 
 @override@JsonKey(name: 'access_until', fromJson: _parseAccessUntil) final  DateTime? accessUntil;
@@ -246,16 +252,18 @@ _$CancelInfoDtoCopyWith<_CancelInfoDto> get copyWith => __$CancelInfoDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancelInfoDto&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other._kept, _kept)&&const DeepCollectionEquality().equals(other._lost, _lost)&&const DeepCollectionEquality().equals(other._unaffected, _unaffected));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancelInfoDto&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other.kept, _kept)&&const DeepCollectionEquality().equals(other.lost, _lost)&&const DeepCollectionEquality().equals(other.unaffected, _unaffected));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(_kept),const DeepCollectionEquality().hash(_lost),const DeepCollectionEquality().hash(_unaffected));
+int get hashCode {
+    return Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(_kept),const DeepCollectionEquality().hash(_lost),const DeepCollectionEquality().hash(_unaffected));
+}
 
 @override
 String toString() {
-  return 'CancelInfoDto(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
+    return 'CancelInfoDto(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
 }
 
 

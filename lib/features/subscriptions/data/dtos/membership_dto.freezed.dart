@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'membership_dto.dart';
@@ -9,6 +9,7 @@ part of 'membership_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -26,16 +27,21 @@ $MembershipDtoCopyWith<MembershipDto> get copyWith => _$MembershipDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipDto&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.cancelAtPeriodEnd, cancelAtPeriodEnd) || other.cancelAtPeriodEnd == cancelAtPeriodEnd)&&(identical(other.renewalDue, renewalDue) || other.renewalDue == renewalDue)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment)&&const DeepCollectionEquality().equals(other.invoices, invoices)&&(identical(other.application, application) || other.application == application)&&(identical(other.paymentFailed, paymentFailed) || other.paymentFailed == paymentFailed)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable));
+  final _this = this as MembershipDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipDto&&(identical(other.nextCharge, _this.nextCharge) || other.nextCharge == _this.nextCharge)&&(identical(other.cancelAtPeriodEnd, _this.cancelAtPeriodEnd) || other.cancelAtPeriodEnd == _this.cancelAtPeriodEnd)&&(identical(other.renewalDue, _this.renewalDue) || other.renewalDue == _this.renewalDue)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.lastPayment, _this.lastPayment) || other.lastPayment == _this.lastPayment)&&const DeepCollectionEquality().equals(other.invoices, _this.invoices)&&(identical(other.application, _this.application) || other.application == _this.application)&&(identical(other.paymentFailed, _this.paymentFailed) || other.paymentFailed == _this.paymentFailed)&&(identical(other.graceUntil, _this.graceUntil) || other.graceUntil == _this.graceUntil)&&(identical(other.hoursLeft, _this.hoursLeft) || other.hoursLeft == _this.hoursLeft)&&(identical(other.invoicesUnavailable, _this.invoicesUnavailable) || other.invoicesUnavailable == _this.invoicesUnavailable));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,nextCharge,cancelAtPeriodEnd,renewalDue,startedAt,amountCents,currency,lastPayment,const DeepCollectionEquality().hash(invoices),application,paymentFailed,graceUntil,hoursLeft,invoicesUnavailable);
+int get hashCode {
+  final _this = this as MembershipDto;
+  return Object.hash(runtimeType,_this.nextCharge,_this.cancelAtPeriodEnd,_this.renewalDue,_this.startedAt,_this.amountCents,_this.currency,_this.lastPayment,const DeepCollectionEquality().hash(_this.invoices),_this.application,_this.paymentFailed,_this.graceUntil,_this.hoursLeft,_this.invoicesUnavailable);
+}
 
 @override
 String toString() {
-  return 'MembershipDto(nextCharge: $nextCharge, cancelAtPeriodEnd: $cancelAtPeriodEnd, renewalDue: $renewalDue, startedAt: $startedAt, amountCents: $amountCents, currency: $currency, lastPayment: $lastPayment, invoices: $invoices, application: $application, paymentFailed: $paymentFailed, graceUntil: $graceUntil, hoursLeft: $hoursLeft, invoicesUnavailable: $invoicesUnavailable)';
+  final _this = this as MembershipDto;
+  return 'MembershipDto(nextCharge: ${_this.nextCharge}, cancelAtPeriodEnd: ${_this.cancelAtPeriodEnd}, renewalDue: ${_this.renewalDue}, startedAt: ${_this.startedAt}, amountCents: ${_this.amountCents}, currency: ${_this.currency}, lastPayment: ${_this.lastPayment}, invoices: ${_this.invoices}, application: ${_this.application}, paymentFailed: ${_this.paymentFailed}, graceUntil: ${_this.graceUntil}, hoursLeft: ${_this.hoursLeft}, invoicesUnavailable: ${_this.invoicesUnavailable})';
 }
 
 
@@ -64,7 +70,7 @@ class _$MembershipDtoCopyWithImpl<$Res>
 /// Create a copy of MembershipDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? nextCharge = freezed,Object? cancelAtPeriodEnd = null,Object? renewalDue = null,Object? startedAt = freezed,Object? amountCents = null,Object? currency = null,Object? lastPayment = freezed,Object? invoices = null,Object? application = freezed,Object? paymentFailed = null,Object? graceUntil = freezed,Object? hoursLeft = freezed,Object? invoicesUnavailable = null,}) {
-  return _then(_self.copyWith(
+  return _then(MembershipDto(
 nextCharge: freezed == nextCharge ? _self.nextCharge : nextCharge // ignore: cast_nullable_to_non_nullable
 as DateTime?,cancelAtPeriodEnd: null == cancelAtPeriodEnd ? _self.cancelAtPeriodEnd : cancelAtPeriodEnd // ignore: cast_nullable_to_non_nullable
 as bool,renewalDue: null == renewalDue ? _self.renewalDue : renewalDue // ignore: cast_nullable_to_non_nullable
@@ -231,7 +237,7 @@ return $default(_that.nextCharge,_that.cancelAtPeriodEnd,_that.renewalDue,_that.
 @JsonSerializable(createToJson: false)
 
 class _MembershipDto extends MembershipDto {
-  const _MembershipDto({@JsonKey(name: 'next_charge', fromJson: readDate) this.nextCharge, @JsonKey(name: 'cancel_at_period_end') this.cancelAtPeriodEnd = false, @JsonKey(name: 'renewal_due') this.renewalDue = false, @JsonKey(name: 'started_at', fromJson: readDate) this.startedAt, @JsonKey(name: 'amount_cents') this.amountCents = 1200, this.currency = 'EUR', @JsonKey(name: 'last_payment', fromJson: _parseLastPayment) this.lastPayment, @JsonKey(fromJson: _parseInvoices) final  List<InvoiceDto> invoices = const <InvoiceDto>[], this.application, @JsonKey(name: 'payment_failed', readValue: _readPaymentFailed) this.paymentFailed = false, @JsonKey(name: 'grace_until', fromJson: readDate) this.graceUntil, @JsonKey(name: 'hours_left') this.hoursLeft, @JsonKey(name: 'invoices_unavailable', readValue: _readInvoicesUnavailable) this.invoicesUnavailable = false}): _invoices = invoices,super._();
+  const _MembershipDto({@JsonKey(name: 'next_charge', fromJson: readDate) this.nextCharge, @JsonKey(name: 'cancel_at_period_end') this.cancelAtPeriodEnd = false, @JsonKey(name: 'renewal_due') this.renewalDue = false, @JsonKey(name: 'started_at', fromJson: readDate) this.startedAt, @JsonKey(name: 'amount_cents') this.amountCents = 1200, this.currency = 'EUR', @JsonKey(name: 'last_payment', fromJson: _parseLastPayment) this.lastPayment, @JsonKey(fromJson: _parseInvoices)  List<InvoiceDto> invoices = const <InvoiceDto>[], this.application, @JsonKey(name: 'payment_failed', readValue: _readPaymentFailed) this.paymentFailed = false, @JsonKey(name: 'grace_until', fromJson: readDate) this.graceUntil, @JsonKey(name: 'hours_left') this.hoursLeft, @JsonKey(name: 'invoices_unavailable', readValue: _readInvoicesUnavailable) this.invoicesUnavailable = false}): _invoices = invoices,super._();
   factory _MembershipDto.fromJson(Map<String, dynamic> json) => _$MembershipDtoFromJson(json);
 
 @override@JsonKey(name: 'next_charge', fromJson: readDate) final  DateTime? nextCharge;
@@ -264,16 +270,18 @@ _$MembershipDtoCopyWith<_MembershipDto> get copyWith => __$MembershipDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipDto&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.cancelAtPeriodEnd, cancelAtPeriodEnd) || other.cancelAtPeriodEnd == cancelAtPeriodEnd)&&(identical(other.renewalDue, renewalDue) || other.renewalDue == renewalDue)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment)&&const DeepCollectionEquality().equals(other._invoices, _invoices)&&(identical(other.application, application) || other.application == application)&&(identical(other.paymentFailed, paymentFailed) || other.paymentFailed == paymentFailed)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipDto&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.cancelAtPeriodEnd, cancelAtPeriodEnd) || other.cancelAtPeriodEnd == cancelAtPeriodEnd)&&(identical(other.renewalDue, renewalDue) || other.renewalDue == renewalDue)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment)&&const DeepCollectionEquality().equals(other.invoices, _invoices)&&(identical(other.application, application) || other.application == application)&&(identical(other.paymentFailed, paymentFailed) || other.paymentFailed == paymentFailed)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,nextCharge,cancelAtPeriodEnd,renewalDue,startedAt,amountCents,currency,lastPayment,const DeepCollectionEquality().hash(_invoices),application,paymentFailed,graceUntil,hoursLeft,invoicesUnavailable);
+int get hashCode {
+    return Object.hash(runtimeType,nextCharge,cancelAtPeriodEnd,renewalDue,startedAt,amountCents,currency,lastPayment,const DeepCollectionEquality().hash(_invoices),application,paymentFailed,graceUntil,hoursLeft,invoicesUnavailable);
+}
 
 @override
 String toString() {
-  return 'MembershipDto(nextCharge: $nextCharge, cancelAtPeriodEnd: $cancelAtPeriodEnd, renewalDue: $renewalDue, startedAt: $startedAt, amountCents: $amountCents, currency: $currency, lastPayment: $lastPayment, invoices: $invoices, application: $application, paymentFailed: $paymentFailed, graceUntil: $graceUntil, hoursLeft: $hoursLeft, invoicesUnavailable: $invoicesUnavailable)';
+    return 'MembershipDto(nextCharge: $nextCharge, cancelAtPeriodEnd: $cancelAtPeriodEnd, renewalDue: $renewalDue, startedAt: $startedAt, amountCents: $amountCents, currency: $currency, lastPayment: $lastPayment, invoices: $invoices, application: $application, paymentFailed: $paymentFailed, graceUntil: $graceUntil, hoursLeft: $hoursLeft, invoicesUnavailable: $invoicesUnavailable)';
 }
 
 
@@ -350,16 +358,21 @@ $MembershipApplicationDtoCopyWith<MembershipApplicationDto> get copyWith => _$Me
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipApplicationDto&&(identical(other.state, state) || other.state == state));
+  final _this = this as MembershipApplicationDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipApplicationDto&&(identical(other.state, _this.state) || other.state == _this.state));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,state);
+int get hashCode {
+  final _this = this as MembershipApplicationDto;
+  return Object.hash(runtimeType,_this.state);
+}
 
 @override
 String toString() {
-  return 'MembershipApplicationDto(state: $state)';
+  final _this = this as MembershipApplicationDto;
+  return 'MembershipApplicationDto(state: ${_this.state})';
 }
 
 
@@ -388,7 +401,7 @@ class _$MembershipApplicationDtoCopyWithImpl<$Res>
 /// Create a copy of MembershipApplicationDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? state = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MembershipApplicationDto(
 state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -546,16 +559,18 @@ _$MembershipApplicationDtoCopyWith<_MembershipApplicationDto> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipApplicationDto&&(identical(other.state, state) || other.state == state));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipApplicationDto&&(identical(other.state, state) || other.state == state));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,state);
+int get hashCode {
+    return Object.hash(runtimeType,state);
+}
 
 @override
 String toString() {
-  return 'MembershipApplicationDto(state: $state)';
+    return 'MembershipApplicationDto(state: $state)';
 }
 
 
@@ -608,16 +623,21 @@ $InvoiceDtoCopyWith<InvoiceDto> get copyWith => _$InvoiceDtoCopyWithImpl<Invoice
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDto&&(identical(other.id, id) || other.id == id)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paid, paid) || other.paid == paid)&&(identical(other.pdfUrl, pdfUrl) || other.pdfUrl == pdfUrl));
+  final _this = this as InvoiceDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuedAt, _this.issuedAt) || other.issuedAt == _this.issuedAt)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.paid, _this.paid) || other.paid == _this.paid)&&(identical(other.pdfUrl, _this.pdfUrl) || other.pdfUrl == _this.pdfUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,issuedAt,amountCents,currency,paid,pdfUrl);
+int get hashCode {
+  final _this = this as InvoiceDto;
+  return Object.hash(runtimeType,_this.id,_this.issuedAt,_this.amountCents,_this.currency,_this.paid,_this.pdfUrl);
+}
 
 @override
 String toString() {
-  return 'InvoiceDto(id: $id, issuedAt: $issuedAt, amountCents: $amountCents, currency: $currency, paid: $paid, pdfUrl: $pdfUrl)';
+  final _this = this as InvoiceDto;
+  return 'InvoiceDto(id: ${_this.id}, issuedAt: ${_this.issuedAt}, amountCents: ${_this.amountCents}, currency: ${_this.currency}, paid: ${_this.paid}, pdfUrl: ${_this.pdfUrl})';
 }
 
 
@@ -646,7 +666,7 @@ class _$InvoiceDtoCopyWithImpl<$Res>
 /// Create a copy of InvoiceDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? issuedAt = freezed,Object? amountCents = null,Object? currency = null,Object? paid = null,Object? pdfUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(InvoiceDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,issuedAt: freezed == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
@@ -814,16 +834,18 @@ _$InvoiceDtoCopyWith<_InvoiceDto> get copyWith => __$InvoiceDtoCopyWithImpl<_Inv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvoiceDto&&(identical(other.id, id) || other.id == id)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paid, paid) || other.paid == paid)&&(identical(other.pdfUrl, pdfUrl) || other.pdfUrl == pdfUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvoiceDto&&(identical(other.id, id) || other.id == id)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paid, paid) || other.paid == paid)&&(identical(other.pdfUrl, pdfUrl) || other.pdfUrl == pdfUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,issuedAt,amountCents,currency,paid,pdfUrl);
+int get hashCode {
+    return Object.hash(runtimeType,id,issuedAt,amountCents,currency,paid,pdfUrl);
+}
 
 @override
 String toString() {
-  return 'InvoiceDto(id: $id, issuedAt: $issuedAt, amountCents: $amountCents, currency: $currency, paid: $paid, pdfUrl: $pdfUrl)';
+    return 'InvoiceDto(id: $id, issuedAt: $issuedAt, amountCents: $amountCents, currency: $currency, paid: $paid, pdfUrl: $pdfUrl)';
 }
 
 
