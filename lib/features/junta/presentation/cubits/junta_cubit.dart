@@ -36,6 +36,7 @@ class JuntaCubit extends SafeCubit<JuntaState> {
   final Clock _clock;
 
   Future<void> load() async {
+    final run = startRun();
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final (summary, approvals, health, links) = await (
       _getSummary(),
@@ -43,6 +44,9 @@ class JuntaCubit extends SafeCubit<JuntaState> {
       _getHealth(),
       _getLinks(category: QuickLinkCategory.board),
     ).wait;
+    // A newer load (language switch, pull to refresh, a decision) started
+    // meanwhile: its answer wins.
+    if (!isLatestRun(run)) return;
     var next = state;
     Failure? failure;
     summary.when((v) => next = next.copyWith(summary: v), (f) => failure ??= f);

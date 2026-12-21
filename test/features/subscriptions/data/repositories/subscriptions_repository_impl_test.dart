@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -199,6 +200,62 @@ void main() {
       final r = await repo.getClaudeAccounts();
       expect(r.tryGetError(), isA<NetworkFailure>());
       expect(r.tryGetError()?.code, 'network_error');
+    });
+  });
+
+  group('one /v1/me for concurrent readers', () {
+    late MockDataSource ds;
+    late SubscriptionsRepositoryImpl repo;
+
+    setUp(() {
+      ds = MockDataSource();
+      repo = SubscriptionsRepositoryImpl(ds, () => now);
+      when(ds.getMembership).thenAnswer((_) async => const MembershipDto());
+    });
+
+    test('the profile and the membership loaded together share one '
+        'request', () async {
+      final me = Completer<MeDto>();
+      when(ds.getMe).thenAnswer((_) => me.future);
+
+      final profile = repo.getProfile();
+      final membership = repo.getMembership();
+      me.complete(const MeDto(role: MemberRole.socio, firstName: 'Ana'));
+
+      expect((await profile).tryGetSuccess()?.firstName, 'Ana');
+      expect((await membership).isSuccess(), isTrue);
+      verify(ds.getMe).called(1);
+    });
+
+    test('a later read asks again: nothing is kept after it ends', () async {
+      when(
+        ds.getMe,
+      ).thenAnswer((_) async => const MeDto(role: MemberRole.socio));
+
+      await repo.getProfile();
+      await repo.getProfile();
+
+      verify(ds.getMe).called(2);
+    });
+
+    test('a failure reaches every waiting reader, and the next read asks '
+        'again', () async {
+      final me = Completer<MeDto>();
+      when(ds.getMe).thenAnswer((_) => me.future);
+
+      final profile = repo.getProfile();
+      final membership = repo.getMembership();
+      me.completeError(const SocketException('offline'));
+
+      expect((await profile).tryGetError(), isA<NetworkFailure>());
+      expect((await membership).tryGetError(), isA<NetworkFailure>());
+      verify(ds.getMe).called(1);
+
+      when(
+        ds.getMe,
+      ).thenAnswer((_) async => const MeDto(role: MemberRole.socio));
+      expect((await repo.getProfile()).isSuccess(), isTrue);
+      verify(ds.getMe).called(1);
     });
   });
 

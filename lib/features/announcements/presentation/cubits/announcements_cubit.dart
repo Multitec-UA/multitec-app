@@ -11,8 +11,11 @@ class AnnouncementsCubit extends SafeCubit<AnnouncementsState> {
   final GetAnnouncementsUseCase _getAnnouncements;
 
   Future<void> load() async {
+    final run = startRun();
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final result = await _getAnnouncements();
+    // A newer load (pull to refresh) started meanwhile: its answer wins.
+    if (!isLatestRun(run)) return;
     result.when(
       (list) =>
           emit(state.copyWith(status: RequestStatus.success, items: list)),
