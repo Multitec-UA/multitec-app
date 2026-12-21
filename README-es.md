@@ -15,7 +15,7 @@
 
 <div align="center">
 <p>
-  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.44.0-02569B?logo=flutter&logoColor=white" alt="Flutter"></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter&logoColor=white" alt="Flutter"></a>
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.8%2B-0175C2?logo=dart&logoColor=white" alt="Dart"></a>
   <img src="https://img.shields.io/badge/Architecture-Clean%20/ %20Hexagonal-blueviolet" alt="Architecture: Clean/Hexagonal">
   <a href="https://bloclibrary.dev/#/"><img src="https://img.shields.io/badge/State-BLoC-7f52ff" alt="BLoC"></a>
@@ -228,7 +228,7 @@ Instala **FVM** (Flutter Version Management) de forma global para gestionar las 
 brew install fvm
 ```
 
-Usa FVM para instalar la versión de Flutter indicada en `.fvmrc` (Flutter 3.44.0, instalada de forma local en el proyecto):
+Usa FVM para instalar la versión de Flutter indicada en `.fvmrc` (Flutter 3.50.3, instalada de forma local en el proyecto):
 
 ```sh
 fvm install
