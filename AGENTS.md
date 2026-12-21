@@ -5,7 +5,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before writing code. It is the
 ## Before you write
 
 - Flutter 3.44.0 through FVM (pinned in `.fvmrc`). Run every Flutter and Dart command as `fvm flutter ...` / `fvm dart ...`.
-- New feature: `mason get`, then `mason make feature --name <feature_name>`. Do not hand-build the folders. Then register it in `lib/core/di/service_locator.dart` and add its route in `lib/core/router`.
+- New feature: `mason get`, then `mason make feature --name <feature_name>`. Do not hand-build the folders. Then register it in its area's `lib/core/di/*_registrations.dart` and add its route in `lib/core/router`.
 - Write the failing test first; tests mirror `lib/` under `test/`.
 - Reuse what exists: `SafeCubit`, `RequestStatus`, `guardAsync`, `FailureMapper`, the `Mt*` components in `lib/core/ui`, and the fakes in `test/helpers`.
 

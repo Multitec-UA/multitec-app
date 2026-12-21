@@ -5,8 +5,6 @@ import 'package:multitec_app/core/preferences/local_storage_keys.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/features/me/presentation/screens/yo_screen.dart';
 import 'package:multitec_app/features/me/presentation/widgets/help_sheet.dart';
-import 'package:multitec_app/features/settings/presentation/cubits/locale_cubit.dart';
-import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 import 'package:multitec_app/features/subscriptions/data/demo/demo_scenario.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -26,8 +24,8 @@ void main() {
     final settings = FakeSettingsRepository();
     final notifications = demoNotificationsCubit();
     addTearDown(notifications.close);
-    final theme = ThemeCubit(settings);
-    final locale = LocaleCubit(settings);
+    final theme = themeCubitOn(settings);
+    final locale = localeCubitOn(settings);
     addTearDown(theme.close);
     addTearDown(locale.close);
     size(tester, 1280, 1600);
@@ -84,8 +82,8 @@ void main() {
     final notifications = demoNotificationsCubit();
     addTearDown(notifications.close);
     final settings = FakeSettingsRepository();
-    final theme = ThemeCubit(settings);
-    final locale = LocaleCubit(settings);
+    final theme = themeCubitOn(settings);
+    final locale = localeCubitOn(settings);
     addTearDown(theme.close);
     addTearDown(locale.close);
     await tester.pumpMt(
@@ -122,8 +120,8 @@ void main() {
       final notifications = demoNotificationsCubit();
       addTearDown(notifications.close);
       await notifications.load();
-      final theme = ThemeCubit(settings);
-      final locale = LocaleCubit(settings);
+      final theme = themeCubitOn(settings);
+      final locale = localeCubitOn(settings);
       addTearDown(theme.close);
       addTearDown(locale.close);
       await tester.pumpMt(
@@ -238,8 +236,8 @@ void main() {
       final notifications = demoNotificationsCubit();
       addTearDown(notifications.close);
       await notifications.load();
-      final theme = ThemeCubit(settings);
-      final locale = LocaleCubit(settings);
+      final theme = themeCubitOn(settings);
+      final locale = localeCubitOn(settings);
       addTearDown(theme.close);
       addTearDown(locale.close);
       await tester.pumpMt(

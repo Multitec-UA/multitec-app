@@ -1,5 +1,4 @@
 import 'package:multiple_result/multiple_result.dart';
-import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/ui/cubit/request_status.dart';
 import 'package:multitec_app/core/utils/clock.dart';
@@ -19,7 +18,7 @@ class ServicesCubit extends SafeCubit<ServicesState> {
     required GetServiceHighlightsUseCase getHighlights,
     required GetLinksUseCase getLinks,
     required Clock clock,
-    this.cloud = Environment.cloudEnabled,
+    required this.cloud,
   }) : _getMinecraftStatus = getMinecraftStatus,
        _getCloudApps = getCloudApps,
        _getHighlights = getHighlights,

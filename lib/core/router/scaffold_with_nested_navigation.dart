@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/router/app_router.dart';
 import 'package:multitec_app/core/router/widgets/shell_top_bar.dart';
@@ -13,17 +12,28 @@ import 'package:multitec_app/features/notifications/presentation/cubits/notifica
 import 'package:multitec_app/features/subscriptions/domain/repositories/demo_scenario_repository.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_cubit.dart';
 import 'package:multitec_app/features/subscriptions/presentation/cubits/subscriptions_state.dart';
-import 'package:multitec_app/features/subscriptions/presentation/widgets/demo_scenario_sheet.dart';
 
 /// Branch index of the board tab; it only exists for the role junta.
 const int boardBranchIndex = 4;
 
 /// Tabs: Planes, Agenda, Servicios, Yo, plus Junta for the board.
 class ScaffoldWithNestedNavigation extends StatefulWidget {
-  const ScaffoldWithNestedNavigation({required this.navigationShell, Key? key})
-    : super(key: key ?? const ValueKey('ScaffoldWithNestedNavigation'));
+  const ScaffoldWithNestedNavigation({
+    required this.navigationShell,
+    this.onAvatarLongPress,
+    this.simulateOffline = false,
+    Key? key,
+  }) : super(key: key ?? const ValueKey('ScaffoldWithNestedNavigation'));
 
   final StatefulNavigationShell navigationShell;
+
+  /// Long-press on the phone's avatar: the hidden demo switch. Null (not
+  /// even wired) in a real build.
+  final void Function(BuildContext context)? onAvatarLongPress;
+
+  /// Demo only (`?offline=1`): after the first load, the demo data fails
+  /// every read and the profile loads again, to show the offline state.
+  final bool simulateOffline;
 
   @override
   State<ScaffoldWithNestedNavigation> createState() =>
@@ -64,13 +74,13 @@ class _ScaffoldWithNestedNavigationState
     // The role decides the tabs, so the profile loads with the shell.
     final cubit = context.read<SubscriptionsCubit>();
     // Demo only (`?offline=1`): the next refresh fails, to show the offline
-    // state. Null in a build with the real API.
-    final demo = context.read<DemoScenarioRepository?>();
+    // state. No repository in a build with the real API.
+    final demo = widget.simulateOffline
+        ? context.read<DemoScenarioRepository?>()
+        : null;
     if (cubit.state.status.isInitial) {
       cubit.load().then((_) {
-        if (Environment.demoMode &&
-            Uri.base.queryParameters['offline'] == '1' &&
-            demo != null) {
+        if (demo != null) {
           demo.simulateOffline();
           cubit.load();
         }
@@ -184,9 +194,10 @@ class _ScaffoldWithNestedNavigationState
                       GoRouter.of(context).push(AppRoute.notifications.path),
                   onAvatar: () => showPhotoSheet(context, profile),
                   // The demo switch is not even wired in a real build.
-                  onAvatarLongPress: Environment.demoMode
-                      ? () => showDemoScenarioSheet(context)
-                      : null,
+                  onAvatarLongPress: switch (widget.onAvatarLongPress) {
+                    final onLongPress? => () => onLongPress(context),
+                    null => null,
+                  },
                 ),
                 Expanded(child: _BranchSemantics(child: navigationShell)),
               ],

@@ -3,7 +3,9 @@ import 'package:multitec_app/core/exceptions/failure.dart';
 import 'package:multitec_app/core/exceptions/guard.dart';
 import 'package:multitec_app/core/utils/clock.dart';
 import 'package:multitec_app/features/subscriptions/data/datasources/subscriptions_remote_datasource.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/claude_accounts_dto.dart';
 import 'package:multitec_app/features/subscriptions/data/dtos/me_dto.dart';
+import 'package:multitec_app/features/subscriptions/data/dtos/membership_dto.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancel_reason.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/cancellation_preview.dart';
 import 'package:multitec_app/features/subscriptions/domain/entities/claude_accounts.dart';
@@ -29,12 +31,54 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
   /// The `/v1/me` request running now, if any.
   Future<MeDto>? _meInFlight;
 
+  /// What `/v1/me` stands for when the server answers `not_member`. No
+  /// `features`: the server does nothing more for this account, so every
+  /// action button stays hidden.
+  static const _notMemberMe = <String, dynamic>{
+    'role': 'visitor',
+    'state': 'visitor',
+    'email_domain': 'multitecua.com',
+  };
+
+  /// A `not_member` account has no application either.
+  static const _notMemberApplication = <String, dynamic>{'state': null};
+
+  /// `not_member`: no accounts, and the band says why none can be added,
+  /// the same answer the web gives a visitor.
+  static const _notMemberClaude = <String, dynamic>{
+    'seats': <Object>[],
+    'can_add': false,
+    'add_blocked': 'not_member',
+  };
+
+  /// [request], or [fallback] when the server says `not_member`
+  /// ([SubscriptionsRemoteDataSource.isNotMember]). On api.multitecua.com
+  /// (the phone) an account that is in no member feed and not on the board
+  /// list gets that refusal on every personal path (server README, audit R2
+  /// security 3). For the app that person is a visitor, as on the web: the
+  /// visitor screens, not an error. Every other error goes on to
+  /// [guardAsync].
+  static Future<T> _orIfNotMember<T>(
+    Future<T> request,
+    T Function() fallback,
+  ) =>
+      // `then` gives a `Future<T>` the fallback fits, whatever subtype of
+      // future [request] is.
+      request
+          .then<T>((value) => value)
+          .catchError(
+            (Object _) => fallback(),
+            test: SubscriptionsRemoteDataSource.isNotMember,
+          );
+
   /// `/v1/me`, once for every caller that asks while it runs: the profile
   /// and the membership load together and both need it. Nothing is kept
-  /// after it ends, so the next read asks the server again.
-  Future<MeDto> _me() => _meInFlight ??= _dataSource.getMe().whenComplete(
-    () => _meInFlight = null,
-  );
+  /// after it ends, so the next read asks the server again. A `not_member`
+  /// answer is the visitor for every waiting caller.
+  Future<MeDto> _me() => _meInFlight ??= _orIfNotMember(
+    _dataSource.getMe(),
+    () => MeDto.fromJson(_notMemberMe),
+  ).whenComplete(() => _meInFlight = null);
 
   @override
   Future<Result<MemberProfile, Failure>> getProfile() => guardAsync(() async {
@@ -52,7 +96,10 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
     final me = await _me();
     final dto = me.role.isMember
         ? await _dataSource.getMembership()
-        : (await _dataSource.getMembershipApplication()).toMembership();
+        : (await _orIfNotMember(
+            _dataSource.getMembershipApplication(),
+            () => MembershipApplicationDto.fromJson(_notMemberApplication),
+          )).toMembership();
     return (me: me, membership: dto.toDomain(me: me, now: _clock()));
   }
 
@@ -123,7 +170,10 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
 
   @override
   Future<Result<ClaudeAccounts, Failure>> getClaudeAccounts() => guardAsync(
-    () async => (await _dataSource.getClaudeAccounts()).toDomain(),
+    () async => (await _orIfNotMember(
+      _dataSource.getClaudeAccounts(),
+      () => ClaudeAccountsDto.fromJson(_notMemberClaude),
+    )).toDomain(),
     hint: 'SubscriptionsRepository.getClaudeAccounts',
   );
 

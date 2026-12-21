@@ -12,8 +12,17 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<Unit, Failure>> signInWithGoogle() {
+    final source = _authRemoteDataSource;
     return guardAsync<Unit>(() async {
-      await _authRemoteDataSource.signInWithGoogle();
+      if (source.signsInWithPopup) {
+        // A blocked or failed popup (or a refused account) falls back to
+        // the full-page sign-in.
+        await source.signInWithGooglePopup().catchError(
+          (Object _) => source.signInWithGoogleRedirect(),
+        );
+      } else {
+        await source.signInWithGoogle();
+      }
       return unit;
     }, hint: 'AuthRepository.signInWithGoogle');
   }

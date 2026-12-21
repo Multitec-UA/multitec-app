@@ -88,6 +88,16 @@ void main() {
       expect(l<EventsRemoteDataSource>(), isNot(isA<EventsMockDataSource>()));
     });
 
+    test('mocked notifications build their notices from demo events and '
+        'announcements without calling the member API', () async {
+      registerContentDataSources(l, {MockArea.notifications});
+
+      final list = await l<NotificationsRemoteDataSource>().getNotifications();
+
+      expect(list.map((n) => n.id), contains('n-an-1'));
+      verifyZeroInteractions(l<MtApiClient>());
+    });
+
     test('no area mocked is the member API build', () {
       registerContentDataSources(l, const {});
 
@@ -104,7 +114,7 @@ void main() {
     setUp(() {
       storage = MemoryStorage();
       settings = SettingsRepositoryImpl(SettingsLocalDataSource(storage));
-      locale = LocaleCubit(settings);
+      locale = localeCubitOn(settings);
     });
 
     tearDown(() => locale.close());

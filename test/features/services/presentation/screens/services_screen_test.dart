@@ -48,6 +48,7 @@ void main() {
             claudeNav: ClaudeNav.none(),
             onMinecraft: () {},
             clock: testClock,
+            showCloud: false,
           ),
         ),
         providers: [
@@ -114,6 +115,7 @@ void main() {
                 claudeNav: ClaudeNav.none(),
                 onMinecraft: () {},
                 clock: testClock,
+                showCloud: false,
               ),
             ),
           ),
@@ -169,6 +171,7 @@ void main() {
                 claudeNav: ClaudeNav.none(),
                 onMinecraft: () {},
                 clock: testClock,
+                showCloud: false,
               ),
             ),
           ),
@@ -302,6 +305,7 @@ void main() {
             claudeNav: ClaudeNav.none(),
             onMinecraft: () {},
             clock: testClock,
+            showCloud: false,
           ),
         ),
         providers: [

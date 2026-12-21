@@ -18,4 +18,6 @@ sealed class AnnouncementsState with _$AnnouncementsState {
   /// Newest notice members can see (board-only notices left out).
   Announcement? get latestForMembers =>
       items.where((a) => !a.boardOnly).firstOrNull;
+
+  Announcement? byId(String id) => items.where((a) => a.id == id).firstOrNull;
 }

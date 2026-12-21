@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:multitec_app/core/constants/environment.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/actions/external_launcher.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
@@ -24,13 +22,16 @@ class ServicesScreen extends StatefulWidget {
   const ServicesScreen({
     required this.claudeNav,
     required this.onMinecraft,
+    required this.showCloud,
     this.onFee,
     this.clock = DateTime.now,
-    this.showCloud = Environment.cloudEnabled,
     super.key,
   });
 
   /// Cloud (Autodespliegue) row, off unless the build switches it on (S-3).
+  /// The router passes the compile-time `MT_CLOUD` constant, so in a release
+  /// build without it the Cloud row and its texts are dead code; tests turn
+  /// it on directly.
   final bool showCloud;
   final ClaudeNav claudeNav;
   final VoidCallback onMinecraft;
@@ -42,12 +43,6 @@ class ServicesScreen extends StatefulWidget {
 }
 
 class _ServicesScreenState extends State<ServicesScreen> {
-  /// Cloud only with `MT_CLOUD`. In a release build this folds to the
-  /// constant, so the compiler drops the Cloud row and its texts entirely;
-  /// [ServicesScreen.showCloud] only lets debug runs and tests turn it on.
-  bool get _cloudOn =>
-      Environment.cloudEnabled || (!kReleaseMode && widget.showCloud);
-
   ServiceGroup? _filter;
 
   @override
@@ -107,7 +102,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
         );
         Widget group(ServiceGroup g, String title, {double top = 24}) {
           final rows = items.where((e) => e.$1.group == g).toList();
-          final cloud = g == ServiceGroup.multitec && _cloudOn && q.isEmpty;
+          final cloud =
+              g == ServiceGroup.multitec && widget.showCloud && q.isEmpty;
           if (rows.isEmpty && !cloud) return const SizedBox.shrink();
           return MtGroup(
             title: title,

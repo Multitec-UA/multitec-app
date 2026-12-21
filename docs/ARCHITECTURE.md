@@ -8,7 +8,7 @@ When a rule and the code disagree, the rule wins: fix the code or change the rul
 
 1. `mason make feature --name my_feature` (see [bricks/feature](../bricks/feature)). It generates every file below plus its tests.
 2. `fvm dart run build_runner build --delete-conflicting-outputs`, then `fvm dart format lib test`.
-3. Register the datasource, repository, use cases and cubit in `lib/core/di/service_locator.dart` ([DI](#dependency-injection)).
+3. Register the datasource, repository, use cases and cubit in the area's registration file under `lib/core/di/` ([DI](#dependency-injection)).
 4. Add the route in `lib/core/router` ([Router](#router)) and the strings to both ARB files.
 5. `fvm flutter analyze` and `fvm flutter test` must pass.
 
@@ -54,7 +54,7 @@ lib/features/<feature>/
 
 JSON helpers for the member API (`getJson`, `getList`) are in `core/network/apis/mt_api/mt_api_json.dart`; readers for odd fields (`readUri`) in `core/network/json_readers.dart`.
 
-Every member API GET goes through `MtApiCache` (`core/network/apis/mt_api/mt_api_cache.dart`): network first, and the last good answer only on a connection failure or a 500/502/503/504, never after a 401/403. Answers are kept per member and `DeviceDataRepository.clear()` deletes them when the session ends. A read that must never come from the device receives `MtApiCache.networkOnly` through its datasource constructor (`readOptions` in `SubscriptionsRemoteDataSource`); the wiring lives in `service_locator.dart`.
+Every member API GET goes through `MtApiCache` (`core/network/apis/mt_api/mt_api_cache.dart`): network first, and the last good answer only on a connection failure or a 500/502/503/504, never after a 401/403. Answers are kept per member and `DeviceDataRepository.clear()` deletes them when the session ends. A read that must never come from the device receives `MtApiCache.networkOnly` through its datasource constructor (`readOptions` in `SubscriptionsRemoteDataSource`); the wiring lives in `subscriptions_registrations.dart`.
 
 **Parse errors carry no personal data.** A malformed answer can hold a member's name, email, payment data or token. An error built from it says what went wrong and where (message, field names, types), never the value that failed to parse. `ErrorReporter` passes every error through `reportableError` (`core/exceptions/reportable_error.dart`), which drops a `FormatException`'s source (for a body Dio could not decode, the whole body), an `ArgumentError`'s value and a `DioException`'s response, so `guardAsync` reports and logs are safe by default. Do not put a payload value in an exception message, a `debugMessage` or a log line yourself.
 
@@ -110,7 +110,7 @@ datasource throws ──▶ guardAsync ──▶ FailureMapper ──▶ Result.
 
 ## Dependency injection
 
-All registration lives in `lib/core/di/service_locator.dart`. Nothing else calls `locator.register*`.
+All registration lives in `lib/core/di/`, one file per area: `core_registrations.dart` (preferences, local database, API cache, clock, member API client), `settings_registrations.dart`, `auth_registrations.dart`, `subscriptions_registrations.dart` and `content_registrations.dart` (events, announcements, links, services, notifications, board). `serviceLocatorSetUp` in `service_locator.dart` chooses the mocked areas once and calls each `register*` function in order. Nothing outside `lib/core/di/` calls `locator.register*`.
 
 | What | Lifetime |
 |---|---|
@@ -199,7 +199,7 @@ Pull requests are reviewed against this list (also in `.github/PULL_REQUEST_TEMP
 - [ ] Cubits extend `SafeCubit`; state is freezed in its own file with `RequestStatus` and `Failure?`.
 - [ ] One-shot effects use `BlocListener` + `listenWhen`; widgets do not call `locator`; `setState` only for local selection.
 - [ ] Exceptions become failures only in `FailureMapper`; failures reach the screen through `toLocalizedMessage`.
-- [ ] Registration only in `service_locator.dart`, with the right lifetime and remote/mock chosen per `MockArea`; release builds honour no partial mock.
+- [ ] Registration only under `lib/core/di/` (the area's `*_registrations.dart`), with the right lifetime and remote/mock chosen per `MockArea`; release builds honour no partial mock.
 - [ ] Platform plugins are reached through a constructor seam with the real plugin as default, and tests use the seam.
 - [ ] Calls that can overlap are guarded: shared in-flight reads in repositories, `startRun`/`isLatestRun` in cubit loads, each with a concurrency test.
 - [ ] No personal or payment value reaches an exception message, `debugMessage`, log or report; parse errors name fields and types only.
