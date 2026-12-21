@@ -98,7 +98,7 @@ class MtDialogBody extends StatelessWidget {
             if (leading != null) ...[leading!, const SizedBox(width: 12)],
             Expanded(
               child: Semantics(
-                header: true,
+                headingLevel: 1,
                 child: Text(
                   title,
                   style: TextStyle(

@@ -66,7 +66,7 @@ class MtPageHead extends StatelessWidget {
           const SizedBox(height: 4),
         ],
         Semantics(
-          header: true,
+          headingLevel: 1,
           child: Text(
             title.toUpperCase(),
             style: TextStyle(

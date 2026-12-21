@@ -77,7 +77,7 @@ class _Intro extends StatelessWidget {
     return Column(
       children: [
         Semantics(
-          header: true,
+          headingLevel: 1,
           child: Text(
             l10n.signInWelcomeTitle,
             textAlign: TextAlign.center,

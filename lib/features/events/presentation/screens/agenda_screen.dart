@@ -248,7 +248,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 children: [
                   Expanded(
                     child: Semantics(
-                      header: true,
+                      headingLevel: 2,
                       child: Text(
                         title.toUpperCase(),
                         style: TextStyle(

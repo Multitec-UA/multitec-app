@@ -99,7 +99,7 @@ class _MtDialogContent extends StatelessWidget {
       children: [
         if (title != null) ...[
           Semantics(
-            header: true,
+            headingLevel: 1,
             child: Text(
               title,
               style: TextStyle(

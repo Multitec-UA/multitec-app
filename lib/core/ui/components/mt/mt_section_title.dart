@@ -37,7 +37,7 @@ class MtSectionTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Semantics(
-                  header: true,
+                  headingLevel: 2,
                   child: Text(
                     title.toUpperCase(),
                     style: TextStyle(

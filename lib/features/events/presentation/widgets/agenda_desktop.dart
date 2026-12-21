@@ -247,7 +247,7 @@ class EventDetailPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Semantics(
-                    header: true,
+                    headingLevel: 2,
                     child: Text(
                       e.title.toUpperCase(),
                       style: TextStyle(

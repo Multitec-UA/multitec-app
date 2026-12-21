@@ -41,7 +41,7 @@ class ServicesSubscriptions extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 24, bottom: 8),
           child: Semantics(
-            header: true,
+            headingLevel: 2,
             child: Text(
               l10n.svGroupSubs.toUpperCase(),
               style: TextStyle(
