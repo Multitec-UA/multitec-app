@@ -27,6 +27,7 @@ void main() {
         providers: [BlocProvider.value(value: kit.subscriptions)],
       );
       await tester.pumpAndSettle();
+      await loadImages(tester);
 
       await expectLater(
         find.byType(Scaffold).first,

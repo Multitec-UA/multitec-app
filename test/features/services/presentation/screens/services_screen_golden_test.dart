@@ -38,6 +38,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
+      await loadImages(tester);
 
       await expectLater(
         find.byType(Scaffold).first,
