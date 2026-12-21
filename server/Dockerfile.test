@@ -1,0 +1,6 @@
+# Test runner for server/ (pytest and scripts/prove-negative-controls.sh):
+#   docker build -t mt-app-server-test -f server/Dockerfile.test server
+FROM python:3.12-slim
+COPY requirements*.txt /r/
+RUN pip install -q --root-user-action=ignore -r /r/requirements-dev.txt
+WORKDIR /s

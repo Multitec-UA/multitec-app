@@ -1,7 +1,27 @@
-name: multitec_app
+# The gates of the Flutter app on every push and pull request to main and
+# development, on the Very Good Workflows: pull request title, formatting,
+# analysis, Bloc lint, the whole test suite with a coverage floor, and
+# spelling. The `web` job adds what only this app needs: the production web
+# build that the root Dockerfile ships to app.multitecua.com. Android and iOS
+# builds have their own workflows (android.yml, ios.yml).
+#
+# The job names are the status checks that the branch rules of main and
+# development require (read-version, build, semantic-pull-request,
+# spell-check): renaming a job blocks every pull request.
+#
+# Pinned rather than tracking @main, which changes without warning.
+# v1.21.0 activates very_good_cli 1.4.0, which wants Dart ^3.12.0. Flutter
+# 3.44.0 ships 3.12.0, so they fit. RAISE THIS TAG WHEN FLUTTER IS RAISED:
+# a newer Dart makes newer tags usable, and this one will eventually be the
+# thing holding the toolchain back.
+name: multitec-app
+
+permissions:
+  contents: read
+  pull-requests: read
 
 concurrency:
-  group: $-$
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -13,34 +33,90 @@ on:
     branches:
       - main
       - development
+  # To run the gates by hand on any branch.
+  workflow_dispatch:
 
 jobs:
   semantic-pull-request:
-    uses: victorcovi/very_good_workflows/.github/workflows/semantic_pull_request.yml@main
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v1.21.0
 
+  # The Flutter version lives in one place, .fvmrc: the same one FVM gives
+  # every developer.
   read-version:
     runs-on: ubuntu-latest
     outputs:
       flutter_version: ${{ steps.read_version.outputs.flutter_version }}
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - id: read_version
         name: Parse Flutter version from .fvmrc
+        # -e fails the step when the key is missing, instead of handing
+        # "null" to the jobs below.
         run: |
-          version=$(jq -r '.flutter' .fvmrc)
-          echo "flutter_version=$version" >> $GITHUB_OUTPUT
+          version=$(jq -er '.flutter' .fvmrc)
+          echo "flutter_version=$version" >> "$GITHUB_OUTPUT"
 
   build:
     needs: read-version
-    uses: victorcovi/very_good_workflows/.github/workflows/flutter_package.yml@main
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1.21.0
     with:
       flutter_version: ${{ needs.read-version.outputs.flutter_version }}
-      min_coverage: 5
+      # A floor under today's coverage (66 %), so it cannot drop unnoticed.
+      min_coverage: 60
 
+  # Only the English README: the rest of the documentation is written in
+  # Spanish, which the dictionaries of this check do not cover.
   spell-check:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1.21.0
     with:
       includes: |
-        **/*.md
+        README.md
       modified_files_only: false
+
+  # After `build`, as before: no web build for a commit that fails the gates.
+  web:
+    needs: [read-version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FLUTTER_VERSION: ${{ needs.read-version.outputs.flutter_version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Web build (production, behind IAP)
+        run: >
+          flutter build web --release -t lib/main_web.dart
+          --dart-define=MT_WEB_IAP=true --no-web-resources-cdn
+
+      # R2-1 / M-13: the build must start whatever languages the browser
+      # reports ("C", "en-US@posix", none). Flutter's engine throws on POSIX
+      # tags and leaves a blank page; web/locale_guard.js filters them.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Smoke check, browser languages
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+          python -m http.server 8080 --directory build/web >/dev/null 2>&1 &
+          sleep 2
+          python test/web_smoke/no_language_smoke.py http://127.0.0.1:8080/

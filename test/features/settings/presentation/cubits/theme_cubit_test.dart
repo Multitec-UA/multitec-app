@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:multitec_app/features/settings/domain/entities/theme_preference.dart';
 import 'package:multitec_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:multitec_app/features/settings/presentation/cubits/theme_cubit.dart';
 
@@ -12,7 +13,7 @@ void main() {
     late SettingsRepository settingsRepository;
 
     setUpAll(() {
-      registerFallbackValue(ThemeMode.system);
+      registerFallbackValue(ThemePreference.system);
     });
 
     setUp(() {
@@ -35,7 +36,7 @@ void main() {
         build: () {
           when(
             () => settingsRepository.getThemeMode(),
-          ).thenAnswer((_) async => ThemeMode.light);
+          ).thenAnswer((_) async => ThemePreference.light);
           return createCubit();
         },
         act: (cubit) => cubit.init(),
@@ -50,7 +51,7 @@ void main() {
         build: () {
           when(
             () => settingsRepository.getThemeMode(),
-          ).thenAnswer((_) async => ThemeMode.dark);
+          ).thenAnswer((_) async => ThemePreference.dark);
           return createCubit();
         },
         act: (cubit) => cubit.init(),
@@ -65,7 +66,7 @@ void main() {
         build: () {
           when(
             () => settingsRepository.getThemeMode(),
-          ).thenAnswer((_) async => ThemeMode.system);
+          ).thenAnswer((_) async => ThemePreference.system);
           return createCubit();
         },
         act: (cubit) => cubit.init(),
@@ -89,7 +90,7 @@ void main() {
         expect: () => [ThemeMode.light],
         verify: (_) {
           verify(
-            () => settingsRepository.saveThemeMode(ThemeMode.light),
+            () => settingsRepository.saveThemeMode(ThemePreference.light),
           ).called(1);
         },
       );
@@ -106,7 +107,7 @@ void main() {
         expect: () => [ThemeMode.dark],
         verify: (_) {
           verify(
-            () => settingsRepository.saveThemeMode(ThemeMode.dark),
+            () => settingsRepository.saveThemeMode(ThemePreference.dark),
           ).called(1);
         },
       );

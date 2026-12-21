@@ -1,46 +1,49 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
-import 'package:multitec_app/core/ui/design/theme/theme.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:multitec_app/core/ui/actions/external_launcher.dart';
+import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
+
+/// Multitec's privacy page. None is published yet (M-11: not on
+/// multitecua.com, info.multitecua.com, claude.multitecua.com or
+/// socios.multitecua.com), so by default there is no link at all instead of
+/// one to an unrelated site. Build with `--dart-define=MT_PRIVACY_URL=<url>`
+/// once the board publishes it.
+const String privacyPolicyUrl = String.fromEnvironment('MT_PRIVACY_URL');
 
 class PrivacyPolicyText extends StatelessWidget {
-  const PrivacyPolicyText({super.key});
+  const PrivacyPolicyText({this.url = privacyPolicyUrl, super.key});
+
+  final String url;
 
   @override
   Widget build(BuildContext context) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https') return const SizedBox.shrink();
+    final c = context.mtColors;
+    final dim = TextStyle(
+      fontSize: MtFontSize.sm,
+      height: 1.4,
+      color: c.textDim,
+    );
     return RichText(
       text: TextSpan(
         children: [
-          TextSpan(
-            text: context.l10n.privacyPolicyPrefix,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
+          TextSpan(text: context.l10n.privacyPolicyPrefix, style: dim),
           TextSpan(
             text: context.l10n.privacyPolicyLinkText,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.primaryBase,
+            style: dim.copyWith(
+              color: c.accent,
               decoration: TextDecoration.underline,
+              decorationColor: c.accent,
             ),
             recognizer: TapGestureRecognizer()
-              ..onTap = () => _launchPrivacyPolicy(context),
+              ..onTap = () => openExternal(context, uri),
           ),
-          TextSpan(
-            text: context.l10n.privacyPolicySuffix,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
+          TextSpan(text: context.l10n.privacyPolicySuffix, style: dim),
         ],
       ),
       textAlign: TextAlign.center,
     );
-  }
-
-  Future<void> _launchPrivacyPolicy(BuildContext context) async {
-    final uri = Uri.parse(AppLocalizations.of(context).privacyPolicyUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }

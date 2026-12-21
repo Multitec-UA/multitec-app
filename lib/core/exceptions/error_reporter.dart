@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:multitec_app/core/exceptions/reportable_error.dart';
 
 class ErrorReporter {
   factory ErrorReporter() => _instance;
@@ -12,16 +13,18 @@ class ErrorReporter {
     String? hint,
     bool fatal = false,
   }) {
+    // Nothing personal leaves through a report: see [reportableError].
+    final reportable = reportableError(error);
     if (kDebugMode) {
-      debugPrint('[HINT] $hint\n$error\n$stackTrace');
+      debugPrint('[HINT] $hint\n$reportable\n$stackTrace');
     }
 
     if (_isRunningTest) return;
 
-    //_reportToSentry(error, stackTrace, hint: hint);
+    //_reportToSentry(reportable, stackTrace, hint: hint);
 
     if (fatal) {
-      //_reportToCrashlytics(error, stackTrace, hint: hint, fatal: fatal);
+      //_reportToCrashlytics(reportable, stackTrace, hint: hint, fatal: fatal);
     }
   }
 

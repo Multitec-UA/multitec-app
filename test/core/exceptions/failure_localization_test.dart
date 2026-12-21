@@ -37,28 +37,6 @@ void main() {
       });
     });
 
-    group('PermissionFailure localization', () {
-      testWidgets('maps permission failure to message', (tester) async {
-        final context = await pumpContext(tester);
-        const failure = PermissionFailure(code: 'permission_denied');
-
-        final message = failure.toLocalizedMessage(context);
-
-        expect(message, isNotEmpty);
-      });
-    });
-
-    group('LocationFailure localization', () {
-      testWidgets('maps location failure to message', (tester) async {
-        final context = await pumpContext(tester);
-        const failure = LocationFailure(code: 'location_unavailable');
-
-        final message = failure.toLocalizedMessage(context);
-
-        expect(message, isNotEmpty);
-      });
-    });
-
     group('HTTP status code localization', () {
       testWidgets('maps 400 Bad Request', (tester) async {
         final context = await pumpContext(tester);
@@ -134,15 +112,6 @@ void main() {
     });
 
     group('Firebase Auth failures localization', () {
-      testWidgets('maps EmailAlreadyInUseFailure', (tester) async {
-        final context = await pumpContext(tester);
-        const failure = EmailAlreadyInUseFailure(code: 'email_already_in_use');
-
-        final message = failure.toLocalizedMessage(context);
-
-        expect(message, isNotEmpty);
-      });
-
       testWidgets('maps InvalidCredentialsFailure', (tester) async {
         final context = await pumpContext(tester);
         const failure = InvalidCredentialsFailure(code: 'invalid_credentials');
@@ -152,27 +121,9 @@ void main() {
         expect(message, isNotEmpty);
       });
 
-      testWidgets('maps WeakPasswordFailure', (tester) async {
-        final context = await pumpContext(tester);
-        const failure = WeakPasswordFailure(code: 'weak_password');
-
-        final message = failure.toLocalizedMessage(context);
-
-        expect(message, isNotEmpty);
-      });
-
       testWidgets('maps UserNotFoundFailure', (tester) async {
         final context = await pumpContext(tester);
         const failure = UserNotFoundFailure(code: 'user_not_found');
-
-        final message = failure.toLocalizedMessage(context);
-
-        expect(message, isNotEmpty);
-      });
-
-      testWidgets('maps WrongPasswordFailure', (tester) async {
-        final context = await pumpContext(tester);
-        const failure = WrongPasswordFailure(code: 'wrong_password');
 
         final message = failure.toLocalizedMessage(context);
 

@@ -6,15 +6,17 @@ abstract class NetworkService {
     Map<String, dynamic>? headers,
     List<Interceptor> interceptors = const [],
     Duration timeout = const Duration(seconds: 15),
+    HttpClientAdapter? httpClientAdapter,
   }) : _dio = Dio(
-          BaseOptions(
-            baseUrl: baseUrl,
-            connectTimeout: timeout,
-            receiveTimeout: timeout,
-            sendTimeout: timeout,
-            headers: headers,
-          ),
-        ) {
+         BaseOptions(
+           baseUrl: baseUrl,
+           connectTimeout: timeout,
+           receiveTimeout: timeout,
+           sendTimeout: timeout,
+           headers: headers,
+         ),
+       ) {
+    if (httpClientAdapter != null) _dio.httpClientAdapter = httpClientAdapter;
     _dio.interceptors.addAll(interceptors);
   }
 

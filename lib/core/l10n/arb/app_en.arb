@@ -7,14 +7,9 @@
   "genericError": "Something went wrong.",
   "errorNetworkGeneric": "Connection error. Check your internet connection.",
   "errorTimeoutGeneric": "The request timed out. Please try again.",
-  "errorPermissionGeneric": "Permission denied.",
-  "errorLocationGeneric": "Location service is unavailable.",
   "errorAuthenticationGeneric": "There was an authentication problem.",
-  "errorEmailAlreadyInUse": "Email is already in use.",
   "errorInvalidCredentials": "Invalid credentials.",
-  "errorWeakPassword": "The password is too weak.",
   "errorUserNotFound": "User not found.",
-  "errorWrongPassword": "Incorrect password.",
   "errorDomainNotAllowed": "Only accounts @multitecua.com can access.",
   "errorNetworkBadCertificate": "Secure connection failed (SSL certificate error).",
   "errorHttp400BadRequest": "Bad request.",
@@ -24,9 +19,7 @@
   "errorHttp409Conflict": "Conflict while processing the request.",
   "errorHttp429TooManyRequests": "Too many requests. Please try again later.",
   "errorHttp5xxServer": "Server error. Please try again later.",
-  "joinedSchedulesNetworkError": "Couldn't fetch your events due to a connection error",
-  "joinedSchedulesTimeoutError": "Couldn't fetch your events because it took too long",
-  "signInNetworkError": "Couldn't sign in due to a connection error",
+  "signInNetworkError": "No connection. Check your network and try again.",
   "signInTimeoutError": "Couldn't sign in because it took too long",
   "details": "Details",
   "@details": {
@@ -44,119 +37,1229 @@
   "@location": {
     "description": "Location label"
   },
-  "attendees": "Attendees",
-  "@attendees": {
-    "description": "Attendees label"
-  },
-  "joinEvent": "Join Event",
-  "@joinEvent": {
-    "description": "Join event button text"
-  },
-  "leaveEvent": "Leave Event",
-  "@leaveEvent": {
-    "description": "Leave event button text"
-  },
-  "joinActivity": "Join Activity",
-  "@joinActivity": {
-    "description": "Join activity button text"
-  },
-  "leaveActivity": "Leave Activity",
-  "@leaveActivity": {
-    "description": "Leave activity button text"
-  },
-  "welcomeUser": "Welcome, {name}!",
-  "homeUpcomingSectionTitle": "Upcoming events and activities",
-  "@homeUpcomingSectionTitle": {
-    "description": "Home section title for upcoming events and activities"
-  },
-  "homeQuickActionsSectionTitle": "Quick actions",
-  "@homeQuickActionsSectionTitle": {
-    "description": "Home section title for quick actions"
-  },
-  "joinedSchedulesTitle": "My activities and events",
-  "@joinedSchedulesTitle": {
-    "description": "AppBar title in joined schedules screen"
-  },
-  "joinedSchedulesEmptyTitle": "You haven't joined any event or activity",
-  "joinedSchedulesEmptySubtitle": "Explore available events and activities to join",
-  "listErrorTitle": "Load error",
   "retry": "Retry",
-  "scheduleEmptyTitle": "No upcoming events",
-  "scheduleEmptySubtitle": "Come back later to see new events and activities",
-  "scheduleLoadError": "Failed to load events",
-  "seeMore": "See more",
   "events": "events",
   "@events": {
     "description": "Lowercase 'events' label"
   },
-  "developerSectionTitle": "Developer",
-  "developerClearDbTitle": "Clear database",
-  "developerClearDbSubtitle": "Delete local data",
-  "signInWelcomeTitle": "Welcome to Multitec",
-  "signInWelcomeDescription": "Sign in to access the Multitec UA community",
-  "domainRestrictionNotice": "@multitecua.com accounts only",
-  "signInWithGoogle": "Sign in with Google",
-  "signInHelpContent": "You must use a Google account with the @multitecua.com domain.\n\nIf you need access, contact your coordinator or support.",
+  "signInWelcomeTitle": "Sign in to Multitec",
+  "signInWelcomeDescription": "Your fee, your Claude accounts, the agenda and the association services, on your phone.",
+  "domainRestrictionNotice": "Only with your @multitecua.com account. Personal Gmail accounts do not work.",
+  "signInWithGoogle": "Continue with Google",
+  "signInHelpContent": "Sign in with the association Google account, the one ending in @multitecua.com. You have it since you paid the fee.\n\nIf you do not remember it or it does not work, write to direccion@multitecua.com.",
   "understood": "Got it",
   "needHelpQuestion": "Need help?",
-  "reportSentSuccess": "Report sent successfully",
-  "sending": "Sending…",
-  "sendReport": "Send report",
-  "noItemsAvailable": "No items available",
-  "eventDetailsTitle": "Event Details",
-  "activityDetailsTitle": "Activity Details",
-  "eventInfoSectionTitle": "Event Information",
-  "participationSectionTitle": "Participation",
-  "registeredPeople": "Registered people",
-  "scheduleTabEvents": "Events",
-  "@scheduleTabEvents": {
-    "description": "Tab title for events in Schedule screen"
-  },
-  "scheduleTabActivities": "Activities",
-  "@scheduleTabActivities": {
-    "description": "Tab title for activities in Schedule screen"
-  },
-  "quickActionsEventsTitle": "Events",
-  "quickActionsEventsSubtitle": "See events",
-  "quickActionsActivitiesTitle": "Activities",
-  "quickActionsActivitiesSubtitle": "See activities",
-  "quickActionsSavedTitle": "My saved",
-  "quickActionsSavedSubtitle": "Saved events and activities",
+  "signInDomainError": "That is not a Multitec account. Try again and pick your @multitecua.com account.",
   "confirm": "Confirm",
   "cancel": "Cancel",
   "signOut": "Sign out",
   "signOutDialogTitle": "Sign out",
   "signOutDialogContent": "Are you sure you want to sign out?",
   "signOutConfirm": "Sign out",
-  "privacyPolicyPrefix": "By continuing you accept our ",
+  "privacyPolicyPrefix": "By continuing you accept the ",
   "privacyPolicyLinkText": "privacy policy",
   "privacyPolicySuffix": ".",
-  "privacyPolicyUrl": "https://www.google.com",
-  "loadMoreError": "Failed to load more items",
-  "languageTitle": "Language",
-  "themeSystemTitle": "System theme",
-  "themeSystemSubtitle": "Follow device settings",
-  "themeLightTitle": "Light theme",
-  "helpAndFeedbackTitle": "Help & Feedback",
-  "contactDeveloperTitle": "Contact the developer",
-  "contactDeveloperSubtitle": "Invite for a virtual coffee and get in touch",
-  "contactDeveloperEmailSubject": "I invite you to a coffee",
-  "contactDeveloperEmailBody": "Hello,\n\nI would like to invite you to a virtual coffee to chat about Multitec UA and get in touch.\n\nLooking forward to your response!\n\nBest, [ Your Name ]",
-  "reportBugTitle": "Report a bug / Suggest a feature",
-  "reportBugSubtitle": "Send bug reports or request new features",
-  "reportBugEmailSubject": "Bug report or feature request",
-  "reportBugEmailBody": "Hi,\n\nI found an issue in Multitec UA I'd like to report. Here are the details:\n[Brief description of the bug or issue]\n\nDevice and OS version:\n[Device info and OS version]\n\nOr,\n\nI have an idea for a new feature that could be great for Multitec UA:\n[Feature description]\n\nThanks for your attention.\n\nBest, [ Your Name ]",
-  "settingsTitle": "Settings",
-  "settingsPreferencesTitle": "Preferences",
-  "settingsHelpTitle": "Help",
-  "settingsAccountTitle": "Account",
-  "helpAndFeedbackSubtitle": "Get help and send feedback",
-  "profileMySchedulesSectionTitle": "My activities and events",
-  "profileMySchedulesTitle": "My activities and events",
-  "profileMySchedulesSubtitle": "View saved",
-  "profileSettingsSectionTitle": "Settings",
-  "profileSettingsTitle": "Settings",
-  "profileSettingsSubtitle": "Theme, language and more",
-  "languageSpanish": "Spanish",
-  "languageEnglish": "English"
+  "reportBugEmailSubject": "Multitec UA app: bug or idea",
+  "reportBugEmailBody": "Hi,\n\nWhat happened, or your idea:\n\n\nIf it is a bug, steps to see it:\n1.\n2.\n\nWhat you expected to happen:\n\n\nDevice and browser or system:\n\n\nThanks.",
+  "subStateNotMember": "Not a member",
+  "subNotMemberSentence": "Join for 12 € a year and become part of Multitec.",
+  "subUpdatedAgo": "Updated {minutes} min ago",
+  "@subUpdatedAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "navPlanes": "Plans",
+  "navAgenda": "Agenda",
+  "navServices": "Services",
+  "navMe": "Me",
+  "navBoard": "Board",
+  "homeNextEventTitle": "Next event",
+  "homeLatestNoticeTitle": "Latest notice",
+  "homeNotifications": "Notifications",
+  "homeNoticeMeta": "Board notice · {when}",
+  "@homeNoticeMeta": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "feeKicker": "Member fee",
+  "feeStatusPaid": "Paid",
+  "feeStatusExpiring": "{days, plural, =0{Expires today} =1{Expires in 1 d} other{Expires in {days} d}}",
+  "@feeStatusExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feeStatusExpired": "Expired",
+  "feeStatusPending": "Pending",
+  "feeStatusNone": "No fee",
+  "feeUnitDays": "fee days",
+  "feeUnitYear": "year",
+  "feeRingBoard": "board",
+  "feeSentActive": "Paid until {date}.",
+  "@feeSentActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentActiveSub": "It renews by itself that day for {amount}.",
+  "@feeSentActiveSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpiring": "Until {date}.",
+  "@feeSentExpiring": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentExpired": "Ended on {date}.",
+  "@feeSentExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentPending": "Payment received. The board approves within 48 h.",
+  "feeSentNoAuto": "Until {date}.",
+  "@feeSentNoAuto": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSentNone": "You are not a member. One fee a year.",
+  "feeActManage": "Manage fee",
+  "feeActPayments": "Payments",
+  "feeActRenew": "Renew",
+  "feeActRejoin": "Become a member again",
+  "feeActViewRequest": "View my application",
+  "feeActReactivate": "Turn renewal back on",
+  "feeActJoin": "Join Multitec",
+  "feeManageTitle": "My fee",
+  "feeCancelBtn": "Cancel fee",
+  "feeCancelNote": "You keep the paid year. Two steps, without leaving the app.",
+  "feeCancelCardTitle": "Cancel the renewal",
+  "feeCardSection": "Card and receipts (in Stripe)",
+  "feeCardChange": "Change card",
+  "feeCardNote": "Changing the card and seeing receipts opens the Stripe portal in your browser.",
+  "feeAutoOn": "Automatic renewal on: {amount} is charged that day.",
+  "@feeAutoOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "feeAutoOff": "No automatic renewal.",
+  "feePaymentsSection": "Payments",
+  "feeAnnual": "Annual fee",
+  "feeNoPayments": "There are no Stripe receipts for this fee.",
+  "feeYearToday": "today",
+  "renewTitle": "Renew",
+  "renewHeading": "Renew your fee",
+  "renewRunning": "Your current year runs until {date}. The new fee starts that day.",
+  "@renewRunning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewEnded": "Your fee has ended. The new fee starts today.",
+  "renewAutoTitle": "Automatic renewal",
+  "renewAutoHeading": "Nothing to do",
+  "renewAutoBody": "Your fee renews by itself on {date} for {amount}.",
+  "@renewAutoBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewAutoNote": "You can cancel it whenever you want from Manage fee.",
+  "payTitle": "Card and receipts",
+  "payHeading": "Your card lives in Stripe",
+  "payStep1": "The Stripe portal opens",
+  "payStep1Sub": "In your browser, with your secure session.",
+  "payStep2": "Change the card or download receipts",
+  "payStep2Sub": "Stripe keeps the payment data, the app does not.",
+  "payStep3": "Come back to the app",
+  "payStep3Sub": "It can take a few minutes to show up.",
+  "payOpen": "Open Stripe",
+  "cancelHeading": "What happens if you cancel?",
+  "cancelConfirmHeading": "Confirm the cancellation",
+  "cancelKeepsUntil": "You keep everything until {date}",
+  "@cancelKeepsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoMoreCharges": "There will be no more charges",
+  "cancelUnaffectedTitle": "Does not change",
+  "cancelReasonUse": "I do not use the services",
+  "cancelReasonLeave": "I am finishing my studies",
+  "cancelReasonOther": "Another reason",
+  "cancelContinue": "Continue",
+  "cancelConfirm": "Cancel fee",
+  "cancelKeep": "Keep my fee",
+  "cancelDoneTitle": "Renewal cancelled",
+  "cancelDoneBody": "You stay a member until {date}. There will be no more charges.",
+  "@cancelDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBackToPlans": "Back to Plans",
+  "joinTitle": "Join",
+  "joinHeading": "Join Multitec",
+  "joinPriceUnit": "a year",
+  "joinPriceLine": "One fee a year and you are in. You can cancel whenever you want and you keep the paid year.",
+  "joinStep1": "Pay the fee",
+  "joinStep1Sub": "By card, in Stripe. Stripe asks for your ID number and a personal e-mail.",
+  "joinStep2": "The board approves your membership",
+  "joinStep2Sub": "Manual step, up to 48 hours.",
+  "joinStep3": "Get the welcome",
+  "joinStep3Sub": "Your account, the groups and the welcome pack.",
+  "joinRefundTitle": "If it is not approved, it is refunded",
+  "joinRefundBody": "The money goes back to your card by itself, in about 3 working days.",
+  "joinIncludes": "What is included",
+  "joinPerk1": "@multitecua.com account with 1 TB of Drive",
+  "joinPerk2": "Claude at half price",
+  "joinPerk3": "Multicasa: coworking, 3D, electronics",
+  "joinPerk4": "Minecraft server for members only",
+  "joinPerk5": "Voice and vote in assemblies",
+  "joinPay": "Pay {amount} and join",
+  "@joinPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinSecure": "Secure payment with Stripe.",
+  "applicationTitle": "My application",
+  "applicationHeading": "The board is reviewing your membership",
+  "applicationPaid": "Payment received",
+  "applicationPaidSub": "Your fee is paid.",
+  "applicationReview": "Board approval",
+  "applicationReviewSub": "Manual step, up to 48 hours.",
+  "applicationWelcome": "Welcome",
+  "applicationWelcomeSub": "Your account, the groups and the welcome pack.",
+  "applicationNone": "You have no open application.",
+  "offlineBanner": "No connection. Data from {minutes} min ago.",
+  "@offlineBanner": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBannerNoAge": "No connection. There is no saved data.",
+  "updatedNow": "Updated just now",
+  "errorCardTitle": "Could not load",
+  "errorCardBody": "Something went wrong loading your data. Try again.",
+  "feeFailedHint": "Update your card so you do not lose the fee.",
+  "demoSwitchTitle": "Demo scenario",
+  "demoSwitchHint": "Change who you are to see every state.",
+  "commonBack": "Back",
+  "commonOpensStripe": "Opens in your browser",
+  "commonOpenFailed": "The page could not be opened.",
+  "stepReview": "Review",
+  "stepPay": "Pay",
+  "stepDone": "Done",
+  "stepWhatHappens": "What happens",
+  "stepConfirm": "Confirm",
+  "renewRowLeft": "Today you have",
+  "renewRowDaysValue": "{days, plural, =0{0 days} =1{1 day} other{{days} days}}",
+  "@renewRowDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewRowEnds": "Expires on",
+  "renewRowPay": "You pay today",
+  "renewNoLossHeader": "You lose no days",
+  "renewNewDateLabel": "Your new date will be",
+  "renewNoSurprises": "No surprises.",
+  "renewNoSurprisesBody": "You pay {amount} once in Stripe. After that, automatic renewal stays on and is charged on {date}. You can cancel it whenever you want.",
+  "@renewNoSurprisesBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewContinue": "Continue to payment · {amount}",
+  "@renewContinue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renewNotNow": "Not now",
+  "renewIntroExpiring": "Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal. Renewing now loses no days.",
+  "@renewIntroExpiring": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewIntroExpired": "Your fee has ended. When you renew, the new year starts today.",
+  "cancelRowUntil": "You stay a member until",
+  "cancelRowFuture": "Future charges",
+  "cancelRowNone": "None",
+  "cancelReasonNote": "Choosing none is fine too. It is saved without your name to improve the association.",
+  "cancelReasonHeader": "A reason (optional)",
+  "feeSentExpiringSub": "No automatic renewal.",
+  "feeSentNoAutoSub": "There will be no charge.",
+  "feeSentExpiredSub": "Your @multitecua.com account closes after the paid year.",
+  "feeStatusFailed": "Payment failed",
+  "feeSentFailed": "The last charge did not go through.",
+  "feeFailedUntil": "Update your card before {date}.",
+  "@feeFailedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "feeActUpdateCard": "Update card",
+  "cancelReactivate": "Turn renewal back on",
+  "agendaEmptyTitle": "There are no events in this category",
+  "agendaEmptyBody": "Try another filter.",
+  "eventDateTbc": "Date to be confirmed",
+  "eventAddToCalendar": "Add to calendar",
+  "eventAttendees": "{count, plural, =0{Nobody signed up yet} =1{1 person signed up} other{{count} people signed up}}",
+  "@eventAttendees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCatGamejam": "GameJam",
+  "eventCatSocial": "Social",
+  "eventCatTalk": "Talk",
+  "eventCatRockets": "Rockets",
+  "eventCatWorkshop": "Workshop",
+  "eventDetailTitle": "Event",
+  "eventFilterAll": "All",
+  "eventFilterRockets": "Rockets",
+  "eventFilterTalks": "Talks",
+  "eventFilterWorkshops": "Workshops",
+  "eventFree": "free",
+  "eventGoing": "Sign me up",
+  "eventGoingRemove": "Signed up, remove",
+  "eventNotFound": "This event was not found.",
+  "eventSignupEventbrite": "Sign up on Eventbrite",
+  "juntaTitle": "How the association is doing",
+  "juntaMembers": "active members",
+  "juntaRenewals": "renew in 30 days",
+  "juntaSeats": "of {total} Claude seats in use",
+  "@juntaSeats": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaSeatsInUse": "Claude accounts in use",
+  "juntaApprovals": "Applications to approve",
+  "juntaPaidAgo": "Paid {hours} h ago · {left} h left",
+  "@juntaPaidAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "juntaReview": "Review",
+  "juntaApprove": "Approve",
+  "juntaReject": "Reject and refund",
+  "juntaServices": "Association services",
+  "juntaLinks": "Board links",
+  "minecraftTitle": "Minecraft",
+  "minecraftKicker": "Minecraft server",
+  "minecraftPlayers": "players online",
+  "minecraftVersion": "Version {version}",
+  "@minecraftVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftEditions": "Java and Bedrock",
+  "minecraftCopy": "Copy address",
+  "minecraftCopied": "Address copied",
+  "minecraftSwitchNote": "Nintendo Switch: use the router DNS the guide explains.",
+  "minecraftAccess": "Your access",
+  "minecraftAuthorised": "Allowed",
+  "minecraftNotAllowed": "No access",
+  "minecraftDaysUnit": "days",
+  "minecraftAccessLasts": "{days, plural, =0{Your access ends today} =1{Your access lasts 1 more day} other{Your access lasts {days} more days}}",
+  "@minecraftAccessLasts": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftExpires": "Ends on {date}. When it ends, you allow your IP again.",
+  "@minecraftExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftAllowed": "Allowed addresses",
+  "minecraftCount": "{used} of {max}",
+  "@minecraftCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "minecraftAdded": "added {date}",
+  "@minecraftAdded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "minecraftRemove": "Remove address",
+  "minecraftIpMissing": "Your current IP is not on the list.",
+  "minecraftIpMissingBody": "Allow it to play from here. The change can take a few minutes.",
+  "minecraftAllowMine": "Allow my current IP",
+  "minecraftAllowNote": "Kept for 365 days. You can remove it whenever you want.",
+  "minecraftLimit": "You reached the limit. Remove an address to add another.",
+  "noticeTitle": "Notice",
+  "noticeOpen": "Open document",
+  "noticesAll": "All",
+  "noticesCharges": "Charges",
+  "noticesEvents": "Events",
+  "noticesMarkRead": "Mark as read",
+  "noticesEmpty": "There are no notices here.",
+  "servicesCloudApps": "{count, plural, =0{No apps deployed} =1{1 app deployed} other{{count} apps deployed}}",
+  "@servicesCloudApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesCloudTitle": "Your apps in Cloud",
+  "servicesCloudNone": "You have not deployed any app yet.",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "statusFailed": "Failing",
+  "statusOk": "All good",
+  "whenToday": "today",
+  "whenTomorrow": "tomorrow",
+  "whenDaysAgo": "{days} d ago",
+  "@whenDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "yoApplicationPending": "Under board review",
+  "yoApplicationApproved": "Approved",
+  "yoNotices": "Notices",
+  "yoTheme": "Theme",
+  "yoThemeLight": "Light",
+  "yoThemeSystem": "System",
+  "yoThemeDark": "Dark",
+  "yoNotifyCharges": "Charges and renewal",
+  "yoNotifyEvents": "New events",
+  "yoNotifyClaude": "Claude notices",
+  "yoLeave": "Leave Multitec",
+  "yoCardVisitor": "Visitor",
+  "yoCardValidUntil": "Valid until",
+  "seatWaitlistDone": "You will get a notice when an account is free.",
+  "feeUnitPaidDays": "paid fee days",
+  "cancelAccountCloses": "After that, your @multitecua.com account and member access close",
+  "cancelNoRefund": "There is no refund: the year is already paid",
+  "cancelClaudeSeparate": "Your Claude accounts are separate and stay as they are",
+  "cancelCanReturn": "You can become a member again whenever you want",
+  "applicationPendingLeft": "About {hours} h left.",
+  "@applicationPendingLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "applicationApprovedHeading": "Your membership was approved",
+  "applicationApprovedBody": "You are now a Multitec member.",
+  "applicationRejectedHeading": "The board did not approve your membership",
+  "applicationRejectedBody": "The payment will go back to your card in about 3 working days.",
+  "applicationRefundedHeading": "Payment refunded",
+  "applicationRefundedBody": "The money went back to your card. You can apply again whenever you want.",
+  "yoApplicationApprovedOn": "Approved on {date}",
+  "@yoApplicationApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "yoApplicationRejected": "Not approved",
+  "yoApplicationRefunded": "Payment refunded",
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "The page you look for does not exist or was moved.",
+  "notFoundHome": "Go to the start",
+  "eventGoingShort": "Signed up",
+  "cancelHeadingKeeps": "When your year ends",
+  "offlineBannerFresh": "No connection. Data from a moment ago.",
+  "renewIntroExpiringPlain": "Your fee expires in {days, plural, =0{less than a day} =1{1 day} other{{days} days}} and has no automatic renewal.",
+  "@renewIntroExpiringPlain": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "renewNewYearHeader": "Your new fee",
+  "renewStartsOnPayment": "The new fee starts on the day you pay.",
+  "eventMoreInfo": "See the event",
+  "minecraftManageOnWeb": "Manage my connections",
+  "minecraftManageOnWebHint": "Allowing or removing a connection is done on minecraft.multitecua.com.",
+  "errorResumeInstead": "Your fee is still running. Turn it back on from Manage fee, without paying again.",
+  "errorNotMember": "Your account is not on Multitec's member list yet. If you just joined, try again later.",
+  "@errorNotMember": {
+    "description": "The phone API answered 403 not_member: the account is in no member feed"
+  },
+  "errorNotAvailable": "This action is not available here yet.",
+  "eventDateRange": "{from} – {to}",
+  "@eventDateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaPastTitle": "Already over",
+  "inStripeTitle": "Finish in Stripe",
+  "inStripeOpen": "Open Stripe",
+  "inStripeNotOpened": "Did it not open? Tap Open Stripe.",
+  "inStripeCancelFeeBody": "You confirm the cancellation on the Stripe page, in another tab. Until you confirm it there, your fee still renews.",
+  "inStripeResumeFeeBody": "You turn renewal back on in the Stripe page, in another tab. Until you confirm it there, your fee does not renew.",
+  "feePaymentsUnavailable": "Your receipts cannot be shown here right now. They are in Stripe, under Change card.",
+  "plTitle": "Plans",
+  "plLede": "What you pay in Multitec, and when.",
+  "plUpcoming": "Upcoming charges",
+  "plFeeTitle": "Membership fee",
+  "plFeeRenewal": "Automatic renewal, {year}",
+  "@plFeeRenewal": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "plAgenda": "Agenda",
+  "plAll": "All",
+  "plSeeEvent": "See the event",
+  "plNoNotices": "No new notices",
+  "plNoNoticesSub": "What the board posts appears here.",
+  "plChargeThen": "{workspace}, then on day {day}",
+  "@plChargeThen": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "plChargeDue": "Claude {tier}, pending",
+  "@plChargeDue": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "plChargeDueSub": "Failed. Stripe tries again in the next few days.",
+  "clKicker": "Claude for members",
+  "clSellTitle": "Claude and Claude Code at a member price",
+  "clTierStandard": "Claude Standard",
+  "clTierPremium": "Claude Premium",
+  "clTierWordStandard": "Standard",
+  "clTierWordPremium": "Premium",
+  "clUsage": "{times} times the use of Claude Pro",
+  "@clUsage": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "clUsageSession": "{times} times the use of Claude Pro per session",
+  "@clUsageSession": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "clPerMonth": "a month",
+  "clPerMonthShort": "{amount}/mo",
+  "@clPerMonthShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clChoose": "Choose my Claude account",
+  "clSellNote": "One charge a month, always on the same day. Cancel any time. {free} accounts left.",
+  "@clSellNote": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "clSellNoteNoCount": "One charge a month, always on the same day. Cancel any time.",
+  "clYourAccount": "Your Claude account",
+  "clYourAccounts": "Your Claude accounts",
+  "clRowSub": "{workspace} · charged on {date}",
+  "@clRowSub": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubEnds": "{workspace} · active until {date}",
+  "@clRowSubEnds": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubFailed": "{workspace} · failed on {date}",
+  "@clRowSubFailed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clRowSubRequested": "{workspace} · set up by hand within 24 h",
+  "@clRowSubRequested": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clStateActive": "Active",
+  "clStateRequested": "Requested",
+  "clStateFailed": "Payment failed",
+  "clStateEnds": "Ends {date}",
+  "@clStateEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clStateEndsOn": "Ends on {date}",
+  "@clStateEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clNoCharges": "no charges",
+  "clMonthTotal": "Total a month",
+  "clNextOne": "Next charge: {date}, {amount}.",
+  "@clNextOne": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clNextMany": "Next charges: {list}.",
+  "@clNextMany": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "clDateAmount": "{date}, {amount}",
+  "@clDateAmount": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clAnd": "and",
+  "clNoMore": "The {tier} is not charged again.",
+  "@clNoMore": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "clManage": "Manage",
+  "clAdd": "Add account",
+  "clFullNote": "You have an account in each Claude workspace, the most per member.",
+  "clFullEndsNote": "You have an account in each workspace. When the {tier} ends on {date}, you can add another.",
+  "@clFullEndsNote": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clProgrammeFullTitle": "No accounts are free right now",
+  "clProgrammeFullNote": "No accounts are free right now.",
+  "clProgrammeFullBodyWaitlist": "All {total} accounts of the programme are in use. You get a notice when one is free.",
+  "@clProgrammeFullBodyWaitlist": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clProgrammeFullBody": "All {total} accounts of the programme are in use. Check again later.",
+  "@clProgrammeFullBody": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clNotifyMe": "Notify me",
+  "clNoWorkspaceTitle": "An account cannot be added right now",
+  "clNoWorkspaceBody": "The workspace is not ready yet. Nothing was charged. Try again later.",
+  "clNoWorkspaceNote": "No Claude workspace has room right now. Check again later.",
+  "clNotMemberNote": "Claude accounts are for members. Join first.",
+  "clSvcSub": "{tiers} · {amount} a month",
+  "@clSvcSub": {
+    "placeholders": {
+      "tiers": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clActiveCount": "{count, plural, =1{1 active} other{{count} active}}",
+  "@clActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clFailedLead": "Payment failed",
+  "clFailedBody": "Your {name} account ({amount}) could not be charged on {date}. Change the card and Stripe tries again.",
+  "@clFailedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clChangeCard": "Change card",
+  "clScreenTitle": "Claude",
+  "clCountTitle": "{count, plural, =1{Your Claude account} other{{count} Claude accounts}}",
+  "@clCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumActive": "{count, plural, =1{1 active} other{{count} active}}",
+  "@clSumActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumRequested": "{count, plural, =1{1 requested} other{{count} requested}}",
+  "@clSumRequested": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumFailed": "{count, plural, =1{1 with a failed payment} other{{count} with a failed payment}}",
+  "@clSumFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clSumEnds": "1 ends on {date}",
+  "@clSumEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clSumEndsMany": "{count} ending",
+  "@clSumEndsMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clManageNoteMany": "One charge per account, each on the day of its workspace.",
+  "clManageNoteOne": "One charge a month, on the day of its workspace.",
+  "clAccountsSection": "Your accounts ({count})",
+  "@clAccountsSection": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clAccountSection": "Your account",
+  "clCardWorkspace": "Workspace {workspace}, charges on day {day}",
+  "@clCardWorkspace": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clCardWorkspaceNoDay": "Workspace {workspace}",
+  "@clCardWorkspaceNoDay": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clPrice": "Monthly price",
+  "clNextCharge": "Next charge",
+  "clCard": "Card",
+  "clLastDay": "Last day",
+  "clNone": "None",
+  "clAmountDue": "Still to pay",
+  "clSetup": "Set up",
+  "clSetupValue": "By hand, within 24 h",
+  "clInviteLead": "You get an invitation at your @multitecua.com address.",
+  "clInviteText": "When you join, choose «Keep both accounts».",
+  "clCardReceipts": "Card and receipts",
+  "clReceipts": "Receipts",
+  "clCancelThis": "Cancel this account",
+  "clResume": "Reactivate",
+  "clAddAnother": "Add another account",
+  "clAddAnotherSub": "Standard {standard} or Premium {premium} a month, with its own charge.",
+  "@clAddAnotherSub": {
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      },
+      "premium": {
+        "type": "String"
+      }
+    }
+  },
+  "clInfoSeparateLead": "Each account is a separate subscription.",
+  "clInfoSeparateText": "You can change the card, see the receipts or cancel one without touching the other.",
+  "clInfoUpgradeLead": "To move from Standard to Premium:",
+  "clInfoUpgradeText": "cancel the Standard. When it ends, add a Premium. It is another account, without the chats of the old one.",
+  "clCancelConfirmTitle": "Cancel your {name}?",
+  "@clCancelConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelConfirmBody": "It is not charged again. You keep it until {date}. Your other accounts do not change.",
+  "@clCancelConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelConfirmBodyNoDate": "It is not charged again. Your other accounts do not change.",
+  "clKeep": "Keep it",
+  "clCancelledSnack": "Cancelled. You keep it until {date}.",
+  "@clCancelledSnack": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelledSnackNoDate": "Cancelled.",
+  "clResumedSnack": "Reactivated. It is charged as before.",
+  "clChooseTitle": "Choose your account",
+  "clChooseLede": "Both include Claude and Claude Code with your Multitec address. Only how much you can use it changes.",
+  "clAddTitle": "Add another account",
+  "clAddLede": "You already have one. The new one goes to the workspace {workspace}, which charges on day {day}, with its own charge.",
+  "@clAddLede": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clNewType": "Type of the new account",
+  "clCodeIncluded": "Claude Code included",
+  "clDailyUse": "For daily, moderate use",
+  "clListPrice": "{list} if you bought it yourself: you pay {pct} less",
+  "@clListPrice": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "clMoreUse": "More use",
+  "clContinueSeats": "Continue on claude.multitecua.com",
+  "clSeatsNote": "There you pick {tier} again and pay {amount} with Stripe.",
+  "@clSeatsNote": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clSeatsNoteAdd": "There you pick {tier} again and pay {amount} with Stripe. Your {current} account does not change.",
+  "@clSeatsNoteAdd": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "clPayToday": "You pay today",
+  "clFreeUntil": "Free until {date}",
+  "@clFreeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clUnavailable": "Coming soon",
+  "clWhatYouPay": "What you pay",
+  "clTodayRange": "Today, {from} to {to}",
+  "@clTodayRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clAfterEvery": "Then on day {day} each month (the day of your workspace, {workspace})",
+  "@clAfterEvery": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "clCancelRow": "Cancel",
+  "clCancelAnytime": "Any time",
+  "clSetupNote": "The account is set up by hand within 24 hours. {free} accounts left.",
+  "@clSetupNote": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "clYourTotal": "Your total a month",
+  "clNowTotal": "Now",
+  "clNowOnDay": "Now, on day {day}",
+  "@clNowOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clWithNew": "With the new account",
+  "clTodayOnlyNew": "Today you pay only the new one, {from} to {to}",
+  "@clTodayOnlyNew": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "clAfterNew": "Then the new one on day {day}",
+  "@clAfterNew": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clBefore": "Before you add it",
+  "clB1Title": "Same address, separate accounts",
+  "clB1Sub": "You switch workspace from your account menu in Claude.",
+  "clB2Title": "When you join, choose «Keep both accounts»",
+  "clB2Sub": "The other option deletes your personal Claude account.",
+  "clB3Title": "Separate chats and projects",
+  "clB3Sub": "What you do in one account does not appear in the other.",
+  "clCheckoutOpened": "Finish the payment in Stripe and come back here.",
+  "clCannotChoose": "An account cannot be requested.",
+  "clCannotAdd": "Another account cannot be added.",
+  "svTitle": "Services",
+  "svLede": "Everything you have as a member, in one place.",
+  "svSearch": "{count, plural, =1{Search 1 service} other{Search {count} services}}",
+  "@svSearch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "svSearchPlain": "Search services",
+  "svAll": "All",
+  "svChipMultitec": "Multitec",
+  "svChipGoogle": "Google",
+  "svChipCommunity": "Community",
+  "svGroupSubs": "Your subscriptions",
+  "svGroupMultitec": "Multitec services",
+  "svGroupGoogle": "Google Workspace",
+  "svGroupCommunity": "Community",
+  "svGroupBoard": "Board",
+  "svFeeSub": "Active until {date}",
+  "@svFeeSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "svFeeSubNone": "Become a member",
+  "svNoResults": "No service matches",
+  "svMinecraftOnline": "Online, {count} players",
+  "@svMinecraftOnline": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svMinecraftOffline": "Offline now",
+  "svMinecraftSub": "The association's server",
+  "svBooksCount": "{count} books to read",
+  "@svBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svBooksSub": "Books to read",
+  "svInfoTitle": "Multitec info",
+  "svInfoSub": "Guides and documents for members",
+  "svPortalTitle": "Member portal",
+  "svPortalSub": "The classic member panel",
+  "svMailTitle": "Mail",
+  "svMailSub": "Your @multitecua.com account",
+  "svCalendarTitle": "Calendar",
+  "svCalendarSub": "Events and meetings",
+  "svDriveTitle": "Your Drive",
+  "svDriveSub": "1 TB with your @multitecua.com account",
+  "svChatTitle": "Google Chat",
+  "svChatSub": "The association's chat",
+  "svDirectoryTitle": "Member directory",
+  "svDirectorySub": "Who is who in Multitec",
+  "svDiscordOnline": "{count} online · voice and channels",
+  "@svDiscordOnline": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "svDiscordSub": "Voice and channels",
+  "svWebSub": "The public website and the agenda",
+  "svClaudeBoardTitle": "Claude: board view",
+  "svClaudeBoardSub": "Free accounts and requests",
+  "svCmsTitle": "Website editor",
+  "svCmsSub": "Content of multitecua.com",
+  "svLibraryTitle": "Library",
+  "yoMemberKicker": "Multitec member",
+  "yoChangePhoto": "Change photo",
+  "yoChangePhotoSub": "Opens your Google account",
+  "yoNumberLabel": "Member no.",
+  "yoNotifyChargesSub": "Before each charge and if a payment fails.",
+  "yoNotifyEventsSub": "When an event is added to the agenda.",
+  "yoNotifyClaudeSub": "New, cancelled and changed accounts.",
+  "yoNotifySaveFailed": "Couldn't save the notice. Try again.",
+  "yoAppearance": "Appearance",
+  "yoLanguage": "Language",
+  "yoAccountSection": "Your account",
+  "yoPayments": "My payments",
+  "yoPaymentsSub": "Your fee and its receipts",
+  "yoApplicationTitle": "My application",
+  "yoHelpTitle": "Help and ideas",
+  "yoHelpSub": "Report a problem or suggest an idea",
+  "yoSignOut": "Sign out",
+  "yoSignOutSub": "You leave the app on this device",
+  "yoLeaveNote2": "Takes you to Cancel fee. You keep the days already paid.",
+  "yoLeaveCardTitle": "Leave the association",
+  "phNoPhotoTitle": "No profile photo",
+  "phPhotoTitle": "Your profile photo",
+  "phBody": "The app uses the photo of your @multitecua.com Google account. When you change it there, it shows here by itself.",
+  "phButton": "Change photo in Google",
+  "phNote": "Opens myaccount.google.com, outside the app.",
+  "phClose": "Close",
+  "avatarLabel": "Your profile: {name}",
+  "@avatarLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "railMember": "Member no. {number}",
+  "@railMember": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "navNotices": "Notices",
+  "clFullNoteMember": "You are already in every Claude workspace, so none is left for another account.",
+  "hlBody": "Tell the board about a fault or an idea. Your mail app opens with the message ready.",
+  "hlMail": "Write to the board",
+  "hlGuides": "See the member guides",
+  "mcVisitorTitle": "Minecraft is for members.",
+  "mcVisitorBody": "Become a member to play on the association's server.",
+  "mcNoAccessTitle": "You have not allowed any connection yet.",
+  "mcNoAccessBody": "Do it on minecraft.multitecua.com so you can play.",
+  "mcNoAccessBodyApp": "Allow your current IP to play from here.",
+  "yoCardNoName": "Not a member yet",
+  "plYourPlans": "Your plans",
+  "agendaLede": "Events, workshops and meetups of Multitec.",
+  "noticesLede": "Charges, events and board notices.",
+  "yoLede": "Your card, your notices and your account.",
+  "yoThemeSub": "System follows your computer's mode.",
+  "yoLanguageSub": "The app's, not the browser's.",
+  "agendaUpcoming": "Upcoming",
+  "agendaPast": "Already happened",
+  "eventWhen": "When",
+  "eventWhere": "Where",
+  "eventPrice": "Price",
+  "eventAttending": "Going",
+  "juntaNoPending": "No sign-ups to approve. When one comes in, you review it here."
 }
