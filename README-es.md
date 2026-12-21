@@ -291,6 +291,23 @@ fvm flutter test
 
 El contrato de la capa de datos está fijado con un golden (`test/core/network/data_contract`). Para aceptar un cambio intencionado, ejecuta `UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract`.
 
+#### Los golden tests son referencias de Linux ⚠️
+
+Los goldens de pantalla (archivos con la etiqueta `golden`, referencias en carpetas `goldens/` junto a sus tests) se generan en **Linux**, porque la CI ejecuta la suite allí. Flutter dibuja el texto de forma ligeramente distinta en cada plataforma, así que **fallan en macOS por diseño**. En un Mac, ejecuta el resto de la suite con:
+
+```sh
+fvm flutter test --exclude-tags golden
+```
+
+**No ejecutes nunca `--update-goldens` en macOS**: la suite pasaría en local y fallaría en la CI. Cuando una pantalla cambia de verdad, regenera sus referencias en un contenedor Linux con la versión de Flutter de `.fvmrc` (Docker, o [Colima](https://github.com/abiosoft/colima) en macOS), revisa las imágenes nuevas y súbelas:
+
+```sh
+tool/goldens/update.sh                        # todos los golden tests
+tool/goldens/update.sh test/features/events   # solo estas rutas
+```
+
+Si un golden falla en local pero la CI está en verde para la rama (`gh run list --branch <rama>`), la referencia es correcta y la diferencia es la plataforma.
+
 ### Uso de bricks con Mason 🧱
 
 Este proyecto utiliza [Mason](https://pub.dev/packages/mason_cli) para generar nuevas features dentro de `lib/features` (con sus tests en `test/features`) siguiendo [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -20,7 +20,12 @@ fvm flutter analyze
 fvm flutter test
 UPDATE_CONTRACT=1 fvm flutter test test/core/network/data_contract   # only to accept an intended data-contract change
 tool/verify_brick.sh                                            # after changing bricks/: generates a sample feature in a temporary copy, analyzes and tests it
+tool/goldens/update.sh                                          # only to accept an intended screen change: regenerates goldens on Linux
 ```
+
+## Goldens
+
+Screen goldens (tagged `golden`) are generated on Linux only, because CI runs on Linux. They fail on macOS by design: run `fvm flutter test --exclude-tags golden` there. Never run `--update-goldens` on macOS; regenerate with `tool/goldens/update.sh` and see "Golden tests are Linux baselines" in the [README](README.md).
 
 Run on demo data: `fvm flutter run --flavor development -t lib/main_development.dart --dart-define=MT_DEMO=true`.
 

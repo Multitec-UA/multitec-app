@@ -42,5 +42,6 @@ See [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md#review-checklist).
 - [ ] A screen a user may reach but not use renders a restricted screen in place rather than redirecting.
 - [ ] `core` imports no feature outside the composition roots (`core/router`, `app.dart`).
 - [ ] Tests mirror `lib/`, cover the change, and the data-contract golden is updated only on purpose.
+- [ ] Screen goldens are regenerated on Linux (`tool/goldens/update.sh`) and only when the screen changed on purpose.
 - [ ] New strings are in both ARB files; no hand-written file over ~400 lines.
 - [ ] `fvm flutter analyze` and `fvm flutter test` pass.
