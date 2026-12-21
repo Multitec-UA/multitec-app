@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'junta_state.dart';
@@ -9,6 +9,7 @@ part of 'junta_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $JuntaStateCopyWith<JuntaState> get copyWith => _$JuntaStateCopyWithImpl<JuntaSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaState&&(identical(other.status, status) || other.status == status)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.approvals, approvals)&&const DeepCollectionEquality().equals(other.health, health)&&const DeepCollectionEquality().equals(other.links, links)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as JuntaState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&const DeepCollectionEquality().equals(other.approvals, _this.approvals)&&const DeepCollectionEquality().equals(other.health, _this.health)&&const DeepCollectionEquality().equals(other.links, _this.links)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,summary,const DeepCollectionEquality().hash(approvals),const DeepCollectionEquality().hash(health),const DeepCollectionEquality().hash(links),lastUpdated,failure);
+int get hashCode {
+  final _this = this as JuntaState;
+  return Object.hash(runtimeType,_this.status,_this.summary,const DeepCollectionEquality().hash(_this.approvals),const DeepCollectionEquality().hash(_this.health),const DeepCollectionEquality().hash(_this.links),_this.lastUpdated,_this.failure);
+}
 
 @override
 String toString() {
-  return 'JuntaState(status: $status, summary: $summary, approvals: $approvals, health: $health, links: $links, lastUpdated: $lastUpdated, failure: $failure)';
+  final _this = this as JuntaState;
+  return 'JuntaState(status: ${_this.status}, summary: ${_this.summary}, approvals: ${_this.approvals}, health: ${_this.health}, links: ${_this.links}, lastUpdated: ${_this.lastUpdated}, failure: ${_this.failure})';
 }
 
 
@@ -64,7 +70,7 @@ class _$JuntaStateCopyWithImpl<$Res>
 /// Create a copy of JuntaState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? summary = freezed,Object? approvals = null,Object? health = null,Object? links = null,Object? lastUpdated = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(JuntaState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as JuntaSummary?,approvals: null == approvals ? _self.approvals : approvals // ignore: cast_nullable_to_non_nullable
@@ -225,7 +231,7 @@ return $default(_that.status,_that.summary,_that.approvals,_that.health,_that.li
 
 
 class _JuntaState extends JuntaState {
-  const _JuntaState({this.status = RequestStatus.initial, this.summary, final  List<PendingApproval> approvals = const <PendingApproval>[], final  List<ServiceHealth> health = const <ServiceHealth>[], final  List<QuickLink> links = const <QuickLink>[], this.lastUpdated, this.failure}): _approvals = approvals,_health = health,_links = links,super._();
+  const _JuntaState({this.status = RequestStatus.initial, this.summary,  List<PendingApproval> approvals = const <PendingApproval>[],  List<ServiceHealth> health = const <ServiceHealth>[],  List<QuickLink> links = const <QuickLink>[], this.lastUpdated, this.failure}): _approvals = approvals,_health = health,_links = links,super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -266,16 +272,18 @@ _$JuntaStateCopyWith<_JuntaState> get copyWith => __$JuntaStateCopyWithImpl<_Jun
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaState&&(identical(other.status, status) || other.status == status)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other._approvals, _approvals)&&const DeepCollectionEquality().equals(other._health, _health)&&const DeepCollectionEquality().equals(other._links, _links)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaState&&(identical(other.status, status) || other.status == status)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.approvals, _approvals)&&const DeepCollectionEquality().equals(other.health, _health)&&const DeepCollectionEquality().equals(other.links, _links)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,summary,const DeepCollectionEquality().hash(_approvals),const DeepCollectionEquality().hash(_health),const DeepCollectionEquality().hash(_links),lastUpdated,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,summary,const DeepCollectionEquality().hash(_approvals),const DeepCollectionEquality().hash(_health),const DeepCollectionEquality().hash(_links),lastUpdated,failure);
+}
 
 @override
 String toString() {
-  return 'JuntaState(status: $status, summary: $summary, approvals: $approvals, health: $health, links: $links, lastUpdated: $lastUpdated, failure: $failure)';
+    return 'JuntaState(status: $status, summary: $summary, approvals: $approvals, health: $health, links: $links, lastUpdated: $lastUpdated, failure: $failure)';
 }
 
 

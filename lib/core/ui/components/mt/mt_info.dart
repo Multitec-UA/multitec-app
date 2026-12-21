@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Neutral note: border 1 `line`, radius 8, 13 dim text with a bold lead.

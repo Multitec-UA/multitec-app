@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Golden baselines are made on Linux, where CI runs the suite: Flutter draws
 /// text slightly differently on each platform, so a baseline from macOS fails

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notifications_state.dart';
@@ -9,6 +9,7 @@ part of 'notifications_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $NotificationsStateCopyWith<NotificationsState> get copyWith => _$NotificationsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as NotificationsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(items),filter,lastUpdated,failure);
+int get hashCode {
+  final _this = this as NotificationsState;
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.items),_this.filter,_this.lastUpdated,_this.failure);
+}
 
 @override
 String toString() {
-  return 'NotificationsState(status: $status, items: $items, filter: $filter, lastUpdated: $lastUpdated, failure: $failure)';
+  final _this = this as NotificationsState;
+  return 'NotificationsState(status: ${_this.status}, items: ${_this.items}, filter: ${_this.filter}, lastUpdated: ${_this.lastUpdated}, failure: ${_this.failure})';
 }
 
 
@@ -63,7 +69,7 @@ class _$NotificationsStateCopyWithImpl<$Res>
 /// Create a copy of NotificationsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? items = null,Object? filter = null,Object? lastUpdated = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NotificationsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<AppNotification>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
@@ -210,7 +216,7 @@ return $default(_that.status,_that.items,_that.filter,_that.lastUpdated,_that.fa
 
 
 class _NotificationsState extends NotificationsState {
-  const _NotificationsState({this.status = RequestStatus.initial, final  List<AppNotification> items = const <AppNotification>[], this.filter = NotificationFilter.all, this.lastUpdated, this.failure}): _items = items,super._();
+  const _NotificationsState({this.status = RequestStatus.initial,  List<AppNotification> items = const <AppNotification>[], this.filter = NotificationFilter.all, this.lastUpdated, this.failure}): _items = items,super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -235,16 +241,18 @@ _$NotificationsStateCopyWith<_NotificationsState> get copyWith => __$Notificatio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_items),filter,lastUpdated,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_items),filter,lastUpdated,failure);
+}
 
 @override
 String toString() {
-  return 'NotificationsState(status: $status, items: $items, filter: $filter, lastUpdated: $lastUpdated, failure: $failure)';
+    return 'NotificationsState(status: $status, items: $items, filter: $filter, lastUpdated: $lastUpdated, failure: $failure)';
 }
 
 

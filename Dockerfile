@@ -2,8 +2,24 @@
 # member API at `/api/v1` (server/). Cloud Build runs a plain `docker build .`.
 
 # ---- 1. Flutter web, production mode behind IAP ---------------------------
-FROM ghcr.io/cirruslabs/flutter:stable AS web
+# Flutter at the version pinned in .fvmrc, from the official release archive:
+# the cirruslabs `stable` image stopped at 3.44.0.
+FROM ubuntu:24.04 AS web
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl xz-utils git ca-certificates unzip \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+COPY .fvmrc ./
+RUN version=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc) \
+ && test -n "$version" \
+ && curl -fsSL -o /tmp/flutter.tar.xz \
+      "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${version}-stable.tar.xz" \
+ && tar -xJf /tmp/flutter.tar.xz -C /opt \
+ && rm /tmp/flutter.tar.xz \
+ && git config --global --add safe.directory '*'
+ENV PATH=/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:$PATH
+RUN flutter config --no-analytics >/dev/null 2>&1; flutter --version
 COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 COPY . .

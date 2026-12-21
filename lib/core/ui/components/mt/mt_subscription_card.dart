@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_btn.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_status_pill.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_tone.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand palette of the Multitec brandbook (p.20). No hex outside this list.
 abstract final class MtPalette {

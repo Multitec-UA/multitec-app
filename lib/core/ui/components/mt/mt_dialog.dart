@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt_btn.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
@@ -99,7 +99,7 @@ class _MtDialogContent extends StatelessWidget {
       children: [
         if (title != null) ...[
           Semantics(
-            header: true,
+            headingLevel: 1,
             child: Text(
               title,
               style: TextStyle(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Placeholder block that pulses while data loads. Static when the user asked
@@ -24,7 +24,7 @@ class _MtSkeletonState extends State<MtSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (MtMotion.reducedOf(context)) {
       _ctrl.stop();
     } else if (!_ctrl.isAnimating) {
       _ctrl.repeat(reverse: true);

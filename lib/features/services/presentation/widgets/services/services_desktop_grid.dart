@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/layout/mt_layout.dart';
 
 /// Desktop groups (DESKTOP.md §7, mockup 02): three columns from 1440

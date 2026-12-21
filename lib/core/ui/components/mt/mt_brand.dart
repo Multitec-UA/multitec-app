@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// The association's icon, from the brand assets. Its ratio is 400 x 352.

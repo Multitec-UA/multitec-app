@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'cancellation_preview.dart';
@@ -9,6 +9,7 @@ part of 'cancellation_preview.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -29,16 +30,21 @@ $CancellationPreviewCopyWith<CancellationPreview> get copyWith => _$Cancellation
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationPreview&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other.kept, kept)&&const DeepCollectionEquality().equals(other.lost, lost)&&const DeepCollectionEquality().equals(other.unaffected, unaffected));
+  final _this = this as CancellationPreview;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationPreview&&(identical(other.accessUntil, _this.accessUntil) || other.accessUntil == _this.accessUntil)&&const DeepCollectionEquality().equals(other.kept, _this.kept)&&const DeepCollectionEquality().equals(other.lost, _this.lost)&&const DeepCollectionEquality().equals(other.unaffected, _this.unaffected));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(kept),const DeepCollectionEquality().hash(lost),const DeepCollectionEquality().hash(unaffected));
+int get hashCode {
+  final _this = this as CancellationPreview;
+  return Object.hash(runtimeType,_this.accessUntil,const DeepCollectionEquality().hash(_this.kept),const DeepCollectionEquality().hash(_this.lost),const DeepCollectionEquality().hash(_this.unaffected));
+}
 
 @override
 String toString() {
-  return 'CancellationPreview(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
+  final _this = this as CancellationPreview;
+  return 'CancellationPreview(accessUntil: ${_this.accessUntil}, kept: ${_this.kept}, lost: ${_this.lost}, unaffected: ${_this.unaffected})';
 }
 
 
@@ -67,7 +73,7 @@ class _$CancellationPreviewCopyWithImpl<$Res>
 /// Create a copy of CancellationPreview
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? accessUntil = null,Object? kept = null,Object? lost = null,Object? unaffected = null,}) {
-  return _then(_self.copyWith(
+  return _then(CancellationPreview(
 accessUntil: null == accessUntil ? _self.accessUntil : accessUntil // ignore: cast_nullable_to_non_nullable
 as DateTime,kept: null == kept ? _self.kept : kept // ignore: cast_nullable_to_non_nullable
 as List<MembershipBenefit>,lost: null == lost ? _self.lost : lost // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.accessUntil,_that.kept,_that.lost,_that.unaffected);case _
 
 
 class _CancellationPreview implements CancellationPreview {
-  const _CancellationPreview({required this.accessUntil, required final  List<MembershipBenefit> kept, required final  List<MembershipBenefit> lost, final  List<MembershipBenefit> unaffected = const <MembershipBenefit>[]}): _kept = kept,_lost = lost,_unaffected = unaffected;
+  const _CancellationPreview({required this.accessUntil, required  List<MembershipBenefit> kept, required  List<MembershipBenefit> lost,  List<MembershipBenefit> unaffected = const <MembershipBenefit>[]}): _kept = kept,_lost = lost,_unaffected = unaffected;
   
 
 @override final  DateTime accessUntil;
@@ -257,16 +263,18 @@ _$CancellationPreviewCopyWith<_CancellationPreview> get copyWith => __$Cancellat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationPreview&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other._kept, _kept)&&const DeepCollectionEquality().equals(other._lost, _lost)&&const DeepCollectionEquality().equals(other._unaffected, _unaffected));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationPreview&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&const DeepCollectionEquality().equals(other.kept, _kept)&&const DeepCollectionEquality().equals(other.lost, _lost)&&const DeepCollectionEquality().equals(other.unaffected, _unaffected));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(_kept),const DeepCollectionEquality().hash(_lost),const DeepCollectionEquality().hash(_unaffected));
+int get hashCode {
+    return Object.hash(runtimeType,accessUntil,const DeepCollectionEquality().hash(_kept),const DeepCollectionEquality().hash(_lost),const DeepCollectionEquality().hash(_unaffected));
+}
 
 @override
 String toString() {
-  return 'CancellationPreview(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
+    return 'CancellationPreview(accessUntil: $accessUntil, kept: $kept, lost: $lost, unaffected: $unaffected)';
 }
 
 

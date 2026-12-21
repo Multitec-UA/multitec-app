@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/mt_colors.dart';
 
 /// Type scale 13 / 16 / 20 / 26 / 34 / 44 (03-design-language 3), Ubuntu.

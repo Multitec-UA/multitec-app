@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'claude_accounts_dto.dart';
@@ -9,6 +9,7 @@ part of 'claude_accounts_dto.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ClaudeAccountsDtoCopyWith<ClaudeAccountsDto> get copyWith => _$ClaudeAccountsDt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeAccountsDto&&const DeepCollectionEquality().equals(other.seats, seats)&&(identical(other.monthTotalCents, monthTotalCents) || other.monthTotalCents == monthTotalCents)&&const DeepCollectionEquality().equals(other.upcoming, upcoming)&&const DeepCollectionEquality().equals(other.tiers, tiers)&&(identical(other.canAdd, canAdd) || other.canAdd == canAdd)&&(identical(other.addBlocked, addBlocked) || other.addBlocked == addBlocked)&&(identical(other.addFreesOn, addFreesOn) || other.addFreesOn == addFreesOn)&&(identical(other.nextWorkspace, nextWorkspace) || other.nextWorkspace == nextWorkspace)&&const DeepCollectionEquality().equals(other.firstCharge, firstCharge)&&(identical(other.capacity, capacity) || other.capacity == capacity));
+  final _this = this as ClaudeAccountsDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeAccountsDto&&const DeepCollectionEquality().equals(other.seats, _this.seats)&&(identical(other.monthTotalCents, _this.monthTotalCents) || other.monthTotalCents == _this.monthTotalCents)&&const DeepCollectionEquality().equals(other.upcoming, _this.upcoming)&&const DeepCollectionEquality().equals(other.tiers, _this.tiers)&&(identical(other.canAdd, _this.canAdd) || other.canAdd == _this.canAdd)&&(identical(other.addBlocked, _this.addBlocked) || other.addBlocked == _this.addBlocked)&&(identical(other.addFreesOn, _this.addFreesOn) || other.addFreesOn == _this.addFreesOn)&&(identical(other.nextWorkspace, _this.nextWorkspace) || other.nextWorkspace == _this.nextWorkspace)&&const DeepCollectionEquality().equals(other.firstCharge, _this.firstCharge)&&(identical(other.capacity, _this.capacity) || other.capacity == _this.capacity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(seats),monthTotalCents,const DeepCollectionEquality().hash(upcoming),const DeepCollectionEquality().hash(tiers),canAdd,addBlocked,addFreesOn,nextWorkspace,const DeepCollectionEquality().hash(firstCharge),capacity);
+int get hashCode {
+  final _this = this as ClaudeAccountsDto;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.seats),_this.monthTotalCents,const DeepCollectionEquality().hash(_this.upcoming),const DeepCollectionEquality().hash(_this.tiers),_this.canAdd,_this.addBlocked,_this.addFreesOn,_this.nextWorkspace,const DeepCollectionEquality().hash(_this.firstCharge),_this.capacity);
+}
 
 @override
 String toString() {
-  return 'ClaudeAccountsDto(seats: $seats, monthTotalCents: $monthTotalCents, upcoming: $upcoming, tiers: $tiers, canAdd: $canAdd, addBlocked: $addBlocked, addFreesOn: $addFreesOn, nextWorkspace: $nextWorkspace, firstCharge: $firstCharge, capacity: $capacity)';
+  final _this = this as ClaudeAccountsDto;
+  return 'ClaudeAccountsDto(seats: ${_this.seats}, monthTotalCents: ${_this.monthTotalCents}, upcoming: ${_this.upcoming}, tiers: ${_this.tiers}, canAdd: ${_this.canAdd}, addBlocked: ${_this.addBlocked}, addFreesOn: ${_this.addFreesOn}, nextWorkspace: ${_this.nextWorkspace}, firstCharge: ${_this.firstCharge}, capacity: ${_this.capacity})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ClaudeAccountsDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeAccountsDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? seats = null,Object? monthTotalCents = freezed,Object? upcoming = null,Object? tiers = null,Object? canAdd = null,Object? addBlocked = freezed,Object? addFreesOn = freezed,Object? nextWorkspace = freezed,Object? firstCharge = null,Object? capacity = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeAccountsDto(
 seats: null == seats ? _self.seats : seats // ignore: cast_nullable_to_non_nullable
 as List<ClaudeSeatDto>,monthTotalCents: freezed == monthTotalCents ? _self.monthTotalCents : monthTotalCents // ignore: cast_nullable_to_non_nullable
 as int?,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
@@ -242,7 +248,7 @@ return $default(_that.seats,_that.monthTotalCents,_that.upcoming,_that.tiers,_th
 @JsonSerializable(createToJson: false)
 
 class _ClaudeAccountsDto extends ClaudeAccountsDto {
-  const _ClaudeAccountsDto({@JsonKey(fromJson: _parseSeats) final  List<ClaudeSeatDto> seats = const <ClaudeSeatDto>[], @JsonKey(name: 'month_total_cents', fromJson: readInt) this.monthTotalCents, @JsonKey(fromJson: _parseUpcoming) final  List<ClaudeUpcomingDto> upcoming = const <ClaudeUpcomingDto>[], @JsonKey(fromJson: _parseTiers) final  Map<String, ClaudeTierOfferDto> tiers = const <String, ClaudeTierOfferDto>{}, @JsonKey(name: 'can_add', readValue: readTrueAt) this.canAdd = false, @JsonKey(name: 'add_blocked', fromJson: _parseBlocked) this.addBlocked, @JsonKey(name: 'add_frees_on', fromJson: readDay) this.addFreesOn, @JsonKey(name: 'next_workspace', fromJson: _parseWorkspace) this.nextWorkspace, @JsonKey(name: 'first_charge', fromJson: _parseFirstCharges) final  Map<String, ClaudeFirstChargeDto> firstCharge = const <String, ClaudeFirstChargeDto>{}, @JsonKey(fromJson: _parseCapacity) this.capacity}): _seats = seats,_upcoming = upcoming,_tiers = tiers,_firstCharge = firstCharge,super._();
+  const _ClaudeAccountsDto({@JsonKey(fromJson: _parseSeats)  List<ClaudeSeatDto> seats = const <ClaudeSeatDto>[], @JsonKey(name: 'month_total_cents', fromJson: readInt) this.monthTotalCents, @JsonKey(fromJson: _parseUpcoming)  List<ClaudeUpcomingDto> upcoming = const <ClaudeUpcomingDto>[], @JsonKey(fromJson: _parseTiers)  Map<String, ClaudeTierOfferDto> tiers = const <String, ClaudeTierOfferDto>{}, @JsonKey(name: 'can_add', readValue: readTrueAt) this.canAdd = false, @JsonKey(name: 'add_blocked', fromJson: _parseBlocked) this.addBlocked, @JsonKey(name: 'add_frees_on', fromJson: readDay) this.addFreesOn, @JsonKey(name: 'next_workspace', fromJson: _parseWorkspace) this.nextWorkspace, @JsonKey(name: 'first_charge', fromJson: _parseFirstCharges)  Map<String, ClaudeFirstChargeDto> firstCharge = const <String, ClaudeFirstChargeDto>{}, @JsonKey(fromJson: _parseCapacity) this.capacity}): _seats = seats,_upcoming = upcoming,_tiers = tiers,_firstCharge = firstCharge,super._();
   factory _ClaudeAccountsDto.fromJson(Map<String, dynamic> json) => _$ClaudeAccountsDtoFromJson(json);
 
  final  List<ClaudeSeatDto> _seats;
@@ -294,16 +300,18 @@ _$ClaudeAccountsDtoCopyWith<_ClaudeAccountsDto> get copyWith => __$ClaudeAccount
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeAccountsDto&&const DeepCollectionEquality().equals(other._seats, _seats)&&(identical(other.monthTotalCents, monthTotalCents) || other.monthTotalCents == monthTotalCents)&&const DeepCollectionEquality().equals(other._upcoming, _upcoming)&&const DeepCollectionEquality().equals(other._tiers, _tiers)&&(identical(other.canAdd, canAdd) || other.canAdd == canAdd)&&(identical(other.addBlocked, addBlocked) || other.addBlocked == addBlocked)&&(identical(other.addFreesOn, addFreesOn) || other.addFreesOn == addFreesOn)&&(identical(other.nextWorkspace, nextWorkspace) || other.nextWorkspace == nextWorkspace)&&const DeepCollectionEquality().equals(other._firstCharge, _firstCharge)&&(identical(other.capacity, capacity) || other.capacity == capacity));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeAccountsDto&&const DeepCollectionEquality().equals(other.seats, _seats)&&(identical(other.monthTotalCents, monthTotalCents) || other.monthTotalCents == monthTotalCents)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming)&&const DeepCollectionEquality().equals(other.tiers, _tiers)&&(identical(other.canAdd, canAdd) || other.canAdd == canAdd)&&(identical(other.addBlocked, addBlocked) || other.addBlocked == addBlocked)&&(identical(other.addFreesOn, addFreesOn) || other.addFreesOn == addFreesOn)&&(identical(other.nextWorkspace, nextWorkspace) || other.nextWorkspace == nextWorkspace)&&const DeepCollectionEquality().equals(other.firstCharge, _firstCharge)&&(identical(other.capacity, capacity) || other.capacity == capacity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_seats),monthTotalCents,const DeepCollectionEquality().hash(_upcoming),const DeepCollectionEquality().hash(_tiers),canAdd,addBlocked,addFreesOn,nextWorkspace,const DeepCollectionEquality().hash(_firstCharge),capacity);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_seats),monthTotalCents,const DeepCollectionEquality().hash(_upcoming),const DeepCollectionEquality().hash(_tiers),canAdd,addBlocked,addFreesOn,nextWorkspace,const DeepCollectionEquality().hash(_firstCharge),capacity);
+}
 
 @override
 String toString() {
-  return 'ClaudeAccountsDto(seats: $seats, monthTotalCents: $monthTotalCents, upcoming: $upcoming, tiers: $tiers, canAdd: $canAdd, addBlocked: $addBlocked, addFreesOn: $addFreesOn, nextWorkspace: $nextWorkspace, firstCharge: $firstCharge, capacity: $capacity)';
+    return 'ClaudeAccountsDto(seats: $seats, monthTotalCents: $monthTotalCents, upcoming: $upcoming, tiers: $tiers, canAdd: $canAdd, addBlocked: $addBlocked, addFreesOn: $addFreesOn, nextWorkspace: $nextWorkspace, firstCharge: $firstCharge, capacity: $capacity)';
 }
 
 
@@ -389,16 +397,21 @@ $ClaudeSeatDtoCopyWith<ClaudeSeatDto> get copyWith => _$ClaudeSeatDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeatDto&&(identical(other.id, id) || other.id == id)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.state, state) || other.state == state)&&(identical(other.workspace, workspace) || other.workspace == workspace)&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.paymentFailedAt, paymentFailedAt) || other.paymentFailedAt == paymentFailedAt)&&(identical(other.amountDueCents, amountDueCents) || other.amountDueCents == amountDueCents)&&(identical(other.card, card) || other.card == card)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canResume, canResume) || other.canResume == canResume));
+  final _this = this as ClaudeSeatDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeSeatDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.workspace, _this.workspace) || other.workspace == _this.workspace)&&(identical(other.priceCents, _this.priceCents) || other.priceCents == _this.priceCents)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.nextCharge, _this.nextCharge) || other.nextCharge == _this.nextCharge)&&(identical(other.accessUntil, _this.accessUntil) || other.accessUntil == _this.accessUntil)&&(identical(other.paymentFailedAt, _this.paymentFailedAt) || other.paymentFailedAt == _this.paymentFailedAt)&&(identical(other.amountDueCents, _this.amountDueCents) || other.amountDueCents == _this.amountDueCents)&&(identical(other.card, _this.card) || other.card == _this.card)&&(identical(other.canCancel, _this.canCancel) || other.canCancel == _this.canCancel)&&(identical(other.canResume, _this.canResume) || other.canResume == _this.canResume));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,tier,state,workspace,priceCents,currency,nextCharge,accessUntil,paymentFailedAt,amountDueCents,card,canCancel,canResume);
+int get hashCode {
+  final _this = this as ClaudeSeatDto;
+  return Object.hash(runtimeType,_this.id,_this.tier,_this.state,_this.workspace,_this.priceCents,_this.currency,_this.nextCharge,_this.accessUntil,_this.paymentFailedAt,_this.amountDueCents,_this.card,_this.canCancel,_this.canResume);
+}
 
 @override
 String toString() {
-  return 'ClaudeSeatDto(id: $id, tier: $tier, state: $state, workspace: $workspace, priceCents: $priceCents, currency: $currency, nextCharge: $nextCharge, accessUntil: $accessUntil, paymentFailedAt: $paymentFailedAt, amountDueCents: $amountDueCents, card: $card, canCancel: $canCancel, canResume: $canResume)';
+  final _this = this as ClaudeSeatDto;
+  return 'ClaudeSeatDto(id: ${_this.id}, tier: ${_this.tier}, state: ${_this.state}, workspace: ${_this.workspace}, priceCents: ${_this.priceCents}, currency: ${_this.currency}, nextCharge: ${_this.nextCharge}, accessUntil: ${_this.accessUntil}, paymentFailedAt: ${_this.paymentFailedAt}, amountDueCents: ${_this.amountDueCents}, card: ${_this.card}, canCancel: ${_this.canCancel}, canResume: ${_this.canResume})';
 }
 
 
@@ -427,7 +440,7 @@ class _$ClaudeSeatDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeSeatDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? tier = freezed,Object? state = freezed,Object? workspace = freezed,Object? priceCents = freezed,Object? currency = freezed,Object? nextCharge = freezed,Object? accessUntil = freezed,Object? paymentFailedAt = freezed,Object? amountDueCents = freezed,Object? card = freezed,Object? canCancel = null,Object? canResume = null,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeSeatDto(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,tier: freezed == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as String?,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -645,16 +658,18 @@ _$ClaudeSeatDtoCopyWith<_ClaudeSeatDto> get copyWith => __$ClaudeSeatDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeatDto&&(identical(other.id, id) || other.id == id)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.state, state) || other.state == state)&&(identical(other.workspace, workspace) || other.workspace == workspace)&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.paymentFailedAt, paymentFailedAt) || other.paymentFailedAt == paymentFailedAt)&&(identical(other.amountDueCents, amountDueCents) || other.amountDueCents == amountDueCents)&&(identical(other.card, card) || other.card == card)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canResume, canResume) || other.canResume == canResume));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeSeatDto&&(identical(other.id, id) || other.id == id)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.state, state) || other.state == state)&&(identical(other.workspace, workspace) || other.workspace == workspace)&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.nextCharge, nextCharge) || other.nextCharge == nextCharge)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.paymentFailedAt, paymentFailedAt) || other.paymentFailedAt == paymentFailedAt)&&(identical(other.amountDueCents, amountDueCents) || other.amountDueCents == amountDueCents)&&(identical(other.card, card) || other.card == card)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canResume, canResume) || other.canResume == canResume));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,tier,state,workspace,priceCents,currency,nextCharge,accessUntil,paymentFailedAt,amountDueCents,card,canCancel,canResume);
+int get hashCode {
+    return Object.hash(runtimeType,id,tier,state,workspace,priceCents,currency,nextCharge,accessUntil,paymentFailedAt,amountDueCents,card,canCancel,canResume);
+}
 
 @override
 String toString() {
-  return 'ClaudeSeatDto(id: $id, tier: $tier, state: $state, workspace: $workspace, priceCents: $priceCents, currency: $currency, nextCharge: $nextCharge, accessUntil: $accessUntil, paymentFailedAt: $paymentFailedAt, amountDueCents: $amountDueCents, card: $card, canCancel: $canCancel, canResume: $canResume)';
+    return 'ClaudeSeatDto(id: $id, tier: $tier, state: $state, workspace: $workspace, priceCents: $priceCents, currency: $currency, nextCharge: $nextCharge, accessUntil: $accessUntil, paymentFailedAt: $paymentFailedAt, amountDueCents: $amountDueCents, card: $card, canCancel: $canCancel, canResume: $canResume)';
 }
 
 
@@ -755,16 +770,21 @@ $ClaudeWorkspaceDtoCopyWith<ClaudeWorkspaceDto> get copyWith => _$ClaudeWorkspac
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeWorkspaceDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.chargeDay, chargeDay) || other.chargeDay == chargeDay));
+  final _this = this as ClaudeWorkspaceDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeWorkspaceDto&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.chargeDay, _this.chargeDay) || other.chargeDay == _this.chargeDay));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,name,chargeDay);
+int get hashCode {
+  final _this = this as ClaudeWorkspaceDto;
+  return Object.hash(runtimeType,_this.key,_this.name,_this.chargeDay);
+}
 
 @override
 String toString() {
-  return 'ClaudeWorkspaceDto(key: $key, name: $name, chargeDay: $chargeDay)';
+  final _this = this as ClaudeWorkspaceDto;
+  return 'ClaudeWorkspaceDto(key: ${_this.key}, name: ${_this.name}, chargeDay: ${_this.chargeDay})';
 }
 
 
@@ -793,7 +813,7 @@ class _$ClaudeWorkspaceDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeWorkspaceDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = freezed,Object? name = freezed,Object? chargeDay = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeWorkspaceDto(
 key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,chargeDay: freezed == chargeDay ? _self.chargeDay : chargeDay // ignore: cast_nullable_to_non_nullable
@@ -955,16 +975,18 @@ _$ClaudeWorkspaceDtoCopyWith<_ClaudeWorkspaceDto> get copyWith => __$ClaudeWorks
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeWorkspaceDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.chargeDay, chargeDay) || other.chargeDay == chargeDay));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeWorkspaceDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.chargeDay, chargeDay) || other.chargeDay == chargeDay));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,name,chargeDay);
+int get hashCode {
+    return Object.hash(runtimeType,key,name,chargeDay);
+}
 
 @override
 String toString() {
-  return 'ClaudeWorkspaceDto(key: $key, name: $name, chargeDay: $chargeDay)';
+    return 'ClaudeWorkspaceDto(key: $key, name: $name, chargeDay: $chargeDay)';
 }
 
 
@@ -1019,16 +1041,21 @@ $ClaudeNextChargeDtoCopyWith<ClaudeNextChargeDto> get copyWith => _$ClaudeNextCh
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeNextChargeDto&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents));
+  final _this = this as ClaudeNextChargeDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeNextChargeDto&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,date,amountCents);
+int get hashCode {
+  final _this = this as ClaudeNextChargeDto;
+  return Object.hash(runtimeType,_this.date,_this.amountCents);
+}
 
 @override
 String toString() {
-  return 'ClaudeNextChargeDto(date: $date, amountCents: $amountCents)';
+  final _this = this as ClaudeNextChargeDto;
+  return 'ClaudeNextChargeDto(date: ${_this.date}, amountCents: ${_this.amountCents})';
 }
 
 
@@ -1057,7 +1084,7 @@ class _$ClaudeNextChargeDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeNextChargeDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? date = freezed,Object? amountCents = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeNextChargeDto(
 date: freezed == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime?,amountCents: freezed == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int?,
@@ -1217,16 +1244,18 @@ _$ClaudeNextChargeDtoCopyWith<_ClaudeNextChargeDto> get copyWith => __$ClaudeNex
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeNextChargeDto&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeNextChargeDto&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,date,amountCents);
+int get hashCode {
+    return Object.hash(runtimeType,date,amountCents);
+}
 
 @override
 String toString() {
-  return 'ClaudeNextChargeDto(date: $date, amountCents: $amountCents)';
+    return 'ClaudeNextChargeDto(date: $date, amountCents: $amountCents)';
 }
 
 
@@ -1280,16 +1309,21 @@ $ClaudeCardDtoCopyWith<ClaudeCardDto> get copyWith => _$ClaudeCardDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeCardDto&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.last4, last4) || other.last4 == last4));
+  final _this = this as ClaudeCardDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeCardDto&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.last4, _this.last4) || other.last4 == _this.last4));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,brand,last4);
+int get hashCode {
+  final _this = this as ClaudeCardDto;
+  return Object.hash(runtimeType,_this.brand,_this.last4);
+}
 
 @override
 String toString() {
-  return 'ClaudeCardDto(brand: $brand, last4: $last4)';
+  final _this = this as ClaudeCardDto;
+  return 'ClaudeCardDto(brand: ${_this.brand}, last4: ${_this.last4})';
 }
 
 
@@ -1318,7 +1352,7 @@ class _$ClaudeCardDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeCardDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? brand = freezed,Object? last4 = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeCardDto(
 brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
 as String?,last4: freezed == last4 ? _self.last4 : last4 // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -1478,16 +1512,18 @@ _$ClaudeCardDtoCopyWith<_ClaudeCardDto> get copyWith => __$ClaudeCardDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeCardDto&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.last4, last4) || other.last4 == last4));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeCardDto&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.last4, last4) || other.last4 == last4));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,brand,last4);
+int get hashCode {
+    return Object.hash(runtimeType,brand,last4);
+}
 
 @override
 String toString() {
-  return 'ClaudeCardDto(brand: $brand, last4: $last4)';
+    return 'ClaudeCardDto(brand: $brand, last4: $last4)';
 }
 
 
@@ -1541,16 +1577,21 @@ $ClaudeUpcomingDtoCopyWith<ClaudeUpcomingDto> get copyWith => _$ClaudeUpcomingDt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeUpcomingDto&&(identical(other.seatId, seatId) || other.seatId == seatId)&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.due, due) || other.due == due));
+  final _this = this as ClaudeUpcomingDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeUpcomingDto&&(identical(other.seatId, _this.seatId) || other.seatId == _this.seatId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.due, _this.due) || other.due == _this.due));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,seatId,date,amountCents,due);
+int get hashCode {
+  final _this = this as ClaudeUpcomingDto;
+  return Object.hash(runtimeType,_this.seatId,_this.date,_this.amountCents,_this.due);
+}
 
 @override
 String toString() {
-  return 'ClaudeUpcomingDto(seatId: $seatId, date: $date, amountCents: $amountCents, due: $due)';
+  final _this = this as ClaudeUpcomingDto;
+  return 'ClaudeUpcomingDto(seatId: ${_this.seatId}, date: ${_this.date}, amountCents: ${_this.amountCents}, due: ${_this.due})';
 }
 
 
@@ -1579,7 +1620,7 @@ class _$ClaudeUpcomingDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeUpcomingDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? seatId = freezed,Object? date = freezed,Object? amountCents = freezed,Object? due = null,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeUpcomingDto(
 seatId: freezed == seatId ? _self.seatId : seatId // ignore: cast_nullable_to_non_nullable
 as String?,date: freezed == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime?,amountCents: freezed == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
@@ -1743,16 +1784,18 @@ _$ClaudeUpcomingDtoCopyWith<_ClaudeUpcomingDto> get copyWith => __$ClaudeUpcomin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeUpcomingDto&&(identical(other.seatId, seatId) || other.seatId == seatId)&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.due, due) || other.due == due));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeUpcomingDto&&(identical(other.seatId, seatId) || other.seatId == seatId)&&(identical(other.date, date) || other.date == date)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.due, due) || other.due == due));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,seatId,date,amountCents,due);
+int get hashCode {
+    return Object.hash(runtimeType,seatId,date,amountCents,due);
+}
 
 @override
 String toString() {
-  return 'ClaudeUpcomingDto(seatId: $seatId, date: $date, amountCents: $amountCents, due: $due)';
+    return 'ClaudeUpcomingDto(seatId: $seatId, date: $date, amountCents: $amountCents, due: $due)';
 }
 
 
@@ -1808,16 +1851,21 @@ $ClaudeTierOfferDtoCopyWith<ClaudeTierOfferDto> get copyWith => _$ClaudeTierOffe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeTierOfferDto&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.listPriceCents, listPriceCents) || other.listPriceCents == listPriceCents)&&(identical(other.available, available) || other.available == available));
+  final _this = this as ClaudeTierOfferDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeTierOfferDto&&(identical(other.priceCents, _this.priceCents) || other.priceCents == _this.priceCents)&&(identical(other.usage, _this.usage) || other.usage == _this.usage)&&(identical(other.listPriceCents, _this.listPriceCents) || other.listPriceCents == _this.listPriceCents)&&(identical(other.available, _this.available) || other.available == _this.available));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,priceCents,usage,listPriceCents,available);
+int get hashCode {
+  final _this = this as ClaudeTierOfferDto;
+  return Object.hash(runtimeType,_this.priceCents,_this.usage,_this.listPriceCents,_this.available);
+}
 
 @override
 String toString() {
-  return 'ClaudeTierOfferDto(priceCents: $priceCents, usage: $usage, listPriceCents: $listPriceCents, available: $available)';
+  final _this = this as ClaudeTierOfferDto;
+  return 'ClaudeTierOfferDto(priceCents: ${_this.priceCents}, usage: ${_this.usage}, listPriceCents: ${_this.listPriceCents}, available: ${_this.available})';
 }
 
 
@@ -1846,7 +1894,7 @@ class _$ClaudeTierOfferDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeTierOfferDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? priceCents = freezed,Object? usage = freezed,Object? listPriceCents = freezed,Object? available = null,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeTierOfferDto(
 priceCents: freezed == priceCents ? _self.priceCents : priceCents // ignore: cast_nullable_to_non_nullable
 as int?,usage: freezed == usage ? _self.usage : usage // ignore: cast_nullable_to_non_nullable
 as String?,listPriceCents: freezed == listPriceCents ? _self.listPriceCents : listPriceCents // ignore: cast_nullable_to_non_nullable
@@ -2010,16 +2058,18 @@ _$ClaudeTierOfferDtoCopyWith<_ClaudeTierOfferDto> get copyWith => __$ClaudeTierO
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeTierOfferDto&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.listPriceCents, listPriceCents) || other.listPriceCents == listPriceCents)&&(identical(other.available, available) || other.available == available));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeTierOfferDto&&(identical(other.priceCents, priceCents) || other.priceCents == priceCents)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.listPriceCents, listPriceCents) || other.listPriceCents == listPriceCents)&&(identical(other.available, available) || other.available == available));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,priceCents,usage,listPriceCents,available);
+int get hashCode {
+    return Object.hash(runtimeType,priceCents,usage,listPriceCents,available);
+}
 
 @override
 String toString() {
-  return 'ClaudeTierOfferDto(priceCents: $priceCents, usage: $usage, listPriceCents: $listPriceCents, available: $available)';
+    return 'ClaudeTierOfferDto(priceCents: $priceCents, usage: $usage, listPriceCents: $listPriceCents, available: $available)';
 }
 
 
@@ -2075,16 +2125,21 @@ $ClaudeFirstChargeDtoCopyWith<ClaudeFirstChargeDto> get copyWith => _$ClaudeFirs
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeFirstChargeDto&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.days, days) || other.days == days)&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.freeStart, freeStart) || other.freeStart == freeStart));
+  final _this = this as ClaudeFirstChargeDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeFirstChargeDto&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.days, _this.days) || other.days == _this.days)&&(identical(other.anchor, _this.anchor) || other.anchor == _this.anchor)&&(identical(other.freeStart, _this.freeStart) || other.freeStart == _this.freeStart));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,amountCents,days,anchor,freeStart);
+int get hashCode {
+  final _this = this as ClaudeFirstChargeDto;
+  return Object.hash(runtimeType,_this.amountCents,_this.days,_this.anchor,_this.freeStart);
+}
 
 @override
 String toString() {
-  return 'ClaudeFirstChargeDto(amountCents: $amountCents, days: $days, anchor: $anchor, freeStart: $freeStart)';
+  final _this = this as ClaudeFirstChargeDto;
+  return 'ClaudeFirstChargeDto(amountCents: ${_this.amountCents}, days: ${_this.days}, anchor: ${_this.anchor}, freeStart: ${_this.freeStart})';
 }
 
 
@@ -2113,7 +2168,7 @@ class _$ClaudeFirstChargeDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeFirstChargeDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? amountCents = freezed,Object? days = freezed,Object? anchor = freezed,Object? freeStart = null,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeFirstChargeDto(
 amountCents: freezed == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int?,days: freezed == days ? _self.days : days // ignore: cast_nullable_to_non_nullable
 as int?,anchor: freezed == anchor ? _self.anchor : anchor // ignore: cast_nullable_to_non_nullable
@@ -2277,16 +2332,18 @@ _$ClaudeFirstChargeDtoCopyWith<_ClaudeFirstChargeDto> get copyWith => __$ClaudeF
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeFirstChargeDto&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.days, days) || other.days == days)&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.freeStart, freeStart) || other.freeStart == freeStart));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeFirstChargeDto&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.days, days) || other.days == days)&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.freeStart, freeStart) || other.freeStart == freeStart));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,amountCents,days,anchor,freeStart);
+int get hashCode {
+    return Object.hash(runtimeType,amountCents,days,anchor,freeStart);
+}
 
 @override
 String toString() {
-  return 'ClaudeFirstChargeDto(amountCents: $amountCents, days: $days, anchor: $anchor, freeStart: $freeStart)';
+    return 'ClaudeFirstChargeDto(amountCents: $amountCents, days: $days, anchor: $anchor, freeStart: $freeStart)';
 }
 
 
@@ -2342,16 +2399,21 @@ $ClaudeCapacityDtoCopyWith<ClaudeCapacityDto> get copyWith => _$ClaudeCapacityDt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeCapacityDto&&(identical(other.free, free) || other.free == free)&&(identical(other.total, total) || other.total == total));
+  final _this = this as ClaudeCapacityDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClaudeCapacityDto&&(identical(other.free, _this.free) || other.free == _this.free)&&(identical(other.total, _this.total) || other.total == _this.total));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,free,total);
+int get hashCode {
+  final _this = this as ClaudeCapacityDto;
+  return Object.hash(runtimeType,_this.free,_this.total);
+}
 
 @override
 String toString() {
-  return 'ClaudeCapacityDto(free: $free, total: $total)';
+  final _this = this as ClaudeCapacityDto;
+  return 'ClaudeCapacityDto(free: ${_this.free}, total: ${_this.total})';
 }
 
 
@@ -2380,7 +2442,7 @@ class _$ClaudeCapacityDtoCopyWithImpl<$Res>
 /// Create a copy of ClaudeCapacityDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? free = freezed,Object? total = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ClaudeCapacityDto(
 free: freezed == free ? _self.free : free // ignore: cast_nullable_to_non_nullable
 as int?,total: freezed == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as int?,
@@ -2540,16 +2602,18 @@ _$ClaudeCapacityDtoCopyWith<_ClaudeCapacityDto> get copyWith => __$ClaudeCapacit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeCapacityDto&&(identical(other.free, free) || other.free == free)&&(identical(other.total, total) || other.total == total));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClaudeCapacityDto&&(identical(other.free, free) || other.free == free)&&(identical(other.total, total) || other.total == total));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,free,total);
+int get hashCode {
+    return Object.hash(runtimeType,free,total);
+}
 
 @override
 String toString() {
-  return 'ClaudeCapacityDto(free: $free, total: $total)';
+    return 'ClaudeCapacityDto(free: $free, total: $total)';
 }
 
 

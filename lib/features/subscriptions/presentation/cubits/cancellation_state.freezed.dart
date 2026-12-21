@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'cancellation_state.dart';
@@ -9,6 +9,7 @@ part of 'cancellation_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $CancellationStateCopyWith<CancellationState> get copyWith => _$CancellationStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.reason, reason) || other.reason == reason));
+  final _this = this as CancellationState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CancellationState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.portalUrl, _this.portalUrl) || other.portalUrl == _this.portalUrl)&&(identical(other.failure, _this.failure) || other.failure == _this.failure)&&(identical(other.reason, _this.reason) || other.reason == _this.reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure,reason);
+int get hashCode {
+  final _this = this as CancellationState;
+  return Object.hash(runtimeType,_this.phase,_this.preview,_this.portalUrl,_this.failure,_this.reason);
+}
 
 @override
 String toString() {
-  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure, reason: $reason)';
+  final _this = this as CancellationState;
+  return 'CancellationState(phase: ${_this.phase}, preview: ${_this.preview}, portalUrl: ${_this.portalUrl}, failure: ${_this.failure}, reason: ${_this.reason})';
 }
 
 
@@ -64,7 +70,7 @@ class _$CancellationStateCopyWithImpl<$Res>
 /// Create a copy of CancellationState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? preview = freezed,Object? portalUrl = freezed,Object? failure = freezed,Object? reason = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CancellationState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CancellationPhase,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as CancellationPreview?,portalUrl: freezed == portalUrl ? _self.portalUrl : portalUrl // ignore: cast_nullable_to_non_nullable
@@ -243,16 +249,18 @@ _$CancellationStateCopyWith<_CancellationState> get copyWith => __$CancellationS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CancellationState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.portalUrl, portalUrl) || other.portalUrl == portalUrl)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,preview,portalUrl,failure,reason);
+int get hashCode {
+    return Object.hash(runtimeType,phase,preview,portalUrl,failure,reason);
+}
 
 @override
 String toString() {
-  return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure, reason: $reason)';
+    return 'CancellationState(phase: $phase, preview: $preview, portalUrl: $portalUrl, failure: $failure, reason: $reason)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'membership_subscription.dart';
@@ -9,6 +9,7 @@ part of 'membership_subscription.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -31,16 +32,21 @@ $MembershipSubscriptionCopyWith<MembershipSubscription> get copyWith => _$Member
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other.invoices, invoices)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+  final _this = this as MembershipSubscription;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MembershipSubscription&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.amountCents, _this.amountCents) || other.amountCents == _this.amountCents)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.autoRenew, _this.autoRenew) || other.autoRenew == _this.autoRenew)&&const DeepCollectionEquality().equals(other.invoices, _this.invoices)&&(identical(other.invoicesUnavailable, _this.invoicesUnavailable) || other.invoicesUnavailable == _this.invoicesUnavailable)&&(identical(other.paidUntil, _this.paidUntil) || other.paidUntil == _this.paidUntil)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.nextChargeAt, _this.nextChargeAt) || other.nextChargeAt == _this.nextChargeAt)&&(identical(other.graceUntil, _this.graceUntil) || other.graceUntil == _this.graceUntil)&&(identical(other.application, _this.application) || other.application == _this.application)&&(identical(other.applicationHoursLeft, _this.applicationHoursLeft) || other.applicationHoursLeft == _this.applicationHoursLeft)&&(identical(other.lastPayment, _this.lastPayment) || other.lastPayment == _this.lastPayment));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(invoices),invoicesUnavailable,paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
+int get hashCode {
+  final _this = this as MembershipSubscription;
+  return Object.hash(runtimeType,_this.state,_this.amountCents,_this.currency,_this.autoRenew,const DeepCollectionEquality().hash(_this.invoices),_this.invoicesUnavailable,_this.paidUntil,_this.startedAt,_this.nextChargeAt,_this.graceUntil,_this.application,_this.applicationHoursLeft,_this.lastPayment);
+}
 
 @override
 String toString() {
-  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, invoicesUnavailable: $invoicesUnavailable, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
+  final _this = this as MembershipSubscription;
+  return 'MembershipSubscription(state: ${_this.state}, amountCents: ${_this.amountCents}, currency: ${_this.currency}, autoRenew: ${_this.autoRenew}, invoices: ${_this.invoices}, invoicesUnavailable: ${_this.invoicesUnavailable}, paidUntil: ${_this.paidUntil}, startedAt: ${_this.startedAt}, nextChargeAt: ${_this.nextChargeAt}, graceUntil: ${_this.graceUntil}, application: ${_this.application}, applicationHoursLeft: ${_this.applicationHoursLeft}, lastPayment: ${_this.lastPayment})';
 }
 
 
@@ -69,7 +75,7 @@ class _$MembershipSubscriptionCopyWithImpl<$Res>
 /// Create a copy of MembershipSubscription
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? amountCents = null,Object? currency = null,Object? autoRenew = null,Object? invoices = null,Object? invoicesUnavailable = null,Object? paidUntil = freezed,Object? startedAt = freezed,Object? nextChargeAt = freezed,Object? graceUntil = freezed,Object? application = freezed,Object? applicationHoursLeft = freezed,Object? lastPayment = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MembershipSubscription(
 state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as MembershipState,amountCents: null == amountCents ? _self.amountCents : amountCents // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
@@ -236,7 +242,7 @@ return $default(_that.state,_that.amountCents,_that.currency,_that.autoRenew,_th
 
 
 class _MembershipSubscription extends MembershipSubscription {
-  const _MembershipSubscription({required this.state, required this.amountCents, required this.currency, required this.autoRenew, final  List<Invoice> invoices = const <Invoice>[], this.invoicesUnavailable = false, this.paidUntil, this.startedAt, this.nextChargeAt, this.graceUntil, this.application, this.applicationHoursLeft, this.lastPayment}): _invoices = invoices,super._();
+  const _MembershipSubscription({required this.state, required this.amountCents, required this.currency, required this.autoRenew,  List<Invoice> invoices = const <Invoice>[], this.invoicesUnavailable = false, this.paidUntil, this.startedAt, this.nextChargeAt, this.graceUntil, this.application, this.applicationHoursLeft, this.lastPayment}): _invoices = invoices,super._();
   
 
 @override final  MembershipState state;
@@ -275,16 +281,18 @@ _$MembershipSubscriptionCopyWith<_MembershipSubscription> get copyWith => __$Mem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other._invoices, _invoices)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MembershipSubscription&&(identical(other.state, state) || other.state == state)&&(identical(other.amountCents, amountCents) || other.amountCents == amountCents)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&const DeepCollectionEquality().equals(other.invoices, _invoices)&&(identical(other.invoicesUnavailable, invoicesUnavailable) || other.invoicesUnavailable == invoicesUnavailable)&&(identical(other.paidUntil, paidUntil) || other.paidUntil == paidUntil)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.nextChargeAt, nextChargeAt) || other.nextChargeAt == nextChargeAt)&&(identical(other.graceUntil, graceUntil) || other.graceUntil == graceUntil)&&(identical(other.application, application) || other.application == application)&&(identical(other.applicationHoursLeft, applicationHoursLeft) || other.applicationHoursLeft == applicationHoursLeft)&&(identical(other.lastPayment, lastPayment) || other.lastPayment == lastPayment));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(_invoices),invoicesUnavailable,paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
+int get hashCode {
+    return Object.hash(runtimeType,state,amountCents,currency,autoRenew,const DeepCollectionEquality().hash(_invoices),invoicesUnavailable,paidUntil,startedAt,nextChargeAt,graceUntil,application,applicationHoursLeft,lastPayment);
+}
 
 @override
 String toString() {
-  return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, invoicesUnavailable: $invoicesUnavailable, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
+    return 'MembershipSubscription(state: $state, amountCents: $amountCents, currency: $currency, autoRenew: $autoRenew, invoices: $invoices, invoicesUnavailable: $invoicesUnavailable, paidUntil: $paidUntil, startedAt: $startedAt, nextChargeAt: $nextChargeAt, graceUntil: $graceUntil, application: $application, applicationHoursLeft: $applicationHoursLeft, lastPayment: $lastPayment)';
 }
 
 

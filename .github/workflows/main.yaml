@@ -10,10 +10,11 @@
 # spell-check): renaming a job blocks every pull request.
 #
 # Pinned rather than tracking @main, which changes without warning.
-# v1.21.0 activates very_good_cli 1.4.0, which wants Dart ^3.12.0. Flutter
-# 3.44.0 ships 3.12.0, so they fit. RAISE THIS TAG WHEN FLUTTER IS RAISED:
+# v2.2.0 activates very_good_cli 1.5.0, which wants Dart ^3.13.0. Flutter
+# 3.50.3 ships 3.14.3, so they fit. RAISE THIS TAG WHEN FLUTTER IS RAISED:
 # a newer Dart makes newer tags usable, and this one will eventually be the
-# thing holding the toolchain back.
+# thing holding the toolchain back. Since v2.0.0 the Bloc lint is off unless
+# run_bloc_lint says otherwise.
 name: multitec-app
 
 permissions:
@@ -38,7 +39,7 @@ on:
 
 jobs:
   semantic-pull-request:
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v1.21.0
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v2.2.0
 
   # The Flutter version lives in one place, .fvmrc: the same one FVM gives
   # every developer.
@@ -60,16 +61,17 @@ jobs:
 
   build:
     needs: read-version
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1.21.0
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2.2.0
     with:
       flutter_version: ${{ needs.read-version.outputs.flutter_version }}
+      run_bloc_lint: true
       # A floor under today's coverage (66 %), so it cannot drop unnoticed.
       min_coverage: 60
 
   # Only the English README: the rest of the documentation is written in
   # Spanish, which the dictionaries of this check do not cover.
   spell-check:
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1.21.0
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v2.2.0
     with:
       includes: |
         README.md

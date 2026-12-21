@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notification_prefs.dart';
@@ -9,6 +9,7 @@ part of 'notification_prefs.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $NotificationPrefsCopyWith<NotificationPrefs> get copyWith => _$NotificationPref
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefs&&(identical(other.charges, charges) || other.charges == charges)&&(identical(other.events, events) || other.events == events)&&(identical(other.claude, claude) || other.claude == claude));
+  final _this = this as NotificationPrefs;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPrefs&&(identical(other.charges, _this.charges) || other.charges == _this.charges)&&(identical(other.events, _this.events) || other.events == _this.events)&&(identical(other.claude, _this.claude) || other.claude == _this.claude));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,charges,events,claude);
+int get hashCode {
+  final _this = this as NotificationPrefs;
+  return Object.hash(runtimeType,_this.charges,_this.events,_this.claude);
+}
 
 @override
 String toString() {
-  return 'NotificationPrefs(charges: $charges, events: $events, claude: $claude)';
+  final _this = this as NotificationPrefs;
+  return 'NotificationPrefs(charges: ${_this.charges}, events: ${_this.events}, claude: ${_this.claude})';
 }
 
 
@@ -63,7 +69,7 @@ class _$NotificationPrefsCopyWithImpl<$Res>
 /// Create a copy of NotificationPrefs
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? charges = null,Object? events = null,Object? claude = null,}) {
-  return _then(_self.copyWith(
+  return _then(NotificationPrefs(
 charges: null == charges ? _self.charges : charges // ignore: cast_nullable_to_non_nullable
 as bool,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
 as bool,claude: null == claude ? _self.claude : claude // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$NotificationPrefsCopyWith<_NotificationPrefs> get copyWith => __$NotificationP
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefs&&(identical(other.charges, charges) || other.charges == charges)&&(identical(other.events, events) || other.events == events)&&(identical(other.claude, claude) || other.claude == claude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPrefs&&(identical(other.charges, charges) || other.charges == charges)&&(identical(other.events, events) || other.events == events)&&(identical(other.claude, claude) || other.claude == claude));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,charges,events,claude);
+int get hashCode {
+    return Object.hash(runtimeType,charges,events,claude);
+}
 
 @override
 String toString() {
-  return 'NotificationPrefs(charges: $charges, events: $events, claude: $claude)';
+    return 'NotificationPrefs(charges: $charges, events: $events, claude: $claude)';
 }
 
 

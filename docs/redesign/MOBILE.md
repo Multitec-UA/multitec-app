@@ -20,15 +20,21 @@ then `gcloud storage cp` it. Run a build by hand:
 to re-enable `ios.yml` (GitHub's macOS runner); the options are in `cloudbuild_files/FLUTTER.md`
 of `multitec-terrafrom`.
 
-All pin Flutter **3.44.0**, the version in `ghcr.io/cirruslabs/flutter:stable` that the web
-`Dockerfile` uses (checked 2026-11-29). When the web image moves, bump `_FLUTTER_IMAGE` (Cloud
-Build template, or a `substitutions:` line in `settings/multitecweb.yaml`) and
-`FLUTTER_VERSION` in the two workflows.
+All build with the Flutter version in `.fvmrc`, **3.50.3** since 2026-12-21: the two workflows
+read it, and the web `Dockerfile` downloads that release, because `ghcr.io/cirruslabs/flutter`
+stopped at 3.44.0. The Cloud Build `_FLUTTER_IMAGE` (template, or a `substitutions:` line in
+`settings/multitecweb.yaml`) still points at a cirruslabs image and has to move with it.
 
 What it took to build with Flutter 3.44 (2026-11-29): Android Gradle Plugin 8.3.0 → 8.11.1
 and Kotlin 1.8.22 → 2.1.20 (Flutter's floor is AGP 8.6); the Gradle 8.14.3 wrapper jar is now
 committed (the one Flutter writes on a runner is broken); iOS deployment target 15.0 in the
 Xcode project, as the Podfile and Firebase already required.
+
+What it took to build with Flutter 3.50 (2026-12-21): Gradle 9.5.0, Android Gradle Plugin 9.3.1,
+Kotlin 2.4.20 and google-services 4.6.0 (Flutter's floor is Gradle 9.3.1 and AGP 9.1.1); built-in
+Kotlin instead of the `kotlin-android` plugin, Java 17, `proguard-android-optimize.txt` (AGP 9
+drops `proguard-android.txt`), minSdk from Flutter (24), and shared_preferences_android 2.5.5,
+the first that no longer applies the Kotlin Gradle Plugin.
 
 Both are **build-only**. Nothing goes to Google Play or the App Store until store accounts exist.
 

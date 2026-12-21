@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'services_state.dart';
@@ -9,6 +9,7 @@ part of 'services_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $ServicesStateCopyWith<ServicesState> get copyWith => _$ServicesStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServicesState&&(identical(other.status, status) || other.status == status)&&(identical(other.minecraft, minecraft) || other.minecraft == minecraft)&&const DeepCollectionEquality().equals(other.apps, apps)&&(identical(other.highlights, highlights) || other.highlights == highlights)&&const DeepCollectionEquality().equals(other.links, links)&&(identical(other.query, query) || other.query == query)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as ServicesState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServicesState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.minecraft, _this.minecraft) || other.minecraft == _this.minecraft)&&const DeepCollectionEquality().equals(other.apps, _this.apps)&&(identical(other.highlights, _this.highlights) || other.highlights == _this.highlights)&&const DeepCollectionEquality().equals(other.links, _this.links)&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,minecraft,const DeepCollectionEquality().hash(apps),highlights,const DeepCollectionEquality().hash(links),query,lastUpdated,failure);
+int get hashCode {
+  final _this = this as ServicesState;
+  return Object.hash(runtimeType,_this.status,_this.minecraft,const DeepCollectionEquality().hash(_this.apps),_this.highlights,const DeepCollectionEquality().hash(_this.links),_this.query,_this.lastUpdated,_this.failure);
+}
 
 @override
 String toString() {
-  return 'ServicesState(status: $status, minecraft: $minecraft, apps: $apps, highlights: $highlights, links: $links, query: $query, lastUpdated: $lastUpdated, failure: $failure)';
+  final _this = this as ServicesState;
+  return 'ServicesState(status: ${_this.status}, minecraft: ${_this.minecraft}, apps: ${_this.apps}, highlights: ${_this.highlights}, links: ${_this.links}, query: ${_this.query}, lastUpdated: ${_this.lastUpdated}, failure: ${_this.failure})';
 }
 
 
@@ -64,7 +70,7 @@ class _$ServicesStateCopyWithImpl<$Res>
 /// Create a copy of ServicesState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? minecraft = freezed,Object? apps = null,Object? highlights = freezed,Object? links = null,Object? query = null,Object? lastUpdated = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ServicesState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,minecraft: freezed == minecraft ? _self.minecraft : minecraft // ignore: cast_nullable_to_non_nullable
 as ServiceStatus?,apps: null == apps ? _self.apps : apps // ignore: cast_nullable_to_non_nullable
@@ -226,7 +232,7 @@ return $default(_that.status,_that.minecraft,_that.apps,_that.highlights,_that.l
 
 
 class _ServicesState extends ServicesState {
-  const _ServicesState({this.status = RequestStatus.initial, this.minecraft, final  List<CloudApp> apps = const <CloudApp>[], this.highlights, final  List<QuickLink> links = const <QuickLink>[], this.query = '', this.lastUpdated, this.failure}): _apps = apps,_links = links,super._();
+  const _ServicesState({this.status = RequestStatus.initial, this.minecraft,  List<CloudApp> apps = const <CloudApp>[], this.highlights,  List<QuickLink> links = const <QuickLink>[], this.query = '', this.lastUpdated, this.failure}): _apps = apps,_links = links,super._();
   
 
 @override@JsonKey() final  RequestStatus status;
@@ -261,16 +267,18 @@ _$ServicesStateCopyWith<_ServicesState> get copyWith => __$ServicesStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServicesState&&(identical(other.status, status) || other.status == status)&&(identical(other.minecraft, minecraft) || other.minecraft == minecraft)&&const DeepCollectionEquality().equals(other._apps, _apps)&&(identical(other.highlights, highlights) || other.highlights == highlights)&&const DeepCollectionEquality().equals(other._links, _links)&&(identical(other.query, query) || other.query == query)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServicesState&&(identical(other.status, status) || other.status == status)&&(identical(other.minecraft, minecraft) || other.minecraft == minecraft)&&const DeepCollectionEquality().equals(other.apps, _apps)&&(identical(other.highlights, highlights) || other.highlights == highlights)&&const DeepCollectionEquality().equals(other.links, _links)&&(identical(other.query, query) || other.query == query)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,minecraft,const DeepCollectionEquality().hash(_apps),highlights,const DeepCollectionEquality().hash(_links),query,lastUpdated,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,minecraft,const DeepCollectionEquality().hash(_apps),highlights,const DeepCollectionEquality().hash(_links),query,lastUpdated,failure);
+}
 
 @override
 String toString() {
-  return 'ServicesState(status: $status, minecraft: $minecraft, apps: $apps, highlights: $highlights, links: $links, query: $query, lastUpdated: $lastUpdated, failure: $failure)';
+    return 'ServicesState(status: $status, minecraft: $minecraft, apps: $apps, highlights: $highlights, links: $links, query: $query, lastUpdated: $lastUpdated, failure: $failure)';
 }
 
 

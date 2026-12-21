@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Avatar sizes of the v2 sheet: 40x44 (header, rail) and 64x70 (Yo card).

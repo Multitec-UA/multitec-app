@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 class PlanesPageHead extends StatelessWidget {
@@ -16,7 +16,7 @@ class PlanesPageHead extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
-            header: true,
+            headingLevel: 1,
             child: Text(
               title.toUpperCase(),
               style: TextStyle(

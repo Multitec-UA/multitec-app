@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 
 /// Row hover fill (DESKTOP.md §9): Gris 1 on a white card, Gris 4 at 40 %

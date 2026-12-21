@@ -17,7 +17,7 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       guardAsync(
         () async => [
           for (final n in await _dataSource.getNotifications())
-            _allRead ? n.toDomain().read() : n.toDomain(),
+            if (_allRead) n.toDomain().read() else n.toDomain(),
         ]..sort((a, b) => b.at.compareTo(a.at)),
         hint: 'NotificationsRepository.getNotifications',
       );

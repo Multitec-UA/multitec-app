@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'minecraft_state.dart';
@@ -9,6 +9,7 @@ part of 'minecraft_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $MinecraftStateCopyWith<MinecraftState> get copyWith => _$MinecraftStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MinecraftState&&(identical(other.status, status) || other.status == status)&&(identical(other.server, server) || other.server == server)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+  final _this = this as MinecraftState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MinecraftState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,server,busy,lastUpdated,failure);
+int get hashCode {
+  final _this = this as MinecraftState;
+  return Object.hash(runtimeType,_this.status,_this.server,_this.busy,_this.lastUpdated,_this.failure);
+}
 
 @override
 String toString() {
-  return 'MinecraftState(status: $status, server: $server, busy: $busy, lastUpdated: $lastUpdated, failure: $failure)';
+  final _this = this as MinecraftState;
+  return 'MinecraftState(status: ${_this.status}, server: ${_this.server}, busy: ${_this.busy}, lastUpdated: ${_this.lastUpdated}, failure: ${_this.failure})';
 }
 
 
@@ -64,7 +70,7 @@ class _$MinecraftStateCopyWithImpl<$Res>
 /// Create a copy of MinecraftState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? server = freezed,Object? busy = null,Object? lastUpdated = freezed,Object? failure = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MinecraftState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RequestStatus,server: freezed == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
 as ServiceStatus?,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
@@ -243,16 +249,18 @@ _$MinecraftStateCopyWith<_MinecraftState> get copyWith => __$MinecraftStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MinecraftState&&(identical(other.status, status) || other.status == status)&&(identical(other.server, server) || other.server == server)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MinecraftState&&(identical(other.status, status) || other.status == status)&&(identical(other.server, server) || other.server == server)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,server,busy,lastUpdated,failure);
+int get hashCode {
+    return Object.hash(runtimeType,status,server,busy,lastUpdated,failure);
+}
 
 @override
 String toString() {
-  return 'MinecraftState(status: $status, server: $server, busy: $busy, lastUpdated: $lastUpdated, failure: $failure)';
+    return 'MinecraftState(status: $status, server: $server, busy: $busy, lastUpdated: $lastUpdated, failure: $failure)';
 }
 
 

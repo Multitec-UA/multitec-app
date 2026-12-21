@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'payment_page_dtos.dart';
@@ -9,6 +9,7 @@ part of 'payment_page_dtos.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -26,16 +27,21 @@ $PageUrlDtoCopyWith<PageUrlDto> get copyWith => _$PageUrlDtoCopyWithImpl<PageUrl
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PageUrlDto&&(identical(other.url, url) || other.url == url));
+  final _this = this as PageUrlDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PageUrlDto&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url);
+int get hashCode {
+  final _this = this as PageUrlDto;
+  return Object.hash(runtimeType,_this.url);
+}
 
 @override
 String toString() {
-  return 'PageUrlDto(url: $url)';
+  final _this = this as PageUrlDto;
+  return 'PageUrlDto(url: ${_this.url})';
 }
 
 
@@ -64,7 +70,7 @@ class _$PageUrlDtoCopyWithImpl<$Res>
 /// Create a copy of PageUrlDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? url = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PageUrlDto(
 url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -222,16 +228,18 @@ _$PageUrlDtoCopyWith<_PageUrlDto> get copyWith => __$PageUrlDtoCopyWithImpl<_Pag
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PageUrlDto&&(identical(other.url, url) || other.url == url));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PageUrlDto&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url);
+int get hashCode {
+    return Object.hash(runtimeType,url);
+}
 
 @override
 String toString() {
-  return 'PageUrlDto(url: $url)';
+    return 'PageUrlDto(url: $url)';
 }
 
 
@@ -284,16 +292,21 @@ $RedirectDtoCopyWith<RedirectDto> get copyWith => _$RedirectDtoCopyWithImpl<Redi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RedirectDto&&(identical(other.action, action) || other.action == action)&&(identical(other.url, url) || other.url == url));
+  final _this = this as RedirectDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RedirectDto&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,action,url);
+int get hashCode {
+  final _this = this as RedirectDto;
+  return Object.hash(runtimeType,_this.action,_this.url);
+}
 
 @override
 String toString() {
-  return 'RedirectDto(action: $action, url: $url)';
+  final _this = this as RedirectDto;
+  return 'RedirectDto(action: ${_this.action}, url: ${_this.url})';
 }
 
 
@@ -322,7 +335,7 @@ class _$RedirectDtoCopyWithImpl<$Res>
 /// Create a copy of RedirectDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? action = freezed,Object? url = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RedirectDto(
 action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as String?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -482,16 +495,18 @@ _$RedirectDtoCopyWith<_RedirectDto> get copyWith => __$RedirectDtoCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RedirectDto&&(identical(other.action, action) || other.action == action)&&(identical(other.url, url) || other.url == url));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RedirectDto&&(identical(other.action, action) || other.action == action)&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,action,url);
+int get hashCode {
+    return Object.hash(runtimeType,action,url);
+}
 
 @override
 String toString() {
-  return 'RedirectDto(action: $action, url: $url)';
+    return 'RedirectDto(action: $action, url: $url)';
 }
 
 
@@ -545,16 +560,21 @@ $CheckoutDtoCopyWith<CheckoutDto> get copyWith => _$CheckoutDtoCopyWithImpl<Chec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutDto&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl));
+  final _this = this as CheckoutDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutDto&&(identical(other.checkoutUrl, _this.checkoutUrl) || other.checkoutUrl == _this.checkoutUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,checkoutUrl);
+int get hashCode {
+  final _this = this as CheckoutDto;
+  return Object.hash(runtimeType,_this.checkoutUrl);
+}
 
 @override
 String toString() {
-  return 'CheckoutDto(checkoutUrl: $checkoutUrl)';
+  final _this = this as CheckoutDto;
+  return 'CheckoutDto(checkoutUrl: ${_this.checkoutUrl})';
 }
 
 
@@ -583,7 +603,7 @@ class _$CheckoutDtoCopyWithImpl<$Res>
 /// Create a copy of CheckoutDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? checkoutUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CheckoutDto(
 checkoutUrl: freezed == checkoutUrl ? _self.checkoutUrl : checkoutUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -741,16 +761,18 @@ _$CheckoutDtoCopyWith<_CheckoutDto> get copyWith => __$CheckoutDtoCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutDto&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutDto&&(identical(other.checkoutUrl, checkoutUrl) || other.checkoutUrl == checkoutUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,checkoutUrl);
+int get hashCode {
+    return Object.hash(runtimeType,checkoutUrl);
+}
 
 @override
 String toString() {
-  return 'CheckoutDto(checkoutUrl: $checkoutUrl)';
+    return 'CheckoutDto(checkoutUrl: $checkoutUrl)';
 }
 
 

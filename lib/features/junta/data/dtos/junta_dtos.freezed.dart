@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'junta_dtos.dart';
@@ -9,6 +9,7 @@ part of 'junta_dtos.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -26,16 +27,21 @@ $JuntaSummaryDtoCopyWith<JuntaSummaryDto> get copyWith => _$JuntaSummaryDtoCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaSummaryDto&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
+  final _this = this as JuntaSummaryDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaSummaryDto&&(identical(other.membersCount, _this.membersCount) || other.membersCount == _this.membersCount)&&(identical(other.pendingApprovals, _this.pendingApprovals) || other.pendingApprovals == _this.pendingApprovals)&&(identical(other.renewalsDue, _this.renewalsDue) || other.renewalsDue == _this.renewalsDue)&&(identical(other.seatsUsed, _this.seatsUsed) || other.seatsUsed == _this.seatsUsed)&&(identical(other.seatsTotal, _this.seatsTotal) || other.seatsTotal == _this.seatsTotal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+int get hashCode {
+  final _this = this as JuntaSummaryDto;
+  return Object.hash(runtimeType,_this.membersCount,_this.pendingApprovals,_this.renewalsDue,_this.seatsUsed,_this.seatsTotal);
+}
 
 @override
 String toString() {
-  return 'JuntaSummaryDto(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
+  final _this = this as JuntaSummaryDto;
+  return 'JuntaSummaryDto(membersCount: ${_this.membersCount}, pendingApprovals: ${_this.pendingApprovals}, renewalsDue: ${_this.renewalsDue}, seatsUsed: ${_this.seatsUsed}, seatsTotal: ${_this.seatsTotal})';
 }
 
 
@@ -64,7 +70,7 @@ class _$JuntaSummaryDtoCopyWithImpl<$Res>
 /// Create a copy of JuntaSummaryDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? membersCount = null,Object? pendingApprovals = null,Object? renewalsDue = null,Object? seatsUsed = null,Object? seatsTotal = null,}) {
-  return _then(_self.copyWith(
+  return _then(JuntaSummaryDto(
 membersCount: null == membersCount ? _self.membersCount : membersCount // ignore: cast_nullable_to_non_nullable
 as int,pendingApprovals: null == pendingApprovals ? _self.pendingApprovals : pendingApprovals // ignore: cast_nullable_to_non_nullable
 as int,renewalsDue: null == renewalsDue ? _self.renewalsDue : renewalsDue // ignore: cast_nullable_to_non_nullable
@@ -230,16 +236,18 @@ _$JuntaSummaryDtoCopyWith<_JuntaSummaryDto> get copyWith => __$JuntaSummaryDtoCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaSummaryDto&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaSummaryDto&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+int get hashCode {
+    return Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+}
 
 @override
 String toString() {
-  return 'JuntaSummaryDto(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
+    return 'JuntaSummaryDto(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
 }
 
 
@@ -296,16 +304,21 @@ $PendingApprovalDtoCopyWith<PendingApprovalDto> get copyWith => _$PendingApprova
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingApprovalDto&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.paidHoursAgo, paidHoursAgo) || other.paidHoursAgo == paidHoursAgo)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft));
+  final _this = this as PendingApprovalDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingApprovalDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.paidHoursAgo, _this.paidHoursAgo) || other.paidHoursAgo == _this.paidHoursAgo)&&(identical(other.hoursLeft, _this.hoursLeft) || other.hoursLeft == _this.hoursLeft));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,firstName,paidHoursAgo,hoursLeft);
+int get hashCode {
+  final _this = this as PendingApprovalDto;
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.paidHoursAgo,_this.hoursLeft);
+}
 
 @override
 String toString() {
-  return 'PendingApprovalDto(id: $id, firstName: $firstName, paidHoursAgo: $paidHoursAgo, hoursLeft: $hoursLeft)';
+  final _this = this as PendingApprovalDto;
+  return 'PendingApprovalDto(id: ${_this.id}, firstName: ${_this.firstName}, paidHoursAgo: ${_this.paidHoursAgo}, hoursLeft: ${_this.hoursLeft})';
 }
 
 
@@ -334,7 +347,7 @@ class _$PendingApprovalDtoCopyWithImpl<$Res>
 /// Create a copy of PendingApprovalDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? paidHoursAgo = null,Object? hoursLeft = null,}) {
-  return _then(_self.copyWith(
+  return _then(PendingApprovalDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,paidHoursAgo: null == paidHoursAgo ? _self.paidHoursAgo : paidHoursAgo // ignore: cast_nullable_to_non_nullable
@@ -498,16 +511,18 @@ _$PendingApprovalDtoCopyWith<_PendingApprovalDto> get copyWith => __$PendingAppr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingApprovalDto&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.paidHoursAgo, paidHoursAgo) || other.paidHoursAgo == paidHoursAgo)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingApprovalDto&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.paidHoursAgo, paidHoursAgo) || other.paidHoursAgo == paidHoursAgo)&&(identical(other.hoursLeft, hoursLeft) || other.hoursLeft == hoursLeft));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,firstName,paidHoursAgo,hoursLeft);
+int get hashCode {
+    return Object.hash(runtimeType,id,firstName,paidHoursAgo,hoursLeft);
+}
 
 @override
 String toString() {
-  return 'PendingApprovalDto(id: $id, firstName: $firstName, paidHoursAgo: $paidHoursAgo, hoursLeft: $hoursLeft)';
+    return 'PendingApprovalDto(id: $id, firstName: $firstName, paidHoursAgo: $paidHoursAgo, hoursLeft: $hoursLeft)';
 }
 
 
@@ -563,16 +578,21 @@ $ServiceHealthDtoCopyWith<ServiceHealthDto> get copyWith => _$ServiceHealthDtoCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceHealthDto&&(identical(other.name, name) || other.name == name)&&(identical(other.ok, ok) || other.ok == ok));
+  final _this = this as ServiceHealthDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceHealthDto&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.ok, _this.ok) || other.ok == _this.ok));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,ok);
+int get hashCode {
+  final _this = this as ServiceHealthDto;
+  return Object.hash(runtimeType,_this.name,_this.ok);
+}
 
 @override
 String toString() {
-  return 'ServiceHealthDto(name: $name, ok: $ok)';
+  final _this = this as ServiceHealthDto;
+  return 'ServiceHealthDto(name: ${_this.name}, ok: ${_this.ok})';
 }
 
 
@@ -601,7 +621,7 @@ class _$ServiceHealthDtoCopyWithImpl<$Res>
 /// Create a copy of ServiceHealthDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? ok = null,}) {
-  return _then(_self.copyWith(
+  return _then(ServiceHealthDto(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,ok: null == ok ? _self.ok : ok // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -761,16 +781,18 @@ _$ServiceHealthDtoCopyWith<_ServiceHealthDto> get copyWith => __$ServiceHealthDt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceHealthDto&&(identical(other.name, name) || other.name == name)&&(identical(other.ok, ok) || other.ok == ok));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceHealthDto&&(identical(other.name, name) || other.name == name)&&(identical(other.ok, ok) || other.ok == ok));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,ok);
+int get hashCode {
+    return Object.hash(runtimeType,name,ok);
+}
 
 @override
 String toString() {
-  return 'ServiceHealthDto(name: $name, ok: $ok)';
+    return 'ServiceHealthDto(name: $name, ok: $ok)';
 }
 
 

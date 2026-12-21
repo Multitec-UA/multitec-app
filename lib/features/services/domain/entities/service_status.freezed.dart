@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'service_status.dart';
@@ -9,6 +9,7 @@ part of 'service_status.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $AllowedIpCopyWith<AllowedIp> get copyWith => _$AllowedIpCopyWithImpl<AllowedIp>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AllowedIp&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
+  final _this = this as AllowedIp;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AllowedIp&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.maskedIp, _this.maskedIp) || other.maskedIp == _this.maskedIp)&&(identical(other.addedAt, _this.addedAt) || other.addedAt == _this.addedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,label,maskedIp,addedAt);
+int get hashCode {
+  final _this = this as AllowedIp;
+  return Object.hash(runtimeType,_this.id,_this.label,_this.maskedIp,_this.addedAt);
+}
 
 @override
 String toString() {
-  return 'AllowedIp(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
+  final _this = this as AllowedIp;
+  return 'AllowedIp(id: ${_this.id}, label: ${_this.label}, maskedIp: ${_this.maskedIp}, addedAt: ${_this.addedAt})';
 }
 
 
@@ -64,7 +70,7 @@ class _$AllowedIpCopyWithImpl<$Res>
 /// Create a copy of AllowedIp
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? maskedIp = null,Object? addedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(AllowedIp(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,maskedIp: null == maskedIp ? _self.maskedIp : maskedIp // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$AllowedIpCopyWith<_AllowedIp> get copyWith => __$AllowedIpCopyWithImpl<_Allowe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AllowedIp&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AllowedIp&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,label,maskedIp,addedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,label,maskedIp,addedAt);
+}
 
 @override
 String toString() {
-  return 'AllowedIp(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
+    return 'AllowedIp(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
 }
 
 
@@ -294,16 +302,21 @@ $ServiceStatusCopyWith<ServiceStatus> get copyWith => _$ServiceStatusCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceStatus&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.myAllowedIps, myAllowedIps)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps));
+  final _this = this as ServiceStatus;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceStatus&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.playersOnline, _this.playersOnline) || other.playersOnline == _this.playersOnline)&&(identical(other.playersMax, _this.playersMax) || other.playersMax == _this.playersMax)&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.myAllowedIps, _this.myAllowedIps)&&(identical(other.accessUntil, _this.accessUntil) || other.accessUntil == _this.accessUntil)&&(identical(other.currentIpAllowed, _this.currentIpAllowed) || other.currentIpAllowed == _this.currentIpAllowed)&&(identical(other.maxIps, _this.maxIps) || other.maxIps == _this.maxIps));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,online,playersOnline,playersMax,version,const DeepCollectionEquality().hash(myAllowedIps),accessUntil,currentIpAllowed,maxIps);
+int get hashCode {
+  final _this = this as ServiceStatus;
+  return Object.hash(runtimeType,_this.online,_this.playersOnline,_this.playersMax,_this.version,const DeepCollectionEquality().hash(_this.myAllowedIps),_this.accessUntil,_this.currentIpAllowed,_this.maxIps);
+}
 
 @override
 String toString() {
-  return 'ServiceStatus(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, myAllowedIps: $myAllowedIps, accessUntil: $accessUntil, currentIpAllowed: $currentIpAllowed, maxIps: $maxIps)';
+  final _this = this as ServiceStatus;
+  return 'ServiceStatus(online: ${_this.online}, playersOnline: ${_this.playersOnline}, playersMax: ${_this.playersMax}, version: ${_this.version}, myAllowedIps: ${_this.myAllowedIps}, accessUntil: ${_this.accessUntil}, currentIpAllowed: ${_this.currentIpAllowed}, maxIps: ${_this.maxIps})';
 }
 
 
@@ -332,7 +345,7 @@ class _$ServiceStatusCopyWithImpl<$Res>
 /// Create a copy of ServiceStatus
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? online = null,Object? playersOnline = null,Object? playersMax = null,Object? version = null,Object? myAllowedIps = null,Object? accessUntil = freezed,Object? currentIpAllowed = null,Object? maxIps = null,}) {
-  return _then(_self.copyWith(
+  return _then(ServiceStatus(
 online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,playersOnline: null == playersOnline ? _self.playersOnline : playersOnline // ignore: cast_nullable_to_non_nullable
 as int,playersMax: null == playersMax ? _self.playersMax : playersMax // ignore: cast_nullable_to_non_nullable
@@ -482,7 +495,7 @@ return $default(_that.online,_that.playersOnline,_that.playersMax,_that.version,
 
 
 class _ServiceStatus implements ServiceStatus {
-  const _ServiceStatus({required this.online, required this.playersOnline, required this.playersMax, required this.version, final  List<AllowedIp> myAllowedIps = const <AllowedIp>[], this.accessUntil, this.currentIpAllowed = true, this.maxIps = 10}): _myAllowedIps = myAllowedIps;
+  const _ServiceStatus({required this.online, required this.playersOnline, required this.playersMax, required this.version,  List<AllowedIp> myAllowedIps = const <AllowedIp>[], this.accessUntil, this.currentIpAllowed = true, this.maxIps = 10}): _myAllowedIps = myAllowedIps;
   
 
 @override final  bool online;
@@ -511,16 +524,18 @@ _$ServiceStatusCopyWith<_ServiceStatus> get copyWith => __$ServiceStatusCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceStatus&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other._myAllowedIps, _myAllowedIps)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceStatus&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.myAllowedIps, _myAllowedIps)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,online,playersOnline,playersMax,version,const DeepCollectionEquality().hash(_myAllowedIps),accessUntil,currentIpAllowed,maxIps);
+int get hashCode {
+    return Object.hash(runtimeType,online,playersOnline,playersMax,version,const DeepCollectionEquality().hash(_myAllowedIps),accessUntil,currentIpAllowed,maxIps);
+}
 
 @override
 String toString() {
-  return 'ServiceStatus(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, myAllowedIps: $myAllowedIps, accessUntil: $accessUntil, currentIpAllowed: $currentIpAllowed, maxIps: $maxIps)';
+    return 'ServiceStatus(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, myAllowedIps: $myAllowedIps, accessUntil: $accessUntil, currentIpAllowed: $currentIpAllowed, maxIps: $maxIps)';
 }
 
 

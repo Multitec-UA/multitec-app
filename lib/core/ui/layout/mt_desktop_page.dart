@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
 
 /// How wide the column of a desktop page is.

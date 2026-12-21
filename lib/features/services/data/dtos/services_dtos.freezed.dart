@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'services_dtos.dart';
@@ -9,6 +9,7 @@ part of 'services_dtos.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $MinecraftDtoCopyWith<MinecraftDto> get copyWith => _$MinecraftDtoCopyWithImpl<M
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MinecraftDto&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps)&&const DeepCollectionEquality().equals(other.addresses, addresses)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed));
+  final _this = this as MinecraftDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MinecraftDto&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.playersOnline, _this.playersOnline) || other.playersOnline == _this.playersOnline)&&(identical(other.playersMax, _this.playersMax) || other.playersMax == _this.playersMax)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.accessUntil, _this.accessUntil) || other.accessUntil == _this.accessUntil)&&(identical(other.maxIps, _this.maxIps) || other.maxIps == _this.maxIps)&&const DeepCollectionEquality().equals(other.addresses, _this.addresses)&&(identical(other.currentIpAllowed, _this.currentIpAllowed) || other.currentIpAllowed == _this.currentIpAllowed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,online,playersOnline,playersMax,version,accessUntil,maxIps,const DeepCollectionEquality().hash(addresses),currentIpAllowed);
+int get hashCode {
+  final _this = this as MinecraftDto;
+  return Object.hash(runtimeType,_this.online,_this.playersOnline,_this.playersMax,_this.version,_this.accessUntil,_this.maxIps,const DeepCollectionEquality().hash(_this.addresses),_this.currentIpAllowed);
+}
 
 @override
 String toString() {
-  return 'MinecraftDto(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, accessUntil: $accessUntil, maxIps: $maxIps, addresses: $addresses, currentIpAllowed: $currentIpAllowed)';
+  final _this = this as MinecraftDto;
+  return 'MinecraftDto(online: ${_this.online}, playersOnline: ${_this.playersOnline}, playersMax: ${_this.playersMax}, version: ${_this.version}, accessUntil: ${_this.accessUntil}, maxIps: ${_this.maxIps}, addresses: ${_this.addresses}, currentIpAllowed: ${_this.currentIpAllowed})';
 }
 
 
@@ -66,7 +72,7 @@ class _$MinecraftDtoCopyWithImpl<$Res>
 /// Create a copy of MinecraftDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? online = null,Object? playersOnline = null,Object? playersMax = null,Object? version = null,Object? accessUntil = freezed,Object? maxIps = null,Object? addresses = null,Object? currentIpAllowed = null,}) {
-  return _then(_self.copyWith(
+  return _then(MinecraftDto(
 online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,playersOnline: null == playersOnline ? _self.playersOnline : playersOnline // ignore: cast_nullable_to_non_nullable
 as int,playersMax: null == playersMax ? _self.playersMax : playersMax // ignore: cast_nullable_to_non_nullable
@@ -216,7 +222,7 @@ return $default(_that.online,_that.playersOnline,_that.playersMax,_that.version,
 @JsonSerializable(createToJson: false)
 
 class _MinecraftDto extends MinecraftDto {
-  const _MinecraftDto({this.online = false, @JsonKey(name: 'players_online', fromJson: readIntOrZero) this.playersOnline = 0, @JsonKey(name: 'players_max', fromJson: readIntOrZero) this.playersMax = 0, this.version = '', @JsonKey(name: 'access_until', fromJson: readDate) this.accessUntil, @JsonKey(name: 'max_ips', fromJson: _readMaxIps) this.maxIps = 10, @JsonKey(fromJson: _readAddresses) final  List<AllowedIpDto> addresses = const <AllowedIpDto>[], @JsonKey(includeFromJson: false) this.currentIpAllowed = true}): _addresses = addresses,super._();
+  const _MinecraftDto({this.online = false, @JsonKey(name: 'players_online', fromJson: readIntOrZero) this.playersOnline = 0, @JsonKey(name: 'players_max', fromJson: readIntOrZero) this.playersMax = 0, this.version = '', @JsonKey(name: 'access_until', fromJson: readDate) this.accessUntil, @JsonKey(name: 'max_ips', fromJson: _readMaxIps) this.maxIps = 10, @JsonKey(fromJson: _readAddresses)  List<AllowedIpDto> addresses = const <AllowedIpDto>[], @JsonKey(includeFromJson: false) this.currentIpAllowed = true}): _addresses = addresses,super._();
   factory _MinecraftDto.fromJson(Map<String, dynamic> json) => _$MinecraftDtoFromJson(json);
 
 @override@JsonKey() final  bool online;
@@ -246,16 +252,18 @@ _$MinecraftDtoCopyWith<_MinecraftDto> get copyWith => __$MinecraftDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MinecraftDto&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps)&&const DeepCollectionEquality().equals(other._addresses, _addresses)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MinecraftDto&&(identical(other.online, online) || other.online == online)&&(identical(other.playersOnline, playersOnline) || other.playersOnline == playersOnline)&&(identical(other.playersMax, playersMax) || other.playersMax == playersMax)&&(identical(other.version, version) || other.version == version)&&(identical(other.accessUntil, accessUntil) || other.accessUntil == accessUntil)&&(identical(other.maxIps, maxIps) || other.maxIps == maxIps)&&const DeepCollectionEquality().equals(other.addresses, _addresses)&&(identical(other.currentIpAllowed, currentIpAllowed) || other.currentIpAllowed == currentIpAllowed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,online,playersOnline,playersMax,version,accessUntil,maxIps,const DeepCollectionEquality().hash(_addresses),currentIpAllowed);
+int get hashCode {
+    return Object.hash(runtimeType,online,playersOnline,playersMax,version,accessUntil,maxIps,const DeepCollectionEquality().hash(_addresses),currentIpAllowed);
+}
 
 @override
 String toString() {
-  return 'MinecraftDto(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, accessUntil: $accessUntil, maxIps: $maxIps, addresses: $addresses, currentIpAllowed: $currentIpAllowed)';
+    return 'MinecraftDto(online: $online, playersOnline: $playersOnline, playersMax: $playersMax, version: $version, accessUntil: $accessUntil, maxIps: $maxIps, addresses: $addresses, currentIpAllowed: $currentIpAllowed)';
 }
 
 
@@ -315,16 +323,21 @@ $AllowedIpDtoCopyWith<AllowedIpDto> get copyWith => _$AllowedIpDtoCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AllowedIpDto&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
+  final _this = this as AllowedIpDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AllowedIpDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.maskedIp, _this.maskedIp) || other.maskedIp == _this.maskedIp)&&(identical(other.addedAt, _this.addedAt) || other.addedAt == _this.addedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,maskedIp,addedAt);
+int get hashCode {
+  final _this = this as AllowedIpDto;
+  return Object.hash(runtimeType,_this.id,_this.label,_this.maskedIp,_this.addedAt);
+}
 
 @override
 String toString() {
-  return 'AllowedIpDto(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
+  final _this = this as AllowedIpDto;
+  return 'AllowedIpDto(id: ${_this.id}, label: ${_this.label}, maskedIp: ${_this.maskedIp}, addedAt: ${_this.addedAt})';
 }
 
 
@@ -353,7 +366,7 @@ class _$AllowedIpDtoCopyWithImpl<$Res>
 /// Create a copy of AllowedIpDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? maskedIp = null,Object? addedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AllowedIpDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,maskedIp: null == maskedIp ? _self.maskedIp : maskedIp // ignore: cast_nullable_to_non_nullable
@@ -517,16 +530,18 @@ _$AllowedIpDtoCopyWith<_AllowedIpDto> get copyWith => __$AllowedIpDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AllowedIpDto&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AllowedIpDto&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.maskedIp, maskedIp) || other.maskedIp == maskedIp)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,maskedIp,addedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,label,maskedIp,addedAt);
+}
 
 @override
 String toString() {
-  return 'AllowedIpDto(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
+    return 'AllowedIpDto(id: $id, label: $label, maskedIp: $maskedIp, addedAt: $addedAt)';
 }
 
 
@@ -582,16 +597,21 @@ $CloudAppDtoCopyWith<CloudAppDto> get copyWith => _$CloudAppDtoCopyWithImpl<Clou
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CloudAppDto&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.status, status) || other.status == status)&&(identical(other.quotaUsed, quotaUsed) || other.quotaUsed == quotaUsed));
+  final _this = this as CloudAppDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CloudAppDto&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.quotaUsed, _this.quotaUsed) || other.quotaUsed == _this.quotaUsed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,url,status,quotaUsed);
+int get hashCode {
+  final _this = this as CloudAppDto;
+  return Object.hash(runtimeType,_this.name,_this.url,_this.status,_this.quotaUsed);
+}
 
 @override
 String toString() {
-  return 'CloudAppDto(name: $name, url: $url, status: $status, quotaUsed: $quotaUsed)';
+  final _this = this as CloudAppDto;
+  return 'CloudAppDto(name: ${_this.name}, url: ${_this.url}, status: ${_this.status}, quotaUsed: ${_this.quotaUsed})';
 }
 
 
@@ -620,7 +640,7 @@ class _$CloudAppDtoCopyWithImpl<$Res>
 /// Create a copy of CloudAppDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? url = null,Object? status = freezed,Object? quotaUsed = null,}) {
-  return _then(_self.copyWith(
+  return _then(CloudAppDto(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -784,16 +804,18 @@ _$CloudAppDtoCopyWith<_CloudAppDto> get copyWith => __$CloudAppDtoCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CloudAppDto&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.status, status) || other.status == status)&&(identical(other.quotaUsed, quotaUsed) || other.quotaUsed == quotaUsed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CloudAppDto&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.status, status) || other.status == status)&&(identical(other.quotaUsed, quotaUsed) || other.quotaUsed == quotaUsed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,url,status,quotaUsed);
+int get hashCode {
+    return Object.hash(runtimeType,name,url,status,quotaUsed);
+}
 
 @override
 String toString() {
-  return 'CloudAppDto(name: $name, url: $url, status: $status, quotaUsed: $quotaUsed)';
+    return 'CloudAppDto(name: $name, url: $url, status: $status, quotaUsed: $quotaUsed)';
 }
 
 
@@ -849,16 +871,21 @@ $ServiceHighlightsDtoCopyWith<ServiceHighlightsDto> get copyWith => _$ServiceHig
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceHighlightsDto&&(identical(other.libraryBooks, libraryBooks) || other.libraryBooks == libraryBooks)&&(identical(other.discordOnline, discordOnline) || other.discordOnline == discordOnline)&&(identical(other.driveNewDocs, driveNewDocs) || other.driveNewDocs == driveNewDocs));
+  final _this = this as ServiceHighlightsDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceHighlightsDto&&(identical(other.libraryBooks, _this.libraryBooks) || other.libraryBooks == _this.libraryBooks)&&(identical(other.discordOnline, _this.discordOnline) || other.discordOnline == _this.discordOnline)&&(identical(other.driveNewDocs, _this.driveNewDocs) || other.driveNewDocs == _this.driveNewDocs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,libraryBooks,discordOnline,driveNewDocs);
+int get hashCode {
+  final _this = this as ServiceHighlightsDto;
+  return Object.hash(runtimeType,_this.libraryBooks,_this.discordOnline,_this.driveNewDocs);
+}
 
 @override
 String toString() {
-  return 'ServiceHighlightsDto(libraryBooks: $libraryBooks, discordOnline: $discordOnline, driveNewDocs: $driveNewDocs)';
+  final _this = this as ServiceHighlightsDto;
+  return 'ServiceHighlightsDto(libraryBooks: ${_this.libraryBooks}, discordOnline: ${_this.discordOnline}, driveNewDocs: ${_this.driveNewDocs})';
 }
 
 
@@ -887,7 +914,7 @@ class _$ServiceHighlightsDtoCopyWithImpl<$Res>
 /// Create a copy of ServiceHighlightsDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? libraryBooks = null,Object? discordOnline = null,Object? driveNewDocs = null,}) {
-  return _then(_self.copyWith(
+  return _then(ServiceHighlightsDto(
 libraryBooks: null == libraryBooks ? _self.libraryBooks : libraryBooks // ignore: cast_nullable_to_non_nullable
 as int,discordOnline: null == discordOnline ? _self.discordOnline : discordOnline // ignore: cast_nullable_to_non_nullable
 as int,driveNewDocs: null == driveNewDocs ? _self.driveNewDocs : driveNewDocs // ignore: cast_nullable_to_non_nullable
@@ -1049,16 +1076,18 @@ _$ServiceHighlightsDtoCopyWith<_ServiceHighlightsDto> get copyWith => __$Service
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceHighlightsDto&&(identical(other.libraryBooks, libraryBooks) || other.libraryBooks == libraryBooks)&&(identical(other.discordOnline, discordOnline) || other.discordOnline == discordOnline)&&(identical(other.driveNewDocs, driveNewDocs) || other.driveNewDocs == driveNewDocs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceHighlightsDto&&(identical(other.libraryBooks, libraryBooks) || other.libraryBooks == libraryBooks)&&(identical(other.discordOnline, discordOnline) || other.discordOnline == discordOnline)&&(identical(other.driveNewDocs, driveNewDocs) || other.driveNewDocs == driveNewDocs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,libraryBooks,discordOnline,driveNewDocs);
+int get hashCode {
+    return Object.hash(runtimeType,libraryBooks,discordOnline,driveNewDocs);
+}
 
 @override
 String toString() {
-  return 'ServiceHighlightsDto(libraryBooks: $libraryBooks, discordOnline: $discordOnline, driveNewDocs: $driveNewDocs)';
+    return 'ServiceHighlightsDto(libraryBooks: $libraryBooks, discordOnline: $discordOnline, driveNewDocs: $driveNewDocs)';
 }
 
 

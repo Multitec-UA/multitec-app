@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/components/mt/mt.dart';
 import 'package:multitec_app/core/ui/components/updated_at.dart';
@@ -77,16 +77,16 @@ class _JuntaScreenState extends State<JuntaScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               MtPageTitle(l10n.juntaTitle, kicker: l10n.navBoard),
-              if (sum == null)
-                failed
-                    ? MtEmptyState(
-                        title: l10n.errorCardTitle,
-                        body: l10n.errorCardBody,
-                        icon: Icons.cloud_off_rounded,
-                        actionLabel: l10n.retry,
-                        onAction: retry,
-                      )
-                    : const MtSkeleton(height: 120, radius: 14)
+              if (sum == null && failed)
+                MtEmptyState(
+                  title: l10n.errorCardTitle,
+                  body: l10n.errorCardBody,
+                  icon: Icons.cloud_off_rounded,
+                  actionLabel: l10n.retry,
+                  onAction: retry,
+                )
+              else if (sum == null)
+                const MtSkeleton(height: 120, radius: 14)
               else ...[
                 Container(
                   padding: const EdgeInsets.all(16),

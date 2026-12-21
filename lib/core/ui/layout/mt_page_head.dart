@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multitec_app/core/l10n/l10n.dart';
 import 'package:multitec_app/core/ui/design/tokens/tokens.dart';
 import 'package:multitec_app/core/ui/layout/mt_breakpoints.dart';
@@ -66,7 +66,7 @@ class MtPageHead extends StatelessWidget {
           const SizedBox(height: 4),
         ],
         Semantics(
-          header: true,
+          headingLevel: 1,
           child: Text(
             title.toUpperCase(),
             style: TextStyle(

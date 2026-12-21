@@ -11,3 +11,6 @@ analyzer:
     - bricks/**
     # iOS builds with Swift Package Manager check plugin sources out here.
     - build/**
+    - android/**
+    - ios/**
+    - web/**

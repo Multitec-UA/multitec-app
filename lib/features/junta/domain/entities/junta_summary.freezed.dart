@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'junta_summary.dart';
@@ -9,6 +9,7 @@ part of 'junta_summary.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $JuntaSummaryCopyWith<JuntaSummary> get copyWith => _$JuntaSummaryCopyWithImpl<J
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaSummary&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
+  final _this = this as JuntaSummary;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JuntaSummary&&(identical(other.membersCount, _this.membersCount) || other.membersCount == _this.membersCount)&&(identical(other.pendingApprovals, _this.pendingApprovals) || other.pendingApprovals == _this.pendingApprovals)&&(identical(other.renewalsDue, _this.renewalsDue) || other.renewalsDue == _this.renewalsDue)&&(identical(other.seatsUsed, _this.seatsUsed) || other.seatsUsed == _this.seatsUsed)&&(identical(other.seatsTotal, _this.seatsTotal) || other.seatsTotal == _this.seatsTotal));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+int get hashCode {
+  final _this = this as JuntaSummary;
+  return Object.hash(runtimeType,_this.membersCount,_this.pendingApprovals,_this.renewalsDue,_this.seatsUsed,_this.seatsTotal);
+}
 
 @override
 String toString() {
-  return 'JuntaSummary(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
+  final _this = this as JuntaSummary;
+  return 'JuntaSummary(membersCount: ${_this.membersCount}, pendingApprovals: ${_this.pendingApprovals}, renewalsDue: ${_this.renewalsDue}, seatsUsed: ${_this.seatsUsed}, seatsTotal: ${_this.seatsTotal})';
 }
 
 
@@ -63,7 +69,7 @@ class _$JuntaSummaryCopyWithImpl<$Res>
 /// Create a copy of JuntaSummary
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? membersCount = null,Object? pendingApprovals = null,Object? renewalsDue = null,Object? seatsUsed = null,Object? seatsTotal = null,}) {
-  return _then(_self.copyWith(
+  return _then(JuntaSummary(
 membersCount: null == membersCount ? _self.membersCount : membersCount // ignore: cast_nullable_to_non_nullable
 as int,pendingApprovals: null == pendingApprovals ? _self.pendingApprovals : pendingApprovals // ignore: cast_nullable_to_non_nullable
 as int,renewalsDue: null == renewalsDue ? _self.renewalsDue : renewalsDue // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$JuntaSummaryCopyWith<_JuntaSummary> get copyWith => __$JuntaSummaryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaSummary&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JuntaSummary&&(identical(other.membersCount, membersCount) || other.membersCount == membersCount)&&(identical(other.pendingApprovals, pendingApprovals) || other.pendingApprovals == pendingApprovals)&&(identical(other.renewalsDue, renewalsDue) || other.renewalsDue == renewalsDue)&&(identical(other.seatsUsed, seatsUsed) || other.seatsUsed == seatsUsed)&&(identical(other.seatsTotal, seatsTotal) || other.seatsTotal == seatsTotal));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+int get hashCode {
+    return Object.hash(runtimeType,membersCount,pendingApprovals,renewalsDue,seatsUsed,seatsTotal);
+}
 
 @override
 String toString() {
-  return 'JuntaSummary(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
+    return 'JuntaSummary(membersCount: $membersCount, pendingApprovals: $pendingApprovals, renewalsDue: $renewalsDue, seatsUsed: $seatsUsed, seatsTotal: $seatsTotal)';
 }
 
 
