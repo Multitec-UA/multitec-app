@@ -26,6 +26,7 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
   /// Loads the three parts in parallel. Old data stays on screen while it
   /// runs and when it fails.
   Future<void> load() async {
+    final run = startRun();
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
 
     final results = await (
@@ -33,6 +34,9 @@ class SubscriptionsCubit extends SafeCubit<SubscriptionsState> {
       _getMembership(),
       _getClaudeAccounts(),
     ).wait;
+    // A newer load (refresh after an action, the demo's offline switch)
+    // started meanwhile: its answer wins.
+    if (!isLatestRun(run)) return;
     final (profile, membership, claude) = results;
 
     // `failure` is about the profile and the fee; Claude keeps its own.

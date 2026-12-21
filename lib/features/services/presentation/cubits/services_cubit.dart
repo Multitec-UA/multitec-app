@@ -37,6 +37,7 @@ class ServicesCubit extends SafeCubit<ServicesState> {
   final bool cloud;
 
   Future<void> load() async {
+    final run = startRun();
     emit(state.copyWith(status: RequestStatus.loading, failure: null));
     final results = await (
       _getMinecraftStatus(),
@@ -46,6 +47,9 @@ class ServicesCubit extends SafeCubit<ServicesState> {
       _getHighlights(),
       _getLinks(),
     ).wait;
+    // A newer load (language switch, pull to refresh) started meanwhile: its
+    // answer wins.
+    if (!isLatestRun(run)) return;
     final (mc, apps, highlights, links) = results;
     var next = state;
     Failure? failure;

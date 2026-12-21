@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -178,4 +179,24 @@ void main() {
       () => setAttending(any(), attending: any(named: 'attending')),
     ),
   );
+
+  test('a load that ends after a newer one is dropped', () async {
+    final answers = <Completer<Result<List<MtEvent>, Failure>>>[];
+    when(() => getEvents()).thenAnswer((_) {
+      final c = Completer<Result<List<MtEvent>, Failure>>();
+      answers.add(c);
+      return c.future;
+    });
+    final cubit = build();
+
+    final first = cubit.load();
+    final second = cubit.load();
+    answers[1].complete(Success([jam, talk]));
+    await second;
+    answers[0].complete(const Success([]));
+    await first;
+
+    expect(cubit.state, loaded);
+    await cubit.close();
+  });
 }
