@@ -111,7 +111,7 @@ jobs:
       # R2-1 / M-13: the build must start whatever languages the browser
       # reports ("C", "en-US@posix", none). Flutter's engine throws on POSIX
       # tags and leaves a blank page; web/locale_guard.js filters them.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
