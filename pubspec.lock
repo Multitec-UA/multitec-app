@@ -1086,10 +1086,10 @@ packages:
     dependency: "direct dev"
     description:
       name: very_good_analysis
-      sha256: c529563be4cbba1137386f2720fb7ed69e942012a28b13398d8a5e3e6ef551a7
+      sha256: "352e9305e051c8183b2abed1802a1759c9111d0df39d99de14991af3e89e4f0d"
       url: "https://pub.dev"
     source: hosted
-    version: "8.0.0"
+    version: "11.1.0"
   vm_service:
     dependency: transitive
     description:

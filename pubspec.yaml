@@ -50,7 +50,7 @@ dev_dependencies:
   plugin_platform_interface: any
   provider: any
   url_launcher_platform_interface: any
-  very_good_analysis: ^8.0.0
+  very_good_analysis: ^11.1.0
 flutter:
   uses-material-design: true
   generate: true
